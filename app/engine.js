@@ -197,13 +197,24 @@
     return {adjustment: total, reasons};
   }
 
+  // 按用户可见的价值分独立评级，候选数量和排名不影响档位；缺少有效样本时不定级。
+  function grade(score) {
+    if (!Number.isFinite(score)) return null;
+    if (score >= 65) return 'S';
+    if (score >= 55) return 'A';
+    if (score >= 45) return 'B';
+    if (score >= 35) return 'C';
+    return 'D';
+  }
+  const cardScore = value => round(clip(50 + 3 * value, 0, 100));
+
   function cardFor(ctx, name) {
     const {hero, band} = ctx;
     const stats = hero?.augments?.[name];
     const source = validStats(stats?.[band]) && validStats(hero?.stats?.[band]) ? band : 'all';
     const sample = stats?.[source], base = hero?.stats?.[source];
     const result = {name, rate: null, games: 0, band: source, baseRate: null, delta: null,
-      score: null, value: null, adjustment: 0, reasons: []};
+      score: null, baseScore: null, grade: null, baseGrade: null, value: null, adjustment: 0, reasons: []};
     if (ctx.outOfDate || ctx.unrated.has(name) || (ctx.cardPool && !ctx.cardPool.has(name))) {
       result.versionMismatch = true;
       result.reasons.push('暂无同版样本');
@@ -215,13 +226,17 @@
     }
     const delta = rateOf(sample) - rateOf(base);
     const {adjustment, reasons} = synergy(ctx, name);
-    const value = delta * sample[1] / (sample[1] + 300) + adjustment;
+    // 两次换算都使用未舍入的差值。先截断基础分再叠加适配会改变极端样本的原始评分。
+    const baseline = delta * sample[1] / (sample[1] + 300);
+    const value = baseline + adjustment;
+    const baseScore = cardScore(baseline), score = cardScore(value);
     if (source !== band) result.reasons.push('本段缺数据，使用全体');
     result.reasons.push('较英雄基准 ' + sign(delta) + ' 个百分点');
     if (sample[1] < (ctx.data?.lowSample ?? 300)) result.reasons.push('小样本，已降低权重');
     result.reasons.push(...reasons);
     return {...result, rate: round(rateOf(sample)), games: sample[1], baseRate: round(rateOf(base)),
-      delta: round(delta), adjustment, value: round(value), score: round(clip(50 + 3 * value, 0, 100))};
+      delta: round(delta), adjustment, value: round(value), baseScore, score,
+      baseGrade: grade(baseScore), grade: grade(score)};
   }
 
   function recommendCards(ctx, candidates) {
@@ -519,7 +534,7 @@
       players: [...scoreboard(ctx.blue), ...scoreboard(ctx.red)]
     };
   }
-  const Engine = Object.freeze({profile, analyze, draft, preferences, equipment, itemSet,
+  const Engine = Object.freeze({profile, analyze, draft, preferences, equipment, itemSet, grade,
     card: (data, state, name) => cardFor(context(data, state), clean(name))});
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   root.Engine = Engine;

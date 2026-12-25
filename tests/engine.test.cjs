@@ -19,6 +19,45 @@ const fixture = {champions: [{
   }
 }]};
 
+test('按价值分分档，临界值归入较高档，0 分与未评级分开', () => {
+  const points = [100, 65, 64.9, 55, 54.9, 45, 44.9, 35, 34.9, 0];
+  assert.deepEqual(points.map(Engine.grade), ['S','S','A','A','B','B','C','C','D','D']);
+  for (const invalid of [null, undefined, NaN, Infinity, -Infinity, '55'])
+    assert.equal(Engine.grade(invalid), null);
+});
+
+test('基础分不含适配，最终分维持原先的未舍入换算；空样本、错版不评级', () => {
+  const db = {champions: [...fixture.champions, {id: 36, name: '蒙多医生'}, {id: 89, name: '蕾欧娜'}]};
+  const boosted = Engine.card(db, {hero: '亚索', red}, '巨人杀手');
+  // 平滑值 2 × 1000 / 1300，先舍入平滑值再乘以 3 会误算为 54.5 分。
+  assert.equal(boosted.baseScore, 54.6);
+  assert.equal(boosted.baseGrade, 'B');
+  assert.equal(boosted.score, 60.6);
+  assert.equal(boosted.grade, 'A');
+  for (const row of [
+    Engine.card(fixture, {hero: '亚索'}, '坏数据'),
+    Engine.card(fixture, {hero: '亚索', cardPatch: 'next'}, '大样本'),
+    Engine.card(fixture, {hero: '亚索', unratedCards: ['大样本']}, '大样本')
+  ]) {
+    for (const field of ['score','baseScore','grade','baseGrade']) assert.equal(row[field], null);
+  }
+});
+
+test('四张候选可有多个 S，移除高分项不提档；突进威胁可使本局评级下降', () => {
+  const db = {champions: [
+    {id: 157, name: '亚索', stats: {all: [500, 1000]}, augments: {
+      '甲': {all: [600, 1000]}, '乙': {all: [620, 1000]},
+      '丙': {all: [499, 1000]}, '玻璃大炮': {all: [525, 1000]}
+    }},
+    {id: 5, name: '赵信'}, {id: 84, name: '阿卡丽'}
+  ]};
+  const state = {hero: '亚索', red: ['赵信', '阿卡丽'], candidates: ['甲','乙','玻璃大炮','丙']};
+  const {cards} = Engine.analyze(db, state);
+  assert.deepEqual(cards.map(r => [r.name, r.grade]), [['乙','S'],['甲','S'],['玻璃大炮','B'],['丙','B']]);
+  assert.equal(cards[2].baseGrade, 'A');
+  assert.deepEqual(Engine.analyze(db, {...state, picked: ['甲','乙']}).cards, cards.slice(2));
+});
+
 test('以同分段英雄为基准，收缩和提分均不修改原始胜率', () => {
   const row = Engine.card(fixture, {hero: '亚索', band: 'high'}, '大样本');
   assert.equal(row.games, 300);
@@ -32,6 +71,8 @@ test('以同分段英雄为基准，收缩和提分均不修改原始胜率', ()
   assert.equal(low.baseRate, 50);
   assert.match(low.reasons.join(), /使用全体.*小样本/);
   assert.ok(low.score < row.score);
+  assert.equal(low.grade, 'B');
+  assert.equal(low.baseGrade, low.grade);
   const zero = Engine.card(fixture, {hero: '亚索', band: 'high'}, '空分段');
   assert.equal(zero.rate, 0);
   assert.equal(zero.band, 'all');

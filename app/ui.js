@@ -10,13 +10,18 @@ const count=x=>x>=10000?(x/10000).toFixed(1)+' 万':Number(x).toLocaleString('zh
 const clock=x=>Number.isFinite(x)?Math.floor(x/60)+':'+String(x%60).padStart(2,'0'):''
 const bands={all:'全体',low:'娱乐',mid:'中分',high:'前 5%'}
 const rarity={silver:'白银',gold:'黄金',prismatic:'棱彩'}
-const pages={cards:'选卡',gear:'出装',team:'阵容',ten:'十人',ai:'AI 分析'}
+const pages={cards:'选卡',gear:'出装',team:'阵容',review:'复盘',ai:'AI 分析'}
+const grades={S:'极强',A:'强势',B:'良好',C:'偏弱',D:'较弱'}
 const lines={
  logo:'M12 1 22 7V17L12 23 2 17V7ZM5 14 12 5l7 9M8 11l4 7 4-7M12 18v4',
  cards:'m4 7 5-2 4 13-5 2zM12 4l8 1-2 14-3-.4M15 8l1 .2',
  gear:'M3 3l5 1 10 10-4 4L4 8ZM12 20l8-8m-4 4 5 5M5 19l4-4M15 9l5-5M3 17l4 4',
  team:'M6 3h5v5H6zM14 4h4v4h-4zM3 15h5v5H3zM15 14h6v6h-6zM8 8l-2 7m5-8 5 7m-8 3h7',
  ten:'M3 5h18M3 12h18M3 19h18M7 3v18m10-18v18',
+ review:'M4 5h16v15H4zM8 3v4m8-4v4M4 10h16M8 15l3 2 5-4',
+ undo:'m9 5-5 5 5 5M4 10h10a6 6 0 0 1 0 12h-2',
+ lens:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0M6 12l3-3 3 3 3-4',
+ prism:'m12 2 4 6-4 7-4-7zM12 15v7M2 7l5 3 2 6-5-4zM22 7l-5 3-2 6 5-4zM4 17l8 4 8-4',
  ai:'M10 3c.5 6 2 8 8 9-6 1-7.5 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM19 2v6m-3-3h6',
  settings:'M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 4h4v4h-4zM15 10h4v4h-4zM6 16h4v4H6z',
  min:'M5 12h14',close:'M6 6l12 12M6 18 18 6',compact:'M4 10h16M4 14h16',pin:'M8 3h8l-1 6 3 4v1H6v-1l3-4zM12 14v7',
@@ -45,6 +50,7 @@ let live=false,online=false,readBusy=false,scanBusy=false,epoch=0,lastError='',l
 let recent=false,configId,provider='deepseek',models={},prompt='',answer='',waiting=false,requestId=0,questionAt='',aiSnapshot=''
 const fallback={deepseek:{name:'DeepSeek',model:'deepseek-flash'},openai:{name:'OpenAI · GPT',model:'gpt-5.4-mini'},gemini:{name:'Google · Gemini',model:'gemini-3.5-flash-lite'},ollama:{name:'Ollama · 本机',model:'qwen3:8b',local:true}}
 let history=[],autoOn=false,ticket=0,watching=false,autoCandidates=false,watchNote='',inferredSave=null
+let savedEntry=null,cleanState=matchKey(),switching=false
 let nextShow='',partialSlots=null
 const showNow=()=>HexShows.get(s.cardPatch||D.version,s.showId)
 const version=()=>({patch:s.cardPatch||D.version,release:s.cardRelease||D.seq})
@@ -57,16 +63,30 @@ try {
   const settings=JSON.parse(localStorage.getItem('lens.settings')||'{}')
   if(Object.hasOwn(fallback,settings.provider))provider=settings.provider
   models=settings.models||{}
-  history=JSON.parse(localStorage.getItem('lens.history')||'[]')
-  if(!Array.isArray(history))history=[]
-} catch {history=[];models={}}
+}catch{notify('无法读取模型设置，请检查本地存储。')}
 try{
   const saved=JSON.parse(localStorage.getItem('lens.build.v2')||'{}')
   const {style,counters}=E.preferences(saved)
   prefs={style,counters,showGear:saved.showGear!==false,heroes:saved.heroes||{}}
-  const entry=JSON.parse(localStorage.getItem('lens.lastAuto')||'null')
-  if(entry?.state?.rounds&&M.getHero(entry.state.hero))inferredSave=entry
 }catch{notify('上次保存的配置无法读取，已使用本次默认值。')}
+// 旧版轮次没有评级字段，仍可回看。单条损坏时保留其他有效存档和独立的自动快照。
+function readable(entry){
+  const state=entry?.state
+  return !!state&&!!M.getHero(state.hero)&&['blue','red','picked','candidates','items','bench','rounds'].every(k=>Array.isArray(state[k]))&&
+    [state.blue,state.red].every(team=>team.length===5&&team.every(p=>typeof p?.name==='string'))&&
+    state.rounds.every(r=>(r?.candidates==null||Array.isArray(r.candidates))&&Array.isArray(r?.options)&&
+      r.options.every(o=>typeof o?.name==='string'&&(o.reasons==null||Array.isArray(o.reasons))))
+}
+try{
+  const entries=JSON.parse(localStorage.getItem('lens.history')||'[]')
+  history=entries.filter(readable)
+  if(history.length!==entries.length)notify('部分复盘记录无法读取，其余记录仍可用。')
+}catch{notify('无法读取手动复盘记录，请检查本地存储。')}
+try{
+  const entry=JSON.parse(localStorage.getItem('lens.lastAuto')||'null')
+  if(readable(entry))inferredSave=entry
+  else if(entry)notify('最近的自动快照无法读取。')
+}catch{notify('无法读取自动快照，请检查本地存储。')}
 function analyze(){
   const filter=prefs.heroes[M.getHero(s.hero)?.id]
   s.preferences=E.preferences({...filter,style:prefs.style,counters:prefs.counters})
@@ -94,39 +114,78 @@ function dismiss(){
 modal.addEventListener('cancel',e=>{e.preventDefault();dismiss()})
 modal.addEventListener('click',e=>{if(e.target===modal && !e.target.closest('button')){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}})
 function persist(k,v){try{localStorage.setItem('lens.'+k,JSON.stringify(v))}catch{throw new Error('本地存储写入失败，请检查可用空间。')}}
+// 只比较会被换局覆盖的输入。分段筛选和出装偏好独立于手动录入，不触发丢失提醒。
+function matchKey(){
+  const {band,preferences,source,captureId,...inputs}=s
+  if(source==='本机对局'){
+    // 轮询更新的时间、装备、战绩和未确认的自动候选不属于手动修改。
+    const recent=[...s.blue,...s.red].filter(p=>p.recent?.length).map(p=>[p.name,p.recent]).sort()
+    return JSON.stringify([s.picked,s.rounds,s.bench,recent,autoCandidates?[]:s.candidates])
+  }
+  return JSON.stringify(inputs)
+}
+const dirty=()=>matchKey()!==cleanState
+const retained=entry=>entry&&(entry===inferredSave||history.includes(entry))
 function archive(){
   if(!s.hero)throw new Error('先选择你的英雄再保存。')
-  const next=[{date:new Date().toLocaleString('zh-CN',{hour12:false}),state:structuredClone(s)},...history].slice(0,12)
-  persist('history',next);history=next;notify('本局已存入本机复盘记录')
+  const entry={date:new Date().toLocaleString('zh-CN',{hour12:false}),state:structuredClone(s)}
+  // 手动快照与识别存档独立，回看旧轮次时不能覆盖之后推断出的新轮次。
+  delete entry.state.captureId
+  const next=[entry,...history].slice(0,12)
+  persist('history',next)
+  history=next;savedEntry=entry;cleanState=matchKey()
+  if(tab==='cards'||tab==='review')render()
+  else status()
+  notify('本局已存入本机复盘记录')
+}
+function beforeSwitch(proceed){
+  if(!dirty())return proceed()
+  active={proceed}
+  openDialog('本局尚未保存',note(esc(s.hero||'当前阵容')+'的改动会被替换。取消后可继续编辑。')+
+    (s.hero?btn('saveSwitch','保存并继续','primary wide'):'')+
+    btn('discard','放弃改动并继续','secondary wide')+btn('dismiss','取消','minor wide'))
+}
+function resumeButton(){
+  const entry=history[0]||inferredSave
+  return entry?btn('resume',icon('history')+' 继续上次 · '+esc(entry.state.hero),'minor resume'):''
 }
 function historyDialog(){
-  openDialog('本机复盘',note('保留最近 12 份手动快照，以及最近一次推断的独立存档。可在选卡复盘中核对。')+
-    (inferredSave?`<div class="row">${btn('lastAuto',`<strong>自动存档 · ${esc(inferredSave.state.hero)}</strong><small>${esc(inferredSave.date)}　${inferredSave.state.picked.length} 个强化</small>`,'left flex mint')}${btn('clearAuto','删除','minor')}</div>`:'')+
-    (history.map((x,i)=>`<div class="row">${btn('load',`<strong>${esc(x.state.hero)} · ${esc(x.state.source)}</strong><small>${esc(x.date)}　${x.state.picked.length} 个强化</small>`,'left flex',i)}${btn('delete','删除','minor',i)}</div>`).join('')||message('还没有快照。点击底部的书签保存本局。'))+btn('demo','载入示例局','wide secondary'))
+  const entryRow=(x,i,auto=false)=>`<div class="row">${btn(auto?'lastAuto':'load',`<strong>${esc(x.state.hero)} · ${auto?'自动存档':esc(x.state.source)}</strong><small>${esc(x.date)}　${x.state.picked.length} 个强化</small>`,'left flex'+(auto?' mint':''),i)}${btn(auto?'clearAuto':'delete','删除','minor',i)}</div>`
+  openDialog('本机复盘',note('保留最近 12 份手动快照和最近一次推断的独立存档。')+
+    (inferredSave?entryRow(inferredSave,'',true):'')+
+    (history.map((x,i)=>entryRow(x,i)).join('')||message('还没有手动快照。点击「保存本局」即可保留复盘。'))+
+    btn('demo','载入示例局','wide secondary'))
 }
 function chrome(){
-  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em>HEXLENS</em></div><div class="flex"></div>${flags.locked?'<span class="warn">穿透 · Ctrl Alt P</span>':''}
+  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em>HEXLENS</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 国服 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · Ctrl Alt P</span>':''}
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}
     ${host?ib('min','min','最小化')+ib('close','close','退出','redhover'):''}`
   document.body.classList.toggle('compact',!!flags.compact)
-  $('tabs').innerHTML=Object.entries(pages).map(([k,n])=>btn('tab',icon(k)+n,k===tab?'selected':'',k)).join('')
+  $('tabs').innerHTML=Object.entries(pages).map(([k,n])=>btn('tab',icon(k)+n,k===(tab==='ten'?'team':tab)?'selected':'',k)).join('')
   status()
 }
 function status(){
   const state=live?(online?(autoOn?(watching?'自动 ':'待命 '):'已连接 ')+clock(s.time):lastRead?'已暂停更新':'等待读取'):s.source
+  const saved=retained(savedEntry)&&!dirty()&&savedEntry.state.band===s.band&&savedEntry.state.time===s.time
   $('foot').innerHTML=`${btn('connection',`<i class="dot ${live&&online?'on':''}"></i>${esc(state)}${icon('down')}`,'connection','',lastError||'模式与本机读取')}
-    <span class="flex"></span>${btn('about','国服 '+esc(D.version),'minor')}${ib('archive','save','保存本局') }${ib('history','history','本机复盘')}${btn('new',icon('plus')+'新局','minor')}`
+    <span class="flex"></span>${host?btn('about','国服 '+esc(D.version),'minor footVersion'):''}
+    ${btn('archive',icon(saved?'check':'save')+(saved?'已保存':'保存本局'),'minor '+(saved?'mint':''),'','保存本局',!s.hero)}
+    ${ib('history','history','本机复盘')}${btn('new',icon('plus')+'新局','smallBtn accent')}`
 }
 function heroStrip(){
   const h=M.getHero(s.hero), base=h?.stats[s.band]
-  $('strip').innerHTML=`<div class="heroRow">${btn('hero',`<span class="crest">${icon(h?'avatar':'plus')}</span><span><strong>${esc(h?.name||'选择英雄')} ${icon('down')}</strong><small>${h?esc(h.title)+' · '+rate(base?.[0]/base?.[1]*100):'支持外号和拼音'}</small></span>`,'hero flex','blue:0')}
-    <div class="bands">${Object.entries(bands).map(([k,n])=>btn('band',n,s.band===k?'chosen':'',k)).join('')}</div></div>`
+  const demo=s.source==='示例局'
+  const identity=`<span class="crest">${icon(h?'avatar':'plus')}</span><span><strong>${esc(h?.name||'选择英雄')} ${icon('down')}</strong>
+    <small>${h?esc(h.title)+' · '+rate(base?.[0]/base?.[1]*100):'支持外号和拼音'}</small></span>`
+  $('strip').innerHTML=`<div class="heroRow">${btn('hero',identity,'hero','blue:0')}
+    ${demo?'<span class="demoTag">示例局</span>':''}<span class="flex"></span>
+    <div class="bands" role="group" aria-label="统计分段">${Object.entries(bands).map(([k,n])=>btn('band',n,s.band===k?'chosen':'',k)).join('')}</div></div>`
 }
 function hud(){
   const top=res.cards[0]
   $('hud').innerHTML=`<div class="row"><strong>${esc(s.hero||'待选英雄')}</strong><span class="flex">${bands[s.band]} · ${esc(s.source)}</span><b class="mint">我方 ${rate(res.team.rate)}</b></div>
-   ${btn('hudtab',`<span>${s.candidates.length?'选卡':'参考'}</span><b>${esc(top?.name||'—')}</b><b class="mint">${rate(top?.rate)}</b>`,'hudRow','cards')}
+   ${btn('hudtab',`<span>${s.candidates.length?'选卡':'参考'}</span><b>${esc(top?.name||'—')}</b>${badge(top?.grade)}`,'hudRow','cards')}
    ${btn('hudtab',`<span>出装</span><b>${esc(res.gear[0]?.name||'—')}</b> <span>${esc(res.counters[0]?.name||'')}</span>`,'hudRow','gear')}
    <div class="row">${btn('hudtab','展开分析','minor','cards')}<span class="flex"></span>${btn('scan',icon('scan')+' 识别选卡','minor')}</div>`
 }
@@ -134,6 +193,7 @@ function chips(kind,arr){
   return `<div class="chips">${arr.map((n,i)=>btn('remove',esc(n)+icon('close'),'chip',kind+':'+i,'移除 '+n)).join('')}${btn('more',icon('plus')+' 添加','add',kind)}</div>`
 }
 function sigil(n){
+  if(/回归基本功|灵巧|舞会/.test(n))return 'prism'
   if(/拳|铁手|重量级|打击/.test(n))return 'fist'
   if(/坚决|护甲|铠|面纱|坦克|格挡|盾/.test(n))return 'shield'
   if(/杀手|瞄准|狙击|猎手|标记|射手/.test(n))return 'aim'
@@ -142,27 +202,105 @@ function sigil(n){
   if(/剑|刀|利刃|武器|斧/.test(n))return 'gear'
   return 'spark'
 }
+function badge(grade){
+  const g=Object.hasOwn(grades,grade)?grade:''
+  return `<b class="grade" data-tier="${g}" aria-label="${g?g+' 级':'暂无评级'}">${g||'—'}</b>`
+}
+function movement(r){
+  if(!r.grade||!r.baseGrade||r.grade===r.baseGrade)return ''
+  return `<span class="change ${r.score>r.baseScore?'mint':'danger'}">${esc(r.baseGrade)} → ${esc(r.grade)}</span>`
+}
+function shortReason(r){
+  if(!r.grade)return r.versionMismatch?'暂无同版样本':'暂无有效样本'
+  if(r.adjustment)return r.reasons.at(-1).replace(/\s[+-][\d.]+$/,'')
+  return Math.abs(r.delta)<1?'接近英雄基准':(r.delta>0?'高于':'低于')+'英雄基准'
+}
+function seal(name){
+  return `<span class="sigil ${D.rarities[name]||''}">
+    <svg aria-hidden="true" class="rim" viewBox="0 0 80 80">
+      <path d="M40 4 71 22v36L40 76 9 58V22Z" opacity=".62"/>
+      <path d="m40 9 26 15v32L40 71 14 56V24Z" stroke-dasharray="2 3" opacity=".5"/>
+      <path d="M9 32V22l9-5m44 0 9 5v10M9 48v10l9 5m44 0 9-5V48" stroke-width="2.4"/>
+      <path fill="currentColor" d="m40 1 3 4-3 4-3-4Z M40 71l3 4-3 4-3-4Z"/>
+    </svg>${icon(sigil(name))}</span>`
+}
+function cardFace(r,custom){
+  const best=r.score!==null&&r===res.cards[0]
+  const low=r.games>0&&r.games<D.lowSample
+  const quality=rarity[D.rarities[r.name]]||'强化'
+  const sample=(r.band!==s.band?'全体 · ':'')+(low?'样本少':count(r.games)+' 局')
+  const change=movement(r)
+  const body=`<span class="faceTop">${badge(r.grade)}<span>${quality}</span></span>
+    ${seal(r.name)}<span class="cardTitle">${esc(r.name)}</span>
+    <span class="faceReason">${change?'基础 '+change:esc(shortReason(r))}</span>
+    <span class="faceRate">${r.grade?'<span>历史</span>胜率 '+rate(r.rate):'暂无评级'}</span>
+    ${r.games?`<span class="faceSample ${low?'warn':''}">${sample}</span>`:''}`
+  const take=custom?'记为已选':'补记已选'
+  return `<article class="augment ${best?'best':''}" data-grade="${r.grade||''}" data-base-grade="${r.baseGrade||''}">
+    ${btn('details',body,'face',r.name)}
+    ${btn('pick',icon('plus')+take,'take',r.name,take+' · '+r.name)}
+  </article>`
+}
+// 仅原始示例提供可逆的换人演示。阵容一经编辑，就交给常规阵容页管理。
+function demoSwap(){
+  if(s.source!=='示例局'||!s.candidates.includes('巨人杀手'))return null
+  const {red}=M.demo()
+  const single=[...red]
+  single[1]={name:'伊泽瑞尔'}
+  const current=JSON.stringify(s.red)
+  const available=name=>!s.blue.some(p=>p.name===name)&&!s.bench.includes(name)
+  if(current===JSON.stringify(red)&&available(single[1].name))return single
+  if(current===JSON.stringify(single)&&available(red[1].name))return red
+  return null
+}
+function analysisNote(cards){
+  const swap=demoSwap()
+  if(swap){
+    const r=cards.find(r=>r.name==='巨人杀手')
+    if(r?.grade){
+      const double=s.red[1].name==='蕾欧娜'
+      const caption=double?'蒙多和蕾欧娜都是前排，价值分 '+delta(r.score-r.baseScore):'对面只有蒙多一名前排，没有阵容加分'
+      return `<div class="insight">${icon('lens')}<div class="flex" aria-live="polite"><strong>巨人杀手　${movement(r)||esc(r.grade)+' 级'}</strong>
+        <small>${caption}</small></div>${btn('demoSwap',double?'换成单前排':'换成双前排','smallBtn accent')}</div>`
+    }
+  }
+  const row=cards.find(r=>movement(r))||cards.find(r=>r.adjustment)
+  if(!row)return ''
+  const tanks=s.red.filter(p=>E.profile(M.getHero(p.name)).includes('前排'))
+  const reason=shortReason(row)
+  const context=reason==='敌方多前排'?tanks.map(p=>p.name).join('、')+'都是前排':reason
+  const diff=row.score-row.baseScore
+  return btn('details',icon('lens')+`<span class="flex"><strong>${esc(row.name)}　${movement(row)||'本局适配'}</strong><small>${esc(context)}，价值分 ${delta(diff)}</small></span>`+icon('right'),'insight',row.name)
+}
+function undoButton(){
+  return M.canUndoPick(s)&&!partialSlots?btn('undoPick',icon('undo')+' 撤销上次选择','minor mint'):''
+}
 function cardView(){
-  const custom=s.candidates.length>0
-  const buttons=btn('more',icon('edit')+(custom?'改候选':'填候选'),'smallBtn','candidates')+btn('connection',icon('scan')+(autoOn?'自动已开':'自动识别'),'smallBtn accent')
-  return block(custom?'候选强化':'高价值强化',`<div class="tools">${buttons}</div>`)+
-   `<div class="spread scanline"><span>${esc(autoOn?(watchNote||'等待本机海斗对局'):live?'Ctrl + Alt + R　单次识别':'自动识别默认关闭')}</span>${btn('trial','识别演练 '+icon('right'),'minor')}</div>`+
-   (showNow()?note(esc(showNow().name+' · '+showNow().tip)):'')+
-   (s.cardPatch&&s.cardPatch!==D.version?note('本局词库 '+esc(s.cardPatch)+' · 统计包 '+esc(D.version)+'，仅记录卡名，暂停符文评分。'):!custom?note('按当前英雄和装备计算的参考榜。填入实际候选后可逐张对比。'):'')+
-   res.cards.map((r,i)=>{
-     const top=!i && r.score!==null
-     const rr=D.rarities[r.name]||'', low=r.games>0&&r.games<D.lowSample
-     return `<div class="augment ${top?'best':''}">
-       <div class="cardline"><span class="sigil ${rr}">${icon(sigil(r.name))}</span>
-        <div class="flex">${btn('details',esc(r.name)+icon('right'),'cardTitle',r.name)}<small>${rarity[rr]||'强化'} · ${bands[r.band]} · ${count(r.games)} 局${low?' · 样本少':''}</small></div>
-        <div class="metric"><b>${rate(r.rate)}</b><small>胜率</small></div>
-        <div class="metric pts"><b>${score(r.score)}</b><small>价值分</small></div></div>
-        <div class="cardfoot"><span class="flex">${r.adjustment?esc(r.reasons.at(-1)):r.delta!==null?'较英雄基准 '+delta(r.delta)+' 个百分点':esc(r.reasons[0])}</span>
-          ${btn('pick',icon('plus')+'记为已选','take',r.name)}</div></div>`
-   }).join('')+(!res.cards.length?message('当前没有可比较的样本。'):'')+
-   block('已选强化',btn('rounds','选卡复盘 '+icon('right'),'minor'))+chips('picked',s.picked)+
-   (s.rounds.some(r=>r.inferred)?note('推断待核对 · '+s.rounds.filter(r=>r.inferred).map(r=>esc(r.name)).join('、')):'')+
-   `<div class="spread">${btn('browse','全符文数据 '+icon('right'),'minor')}${btn('about','价值分怎么算？','minor')}</div>`
+  const custom=s.candidates.length>0, demo=s.source==='示例局'
+  const edit=btn('more',icon('edit')+(custom?'改候选':s.rounds.length?'填下一轮':'填候选'),'smallBtn '+(custom?'':'accent'),'candidates')
+  const scan=host?btn('connection',icon('scan')+(autoOn?'自动已开':'自动识别'),'smallBtn'):''
+  const practice=btn('trial','识别演练 '+icon('right'),'minor')
+  const actions=`<div class="tools">${live?'':practice}${edit}${scan}</div>`
+  const scanState=autoOn?(watchNote||'等待本机海斗对局'):'Ctrl + Alt + R　单次识别'
+  // 评分顺序用于同档比较，手动和识别的牌面都保持原位置。参考榜没有实际卡位。
+  const cards=custom?s.candidates.map(n=>res.cards.find(r=>r.name===n)).filter(Boolean):res.cards
+  const picked=block('已选强化',btn('rounds','选卡复盘 '+icon('right'),'minor'))+chips('picked',s.picked)
+  const guesses=s.rounds.filter(r=>r.inferred).map(r=>esc(r.name))
+  const start=demo?`<div class="demoActions">${btn('new',icon('plus')+' 开始我的对局','smallBtn accent')}${resumeButton()||'<span>可直接换英雄开始</span>'}</div>`:''
+  const versionHint=s.cardPatch&&s.cardPatch!==D.version?note('本局词库 '+esc(s.cardPatch)+' · 统计包 '+esc(D.version)+'，仅记录卡名，暂停符文评分。'):''
+  const choices=cards.length?`<div class="hand hand${cards.length}">${cards.map(r=>cardFace(r,custom)).join('')}</div>`:message('当前没有可比较的样本。')
+  return `<div class="comparison"><section>`+
+    block(custom?'候选强化':'高价值强化',actions)+
+    (live?`<div class="spread scanline"><span>${esc(scanState)}</span>${practice}</div>`:'')+
+    (showNow()?note(esc(showNow().name+' · '+showNow().tip)):'')+versionHint+
+    (!custom&&!versionHint?note('以下为参考榜，填入当轮候选后可逐张对比。'):'')+
+    choices+analysisNote(cards)+
+    `<div class="spread cardLinks">${btn('browse','全符文数据 '+icon('right'),'minor')}${btn('about',icon('info')+' 评级说明','minor')}</div></section>
+    <section class="summary">${picked}${undoButton()}${guesses.length?note('推断待核对 · '+guesses.join('、')):''}
+    <div class="contextLinks">${block('本局信息')}
+    ${btn('tab',icon('gear')+' 已购装备 '+`<span class="flex">${esc(s.items.join('、')||'添加装备')}</span>`+icon('right'),'contextRow','gear')}
+    ${btn('tab',icon('team')+' 敌方阵容 '+`<span class="flex">${esc(s.red.map(p=>p.name).filter(Boolean).join('、')||'添加英雄')}</span>`+icon('right'),'contextRow','team')}</div>
+    ${start}</section></div>`
 }
 function gearView(){
   const row=(g,i,blockName)=>`<div class="listrow"><span class="num">0${i+1}</span><div class="flex"><strong>${esc(g.name)}</strong><small>${esc(g.reason)}</small></div>
@@ -225,7 +363,7 @@ function trial(size=3){
     if(offer?.kind!=='offer')throw new Error('候选未稳定，请重新演练。')
     $('trialCards').innerHTML=offer.slots.map((slot,i)=>{
       const r=E.card(D,s.hero?s:M.demo(),slot.name)
-      return btn('tryPick',`<small>0${i+1}</small><b>${esc(slot.name)}</b><strong>${score(r.score)} 分</strong>`,'trialCard',i)
+      return btn('tryPick',`<small>0${i+1}</small><b>${esc(slot.name)}</b><strong>${badge(r.grade)}</strong>`,'trialCard',i)
     }).join('')
   }
   openDialog('识别演练',block('模拟候选 · '+esc(s.hero||'亚索'),`<div class="bands">${[3,4].map(n=>btn('trial',n+' 张',size===n?'chosen':'',n)).join('')}</div>`)+
@@ -255,15 +393,18 @@ function teamView(){
   const t=res.team
   const side=k=>block(k==='blue'?'我方阵容':'敌方阵容')+
     `<div class="slots ${k}">${s[k].map((p,i)=>btn('hero',`<strong>${esc(p.name)||icon('plus')}</strong><small>${i===0&&k==='blue'?'自己':esc(E.profile(M.getHero(p.name))[0]||'待选')}</small>`,'slot',k+':'+i)).join('')}</div>`+note(t[k].map(esc).join(' · '))
-  return block('阵容胜率估计',btn('about',icon('info')+' 计算说明','minor'))+
+  return teamTabs()+block('阵容胜率估计',btn('about',icon('info')+' 计算说明','minor'))+
     `<div class="vs"><div class="spread"><strong>我方 ${rate(t.rate)}</strong><b>VS</b><strong>敌方 ${rate(t.rate===null?null:100-t.rate)}</strong></div>
     <div class="rail ${t.rate===null?'neutral':''}"><i style="width:${t.rate??50}%"></i></div>${note(t.reasons.map(esc).join(' · '))}</div>`+
     side('blue')+side('red')+block('五人组合建议',btn('more',icon('plus')+' 候补池','smallBtn','bench'))+
     (s.bench.length?chips('bench',s.bench):note('添加候补英雄，与我方已选英雄一起比较组合。'))+
     E.draft(D,s).map((r,i)=>`<div class="route"><b class="mint">${i+1}</b>　${r.names.map(esc).join(' / ')}<small>${esc(r.reason)}</small></div>`).join('')
 }
+function teamTabs(){
+  return `<div class="bands teamTabs">${btn('tab','阵容分析',tab==='team'?'chosen':'','team')}${btn('tab','十人表现',tab==='ten'?'chosen':'','ten')}</div>`
+}
 function tenView(){
-  return block(recent?'近期表现分':'本局表现分',btn('scoreMode',recent?'查看本局':'查看近期','smallBtn'))+
+  return teamTabs()+block(recent?'近期表现分':'本局表现分',btn('scoreMode',recent?'查看本局':'查看近期','smallBtn'))+
     note(recent?'点选英雄，粘贴该玩家的近期 KDA。只用你录入的记录，缺少数据时不估分。':'点选玩家可补录数据。仅评估本局表现，不代表历史水平或隐藏分。')+
     ['blue','red'].map((key,index)=>{
       const rows=recent?s[key].map(p=>({name:p.name,...M.recentScore(p)})):res.players.slice(index*5,index*5+5)
@@ -285,37 +426,69 @@ function render(reset=false){
   const page=$('page'),pos=reset?0:page.scrollTop
   res=analyze()
   chrome();heroStrip();hud()
+  // 轮询重绘时只强调同名强化的实际评级变化，不能每 5 秒重复播放。
+  const previous=new Map([...page.querySelectorAll('.augment')].map(el=>[el.querySelector('.face').dataset.v,el.dataset.grade]))
+  page.dataset.tab=tab
   page.innerHTML=!s.hero && ['cards','gear'].includes(tab)?
-   `<div class="start">${icon('logo')}<h2>选择这局的英雄</h2>${note('输入名字、外号或拼音，即可离线比较符文与装备。')}${btn('hero',icon('plus')+' 选择英雄','primary','blue:0')}${btn('demo','查看示例局','minor')}</div>`:
-    ({cards:cardView,gear:gearView,team:teamView,ten:tenView,ai:aiView})[tab]()
+   `<div class="start">${icon('logo')}<h2>选择这局的英雄</h2>${note('输入名字、外号或拼音，即可离线比较符文与装备。')}${btn('hero',icon('plus')+' 选择英雄','primary','blue:0')}${resumeButton()}${btn('demo','体验示例局','minor')}</div>`:
+    ({cards:cardView,gear:gearView,team:teamView,ten:tenView,review:reviewView,ai:aiView})[tab]()
+  for(const el of page.querySelectorAll('.augment')){
+    const before=previous.get(el.querySelector('.face').dataset.v)
+    if(before&&el.dataset.grade&&before!==el.dataset.grade)el.classList.add('rerated')
+  }
   page.scrollTop=pos
 }
 function about(){
   openDialog('数据与算法',`<div class="readme">
     <b>国服 ${D.version}　·　${D.date}</b>
     <p>AramHex / czgreat　CC BY-NC 4.0<br>国服七区 ${D.matches.toLocaleString('zh')} 场有效对局，${D.champions.length} 位英雄。分段由数据源估计。统计数据为历史抽样。桌面端可单独同步识别词库。</p>
+    <b>海斗镜评级</b><div class="scale">${Object.entries(grades).map(([g,label],i)=>`<div>${badge(g)}${label}<small>${['≥65','55–64.9','45–54.9','35–44.9','&lt;35'][i]}</small></div>`).join('')}</div>
+    <p>以英雄和分段样本计算基础评级，再按已选强化、装备和阵容调整本局评级。同档按价值分比较，候选保持原位。缺少有效样本时不评级。等级为本地参考，不能预测单局结果。</p>
     <b>强化胜率和价值分</b><p>胜率按英雄、分段和强化分别统计。该档无数据时显示全体。先计算与同英雄基准相差的百分点，再乘以场次 ÷（场次 + 300），叠加适配分。价值分以 50 为中心，每个调整后的点折算 3 分。低于 ${D.lowSample} 局要谨慎比较。评分和胜率是两个不同的指标。</p>
     <b>阵容与十人评分</b><p>用双方英雄历史胜率和前排、开团、伤害结构估算阵容，五人组合枚举候补池。估计值没有经过实战概率校准。玩家表现分依据本局 KDA、参团和可选的输出、经济、承伤，详见随包算法说明。</p>
     <b>用途与隐私</b><p>个人非商用离线分析，未获 Riot 或腾讯授权。请先确认所在区服规则。本机识别可离线使用。手动检查或开启自动同步后会访问 GitHub，模型服务仅在主动请求时使用。未读取或重现 HexBox 的付费算法。</p></div>`)
 }
+function reviewView(){
+  return block('选卡复盘',btn('history',icon('history')+' 本机复盘','smallBtn'))+
+    (s.picked.length?note('当前已选　'+s.picked.map(esc).join('、')):'')+
+    roundList()+undoButton()+
+    (s.hero?btn('tab','返回选卡 '+icon('right'),'secondary wide','cards'):resumeButton())+
+    btn('demo','体验示例局','minor wide')
+}
+function roundList(){
+  return s.rounds.map((r,i)=>{
+    const chosen=r.options.find(o=>o.name===r.name)
+    // 兼容旧记录。缺失的依据保持未知，不能用当前分段或局面补算。
+    const info=chosen?.reasons?.length?note(chosen.reasons.map(esc).join(' · ')):''
+    const order=r.candidates?r.candidates.map(n=>r.options.find(o=>o.name===n)).filter(Boolean):r.options
+    const options=order.map(o=>`<div class="row route">
+      <span class="flex">${o.name===r.name?'✓　':''}${esc(o.name)}${o.games>0&&o.games<D.lowSample?' · 样本少':''}</span>
+      ${movement(o)}<span>${rate(o.rate)}　${score(o.score)} 分</span>${Object.hasOwn(o,'grade')?badge(o.grade):''}</div>`).join('')
+    return `<section class="round">${block('第 '+(i+1)+' 次 · '+esc(r.name),r.inferred?'<b class="warn">推断</b>':'')}
+      <small>${esc(bands[r.band])}${r.version?' · 统计 '+esc(r.version):' · 旧版记录'}</small>
+      ${r.inferred?`<div class="row">${btn('confirmGuess','确认选择','smallBtn accent',i)}${btn('undoGuess','撤销推断','minor',i)}</div>`:''}
+      ${options||note('当时未录入候选。')}${info}</section>`
+  }).join('')||message('还没有记录选卡。录入当轮候选并记为已选，即可在这里回看。')
+}
 function rounds(){
   openDialog('选卡复盘',note('推断来自卡面点击和面板消失，可能误记。可事后确认或撤销，补录卡没有候选对比。')+
-    (s.rounds.map((r,i)=>block('第 '+(i+1)+' 次 · '+esc(r.name),r.inferred?'<b class="warn">推断</b>':'')+
-      (r.inferred?`<div class="row">${btn('confirmGuess','确认选择','smallBtn accent',i)}${btn('undoGuess','撤销推断','minor',i)}</div>`:'')+
-      (r.options.length?r.options.map(o=>`<div class="spread route"><span>${o.name===r.name?'✓　':''}${esc(o.name)}</span><span>${rate(o.rate)}　${score(o.score)} 分</span></div>`).join(''):note('当时未录入候选。'))).join('')||message('还没有记录选卡。'))+
-    note('当前已选　'+(s.picked.map(esc).join('、')||'无')))
+    roundList()+note('当前已选　'+(s.picked.map(esc).join('、')||'无'))+undoButton())
 }
 function details(n){
   const r=E.card(D,s,n)
-  openDialog(esc(n),block('分段胜率 · '+esc(s.hero))+
+  const metric=(label,g,value)=>`<div class="ratingMetric">${badge(g)}<span>${label}<small>价值分 ${score(value)}</small></span></div>`
+  const comparison=r.grade?
+    `<div class="ratings">${metric('基础评级',r.baseGrade,r.baseScore)}${icon('right')}${metric('本局评级',r.grade,r.score)}</div>`+
+    note('采用'+bands[r.band]+'样本 · '+esc(s.hero)+'基准胜率 '+rate(r.baseRate)+'<br>'+r.reasons.map(esc).join('<br>'))+
+    (r.adjustment?note('适配调整 '+delta(r.adjustment)+' 点，价值分变化 '+delta(r.score-r.baseScore)+' 分。'):''):
+    message('暂无评级 · '+esc(r.reasons[0]))
+  const unavailable=s.picked.includes(n)||s.candidates.length&&!s.candidates.includes(n)
+  openDialog(esc(n),comparison+block('分段胜率 · '+esc(s.hero))+
     Object.entries(bands).map(([k,label])=>{
       const x=r.versionMismatch?null:M.getHero(s.hero)?.augments[n]?.[k]
       return `<div class="spread route"><b>${label}</b><span>${x?count(x[1])+' 局'+(x[1]<D.lowSample?' · 样本少':''):'无样本'}</span><strong class="mint">${rate(x?.[0]/x?.[1]*100)}</strong></div>`
-    }).join('')+block('价值分 '+score(r.score))+
-    note('实际分段　'+bands[r.band]+' · 英雄基准 '+rate(r.baseRate))+
-    note(r.reasons.map(esc).join('<br>'))+
-    note('样本调整及适配后 '+delta(r.value)+' 点。胜率差为历史关联，无法保证单局收益。')+
-    btn('pick',icon('plus')+' 记为已选','primary wide',r.name,'',s.picked.includes(n)))
+    }).join('')+note('胜率来自历史样本，不能保证单局收益。')+
+    btn('pick',unavailable?(s.picked.includes(n)?'已记录':'不在本轮候选中'):icon('plus')+(s.candidates.length?' 记为已选':' 补记已选'),'primary wide',r.name,'',unavailable))
 }
 function picker(kind,value='',after=''){
   const labels={hero:'选择英雄',items:'已购装备',candidates:'候选强化',picked:'已选强化',bench:'候补英雄',browse:'全符文数据'}
@@ -344,7 +517,7 @@ function picker(kind,value='',after=''){
       const disabled=kind==='bench'&&[...s.blue,...s.red].some(p=>p.name===n)||kind==='candidates'&&s.picked.includes(n)
       const r=rows.get(n), h=hasHeroes?M.getHero(n):null
       const meta=h?h.title:r?(rarity[D.rarities[n]]||'强化')+' · '+bands[r.band]+' · '+count(r.games)+' 局'+(r.games&&r.games<D.lowSample?' · 样本少':''):''
-      return btn('option',`<span class="flex">${esc(n)}<small>${esc(meta)}</small></span>${list.includes(n)?icon('check'):disabled?'已选':r?rate(r.rate):h?rate(ranking(n)*100):icon('plus')}`,'option '+(list.includes(n)?'mint':''),n,'',disabled)
+      return btn('option',`<span class="flex">${esc(n)}<small>${esc(meta)}</small></span>${list.includes(n)?icon('check'):disabled?'已选':r?badge(r.grade)+rate(r.rate):h?rate(ranking(n)*100):icon('plus')}`,'option '+(list.includes(n)?'mint':''),n,'',disabled)
     }).join('')||message('没有匹配的结果。')
   }
   active.draw=draw
@@ -486,14 +659,20 @@ function saveAuto(create=false){
   const entry={date:new Date().toLocaleString('zh-CN',{hour12:false}),state}
   persist('lastAuto',entry)
   inferredSave=entry
+  if(!s.candidates.length||autoCandidates){
+    cleanState=matchKey()
+    if(savedEntry?.state.captureId===s.captureId)savedEntry=entry
+    else savedEntry=null
+    status()
+  }
 }
 function hints(){
   const primary=res.gear[0],counter=res.counters[0]
   const cards=(partialSlots||(autoCandidates?s.candidates:[])).map(name=>{
     if(!name)return {name:'',value:'',note:''}
     const row=partialSlots?E.card(D,s,name):res.cards.find(r=>r.name===name)
-    return {name,value:row?.score==null?'—':score(row.score)+' 分',
-      note:row?.versionMismatch?'暂无同版样本':!row?.games?'暂无样本':row.games<D.lowSample?'样本少':row.adjustment?row.reasons.at(-1):count(row.games).replace(' ','')+'局'}
+    return {name,value:row?.grade||'—',
+      note:row?.versionMismatch?'暂无同版样本':!row?.games?'暂无样本':row.games<D.lowSample?'样本少':row.adjustment?shortReason(row):count(row.games).replace(' ','')+'局'}
   })
   const show=showNow()
   const rule=show?.columns&&cards.length&&cards.length!==show.columns?'本轮应有四列，留意被遮挡的候选。':show?.tip
@@ -541,20 +720,31 @@ function observed(v){
 async function enable(automatic){
   await host.permit(true,automatic)
   epoch++;live=true;resetWatch();dismiss();autoOn=automatic
-  if(s.source==='示例局'){invalidate();s=M.blank(s.band)}
+  if(s.source==='示例局'){invalidate();s=M.blank(s.band);savedEntry=null;cleanState=matchKey()}
   render()
   return sync()
 }
 async function stop(){
+  const pending=dirty()
   autoOn=false;resetWatch()
   epoch++;live=false;online=false;lastError='';lastRead=0
   if(host)await host.permit(false)
-  if(s.source==='本机对局')s.source='本机快照'
+  if(s.source==='本机对局'){s.source='本机快照';cleanState=pending?null:matchKey()}
 }
-async function replace(next){
-  await stop();dismiss();invalidate();recent=false;nextShow=''
-  if(next.source==='本机对局')next.source='本机快照'
-  s=next;tab='cards';render(true)
+function replace(next,entry=null){
+  return beforeSwitch(async()=>{
+    await stop();dismiss();invalidate();recent=false;nextShow=''
+    if(next.source==='本机对局')next.source='本机快照'
+    if(entry!==inferredSave)delete next.captureId
+    s=next;tab='cards';savedEntry=entry
+    // 保存并继续可能恰好挤掉作为目标的第 12 份记录，已加载的副本仍需允许另存。
+    cleanState=entry&&!retained(entry)?null:matchKey()
+    render(true)
+  })
+}
+function loadEntry(entry){
+  if(!entry?.state)throw new Error('没有找到这份复盘。')
+  return replace(structuredClone(entry.state),entry)
 }
 async function sync(){
   if(!live||readBusy||scanBusy||modal.open)return
@@ -564,14 +754,16 @@ async function sync(){
     const frame=await host.read()
     if(!live||epoch!==mark||modal.open||scanBusy)return
     const updated=M.live(frame,s)
-    if(updated.rounds!==s.rounds){resetWatch();invalidate();recent=false;if(tab==='ai')tab='cards'}
+    const changed=updated.rounds!==s.rounds
+    if(changed){resetWatch();invalidate();recent=false;savedEntry=null;if(tab==='ai')tab='cards'}
     online=true;lastError='';lastRead=Date.now()
     M.bindPool(updated,lexicon)
-    if(updated.rounds!==s.rounds){
+    if(changed){
       updated.showId=HexShows.get(updated.cardPatch||D.version,nextShow)?.id||''
       nextShow=''
     }
     s=updated
+    if(changed)cleanState=matchKey()
     if(autoOn||tab==='ai')res=analyze()
     if(autoOn){
       const started=await host.watch({...hints(),...version(),labels:pool()})
@@ -655,31 +847,54 @@ async function action(a,v){
       autoCheck=!autoCheck
       dictionaryDialog()
       return checkDictionary(false)
-    case 'toggleAuto':return enable(!autoOn)
+    case 'toggleAuto':return live?enable(!autoOn):beforeSwitch(()=>enable(true))
     case 'toggleLive':
       if(live){await stop();dismiss();return render()}
-      return enable(false)
+      return beforeSwitch(()=>enable(false))
     case 'scan':return scan()
     case 'min':case 'lock':case 'top':case 'compact':case 'close':
       if(modal.open)dismiss()
       flags=await host.control(a);chrome();return
     case 'hudtab':flags=await host.control('compact');tab=v;return render(true)
     case 'tab':tab=v;return render(true)
+    case 'saveSwitch':case 'discard':{
+      if(!active?.proceed||switching)return
+      const proceed=active.proceed
+      switching=true
+      try{
+        if(a==='saveSwitch')archive()
+        return await proceed()
+      }finally{switching=false}
+    }
     case 'new':return replace(M.blank(s.band))
+    case 'resume':return loadEntry(history[0]||inferredSave)
     case 'demo':return replace(M.demo())
+    case 'demoSwap':{
+      const red=demoSwap()
+      if(!red)return
+      const preview=!savedEntry&&!dirty()
+      s.red=red
+      if(preview)cleanState=matchKey()
+      invalidate();return render()
+    }
     case 'history':return historyDialog()
-    case 'lastAuto':return replace(structuredClone(inferredSave.state))
-    case 'clearAuto':persist('lastAuto',null);inferredSave=null;return historyDialog()
+    case 'lastAuto':return loadEntry(inferredSave)
+    case 'clearAuto':
+      persist('lastAuto',null)
+      if(savedEntry===inferredSave){savedEntry=null;cleanState=null}
+      inferredSave=null;render();return historyDialog()
     case 'confirmGuess':case 'undoGuess':{
       const round=s.rounds[v]
       if(!round?.inferred)return
       if(a==='undoGuess'){s.rounds.splice(Number(v),1);s.picked=s.picked.filter(n=>n!==round.name)}
       else round.inferred=false
-      paintWatch();rounds();saveAuto();return
+      paintWatch();if(modal.open)rounds();saveAuto();return
     }
-    case 'load':return replace(structuredClone(history[v].state))
+    case 'load':return loadEntry(history[v])
     case 'delete':{
-      const next=history.filter((_,i)=>i!==Number(v));persist('history',next);history=next;return historyDialog()
+      const next=history.filter((_,i)=>i!==Number(v));persist('history',next)
+      if(savedEntry===history[v]){savedEntry=null;cleanState=null}
+      history=next;render();return historyDialog()
     }
     case 'archive':return archive()
     case 'about':return about()
@@ -719,8 +934,26 @@ async function action(a,v){
         editAllowed()
         const [k,i]=value.split(':')
         const oldHero=s.hero
-        M.choose(s,k,Number(i),a==='clearHero'?'':v)
-        if(oldHero!==s.hero)invalidate()
+        const name=a==='clearHero'?'':v
+        if(k==='blue'&&i==='0'&&s.source==='示例局'){
+          // 示例的队友、装备和对手不能带入用户自己的新局。
+          return beforeSwitch(()=>{
+            s=M.blank(s.band);savedEntry=null;cleanState=matchKey()
+            M.choose(s,k,0,name);invalidate();dismiss();recent=false;render(true)
+            if(after==='player'&&name)player(value)
+          })
+        }
+        if(k==='blue'&&i==='0'&&oldHero&&name!==oldHero&&dirty()){
+          // 先在副本上校验重名等错误，避免用户确认后才发现无法切换。
+          const next=structuredClone(s)
+          M.choose(next,k,0,name)
+          return beforeSwitch(()=>{
+            s=next;delete s.captureId;invalidate();dismiss();render(true)
+            if(after==='player'&&name)player(value)
+          })
+        }
+        M.choose(s,k,Number(i),name)
+        if(oldHero!==s.hero){delete s.captureId;invalidate()}
         dismiss()
         render()
         if(after==='player' && a!=='clearHero')player(value)
@@ -735,6 +968,7 @@ async function action(a,v){
     case 'applyList':{
       const {list,kind}=active
       if(kind==='items'){editAllowed();s.blue[0].items=[...list]}
+      if(kind==='candidates'){autoCandidates=false;partialSlots=null}
       s[kind]=list
       if(kind==='picked'){
         s.candidates=s.candidates.filter(n=>!list.includes(n));s.rounds=s.rounds.filter(r=>list.includes(r.name))
@@ -749,9 +983,12 @@ async function action(a,v){
       if(kind==='picked')s.rounds=s.rounds.filter(r=>r.name!==name)
       paintWatch();if(kind==='picked')saveAuto();return
     }
+    case 'undoPick':
+      if(partialSlots||!M.undoPick(s))throw new Error('当前已有新候选或没有可撤销的选择。')
+      dismiss();paintWatch();return notify('已撤销上次选择')
     case 'pick':
       if(s.candidates.length&&!s.candidates.includes(v))throw new Error('此卡不在当前候选内，请先修改候选。')
-      M.pick(s,v,res);dismiss();render();return notify('已记录 '+v+'，可填写下一轮候选。')
+      M.pick(s,v,res);autoCandidates=false;dismiss();render(true);return notify('已记录 '+v+'，可填写下一轮候选。')
     case 'buy':
       editAllowed()
       if(s.items.length>=6)throw new Error('装备已满，请先移除一件。')
@@ -791,7 +1028,10 @@ async function action(a,v){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]')
-  if(b&&!b.disabled)action(b.dataset.a,b.dataset.v).catch(fail)
+  if(b&&!b.disabled&&!switching){
+    $('toast').classList.remove('show')
+    action(b.dataset.a,b.dataset.v).catch(fail)
+  }
 })
 document.addEventListener('input',e=>{if(e.target.id==='question')prompt=e.target.value})
 if(host){

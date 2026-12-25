@@ -76,6 +76,8 @@ test('英雄分档、成装和三件套支持 ID 互查，符文 ID 使用单独
     call(5, 'augment', { augment: 1001, limit: 2 }))
   const hero = data(h)
   assert.equal(hero.name, '亚索')
+  assert.ok(hero.augments.length && hero.augments.every(v =>
+    !('baseScore' in v) && !('baseGrade' in v) && !('grade' in v) && Number.isFinite(v.score)))
   assert.equal(hero.items.length, 2)
   assert.ok(hero.items.every(i => Number.isInteger(i.id)))
   assert.ok(hero.builds[0].items.every(i => i.ids.length))

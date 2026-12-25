@@ -163,11 +163,17 @@ test('记录选卡时复制当轮分段与候选评分，无候选时不把统�
   const state = Match.demo()
   state.band = 'mid'
   const result = analyze(state)
-  const expected = result.cards.map(({ name, score, rate }) => ({ name, score, rate }))
+  const candidates = [...state.candidates]
+  const expected = result.cards.map(({ name, score, rate, baseScore, baseGrade, grade, games, band, reasons }) =>
+    ({ name, score, rate, baseScore, baseGrade, grade, games, band, reasons: [...reasons] }))
+  const original = state.candidates
+  result.cards[0].internal = 'test-private'
   Match.pick(state, '秘术冲拳', result)
+  original.reverse()
   result.cards[0].score = -1
+  result.cards[0].reasons.length = 0
   state.band = 'all'
-  assert.deepEqual(state.rounds, [{ name: '秘术冲拳', band: 'mid', options: expected }])
+  assert.deepEqual(state.rounds, [{ name: '秘术冲拳', band: 'mid', version: db.version, candidates, options: expected }])
   assert.deepEqual(state.candidates, [])
   Match.pick(state, '巨人杀手', analyze(state))
   assert.deepEqual(state.rounds[1].options, [])
@@ -179,6 +185,42 @@ test('记录选卡时复制当轮分段与候选评分，无候选时不把统�
   const before = structuredClone(state)
   assert.throws(() => Match.pick(state, '科学狂人', analyze(state)), /五个/)
   assert.deepEqual(state, before)
+})
+
+test('手动选择撤销恢复原卡位，连续补录可逐轮恢复，不回退之后的分段切换', () => {
+  const state = Match.demo()
+  state.candidates.push('回归基本功')
+  const before = structuredClone(state)
+  Match.pick(state, '巨人杀手', analyze(state))
+  const restored = JSON.parse(JSON.stringify(state))
+  Match.pick(restored, '秘术冲拳', analyze(restored))
+  assert.ok(Match.canUndoPick(restored))
+  assert.ok(Match.undoPick(restored))
+  assert.deepEqual(restored, state)
+  restored.band = 'high'
+  assert.ok(Match.undoPick(restored))
+  assert.deepEqual(restored, {...before, band: 'high'})
+  assert.equal(Match.undoPick(restored), false)
+})
+
+test('手动撤销不覆盖后填候选、已修改的选择、旧版记录或识别推断', () => {
+  const state = Match.demo()
+  Match.pick(state, '巨人杀手', analyze(state))
+  for (const edit of [
+    s => { s.candidates = ['秘术冲拳'] },
+    s => { s.picked.push('泰坦的坚决') },
+    s => { s.picked.unshift('泰坦的坚决') },
+    s => { delete s.rounds[0].candidates },
+    s => { s.rounds[0].inferred = true },
+    s => { s.rounds[0].inferred = false }
+  ]) {
+    const current = structuredClone(state)
+    edit(current)
+    const before = structuredClone(current)
+    assert.equal(Match.canUndoPick(current), false)
+    assert.equal(Match.undoPick(current), false)
+    assert.deepEqual(current, before)
+  }
 })
 
 test('发送快照仅列出公开对局信息和分析，不复制账号、历史、模型设置与密钥', () => {

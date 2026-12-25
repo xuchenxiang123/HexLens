@@ -6,23 +6,23 @@ HexLens 随源码提供本地只读 MCP 服务。它让支持 stdio 的客户端
 
 ## 连接本地服务
 
-准备 Node.js 22 或以上版本，将源码包完整解压到固定目录，保持 `app` 和 `mcp` 同级。无需 npm 安装或启动桌面程序。下面以 Windows 上的 `D:\Games\HexLens-0.4` 为例，请换成实际解压位置。用 Windows 便携包时，脚本在 `D:\Games\HexLens-0.4\resources\mcp\server.cjs`，相对源码包多一层 `resources`。桌面版的识别、出装、模型分析不依赖 MCP，应用不会自动写入客户端配置。
+准备 Node.js 22 或以上版本，将源码包完整解压到固定目录，保持 `app` 和 `mcp` 同级。无需 npm 安装或启动桌面程序。下面以 Windows 上的 `D:\Games\HexLens-0.5` 为例，请换成实际解压位置。用 Windows 便携包时，脚本在 `D:\Games\HexLens-0.5\resources\mcp\server.cjs`，相对源码包多一层 `resources`。桌面版的识别、出装、模型分析不依赖 MCP，应用不会自动写入客户端配置。
 
 在 [Codex CLI](https://developers.openai.com/codex/mcp/) 中注册并检查服务。
 
 ```powershell
-codex mcp add hexlens -- node "D:\Games\HexLens-0.4\mcp\server.cjs"
+codex mcp add hexlens -- node "D:\Games\HexLens-0.5\mcp\server.cjs"
 codex mcp list
 ```
 
-支持 `mcpServers` 格式的客户端可以合并下方配置。若客户端找不到 `node`，可把 `command` 换成本机 Node 可执行文件的绝对路径。macOS 或 Linux 可将参数改为形如 `/Users/me/HexLens-0.4/mcp/server.cjs` 的绝对路径。
+支持 `mcpServers` 格式的客户端可以合并下方配置。若客户端找不到 `node`，可把 `command` 换成本机 Node 可执行文件的绝对路径。macOS 或 Linux 可将参数改为形如 `/Users/me/HexLens-0.5/mcp/server.cjs` 的绝对路径。
 
 ```json
 {
   "mcpServers": {
     "hexlens": {
       "command": "node",
-      "args": ["D:\\Games\\HexLens-0.4\\mcp\\server.cjs"]
+      "args": ["D:\\Games\\HexLens-0.5\\mcp\\server.cjs"]
     }
   }
 }
@@ -43,6 +43,7 @@ codex mcp list
 
 - 英雄可传游戏英雄编号、中文名、称号、英文代号或无歧义的别名。符文和装备可传完整中文名称或同类编号。字段 `limit` 默认 6，范围 1 至 15。
 - `band` 可选 `all` 全体、`low` 娱乐、`mid` 中分和 `high` 前 5%。分段由第三方估算。返回的 `rate` 使用百分数，`games` 为样本数。单件为全体普通成装口径，三件套单独标注分档。符文统计按结算持有计算，推荐分包含本地规则修正。
+- `hexlens_compare` 和 `hexlens_match` 保持原有返回结构。候选列表按价值分排序，`score` 可对照[海斗镜评级](算法说明.md#海斗镜评级)读取本局等级，值为 `null` 时不评级。浏览器和桌面端的牌面则按原卡位展示。
 - 比较和局面分析可传 `allies` 最多 4 位队友、`enemies` 最多 5 位对手、`items` 最多 6 件已有装备、`picked` 最多 5 个已选强化。局面分析可传 1 至 4 个 `candidates`，省略时显示统计参考。
 - 局面分析另可传 `scores`，每行需要英雄 `hero`、击杀 `k`、死亡 `d` 和助攻 `a`。可加 `damage`、`taken`、`gold`、`items`。未传战绩的英雄不评分。本人装备优先使用顶层 `items`。
 - `preferences.style` 分为均衡 `balanced`、生存 `defense` 和输出 `damage`。`priority` 最多 6 件本英雄有统计的普通成装，`exclude` 最多 12 件。排除优先于收藏。`counters` 默认为 `true`，关闭可隐藏对策装备。设置只在本次请求中有效。

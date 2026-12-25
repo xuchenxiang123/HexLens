@@ -18,7 +18,7 @@ window.ribbon.listen(({cards,gear,counter,notice,show})=>{
       const info=make(node,'div')
       make(info,'b',c.name)
       make(info,'small',c.note)
-      make(node,'strong',c.value)
+      make(node,'strong',c.value).dataset.grade=c.value
     })
   } else {
     const node=make(view,'section')

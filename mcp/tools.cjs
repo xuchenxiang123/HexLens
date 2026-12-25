@@ -25,7 +25,9 @@ const items = new Set(Match.items)
 const cards = new Set(Match.cards)
 const idsFor = (map, name) => [...map].filter(([, v]) => v === name).map(([id]) => id)
 const gearRow = row => ({ ...row, ids: idsFor(itemIds, row.name) })
-const cardRow = row => ({ ...row, id: idsFor(cardIds, row.name)[0] ?? null, rarity: db.rarities[row.name] })
+// UI 评级不改变已发布的 MCP 返回结构。
+const cardRow = ({ baseScore, baseGrade, grade, ...row }) =>
+  ({ ...row, id: idsFor(cardIds, row.name)[0] ?? null, rarity: db.rarities[row.name] })
 
 class InputError extends Error {}
 function ensure(ok, message) {

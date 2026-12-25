@@ -64,10 +64,28 @@
   function pick(state,name,result) {
     if(!(state.cardPool||cards).includes(name)||state.picked.includes(name))throw new Error('已选或无效的符文。')
     if(state.picked.length>=5)throw new Error('已记录五个强化，可先移除一个。')
-    state.rounds.push({name,band:state.band,options:state.candidates.length?
-      result.cards.map(({name,score,rate})=>({name,score,rate})):[]})
+    // 排名与实际卡位可能不同。保留原始候选以便撤销，复盘只使用当时的判断，不拿当前阵容重算。
+    const candidates=[...state.candidates]
+    const options=candidates.length?result.cards.map(r=>({
+      name:r.name,score:r.score,rate:r.rate,baseScore:r.baseScore,baseGrade:r.baseGrade,grade:r.grade,
+      games:r.games,band:r.band,reasons:[...r.reasons]
+    })):[]
+    state.rounds.push({name,band:state.band,version:db.version,candidates,options})
     state.picked.push(name)
     state.candidates=[]
+  }
+  function canUndoPick(state) {
+    const round=state.rounds.at(-1)
+    // 推断记录（确认后 inferred 为 false）由核对流程管理，旧快照没有卡位，不能用评分顺序还原。
+    return !!round && !Object.hasOwn(round,'inferred') && Array.isArray(round.candidates) &&
+      !state.candidates.length && state.picked.at(-1)===round.name &&
+      round.candidates.every(n=>n===round.name||!state.picked.includes(n))
+  }
+  function undoPick(state) {
+    if(!canUndoPick(state))return false
+    state.candidates=state.rounds.pop().candidates
+    state.picked.pop()
+    return true
   }
   function recentData(text) {
     if(!text.trim())return []
@@ -100,6 +118,6 @@
       备选装备:res.gear.slice(0,5).map(g=>[g.name,g.reason]),对策:res.counters,阵容规则估计:res.team,
       本局表现参考:res.players.map(p=>[p.name,p.score])},null,1)
   }
-  globalThis.Match={bindPool,getHero,items,cards,blank,demo,live,choose,pick,snapshot,norm,recentData,recentScore}
+  globalThis.Match={bindPool,getHero,items,cards,blank,demo,live,choose,pick,canUndoPick,undoPick,snapshot,norm,recentData,recentScore}
 })()
 
