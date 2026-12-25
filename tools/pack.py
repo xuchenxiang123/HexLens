@@ -1,0 +1,89 @@
+"""用经过校验的 Electron 发行文件构建 Windows x64 便携包和单文件离线预览。"""
+from pathlib import Path
+import argparse
+import hashlib
+import base64
+import shutil
+import zipfile
+import re
+from tempfile import TemporaryDirectory
+
+SOURCE = Path(__file__).resolve().parents[1]
+APP = SOURCE / 'app'
+VERSION = "45.8.2"
+CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
+REQUIRED = ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
+            'index.html','style.css','engine.js','session.js','ui.js','data.js',
+            'assistant.cjs','tracking.js','watcher.cjs','watch.ps1','overlay.html','overlay.js','overlay-preload.cjs']
+MCP = ['server.cjs','tools.cjs','catalog.json']
+DOCS = ['README.md','算法说明.md','识别说明.md','NOTICE-data.md','MCP说明.md']
+def digest(file):
+    h=hashlib.sha256()
+    with file.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024*1024), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+def portable(runtime, target):
+    if digest(runtime)!=CHECKSUM:
+        raise ValueError(f'校验失败，需要官方 electron-v{VERSION}-win32-x64.zip')
+    rename={'electron.exe':'HexLens.exe','electron_wer.dll':'HexLens_wer.dll'}
+    with zipfile.ZipFile(runtime) as old, zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as new:
+        for entry in old.infolist():
+            name=entry.filename
+            if name=='resources/default_app.asar' or entry.is_dir():
+                continue
+            with old.open(entry) as f, new.open('HexLens-0.2/'+rename.get(name,name),'w') as out:
+                shutil.copyfileobj(f,out,1024*1024)
+        for name in REQUIRED:
+            new.write(APP/name,'HexLens-0.2/resources/app/'+name)
+        for name in MCP:
+            new.write(SOURCE/'mcp'/name,'HexLens-0.2/resources/mcp/'+name)
+        for name in DOCS:
+            new.write(SOURCE/name,'HexLens-0.2/'+name)
+        new.write(SOURCE/'tools/update_data.py','HexLens-0.2/tools/update_data.py')
+    with zipfile.ZipFile(target) as archive:
+        if archive.testzip() is not None:
+            raise ValueError('便携包校验未通过')
+        for name in MCP:
+            if archive.read('HexLens-0.2/resources/mcp/'+name)!=(SOURCE/'mcp'/name).read_bytes():
+                raise ValueError(f'{name} 与 MCP 源码不一致')
+        for name in REQUIRED:
+            if archive.read('HexLens-0.2/resources/app/'+name)!=(APP/name).read_bytes():
+                raise ValueError(f'{name} 与源码目录不一致')
+
+def preview(target):
+    page=(APP/'index.html').read_text('utf-8')
+    css=(APP/'style.css').read_text('utf-8')
+    page=page.replace('<link rel="stylesheet" href="./style.css">','<style>'+css+'</style>')
+    hashes=[]
+    # 按单个脚本计算摘要，不为离线预览放开外部或任意内联脚本。
+    def embed(m):
+        code=(APP/m.group(1)).read_text('utf-8')
+        if '</script' in code.lower():
+            raise ValueError('内联脚本中含结束标签')
+        h=base64.b64encode(hashlib.sha256(code.encode('utf-8')).digest()).decode('ascii')
+        hashes.append("'sha256-"+h+"'")
+        return '<script>'+code+'</script>'
+    page=re.sub(r'<script src="\./([\w.-]+\.js)"></script>',embed,page)
+    page=page.replace("script-src 'self'",'script-src '+' '.join(hashes))
+    if len(hashes)!=5:
+        raise ValueError('页面资源未完整打包')
+    target.write_bytes(page.encode('utf-8'))
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--runtime',type=Path,help=f'官方 electron-v{VERSION}-win32-x64.zip')
+    parser.add_argument('--output',type=Path,required=True)
+    args=parser.parse_args()
+    args.output.mkdir(exist_ok=True,parents=True)
+    with TemporaryDirectory(dir=args.output) as temp:
+        files=[Path(temp)/'HexLens-0.2-Preview.html']
+        preview(files[0])
+        if args.runtime:
+            files.append(Path(temp)/'HexLens-0.2-Windows-x64.zip')
+            portable(args.runtime,files[-1])
+        for file in files:
+            file.replace(args.output/file.name)
+            print(digest(args.output/file.name),file.name)
+

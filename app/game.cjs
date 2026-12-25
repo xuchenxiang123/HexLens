@@ -1,0 +1,213 @@
+'use strict';
+
+const https = require('node:https');
+const path = require('node:path');
+const fs = require('node:fs');
+const { execFile } = require('node:child_process');
+
+const MAX_BYTES = 2 * 1024 * 1024;
+const TIMEOUT = 2500;
+const NO_GAME = '等待进入对局。未检测到本机游戏数据。';
+const BAD_DATA = '本机对局数据不完整，请稍后重试。';
+const NOT_READY = '等待双方十名英雄加载完成。';
+const TIMEOUT_MESSAGE = '本机对局接口超时，请稍后重试。';
+
+// 每次只读同一帧，避免跨局或断线重连时把两次请求拼到一起。
+function requestFrame() {
+  return new Promise((resolve, reject) => {
+    let ca;
+    try {
+      // 仅信任 Riot 官方公开根证书，不改变全局 HTTPS 策略。
+      ca = fs.readFileSync(path.join(__dirname, 'riotgames.pem'));
+    } catch {
+      reject(new Error('缺少 Riot 接口证书，请检查本地文件。'));
+      return;
+    }
+    let finished = false;
+    let req;
+    const timer = setTimeout(() => finish(TIMEOUT_MESSAGE), TIMEOUT);
+    function finish(message, data) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      if (message) {
+        req?.destroy();
+        reject(new Error(message));
+      } else resolve(data);
+    }
+    try {
+      req = https.get({
+        hostname: '127.0.0.1', port: 2999, family: 4, path: '/liveclientdata/allgamedata',
+        agent: false, ca, rejectUnauthorized: true, headers: { Accept: 'application/json' }
+      }, res => {
+        res.on('error', () => finish('读取对局时连接中断。'));
+        res.on('aborted', () => finish('读取对局时连接中断。'));
+        if (res.statusCode !== 200) {
+          finish(res.statusCode === 404 ? NO_GAME : '本机对局接口暂时不可用。');
+          return;
+        }
+        let size = 0;
+        const chunks = [];
+        res.on('data', chunk => {
+          if (finished) return;
+          size += chunk.length;
+          if (size > MAX_BYTES) return finish('本机对局响应过大，已停止读取。');
+          chunks.push(chunk);
+        });
+        res.on('end', () => {
+          if (finished) return;
+          try {
+            finish(null, JSON.parse(Buffer.concat(chunks).toString('utf8')));
+          } catch {
+            finish(BAD_DATA);
+          }
+        });
+      });
+      req.on('error', error => {
+        if (error.code === 'ECONNREFUSED') return finish(NO_GAME);
+        if (error.code === 'ETIMEDOUT') return finish(TIMEOUT_MESSAGE);
+        if (/CERT|TLS|SSL|SELF_SIGNED|ISSUER|UNABLE_TO_VERIFY/.test(error.code || '')) {
+          return finish('本机对局证书校验失败，请检查系统时间和游戏版本。');
+        }
+        finish('本机对局连接中断，请稍后重试。');
+      });
+    } catch {
+      finish('无法连接本机对局接口。');
+    }
+  });
+}
+
+function validLabel(value) {
+  return typeof value === 'string' && value.trim() && value.length <= 96 &&
+    !/[\p{Cc}<>#]/u.test(value) ? value.trim() : '';
+}
+
+function playerRow(p) {
+  const name = validLabel(p.championName);
+  const en = /^game_character_displayname_([a-z0-9]{1,40})$/i.exec(p.rawChampionName)?.[1] || '';
+  const { kills: k, deaths: d, assists: a, creepScore: cs } = p.scores || {};
+  if ((!name && !en) || ![k,d,a,cs].every(v => Number.isSafeInteger(v) && v >= 0) ||
+      !Array.isArray(p.items) || p.items.length > 24) throw new Error(BAD_DATA);
+  const items = [], itemIds = [];
+  for (const item of p.items) {
+    if (!Number.isSafeInteger(item?.itemID) || item.itemID <= 0) continue;
+    const label = validLabel(item.displayName);
+    items.push(label || String(item.itemID));
+    itemIds.push(item.itemID);
+  }
+  return { name: name || en, en, k, d, a, cs, items, itemIds };
+}
+
+function decodeLive(frame) {
+  const { activePlayer, allPlayers, gameData, events } = frame || {};
+  const clock = gameData?.gameTime;
+  const mode = gameData?.gameMode;
+  if (!Number.isFinite(clock) || clock < 0 || typeof mode !== 'string' || !/^[a-z0-9_]{1,48}$/i.test(mode) ||
+      !Array.isArray(allPlayers)) throw new Error(BAD_DATA);
+  if (Array.isArray(events?.Events) && events.Events.some(e => e?.EventName === 'GameEnd')) {
+    throw new Error('本局已结束，等待下一局。');
+  }
+  if (allPlayers.length !== 10 || allPlayers.some(p => !['ORDER', 'CHAOS'].includes(p?.team))) {
+    throw new Error(NOT_READY);
+  }
+  // 姓名仅在本次解析中用于定位自己。新版优先比对完整 ID，避免同名玩家串位。
+  const full = p => (typeof p?.riotId === 'string' && p.riotId) ||
+    (p?.riotIdGameName && p?.riotIdTagLine ? p.riotIdGameName + '#' + p.riotIdTagLine : '');
+  const useFull = full(activePlayer) && allPlayers.some(full);
+  const active = allPlayers.filter(p => useFull ? full(p) === full(activePlayer) :
+    typeof activePlayer?.summonerName === 'string' && activePlayer.summonerName &&
+    p.summonerName === activePlayer.summonerName);
+  if (active.length !== 1) throw new Error('暂时无法确定你的英雄，可先手动选择。');
+  const me = active[0];
+  const ally = [me, ...allPlayers.filter(p => p !== me && p.team === me.team)];
+  const enemy = allPlayers.filter(p => p.team !== me.team);
+  if (ally.length !== 5 || enemy.length !== 5) throw new Error(NOT_READY);
+  return { blue: ally.map(playerRow), red: enemy.map(playerRow), time: Math.floor(clock), mode };
+}
+
+let pending;
+let lastClock;
+let changedAt;
+async function readLive() {
+  if (pending) return pending;
+  pending = requestFrame().then(frame => {
+    const result = decodeLive(frame);
+    // 只记住时钟，不保留上一次名单。暂停时也提示数据未更新，避免展示过期数据。
+    const now = Date.now();
+    if (frame.gameData.gameTime !== lastClock || now < changedAt) {
+      lastClock = frame.gameData.gameTime;
+      changedAt = now;
+    } else if (now - changedAt > 25000) throw new Error('对局时钟已停止更新，请确认游戏状态。');
+    return result;
+  }).finally(() => { pending = undefined; });
+  return pending;
+}
+
+const OCR_ERRORS = {
+  game: '让英雄联盟对局窗口保持在前台，打开三选一后重试。',
+  language: '缺少简体中文 OCR，请在 Windows 语言选项中安装文字识别组件。',
+  system: '系统 OCR 不可用，请检查 Windows 文字识别组件或手动选卡。',
+  capture: '无法截取游戏画面，请尝试无边框窗口模式。',
+  failed: '本机文字识别失败，请重试或手动选卡。'
+};
+
+function matchCards(names, lines) {
+  const normalize = value => typeof value === 'string' ?
+    value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') : '';
+  const allowed = new Map();
+  for (const name of names) {
+    const key = normalize(name);
+    if (!key) continue;
+    if (allowed.has(key) && allowed.get(key) !== name) allowed.set(key, null);
+    else allowed.set(key, name);
+  }
+  // 一列只接受一个完整卡名。避免把说明中出现的同名短词当成另一个候选。
+  const slots = [new Set(), new Set(), new Set()];
+  for (const row of lines) {
+    if (!Number.isInteger(row?.slot) || row.slot < 0 || row.slot > 2) continue;
+    const found = allowed.get(normalize(row.text));
+    if (found) slots[row.slot].add(found);
+  }
+  const result = slots.filter(slot => slot.size === 1).map(slot => [...slot][0]);
+  return [...new Set(result)];
+}
+
+let scanning = false;
+async function scanCards(names) {
+  if (process.platform !== 'win32') throw new Error('本机识别需要 Windows，可直接手动选卡。');
+  if (scanning) throw new Error('正在识别，请稍候。');
+  if (!Array.isArray(names) || !names.length) throw new Error('请先加载强化符文列表。');
+  scanning = true;
+  try {
+    // 固定程序与脚本，不向命令行传入任何来自界面或 OCR 的文本。
+    const exe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    let script;
+    try {
+      script = fs.readFileSync(path.join(__dirname, 'ocr.ps1'), 'utf8');
+    } catch {
+      throw new Error('缺少本机识别脚本，请检查本地文件。');
+    }
+    const payload = await new Promise((resolve, reject) => {
+      execFile(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script],
+        { windowsHide: true, timeout: 12000, maxBuffer: 96 * 1024, encoding: 'utf8' },
+        (err, output) => {
+          if (err) {
+            reject(new Error(err.killed ? '本机识别超时，请重试。' : OCR_ERRORS.system));
+            return;
+          }
+          try { resolve(JSON.parse(output.replace(/^\uFEFF/, ''))); }
+          catch { reject(new Error(OCR_ERRORS.failed)); }
+        });
+    });
+    if (!Array.isArray(payload?.lines)) {
+      throw new Error(Object.hasOwn(OCR_ERRORS, payload?.error) ? OCR_ERRORS[payload.error] : OCR_ERRORS.failed);
+    }
+    const result = matchCards(names, payload.lines);
+    if (!result.length) throw new Error('未认出卡名，请等待三选一展开或手动选卡。');
+    return result;
+  } finally {
+    scanning = false;
+  }
+}
+
+module.exports = { readLive, scanCards, decodeLive, matchCards };
