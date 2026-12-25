@@ -6,23 +6,23 @@ HexLens 随源码提供本地只读 MCP 服务。它让支持 stdio 的客户端
 
 ## 连接本地服务
 
-准备 Node.js 22 或以上版本，将源码包完整解压到固定目录，保持 `app` 和 `mcp` 同级。无需 npm 安装或启动桌面程序。下面以 Windows 上的 `D:\Games\HexLens-0.2` 为例，请换成实际解压位置。用 Windows 便携包时，脚本在 `D:\Games\HexLens-0.2\resources\mcp\server.cjs`，相对源码包多一层 `resources`。桌面版的识别、出装、模型分析不依赖 MCP，应用不会自动写入客户端配置。
+准备 Node.js 22 或以上版本，将源码包完整解压到固定目录，保持 `app` 和 `mcp` 同级。无需 npm 安装或启动桌面程序。下面以 Windows 上的 `D:\Games\HexLens-0.3` 为例，请换成实际解压位置。用 Windows 便携包时，脚本在 `D:\Games\HexLens-0.3\resources\mcp\server.cjs`，相对源码包多一层 `resources`。桌面版的识别、出装、模型分析不依赖 MCP，应用不会自动写入客户端配置。
 
 在 [Codex CLI](https://developers.openai.com/codex/mcp/) 中注册并检查服务。
 
 ```powershell
-codex mcp add hexlens -- node "D:\Games\HexLens-0.2\mcp\server.cjs"
+codex mcp add hexlens -- node "D:\Games\HexLens-0.3\mcp\server.cjs"
 codex mcp list
 ```
 
-支持 `mcpServers` 格式的客户端可以合并下方配置。若客户端找不到 `node`，可把 `command` 换成本机 Node 可执行文件的绝对路径。macOS 或 Linux 可将参数改为形如 `/Users/me/HexLens-0.2/mcp/server.cjs` 的绝对路径。
+支持 `mcpServers` 格式的客户端可以合并下方配置。若客户端找不到 `node`，可把 `command` 换成本机 Node 可执行文件的绝对路径。macOS 或 Linux 可将参数改为形如 `/Users/me/HexLens-0.3/mcp/server.cjs` 的绝对路径。
 
 ```json
 {
   "mcpServers": {
     "hexlens": {
       "command": "node",
-      "args": ["D:\\Games\\HexLens-0.2\\mcp\\server.cjs"]
+      "args": ["D:\\Games\\HexLens-0.3\\mcp\\server.cjs"]
     }
   }
 }
@@ -68,7 +68,7 @@ codex mcp list
 
 服务通过 [MCP stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio) 逐行处理 UTF-8 JSON-RPC，每条最多 64 KiB。支持 [2025-11-25 初始化流程](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) 和 2025-06-18 兼容握手，也支持 [2026-07-28 逐请求元数据与 server/discover](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)。结果兼有文本和结构化内容。工具不开放任意文件、执行命令或网络请求。
 
-统计和编号取自 [czgreat / AramHex data-v29](https://github.com/czgreat/aramhex-data/tree/data-v29/patches/16.24/normal)，遵守 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。`mcp/catalog.json` 只摘取了装备、强化符文的编号和名称。按[数据说明](NOTICE-data.md)更新数据后请重启服务。若新版本或发布序号与附带编号表不匹配，额外编号表会停用，仍可用完整中文名、英雄编号和统计中包含的普通成装编号查询。
+统计和编号取自 [czgreat / AramHex data-v29](https://github.com/czgreat/aramhex-data/tree/data-v29/patches/16.24/normal)，遵守 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。`mcp/catalog.json` 只摘取了装备、强化符文的编号和名称。按[数据说明](NOTICE-data.md)更新数据后请重启服务。若新版本或发布序号与附带编号表不匹配，额外编号表会停用。新版数据工具将符文编号写入统计包，MCP 优先读取该包。桌面识别词库的自动更新独立于 MCP，避免混合不同版本的统计。
 
 ## 可选的第三方远程服务
 

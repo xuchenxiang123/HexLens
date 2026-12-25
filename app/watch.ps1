@@ -35,7 +35,10 @@ public sealed class LensProbe {
     readonly Stopwatch clock = Stopwatch.StartNew();
     volatile bool stopping;
     long armUntil, followUntil;
-    bool sawUp;
+    bool sawUp, beforeCapture;
+    public bool SentPress, Shift;
+    string press;
+    long at;
     IntPtr game;
     uint owner;
     string cache;
@@ -74,7 +77,8 @@ public sealed class LensProbe {
     }
     public void Blur() {
         game = IntPtr.Zero;
-        cache = null;
+        cache = press = null;
+        icons = null;
         followUntil = 0;
         Interlocked.Exchange(ref armUntil, 0);
         sawUp = false;
@@ -117,7 +121,7 @@ public sealed class LensProbe {
     // 锁定应用内的候选区域。只检查实体左键当前状态的高位，必须先观察到松开。
     void CheckPress() {
         Point p;
-        if (cache == null || !Armed || !GetCursorPos(out p) || p.x < X + Left || p.x >= X + Left + BandWidth ||
+        if (press != null || Panel!="open" || cache == null || !Armed || !GetCursorPos(out p) || p.x < X + Left || p.x >= X + Left + BandWidth ||
             p.y < Y + H * .305 || p.y > Y + H * .685 || WindowFromPoint(p) != game || GetForegroundWindow() != game) {
             sawUp = false;
             return;
@@ -125,10 +129,26 @@ public sealed class LensProbe {
         if (GetAsyncKeyState(1) >= 0) { sawUp = true; return; }
         if (!sawUp || !Armed || !SameWindow() || stopping) return;
         sawUp = false;
-        Interlocked.Exchange(ref armUntil, 0);
-        followUntil = Now + 1700;
-        Console.WriteLine(String.Format(CultureInfo.InvariantCulture,
-            "{{\"type\":\"click\",\"x\":{0:F6},\"y\":{1:F6}}}", (p.x-X)/(double)W, (p.y-Y)/(double)H));
+        at = Now;
+        press = String.Format(CultureInfo.InvariantCulture,
+            "{{\"type\":\"click\",\"x\":{0:F6},\"y\":{1:F6}}}", (p.x-X)/(double)W, (p.y-Y)/(double)H);
+    }
+    // 只在按下之后另取一帧，确认还是原面板时才传递点击。关闭或换卡先撤销，再考虑 OCR。
+    public void CheckPanel() {
+        SentPress=false;
+        if(Panel!="open" || Shift || Changes.Length!=0) {
+            cache=press=null;
+            sawUp=false;
+            Interlocked.Exchange(ref armUntil,0);
+        } else if(beforeCapture && press!=null) {
+            if(Armed && !stopping && Now-at<120 && SameWindow()) {
+                Console.WriteLine(press);
+                SentPress=true;
+                followUntil=Now+1700;
+            }
+            press=null;
+            Interlocked.Exchange(ref armUntil,0);
+        }
     }
     public bool Pulse() {
         if (stopping || game == IntPtr.Zero) return false;
@@ -143,13 +163,15 @@ public sealed class LensProbe {
     }
     public void Send(string json) {
         if (stopping || game == IntPtr.Zero) return;
-        cache = json;
+        cache = Changes != null && Changes.Length>0
+            ? System.Text.RegularExpressions.Regex.Replace(json, @"""changed"":\[[0-9,]+\]", @"""changed"":[]") : json;
         lastReadTime = lastFrameTime = Now;
         Console.WriteLine(json);
     }
     public void Pause(int ms) {
         long end = Now + ms;
         while (Pulse()) {
+            if(press!=null && ms>20)return;
             int delay = (int)Math.Min(Armed ? 12L : 42L, end - Now);
             if (delay <= 0) return;
             Thread.Sleep(delay);
@@ -158,6 +180,7 @@ public sealed class LensProbe {
     // 标题带直接缩放到固定大小的内存位图，不创建完整屏幕或整局截图。
     public bool Capture(IntPtr target, int width, int height) {
         if (!Pulse()) return false;
+        beforeCapture=press!=null;
         IntPtr source = GetDC(IntPtr.Zero);
         if (source == IntPtr.Zero) throw new InvalidOperationException("DC");
         try {
@@ -177,11 +200,10 @@ public sealed class LensProbe {
         int[] next = new int[nx * ny];
         int diff = 0, total = 0;
         for (int j = 0; j < ny; j++) {
-            int offset = (2*j+1) * height / (ny*2) * stride;
+            int y = (2*j+1) * height / (ny*2);
             for (int i = 0; i < nx; i++) {
                 int k = j * nx + i;
-                int rgb = Marshal.ReadInt32(origin, offset + ((2*i+1)*width/(nx*2))*4);
-                int light = ((rgb & 255) + 2*((rgb >> 8)&255) + ((rgb >> 16)&255)) >> 2;
+                int light = Light(origin,stride,(2*i+1)*width/(nx*2),y);
                 next[k] = light;
                 total += light;
                 if (fingerprint != null && Math.Abs(light - fingerprint[k]) >= 35) diff++;
@@ -194,6 +216,85 @@ public sealed class LensProbe {
         bool changed = fingerprint == null || diff >= (Armed ? 48 : 185);
         sampled = next;
         return changed;
+    }
+    // 标题带横向采样。每一列取较暗一侧的分位亮度，让零散的文字和粒子难以伪装成连续竖框。
+    public string Panel;
+    public double[] Centers;
+    public int[] Changes;
+    int[] icons;
+    double pitch;
+    static int Light(IntPtr scan, int stride, int x, int y) {
+        int v=Marshal.ReadInt32(scan,stride*y+4*x);
+        return ((v&255) + 2*((v>>8)&255) + ((v>>16)&255))>>2;
+    }
+    public void Inspect(IntPtr scan, int stride, int w, int h) {
+        const int n=432;
+        int[] edge=new int[n], mid=new int[n], line=new int[24];
+        int night=0,ridges=0;
+        for(int x=0;x<n;x++) {
+            for(int y=0;y<24;y++) {
+                int g=Light(scan,stride,(2*x+1)*w/(2*n),(2*y+1)*h/72);
+                line[y]=g;
+                if(g<40)night++;
+            }
+            Array.Sort(line);
+            edge[x]=line[4]; mid[x]=line[13];
+        }
+        for(int x=9;x<n-9;x++)
+            if(edge[x]>70 && edge[x]>edge[x-9]+40 && edge[x]>edge[x+9]+40) { ridges++; x+=7; }
+        double scale=(double)H*n/BandWidth,step=0,best=-999;
+        int count=0,maxDark=0;
+        // 按客户区高度搜索等距三列、四列。弱边或深色遮挡只能标为未知。
+        for(int c=3;c<=4;c++) for(int p=17;p<=48;p++) {
+            double d=scale*p/100;
+            if(d*c>n*1.02)break;
+            int min=999,second=999,worst=0;
+            for(int i=0;i<c;i++) {
+                double cx=n*.5+(i-(c-1)*.5)*d;
+                for(int j=0;j<24;j++)line[j]=mid[(int)(cx+(j-11.5)*d*.025)];
+                Array.Sort(line);
+                int bg=line[12];
+                worst=Math.Max(worst,bg);
+                for(int side=-1;side<=1;side+=2) {
+                    int v=-999;
+                    double expected=cx+side*d*.422;
+                    for(int k=(int)(expected-d*.055);k<=expected+d*.055;k++)
+                        if(k>=0 && k<n)v=Math.Max(v,edge[k]-bg-(int)(5*Math.Abs(k+.5-expected)));
+                    if(v<min){second=min;min=v;}
+                    else if(v<second)second=v;
+                }
+            }
+            double score=.55*min+.45*second;
+            if(score>best){best=score;count=c;step=d;maxDark=worst;}
+        }
+        // 阈值基于抽样亮度（0 至 255）。暗场占比过高时可能打开了记分板，不能作为关闭证据。
+        bool visible = !LowContrast && best>=47 && maxDark<=65;
+        bool uncertain = LowContrast || count==0 || best>=15 || ridges>=2 || night>n*24*.80;
+        Panel = visible ? "open" : (uncertain ? "unknown" : "closed");
+        Changes=new int[0]; Centers=new double[0];
+        if(!visible){icons=null;return;}
+        Shift=icons==null || icons.Length!=count*216 || Math.Abs(step-pitch)>=scale*.016;
+        if(!Shift)step=pitch;
+        pitch=step;
+        Centers=new double[count];
+        // 每列取 18×12 图标亮度。只在同一布局内比对，单帧明显改变才通知上层重新核对该列。
+        int[] sample=new int[count*216],changes=new int[count];
+        int nc=0;
+        for(int i=0;i<count;i++) {
+            double cx=.5+(i-(count-1)*.5)*step/n;
+            Centers[i]=(Left+cx*BandWidth)/W;
+            int delta=0;
+            for(int y=0;y<12;y++)for(int x=0;x<18;x++) {
+                int k=i*216+y*18+x;
+                int xx=(int)(w*(cx+(x-8.5)*step/n/58));
+                sample[k]=Light(scan,stride,xx,(y+1)*h/66);
+                if(!Shift && Math.Abs(icons[k]-sample[k])>25)delta++;
+            }
+            if(delta>=62)changes[nc++]=i;
+        }
+        icons=sample;
+        Array.Resize(ref changes,nc);
+        Changes=changes;
     }
     public void CommitFingerprint() { fingerprint = sampled; }
 }
@@ -288,34 +389,43 @@ function Read-LensWindow {
                 } finally { $gfx.ReleaseHdc($hdc) }
             } finally { $gfx.Dispose() }
             $locked = $image.LockBits($area, [Drawing.Imaging.ImageLockMode]::ReadOnly, $format)
-            try { $changed = $probe.Changed($locked.Scan0, $locked.Stride, $width, $height) }
-            finally { $image.UnlockBits($locked) }
-            if ($probe.LowContrast) {
-                # 清除缓存、点击和本轮候选。发失焦信号，绝不把不可读画面作为空白 OCR 帧传给推断器。
-                $probe.Blur()
-                [Threading.Thread]::Sleep(380)
-                return
+            try {
+                $changed = $probe.Changed($locked.Scan0, $locked.Stride, $width, $height)
+                $probe.Inspect($locked.Scan0, $locked.Stride, $width, $height)
             }
-
-            # 有卡时更快验证。不变化时复用上一个 seq 的心跳，不能当成两次独立识别。
+            finally { $image.UnlockBits($locked) }
+            $probe.CheckPanel()
             $script:stage = 'failed'
             $age = $started - $lastRead
-            $active = $probe.Armed -or $probe.FollowClick
-            if ($confirm -or ($changed -and ($active -or $age -ge 440)) -or
-                    ($probe.FollowClick -and $age -ge 305) -or
-                    ($probe.Armed -and $age -ge 540) -or $age -ge 710) {
+            $opened = $probe.Panel -eq 'open'
+            $report = $true
+            $lines = @()
+            if ($probe.SentPress) {
+                # 复采只用于验证刚才的点击，不能把这张图当作点击后面板仍在的证据。
+                $report = $false
+            } elseif (-not $opened) {
+                # 关闭与遮挡也各自发新序号，便于上层只累计实测的关闭时间。
+                $lastRead = -5000
+                $confirm = $false
+            } elseif ($probe.Shift -or $confirm -or $probe.Changes.Length -or $age -ge 540 -or
+                    ($changed -and ($probe.Armed -or $age -ge 440)) -or
+                    ($probe.FollowClick -and $age -ge 305)) {
                 $lines = @(Read-LensBand $image $layout)
-                if (-not $probe.Pulse()) { return }
                 $probe.CommitFingerprint()
-                $script:seq++
+                $confirm = ($probe.Shift -or $probe.Changes.Length -gt 0)
                 $lastRead = $started
-                $confirm = $lines.Count -ge 2 -and ($changed -or -not $active) -and -not $confirm
-                $msg = @{type='frame'; rect=$rect; lines=$lines; seq=$script:seq}
-                $json = $msg | ConvertTo-Json -Compress -Depth 5
-                if (-not $probe.Pulse()) { return }
-                $probe.Send($json)
+            } else { $report = $false }
+            if ($report -and $probe.Pulse()) {
+                $script:seq++
+                $msg = @{type='frame'; rect=$rect; lines=$lines; seq=$script:seq; panel=$probe.Panel}
+                if ($opened) {
+                    $msg.columns=$probe.Centers.Length
+                    $msg.centers=$probe.Centers
+                    $msg.changed=$probe.Changes
+                }
+                $probe.Send(($msg | ConvertTo-Json -Compress -Depth 5))
             }
-            $delay = if ($probe.FollowClick -or $probe.Armed -or $confirm) { 185 } else { 205 }
+            $delay = if ($probe.LowContrast) { 380 } elseif ($probe.FollowClick) { 155 } else { 185 }
             $probe.Pause([int][Math]::Max(12L, $delay - ($probe.Now - $started)))
         }
     } finally { $image.Dispose() }

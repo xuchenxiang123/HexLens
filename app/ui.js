@@ -45,9 +45,13 @@ let live=false,online=false,readBusy=false,scanBusy=false,epoch=0,lastError='',l
 let recent=false,configId,provider='deepseek',models={},prompt='',answer='',waiting=false,requestId=0,questionAt='',aiSnapshot=''
 const fallback={deepseek:{name:'DeepSeek',model:'deepseek-flash'},openai:{name:'OpenAI · GPT',model:'gpt-5.4-mini'},gemini:{name:'Google · Gemini',model:'gemini-3.5-flash-lite'},ollama:{name:'Ollama · 本机',model:'qwen3:8b',local:true}}
 let history=[],autoOn=false,ticket=0,watching=false,autoCandidates=false,watchNote='',inferredSave=null
+let partialSlots=null
+let lexicon=null,lexError='',checking=false,autoCheck=false,loaded=false
+const pool=()=>s.cardPool||M.cards
 const styles={balanced:'均衡',damage:'输出',defense:'生存'}
 let prefs={style:'balanced',counters:true,showGear:true,heroes:{}}
 try {
+  autoCheck=localStorage.getItem('lens.autoLexicon')==='true'
   const settings=JSON.parse(localStorage.getItem('lens.settings')||'{}')
   if(Object.hasOwn(fallback,settings.provider))provider=settings.provider
   models=settings.models||{}
@@ -141,10 +145,10 @@ function cardView(){
   const buttons=btn('more',icon('edit')+(custom?'改候选':'填候选'),'smallBtn','candidates')+btn('connection',icon('scan')+(autoOn?'自动已开':'自动识别'),'smallBtn accent')
   return block(custom?'候选强化':'高价值强化',`<div class="tools">${buttons}</div>`)+
    `<div class="spread scanline"><span>${esc(autoOn?(watchNote||'等待本机海斗对局'):live?'Ctrl + Alt + R　单次识别':'自动识别默认关闭')}</span>${btn('trial','识别演练 '+icon('right'),'minor')}</div>`+
-   (!custom?note('按当前英雄和装备计算的参考榜。填入实际候选后可逐张对比。'):'')+
+   (s.cardPatch&&s.cardPatch!==D.version?note('本局词库 '+esc(s.cardPatch)+' · 统计包 '+esc(D.version)+'，仅记录卡名，暂停符文评分。'):!custom?note('按当前英雄和装备计算的参考榜。填入实际候选后可逐张对比。'):'')+
    res.cards.map((r,i)=>{
      const top=!i && r.score!==null
-     const rr=D.rarities[r.name], low=r.games>0&&r.games<D.lowSample
+     const rr=D.rarities[r.name]||'', low=r.games>0&&r.games<D.lowSample
      return `<div class="augment ${top?'best':''}">
        <div class="cardline"><span class="sigil ${rr}">${icon(sigil(r.name))}</span>
         <div class="flex">${btn('details',esc(r.name)+icon('right'),'cardTitle',r.name)}<small>${rarity[rr]||'强化'} · ${bands[r.band]} · ${count(r.games)} 局${low?' · 样本少':''}</small></div>
@@ -210,9 +214,10 @@ function trial(size=3){
   const rect={x:0,y:0,w:1920,h:1080}
   let seq=0,ms=0,names=labels.slice(0,size)
   const cx=i=>.5+(i-(size-1)/2)*.184
-  const frame=(visible,delay)=>tracker.frame({rect,seq:++seq,lines:visible.map((text,i)=>({text,x:cx(i)-.04,y:.411,w:.08,h:.03}))},ms+=delay)
-  function deal(){
-    frame(names,210)
+  const frame=(visible,delay,changed=[])=>tracker.frame({rect,seq:++seq,
+    panel:visible.length?'open':'closed',columns:size,centers:names.map((_,i)=>cx(i)),changed,lines:visible.map((text,i)=>({text,x:cx(i)-.04,y:.411,w:.08,h:.03}))},ms+=delay)
+  function deal(changed=[]){
+    frame(names,210,changed)
     const offer=frame(names,220)
     if(offer?.kind!=='offer')throw new Error('候选未稳定，请重新演练。')
     $('trialCards').innerHTML=offer.slots.map((slot,i)=>{
@@ -229,13 +234,14 @@ function trial(size=3){
     swap(){
       const i=Math.floor(size/2)
       names[i]=names[i]===labels[i]?labels[4]:labels[i]
-      deal()
+      deal([i])
       $('trialNote').textContent='识别到换牌，已更新第 '+(i+1)+' 张，没有记录选择。'
     },
     close(i){
       if(i!==undefined)tracker.click({x:cx(i),y:.49},ms+=105)
       frame([],165)
-      const event=frame([],380)
+      frame([],380)
+      const event=frame([],400)
       $('trialNote').textContent=event?.kind==='guess'?'推断已选 · '+event.name+'。实战可在选卡复盘中撤销。':'面板已收起，未检测到卡面点击，不记为已选。'
       $('trialCards').replaceChildren();$('trialActs').replaceChildren()
     }
@@ -284,10 +290,10 @@ function render(reset=false){
 function about(){
   openDialog('数据与算法',`<div class="readme">
     <b>国服 ${D.version}　·　${D.date}</b>
-    <p>AramHex / czgreat　CC BY-NC 4.0<br>国服七区 ${D.matches.toLocaleString('zh')} 场有效对局，${D.champions.length} 位英雄。分段由数据源估计。数据为历史抽样，离线版不会自动跨版本刷新。</p>
+    <p>AramHex / czgreat　CC BY-NC 4.0<br>国服七区 ${D.matches.toLocaleString('zh')} 场有效对局，${D.champions.length} 位英雄。分段由数据源估计。统计数据为历史抽样。桌面端可单独同步识别词库。</p>
     <b>强化胜率和价值分</b><p>胜率按英雄、分段和强化分别统计。该档无数据时显示全体。先计算与同英雄基准相差的百分点，再乘以场次 ÷（场次 + 300），叠加适配分。价值分以 50 为中心，每个调整后的点折算 3 分。低于 ${D.lowSample} 局要谨慎比较。评分和胜率是两个不同的指标。</p>
     <b>阵容与十人评分</b><p>用双方英雄历史胜率和前排、开团、伤害结构估算阵容，五人组合枚举候补池。估计值没有经过实战概率校准。玩家表现分依据本局 KDA、参团和可选的输出、经济、承伤，详见随包算法说明。</p>
-    <b>用途与隐私</b><p>个人非商用离线分析，未获 Riot 或腾讯授权。请先确认所在区服规则。除手动发起的模型请求外，无需联网查询。未读取或重现 HexBox 的付费算法。</p></div>`)
+    <b>用途与隐私</b><p>个人非商用离线分析，未获 Riot 或腾讯授权。请先确认所在区服规则。本机识别可离线使用。手动检查或开启自动同步后会访问 GitHub，模型服务仅在主动请求时使用。未读取或重现 HexBox 的付费算法。</p></div>`)
 }
 function rounds(){
   openDialog('选卡复盘',note('推断来自卡面点击和面板消失，可能误记。可事后确认或撤销，补录卡没有候选对比。')+
@@ -300,7 +306,7 @@ function details(n){
   const r=E.card(D,s,n)
   openDialog(esc(n),block('分段胜率 · '+esc(s.hero))+
     Object.entries(bands).map(([k,label])=>{
-      const x=M.getHero(s.hero)?.augments[n]?.[k]
+      const x=r.versionMismatch?null:M.getHero(s.hero)?.augments[n]?.[k]
       return `<div class="spread route"><b>${label}</b><span>${x?count(x[1])+' 局'+(x[1]<D.lowSample?' · 样本少':''):'无样本'}</span><strong class="mint">${rate(x?.[0]/x?.[1]*100)}</strong></div>`
     }).join('')+block('价值分 '+score(r.score))+
     note('实际分段　'+bands[r.band]+' · 英雄基准 '+rate(r.baseRate))+
@@ -314,7 +320,7 @@ function picker(kind,value='',after=''){
   const list=limit?[...s[kind]]:[]
   active={kind,value,list,after,limit}
   const hasHeroes=kind==='hero'||kind==='bench'
-  const pool=hasHeroes?D.champions.map(h=>h.name):kind==='items'?M.items:M.cards
+  const pool=hasHeroes?D.champions.map(h=>h.name):kind==='items'?M.items:(s.cardPool||M.cards)
   const rows=new Map()
   if(!hasHeroes && kind!=='items'){
     for(const n of pool)rows.set(n,E.card(D,s,n))
@@ -334,7 +340,7 @@ function picker(kind,value='',after=''){
     $('choices').innerHTML=ranked.filter(n=>M.norm(hasHeroes?M.getHero(n).keywords+','+n:n).includes(q)).map(n=>{
       const disabled=kind==='bench'&&[...s.blue,...s.red].some(p=>p.name===n)||kind==='candidates'&&s.picked.includes(n)
       const r=rows.get(n), h=hasHeroes?M.getHero(n):null
-      const meta=h?h.title:r?rarity[D.rarities[n]]+' · '+bands[r.band]+' · '+count(r.games)+' 局'+(r.games&&r.games<D.lowSample?' · 样本少':''):''
+      const meta=h?h.title:r?(rarity[D.rarities[n]]||'强化')+' · '+bands[r.band]+' · '+count(r.games)+' 局'+(r.games&&r.games<D.lowSample?' · 样本少':''):''
       return btn('option',`<span class="flex">${esc(n)}<small>${esc(meta)}</small></span>${list.includes(n)?icon('check'):disabled?'已选':r?rate(r.rate):h?rate(ranking(n)*100):icon('plus')}`,'option '+(list.includes(n)?'mint':''),n,'',disabled)
     }).join('')||message('没有匹配的结果。')
   }
@@ -380,12 +386,14 @@ function config(which=provider){
 function connection(){
   openDialog('对局来源',block('自动识别 · Windows',btn('trial','识别演练 '+icon('right'),'minor'))+
     note('每 5 秒只读本机对局。仅在识别到海斗模式且游戏在前台时，持续识别卡片区域。稳定出现 3 或 4 张卡后短时观察卡面左键，结合面板消失推断并在本机保留最近一次选卡快照。')+
+    note('换牌时仅更新变化的卡位。收起、遮挡或认不全时不自动记牌。')+
     note('局内提示可穿透，无需额外点击。切出游戏暂停，Ctrl + Alt + H 停止自动识别。画面不保存、不上传。不会自动请求 AI。')+
     `<div class="notice">Riot 开发者政策将展示强化符文胜率列为不予批准的用途。本工具未获官方批准，无法保证国服实战使用安全。建议离线复盘，确认规则后再决定是否启用。</div>`+
     note('连接后会替换当前局面。如需保留请先保存。仅开启本机读取时，可按 Ctrl + Alt + R 单次识别。')+
     (lastError||watchNote?note(esc(lastError||watchNote)):'')+
     (host?btn('toggleAuto',autoOn?'关闭自动，保留本机读取':'开启本机读取与自动识别','primary wide')+
       btn('toggleLive',live?'停止读取，保留快照':'仅开启本机读取','secondary wide'):note('预览版仅支持离线演练。'))+
+    btn('dictionary','海克斯词库与更新','secondary wide')+
     btn('new','新建手动局','secondary wide'))
 }
 function settings(){
@@ -394,19 +402,55 @@ function settings(){
     btn('lock',icon('lock')+' 鼠标穿透 · Ctrl+Alt+P 解除','wide secondary','','',flags.failed.includes('P'))+
     note('Ctrl + Alt + H　退出自动识别或显隐窗口<br>Ctrl + Alt + P　切换鼠标穿透<br>Ctrl + Alt + R　手动模式识别前台三张强化<br>按住顶部拖动，拉动边缘调整大小。')+
     (flags.failed.length?note('以下全局快捷键已被占用：'+flags.failed.map(esc).join('、')):'')+
-    btn('connection','对局来源与读取','secondary wide')+btn('config','模型与 API Key','secondary wide')+btn('about','数据与算法','secondary wide'):
-    note('这是离线网页预览。桌面置顶、快捷键、对局读取、识别和模型服务需要 Windows 便携版。')+btn('about','数据与算法','secondary wide'))
+    btn('connection','对局来源与读取','secondary wide')+btn('dictionary','海克斯词库与更新','secondary wide')+btn('config','模型与 API Key','secondary wide')+btn('about','数据与算法','secondary wide'):
+    btn('dictionary','海克斯词库与更新','secondary wide')+note('这是离线网页预览。桌面置顶、快捷键、对局读取、识别和模型服务需要 Windows 便携版。')+btn('about','数据与算法','secondary wide'))
   if($('alpha'))$('alpha').oninput=async e=>{
     try {const value=Number(e.target.value);$('opacity').textContent=value+'%';flags=await host.control('alpha',value/100)} catch(e){fail(e)}
   }
 }
 
+function dictionaryDialog(){
+  const names=lexicon?.names||M.cards
+  const stamp=lexicon?.checkedAt?new Date(lexicon.checkedAt).toLocaleString('zh-CN',{hour12:false}):'尚未检查'
+  const version=lexicon?.patch||D.version
+  const issue=lexError||(host&&loaded&&!lexicon?'缺少同版符文编号。请用新版离线工具更新统计包。':'')
+  openDialog('海克斯词库', '<div id="dictionaryView">'+
+    block('国服常规模式','<b class="mint">'+names.length+' 张</b>')+
+    '<div class="route"><div class="spread"><strong>识别词库 '+esc(version)+'</strong><span>data-v'+esc(lexicon?.release||D.seq)+'</span></div>'+
+    '<small>离线统计 '+esc(D.version)+' · '+esc(D.date)+'</small></div>'+
+    note('上次核对　'+esc(stamp))+
+    (issue?'<p class="notice">'+esc(issue)+'</p>':'')+
+    (version!==D.version?note('版本不同，本机对局只识别和记录卡名。更新同版统计包后恢复符文评分。'):'')+
+    (live?note('读取期间锁定本局词库。停止本机读取后可检查更新。'):'')+
+    (host?btn('checkDictionary',checking?'正在校验词库…':'立即检查','primary wide','','',checking||live||!lexicon)+
+      btn('autoDictionary',autoCheck?'自动同步已开启 · 点击关闭':'开启自动同步','secondary wide','','',checking||!lexicon)+
+      note('开启后会在启动和局外检查 GitHub 上的 AramHex 常规词库，自动检查间隔 24 小时。只下载 JSON 数据，不上传画面和对局信息。失败时保留上次可用词库。'):
+      note('离线预览使用内置词库。Windows 版可选择自动同步或手动检查。'))+
+    note('词库只用于认卡。英雄、分段胜率和装备统计仍来自离线数据包。')+
+    btn('about','数据来源与算法','secondary wide')+'</div>')
+}
+async function checkDictionary(force){
+  if(!host||live||checking||!lexicon||(!force&&!autoCheck))return
+  checking=true;lexError=''
+  if($('dictionaryView'))dictionaryDialog()
+  try{
+    const next=await host.lexicon(force)
+    const changed=lexicon.release!==next.release
+    lexicon=next
+    if(force||changed)notify(changed?'词库已更新，下次读取时生效。':'已核对，当前词库为最新可用版本。')
+  }catch(err){lexError=err.message||'词库检查失败，保留原词库。'}
+  finally{
+    checking=false
+    if($('dictionaryView'))dictionaryDialog()
+  }
+}
 function invalidate(){
   requestId++
   if(waiting)host.cancel().catch(fail)
   waiting=false;prompt='';answer='';questionAt='';aiSnapshot=''
 }
 function dropCandidates(){
+  partialSlots=null
   if(autoCandidates)s.candidates=[]
   autoCandidates=false
 }
@@ -425,11 +469,12 @@ function saveAuto(create=false){
 }
 function hints(){
   const primary=res.gear[0],counter=res.counters[0]
-  const cards=autoCandidates?s.candidates.map(name=>{
-    const row=res.cards.find(r=>r.name===name)
+  const cards=(partialSlots||(autoCandidates?s.candidates:[])).map(name=>{
+    if(!name)return {name:'',value:'',note:''}
+    const row=partialSlots?E.card(D,s,name):res.cards.find(r=>r.name===name)
     return {name,value:row?.score==null?'—':score(row.score)+' 分',
-      note:!row?.games?'暂无样本':row.games<D.lowSample?'样本少':row.adjustment?row.reasons.at(-1):'样本 · '+count(row.games)+' 局'}
-  }):[]
+      note:row?.versionMismatch?'暂无同版样本':!row?.games?'暂无样本':row.games<D.lowSample?'样本少':row.adjustment?row.reasons.at(-1):'样本 · '+count(row.games)+' 局'}
+  })
   return {ticket,cards,showGear:prefs.showGear,gear:primary?'装备参考 · '+primary.name:counter?'对策参考 · '+counter.name:'',
     counter:primary&&counter?'对策 · '+counter.name:primary?.reason||counter?.reason||''}
 }
@@ -444,14 +489,21 @@ function observed(v){
   }
   if(!autoOn||!online||s.source!=='本机对局'||v.ticket!==ticket)return
   if(v.kind==='clear'){
-    if(autoCandidates){dropCandidates();paintWatch()}
+    if(autoCandidates||partialSlots){dropCandidates();paintWatch()}
     return
+  }
+  if(v.kind==='partial'&&!modal.open){
+    // 残缺的一排只在原列显示，不写入候选、复盘或 AI 请求。
+    dropCandidates()
+    if(Array.isArray(v.names)&&[3,4].includes(v.names.length)&&
+       v.names.every(n=>n===''||pool().includes(n)))partialSlots=v.names
+    return paintWatch()
   }
   if(modal.open||!['offer','guess'].includes(v.kind)||!Array.isArray(v.names)||
      ![3,4].includes(v.names.length)||new Set(v.names).size!==v.names.length||
-     v.names.some(n=>!M.cards.includes(n)||s.picked.includes(n)))return
+     v.names.some(n=>!pool().includes(n)||s.picked.includes(n)))return
   if(v.kind==='offer'){
-    autoCandidates=true;s.candidates=v.names
+    partialSlots=null;autoCandidates=true;s.candidates=v.names
     return paintWatch()
   }
   if(!v.names.includes(v.name)||s.picked.length>=5)return
@@ -492,10 +544,11 @@ async function sync(){
     const updated=M.live(frame,s)
     if(updated.rounds!==s.rounds){resetWatch();invalidate();recent=false;if(tab==='ai')tab='cards'}
     online=true;lastError='';lastRead=Date.now()
+    M.bindPool(updated,lexicon)
     s=updated
     if(autoOn||tab==='ai')res=analyze()
     if(autoOn){
-      const started=await host.watch({...hints(),labels:M.cards})
+      const started=await host.watch({...hints(),labels:pool()})
       if(epoch!==mark||!autoOn||modal.open)return
       watching=started
       watchNote=started?'游戏前台自动识别 · Ctrl + Alt + H 停止':'观察暂停 · 模式 '+s.mode
@@ -524,7 +577,7 @@ async function scan(){
   scanBusy=true
   const mark=epoch
   try{
-    const names=await host.scan(M.cards)
+    const names=await host.scan(pool())
     if(mark!==epoch)return
     const found=names.filter(n=>!s.picked.includes(n))
     if(!found.length)throw new Error('仅识别到已选卡，请手动核对。')
@@ -569,6 +622,13 @@ async function action(a,v){
       if(area.isConnected)modal.querySelector('[data-a="copyPlan"]').textContent='已复制装备方案'
       return
     }
+    case 'dictionary':return dictionaryDialog()
+    case 'checkDictionary':return checkDictionary(true)
+    case 'autoDictionary':
+      persist('autoLexicon',!autoCheck)
+      autoCheck=!autoCheck
+      dictionaryDialog()
+      return checkDictionary(false)
     case 'toggleAuto':return enable(!autoOn)
     case 'toggleLive':
       if(live){await stop();dismiss();return render()}
@@ -716,7 +776,12 @@ if(host){
     if(kind==='window'){flags=v;chrome()}
     if(kind==='ocr'&&!modal.open)scan().catch(fail)
   })
-  host.info().then(data=>{cfg=data.providers;flags=data.window;render()}).catch(fail)
+  host.info().then(data=>{
+    cfg=data.providers;flags=data.window;lexicon=data.lexicon;loaded=true;render()
+    if($('dictionaryView'))dictionaryDialog()
+    return checkDictionary(false)
+  }).catch(fail)
+  setInterval(()=>checkDictionary(false).catch(fail),60*60*1000)
   setInterval(sync,5000)
 }
 render(true)

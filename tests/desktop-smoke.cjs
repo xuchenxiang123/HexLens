@@ -11,7 +11,7 @@ const shortcuts={}
 globalShortcut.register=(key,fn)=>{shortcuts[key]=fn;return true}
 // 仅在隔离资料目录中模拟对局、OCR、快捷键与模型接口，不操作游戏或调用云端。
 const errors=[]
-let requests=0
+let requests=0,updates=0
 let readEvent,stopped=0,mainWindow,overlay
 const watcher=require('../app/watcher.cjs')
 watcher.run=(labels,onEvent)=>{
@@ -25,6 +25,14 @@ game.readLive=async()=>({time:123,mode:'KIWI',blue:fakeTeam(['亚索','妮蔻','
 game.scanCards=async()=>['利刃华尔兹','泰坦的坚决','秘术冲拳']
 const {net}=require('electron')
 net.fetch=async (url,opts)=>{
+  if(url==='https://raw.githubusercontent.com/czgreat/aramhex-data/main/latest.json'){
+    updates++
+    assert.equal(opts.credentials,'omit')
+    const {version:patch,seq}=globalThis.HEX_DATA
+    const file={size:12,sha256:'1'.repeat(64)}
+    return Response.json({schema_version:1,mode:'normal',patch,seq,path:'patches/'+patch+'/normal',
+      snapshot_at:'2026-12-23T00:00:00Z',files:{'meta.json':file,'augments.json':file}})
+  }
   assert.match(url,/^(https:\/\/api.deepseek.com|http:\/\/127.0.0.1:11434)/)
   if(url.includes('11434'))assert.ok(!opts.headers.Authorization)
   else assert.ok(opts.headers.Authorization)
@@ -51,6 +59,16 @@ async function run(win,w){
  await check('#page','66.4%')
  console.log('Captured at',dir)
  await snap('cards')
+ await click('settings');await click('dictionary')
+ await check('#inside','识别词库 '+globalThis.HEX_DATA.version)
+ assert.equal(updates,0)
+ await click('checkDictionary');await wait(120)
+ assert.equal(updates,1)
+ assert.ok(fs.existsSync(path.join(dir,'lexicon.json')))
+ await click('autoDictionary');await check('#inside','自动同步已开启')
+ assert.equal(updates,1)
+ await click('autoDictionary');await check('#inside','开启自动同步')
+ await snap('dictionary');await click('dismiss')
  await click('trial')
  await check('#inside','两帧一致')
  await click('trySwap')
@@ -114,6 +132,12 @@ async function run(win,w){
  await click('toggleLive')
  await wait(350)
  await check('#foot','已连接')
+ await click('connection');await click('dictionary')
+ await check('#inside','锁定本局词库')
+ assert.ok(await js("document.querySelector('[data-a=checkDictionary]').disabled"))
+ await assert.rejects(js('window.lens.lexicon(true)'),/本机读取期间/)
+ assert.equal(updates,1)
+ await click('dismiss')
  await click('scan');await wait(450);await check('#page','利刃华尔兹')
  await click('connection');await click('toggleAuto');await wait(350)
  await check('#foot','自动')
@@ -123,6 +147,12 @@ async function run(win,w){
  assert.deepEqual(await overlay.executeJavaScript("Array.from(document.querySelectorAll('aside b'),n=>n.textContent)"),slots.map(s=>s.name))
  assert.ok(await overlay.executeJavaScript("document.querySelector('aside strong').textContent.length>0"))
  assert.equal(await overlay.executeJavaScript("document.body.innerText.includes('%')"),false)
+ readEvent({kind:'partial',slots:slots.map((s,i)=>i===1?{...s,name:''}:s)});await wait(160)
+ assert.deepEqual(await overlay.executeJavaScript("Array.from(document.querySelectorAll('aside b'),n=>n.textContent)"),['巨人杀手','识别中','泰坦的坚决'])
+ const values=await overlay.executeJavaScript("Array.from(document.querySelectorAll('aside strong'),n=>n.textContent)")
+ assert.ok(values[0]&&values[2])
+ assert.equal(values[1],'')
+ readEvent({kind:'offer',slots});await wait(100)
  readEvent({kind:'uncertain'});await wait(80)
  readEvent({kind:'guess',name:slots[1].name,slots});await wait(180)
  await check('#page','推断待核对 · 秘术冲拳')

@@ -35,6 +35,7 @@ function attach(owner,send){
     if(!ready||!visible||!bounds||!ribbon||ribbon.isDestroyed())return
     // 只有同时匹配当前候选版本、原始卡名和卡位时才画提示。过期建议绝不挪到新卡旁。
     const cards=slots.map((s,i)=>{
+      if(!s.name)return {x:s.x,name:'识别中',note:'等待卡面稳定',value:''}
       const c=data.cards?.[i]
       const matched=c?.name===s.name
       return {x:s.x,name:s.name,note:matched?hint(c.note):'卡位已识别',value:matched?hint(c.value):''}
@@ -76,7 +77,7 @@ function attach(owner,send){
     if(e.kind==='blur'){
       clearOverlay();publish({kind:'clear'});return
     }
-    if(e.kind==='offer'){
+    if(e.kind==='offer'||e.kind==='partial'){
       slots=e.slots;notice='';clearTimeout(expire)
       publish({kind:e.kind,names:slots.map(s=>s.name)})
     }else {

@@ -16,6 +16,10 @@ if (bundled) {
   for (const [id, name] of Object.entries(catalog.items)) itemIds.set(+id, name)
   for (const [id, name] of Object.entries(catalog.augments)) cardIds.set(+id, name)
 }
+if (db.augmentIds) {
+  cardIds.clear()
+  for (const [id, name] of Object.entries(db.augmentIds)) cardIds.set(+id, name)
+}
 for (const h of db.champions) for (const row of h.items) itemIds.set(row.id, row.name)
 const items = new Set(Match.items)
 const cards = new Set(Match.cards)

@@ -12,6 +12,26 @@ const failed=[]
 app.setName('HexLens')
 app.setAppUserModelId?.('HexLens.Overlay')
 const dir=app.getPath('userData')
+// 既有安装包的编号表与统计数据同批发布。新版离线包把编号直接写入统计快照。
+function loadLexicon(){
+  require('./data.js')
+  const db=globalThis.HEX_DATA
+  const catalog=require('../mcp/catalog.json')
+  const ids=db.augmentIds||(catalog.seq===db.seq&&catalog.version===db.version?catalog.augments:null)
+  if(!ids)return null
+  const entries=Object.entries(ids).map(([id,name])=>({id:Number(id),name}))
+  if(entries.length!==Object.keys(db.rarities).length||entries.some(e=>!Object.hasOwn(db.rarities,e.name)))return null
+  const base={patch:db.version,release:db.seq,entries}
+  const service=require('./lexicon.cjs').createLexicon(dir,base,{
+    request:(url,options)=>net.fetch(url,{...options,bypassCustomProtocolHandlers:true})
+  })
+  function describe({patch,release,checkedAt,entries}){
+    // 同一张卡改名或同名换 ID 都不能继承旧样本。
+    return {patch,release,checkedAt,names:entries.map(e=>e.name),
+      unrated:entries.filter(e=>ids[e.id]!==e.name).map(e=>e.name)}
+  }
+  return {read:()=>describe(service.snapshot()),check:async force=>describe(await service.check(force))}
+}
 const boundsFile=path.join(dir,'bounds.json')
 function geometry() {
   let box
@@ -70,6 +90,7 @@ function route(name,handler,diagnostic=false) {
 }
 function start() {
   vault=ai.vault(dir,safeStorage)
+  const lexicon=loadLexicon()
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false))
   session.defaultSession.setPermissionCheckHandler(()=>false)
   win=new BrowserWindow({...geometry(),title:'海斗镜 · HexLens',show:false,frame:false,backgroundColor:'#10171d',
@@ -95,7 +116,12 @@ function start() {
   win.on('restore',()=>{if(locked)lock(false)})
   for(const [key,invoke] of Object.entries({H:toggle,P:()=>lock(!locked),R:()=>{if(!scanning && win.isVisible())send('ocr')}}))
     if(!globalShortcut.register('Control+Alt+'+key,invoke)) failed.push(key)
-  route('info',()=>({providers:vault.status(),window:flags()}))
+  route('info',()=>({providers:vault.status(),window:flags(),lexicon:lexicon?.read()}))
+  route('lexicon',force=>{
+    if(!lexicon)throw new Error('离线数据缺少匹配的符文编号，请用新版数据工具更新。')
+    if(captureAllowed||scanning)throw new Error('本机读取期间词库已锁定，请在局外检查。')
+    return lexicon.check(force===true)
+  },true)
   route('window',action)
   route('permit',(v,automatic)=>{
     if(v&&scanning)throw new Error('请等待单次识别结束。')

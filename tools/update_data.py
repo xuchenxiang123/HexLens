@@ -108,6 +108,7 @@ def collect(local):
                            stats=stats, augments=by_augment, items=items, builds=routes))
     return dict(version=version, date=meta["snapshot_at"][:10], matches=valid, seq=seq,
                 itemTypes={i["name"]: i["types"] for i in gear.values()},
+                augmentIds={key: row["name"] for key, row in augments.items()},
                 rarityCount=len(rarities), rarities=rarities, champions=result,
                 regions=meta["regions"], lowSample=meta["low_sample_threshold"],
                 bands=list(champions), notes=meta["notes"], limitations=meta["limitations"])

@@ -75,3 +75,61 @@ foreach ($n in @(3,4)) {
 }
 if (@(Convert-LensLines @() $layout).Count -ne 0) { throw 'empty output' }
 'OK: script, command length, C# compilation, fingerprints, black/color/noisy/normal images, 3/4 card lines and geometry.'
+
+# 只用人工构造的亮边、暗底和图标块，覆盖轮廓、遮挡和一次性列变化。
+Add-Type -TypeDefinition @'
+public static class GateFixture {
+    public static int[] Band(int n, int changed, bool covered) {
+        int[] pixels = new int[432*98];
+        for (int x=0;x<432;x++)for (int y=0;y<98;y++) {
+            int light=85+(x%41);
+            for(int i=0;i<n;i++) {
+                double d=System.Math.Abs(x-216-(i-(n-1)*.5)*91);
+                if(d<41) light=d>=36?205:15;
+                if(i==changed && d<17 && y>=1 && y<20) light=172;
+            }
+            if(covered && x>95 && x<337 && y>=21)light=20;
+            pixels[y*432+x]=light*0x10101;
+        }
+        return pixels;
+    }
+}
+'@
+$probe = [LensProbe]::new()
+$probe.W=960; $probe.H=540; $probe.Left=46; $probe.BandWidth=868
+$memory = [Runtime.InteropServices.Marshal]::AllocHGlobal(432*98*4)
+function Test-Band([int]$n, [int]$swap, [bool]$cover, [string]$status, [string]$delta) {
+    $values=[GateFixture]::Band($n,$swap,$cover)
+    [Runtime.InteropServices.Marshal]::Copy($values,0,$memory,$values.Length)
+    $null=$probe.Changed($memory,432*4,432,98)
+    $probe.Inspect($memory,432*4,432,98)
+    if ($probe.Panel -ne $status) { throw "columns=$n expected $status observed $($probe.Panel)" }
+    if (($probe.Changes -join ',') -ne $delta) { throw "change expected $delta" }
+    if ($status -eq 'open') {
+        if ($probe.Centers.Length -ne $n) { throw 'wrong column count' }
+        for($i=0;$i -lt $n;$i++) {
+            $expected=.5+($i-($n-1)*.5)*.34*540/960
+            if([Math]::Abs($probe.Centers[$i]-$expected) -gt .012) { throw 'column drift' }
+        }
+    } elseif ($probe.Centers.Length) { throw 'stale centers' }
+}
+try {
+    Test-Band 0 -1 $false 'closed' ''
+    foreach ($count in @(3,4)) {
+        Test-Band $count -1 $false 'open' ''
+        Test-Band $count 1 $false 'open' '1'
+        Test-Band $count 1 $false 'open' ''
+        Test-Band $count 1 $true 'unknown' ''
+        Test-Band $count -1 $false 'open' ''
+        Test-Band 0 -1 $false 'closed' ''
+    }
+    Test-Band 3 -1 $false 'open' ''
+    Test-Band 4 -1 $false 'open' ''
+    if (-not $probe.Shift) { throw 'layout switch mistaken for stable cards' }
+    $black=[int[]]::new(432*98)
+    [Runtime.InteropServices.Marshal]::Copy($black,0,$memory,$black.Length)
+    $null=$probe.Changed($memory,432*4,432,98)
+    $probe.Inspect($memory,432*4,432,98)
+    if ($probe.Panel -ne 'unknown') { throw 'blackout must not confirm selection' }
+} finally { [Runtime.InteropServices.Marshal]::FreeHGlobal($memory) }
+'OK: synthetic 3/4-column panels, occlusion, changed icon, empty scene and blackout.'

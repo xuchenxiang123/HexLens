@@ -91,7 +91,11 @@
     const items = names(state.items ?? blue[0].items);
     const picked = names(state.picked);
     const band = Object.hasOwn(bandNames, state.band) ? state.band : 'all';
-    return {data, hero, band, items, picked, blue: side(blue, resolve), red: side(red, resolve),
+    // 本局牌池随快照固定。只有同版本、同名、同编号的牌能使用离线统计。
+    const cardPool = Array.isArray(state.cardPool) ? new Set(state.cardPool) : null;
+    const outOfDate = !!state.cardPatch && state.cardPatch !== data?.version;
+    const unrated = new Set(arr(state.unratedCards));
+    return {data, hero, band, items, picked, cardPool, outOfDate, unrated, blue: side(blue, resolve), red: side(red, resolve),
       preferences: preferences(state.preferences)};
   }
 
@@ -200,6 +204,11 @@
     const sample = stats?.[source], base = hero?.stats?.[source];
     const result = {name, rate: null, games: 0, band: source, baseRate: null, delta: null,
       score: null, value: null, adjustment: 0, reasons: []};
+    if (ctx.outOfDate || ctx.unrated.has(name) || (ctx.cardPool && !ctx.cardPool.has(name))) {
+      result.versionMismatch = true;
+      result.reasons.push('暂无同版样本');
+      return result;
+    }
     if (!validStats(sample) || !validStats(base)) {
       result.reasons.push(!hero ? '请先选择英雄' : '缺少有效样本');
       return result;
