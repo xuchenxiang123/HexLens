@@ -93,7 +93,8 @@
   }
   function snapshot(s,res){
     const team=rows=>rows.map(p=>({英雄:p.name||null,击杀:p.k,死亡:p.d,助攻:p.a,装备:p.items,伤害:p.damage,承伤:p.taken,金币:p.gold}))
-    return JSON.stringify({数据版本:db.version,识别词库:s.cardPatch||db.version,来源:s.source,分段:({all:'全体',mid:'中分',low:'娱乐',high:'前5%'})[s.band],
+    return JSON.stringify({数据版本:db.version,识别词库:s.cardPatch||db.version,
+      本局演出:globalThis.HexShows?.get(s.cardPatch||db.version,s.showId)?.name,来源:s.source,分段:({all:'全体',mid:'中分',low:'娱乐',high:'前5%'})[s.band],
       当前英雄:s.hero,我的装备:s.items,已选强化:s.picked,其中仅根据点击推断待核对:s.rounds.filter(r=>r.inferred).map(r=>r.name),我方:team(s.blue),对手:team(s.red),
       [s.candidates.length?'自选候选卡':'统计推荐示例，不代表已出现']:res.cards.map(c=>({名称:c.name,胜率百分数:c.rate,场次:c.games,参考分:c.score,依据:c.reasons})),
       备选装备:res.gear.slice(0,5).map(g=>[g.name,g.reason]),对策:res.counters,阵容规则估计:res.team,

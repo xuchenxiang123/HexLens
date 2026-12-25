@@ -6,7 +6,7 @@ const modes=new Set(['KIWI','KIWI_JADE','ARAM_MAYHEM'])
 const hint=x=>typeof x==='string'?x.slice(0,80):''
 // 自动识别只在通过本机对局检查、用户本次开启、读取器有新鲜心跳时运行。
 // 独立透明提示窗不提供 Node 能力或控制接口，也不会把 OCR 文本回传到用户界面。
-function attach(owner,send){
+function attach(owner,send,matcher){
   let enabled=false,child=null,ribbon=null,ready=false,lease=null,ticket=0,token=0
   let bounds=null,slots=[],visible=false,wasOpen=false,data={},notice='',expire=null,signature='',previousTime=0
   let lastGame,sequence=0
@@ -38,7 +38,9 @@ function attach(owner,send){
       if(!s.name)return {x:s.x,name:'识别中',note:'等待卡面稳定',value:''}
       const c=data.cards?.[i]
       const matched=c?.name===s.name
-      return {x:s.x,name:s.name,note:matched?hint(c.note):'卡位已识别',value:matched?hint(c.value):''}
+      const via={icon:'图标',both:'双重确认',text:'文字'}[s.via]
+      const note=matched?hint(c.note):'卡位已识别'
+      return {x:s.x,name:s.name,note:via?via+' · '+note:note,value:matched?hint(c.value):''}
     })
     const gear=data.showGear?hint(data.gear):'',counter=data.showGear?hint(data.counter):''
     if(!cards.length&&!notice&&(!gear||!data.showGear)){ribbon.hide();return}
@@ -46,7 +48,7 @@ function attach(owner,send){
     const area=process.platform==='win32'?screen.screenToDipRect(null,r):r
     const box={x:area.x,y:area.y+Math.max(0,Math.round(area.height*(cards.length ? .21 : .17))-72),width:area.width,height:72}
     ribbon.setBounds(box)
-    ribbon.webContents.send('ribbon',{cards,gear,counter,notice})
+    ribbon.webContents.send('ribbon',{cards,gear,counter,notice,show:hint(data.show)})
     if(!ribbon.isVisible())ribbon.showInactive()
   }
   function createRibbon(){
@@ -118,7 +120,7 @@ function attach(owner,send){
       const current=++token
       try{
         createRibbon()
-        child=watcher.run(opts.labels,e=>{if(current===token)event(e)},msg=>{if(current===token)disable(msg)})
+        child=watcher.run(opts.labels,e=>{if(current===token)event(e)},msg=>{if(current===token)disable(msg)},undefined,undefined,matcher?.(opts))
       }catch{
         disable('自动识别启动失败，请检查 Windows 组件或使用单次识别。')
         return false
@@ -131,7 +133,7 @@ function attach(owner,send){
   }
   function update(opts){
     if(!child||!enabled||opts.ticket!==ticket)return
-    data={cards:opts.cards,gear:opts.gear,counter:opts.counter,showGear:!!opts.showGear}
+    data={cards:opts.cards,show:opts.show,gear:opts.gear,counter:opts.counter,showGear:!!opts.showGear}
     if(opts.notice){
       notice=hint(opts.notice)
       clearTimeout(expire)

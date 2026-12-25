@@ -45,7 +45,9 @@ let live=false,online=false,readBusy=false,scanBusy=false,epoch=0,lastError='',l
 let recent=false,configId,provider='deepseek',models={},prompt='',answer='',waiting=false,requestId=0,questionAt='',aiSnapshot=''
 const fallback={deepseek:{name:'DeepSeek',model:'deepseek-flash'},openai:{name:'OpenAI · GPT',model:'gpt-5.4-mini'},gemini:{name:'Google · Gemini',model:'gemini-3.5-flash-lite'},ollama:{name:'Ollama · 本机',model:'qwen3:8b',local:true}}
 let history=[],autoOn=false,ticket=0,watching=false,autoCandidates=false,watchNote='',inferredSave=null
-let partialSlots=null
+let nextShow='',partialSlots=null
+const showNow=()=>HexShows.get(s.cardPatch||D.version,s.showId)
+const version=()=>({patch:s.cardPatch||D.version,release:s.cardRelease||D.seq})
 let lexicon=null,lexError='',checking=false,autoCheck=false,loaded=false
 const pool=()=>s.cardPool||M.cards
 const styles={balanced:'均衡',damage:'输出',defense:'生存'}
@@ -145,6 +147,7 @@ function cardView(){
   const buttons=btn('more',icon('edit')+(custom?'改候选':'填候选'),'smallBtn','candidates')+btn('connection',icon('scan')+(autoOn?'自动已开':'自动识别'),'smallBtn accent')
   return block(custom?'候选强化':'高价值强化',`<div class="tools">${buttons}</div>`)+
    `<div class="spread scanline"><span>${esc(autoOn?(watchNote||'等待本机海斗对局'):live?'Ctrl + Alt + R　单次识别':'自动识别默认关闭')}</span>${btn('trial','识别演练 '+icon('right'),'minor')}</div>`+
+   (showNow()?note(esc(showNow().name+' · '+showNow().tip)):'')+
    (s.cardPatch&&s.cardPatch!==D.version?note('本局词库 '+esc(s.cardPatch)+' · 统计包 '+esc(D.version)+'，仅记录卡名，暂停符文评分。'):!custom?note('按当前英雄和装备计算的参考榜。填入实际候选后可逐张对比。'):'')+
    res.cards.map((r,i)=>{
      const top=!i && r.score!==null
@@ -384,9 +387,18 @@ function config(which=provider){
   $('provider').onchange=()=>{config($('provider').value)}
 }
 function connection(){
+  const current=live&&s.source==='本机对局'
+  const patch=current?s.cardPatch||D.version:lexicon?.patch||D.version
+  const shows=HexShows.list(patch)
+  const selection=current?s.showId:nextShow
+  const prompt='可选。未指定时直接识别三列或四列，不根据卡框推测城邦。'
+  const picker=shows.length?'<label>本局演出 · 城邦规则<select id="showRule"><option value="">未指定</option>'+
+    shows.map(k=>'<option value="'+esc(k.id)+'" '+(selection===k.id?'selected':'')+'>'+esc(k.name)+'</option>').join('')+
+    '</select></label><p class="note" id="showHint">'+esc(HexShows.get(patch,selection)?.tip||prompt)+'</p>':
+    note('本版本暂无核实的演出规则，按画面识别。')
   openDialog('对局来源',block('自动识别 · Windows',btn('trial','识别演练 '+icon('right'),'minor'))+
     note('每 5 秒只读本机对局。仅在识别到海斗模式且游戏在前台时，持续识别卡片区域。稳定出现 3 或 4 张卡后短时观察卡面左键，结合面板消失推断并在本机保留最近一次选卡快照。')+
-    note('换牌时仅更新变化的卡位。收起、遮挡或认不全时不自动记牌。')+
+    note('文字和图标相互核对。换牌时只更新变化的卡位，共用图标要等文字确认。')+picker+
     note('局内提示可穿透，无需额外点击。切出游戏暂停，Ctrl + Alt + H 停止自动识别。画面不保存、不上传。不会自动请求 AI。')+
     `<div class="notice">Riot 开发者政策将展示强化符文胜率列为不予批准的用途。本工具未获官方批准，无法保证国服实战使用安全。建议离线复盘，确认规则后再决定是否启用。</div>`+
     note('连接后会替换当前局面。如需保留请先保存。仅开启本机读取时，可按 Ctrl + Alt + R 单次识别。')+
@@ -395,6 +407,12 @@ function connection(){
       btn('toggleLive',live?'停止读取，保留快照':'仅开启本机读取','secondary wide'):note('预览版仅支持离线演练。'))+
     btn('dictionary','海克斯词库与更新','secondary wide')+
     btn('new','新建手动局','secondary wide'))
+  if($('showRule'))$('showRule').onchange=e=>{
+    const id=e.target.value
+    if(current){s.showId=id;invalidate();render()}
+    else nextShow=id
+    $('showHint').textContent=HexShows.get(patch,id)?.tip||prompt
+  }
 }
 function settings(){
   openDialog('悬浮窗设置',host?
@@ -413,18 +431,19 @@ function dictionaryDialog(){
   const names=lexicon?.names||M.cards
   const stamp=lexicon?.checkedAt?new Date(lexicon.checkedAt).toLocaleString('zh-CN',{hour12:false}):'尚未检查'
   const version=lexicon?.patch||D.version
-  const issue=lexError||(host&&loaded&&!lexicon?'缺少同版符文编号。请用新版离线工具更新统计包。':'')
+  const issue=lexError||lexicon?.iconError||(host&&loaded&&!lexicon?'缺少同版符文编号。请用新版离线工具更新统计包。':'')
   openDialog('海克斯词库', '<div id="dictionaryView">'+
     block('国服常规模式','<b class="mint">'+names.length+' 张</b>')+
     '<div class="route"><div class="spread"><strong>识别词库 '+esc(version)+'</strong><span>data-v'+esc(lexicon?.release||D.seq)+'</span></div>'+
     '<small>离线统计 '+esc(D.version)+' · '+esc(D.date)+'</small></div>'+
+    (host?note(lexicon?.groups?'文字 + 图标 · '+lexicon.groups+' 组图标特征':'当前仅文字识别，未加载匹配的图标库。'):'')+
     note('上次核对　'+esc(stamp))+
     (issue?'<p class="notice">'+esc(issue)+'</p>':'')+
     (version!==D.version?note('版本不同，本机对局只识别和记录卡名。更新同版统计包后恢复符文评分。'):'')+
     (live?note('读取期间锁定本局词库。停止本机读取后可检查更新。'):'')+
     (host?btn('checkDictionary',checking?'正在校验词库…':'立即检查','primary wide','','',checking||live||!lexicon)+
       btn('autoDictionary',autoCheck?'自动同步已开启 · 点击关闭':'开启自动同步','secondary wide','','',checking||!lexicon)+
-      note('开启后会在启动和局外检查 GitHub 上的 AramHex 常规词库，自动检查间隔 24 小时。只下载 JSON 数据，不上传画面和对局信息。失败时保留上次可用词库。'):
+      note('开启后在局外检查 AramHex 常规词库，间隔 24 小时。版本变化时从 CommunityDragon 下载同版图标，仅缓存特征。画面不上传，图标不可用时继续文字识别。'):
       note('离线预览使用内置词库。Windows 版可选择自动同步或手动检查。'))+
     note('词库只用于认卡。英雄、分段胜率和装备统计仍来自离线数据包。')+
     btn('about','数据来源与算法','secondary wide')+'</div>')
@@ -437,7 +456,8 @@ async function checkDictionary(force){
     const next=await host.lexicon(force)
     const changed=lexicon.release!==next.release
     lexicon=next
-    if(force||changed)notify(changed?'词库已更新，下次读取时生效。':'已核对，当前词库为最新可用版本。')
+    if(next.iconError)notify('文字词库已核对。'+next.iconError)
+    else if(force||changed)notify(changed?'词库已更新，下次读取时生效。':'已核对，当前词库为最新可用版本。')
   }catch(err){lexError=err.message||'词库检查失败，保留原词库。'}
   finally{
     checking=false
@@ -473,9 +493,11 @@ function hints(){
     if(!name)return {name:'',value:'',note:''}
     const row=partialSlots?E.card(D,s,name):res.cards.find(r=>r.name===name)
     return {name,value:row?.score==null?'—':score(row.score)+' 分',
-      note:row?.versionMismatch?'暂无同版样本':!row?.games?'暂无样本':row.games<D.lowSample?'样本少':row.adjustment?row.reasons.at(-1):'样本 · '+count(row.games)+' 局'}
+      note:row?.versionMismatch?'暂无同版样本':!row?.games?'暂无样本':row.games<D.lowSample?'样本少':row.adjustment?row.reasons.at(-1):count(row.games).replace(' ','')+'局'}
   })
-  return {ticket,cards,showGear:prefs.showGear,gear:primary?'装备参考 · '+primary.name:counter?'对策参考 · '+counter.name:'',
+  const show=showNow()
+  const rule=show?.columns&&cards.length&&cards.length!==show.columns?'本轮应有四列，留意被遮挡的候选。':show?.tip
+  return {ticket,cards,show:show?show.name+' · '+rule:'',showGear:prefs.showGear,gear:primary?'装备参考 · '+primary.name:counter?'对策参考 · '+counter.name:'',
     counter:primary&&counter?'对策 · '+counter.name:primary?.reason||counter?.reason||''}
 }
 function paintWatch(notice=''){
@@ -530,7 +552,7 @@ async function stop(){
   if(s.source==='本机对局')s.source='本机快照'
 }
 async function replace(next){
-  await stop();dismiss();invalidate();recent=false
+  await stop();dismiss();invalidate();recent=false;nextShow=''
   if(next.source==='本机对局')next.source='本机快照'
   s=next;tab='cards';render(true)
 }
@@ -545,10 +567,14 @@ async function sync(){
     if(updated.rounds!==s.rounds){resetWatch();invalidate();recent=false;if(tab==='ai')tab='cards'}
     online=true;lastError='';lastRead=Date.now()
     M.bindPool(updated,lexicon)
+    if(updated.rounds!==s.rounds){
+      updated.showId=HexShows.get(updated.cardPatch||D.version,nextShow)?.id||''
+      nextShow=''
+    }
     s=updated
     if(autoOn||tab==='ai')res=analyze()
     if(autoOn){
-      const started=await host.watch({...hints(),labels:pool()})
+      const started=await host.watch({...hints(),...version(),labels:pool()})
       if(epoch!==mark||!autoOn||modal.open)return
       watching=started
       watchNote=started?'游戏前台自动识别 · Ctrl + Alt + H 停止':'观察暂停 · 模式 '+s.mode
@@ -577,7 +603,7 @@ async function scan(){
   scanBusy=true
   const mark=epoch
   try{
-    const names=await host.scan(pool())
+    const names=await host.scan(pool(),version())
     if(mark!==epoch)return
     const found=names.filter(n=>!s.picked.includes(n))
     if(!found.length)throw new Error('仅识别到已选卡，请手动核对。')
@@ -590,7 +616,7 @@ async function action(a,v){
     case 'dismiss':return dismiss()
     case 'settings':return settings()
     case 'connection':return connection()
-    case 'trial':return trial(v==='4'?4:3)
+    case 'trial':return trial(v==='4'||(!v&&HexShows.get(lexicon?.patch||D.version,nextShow||s.showId)?.columns===4)?4:3)
     case 'tryPick':return active.close(Number(v))
     case 'trySwap':return active.swap()
     case 'tryHide':return active.close()

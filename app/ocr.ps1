@@ -3,6 +3,43 @@ $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $stage = 'system'
 
+# LENS_PROBE
+
+function Get-LensSlot([double]$center) {
+    if ($center -lt 0.36) { 0 } elseif ($center -gt 0.64) { 2 } else { 1 }
+}
+
+function New-LensReply($rows, $width, $probe, $x, $w) {
+    # 系统可能把三张卡并成同一行，按单词中心横坐标重新分列。
+    $lines = @(
+        foreach ($line in $rows) {
+            $columns = @('', '', '')
+            foreach ($word in $line.Words) {
+                $box = $word.BoundingRect
+                $center = ($box.X + $box.Width * 0.5) / $width
+                $slot = Get-LensSlot $center
+                $columns[$slot] += $word.Text
+            }
+            for ($i = 0; $i -lt 3; $i++) {
+                if ($columns[$i] -and $columns[$i].Length -le 36) {
+                    @{slot = $i; text = $columns[$i]}
+                }
+            }
+        }
+    )
+    $reply = @{lines = $lines}
+    # 只在三列卡框和原 OCR 分槽一一对应时补入图标。其他画面沿用纯文字的裁决。
+    if ($probe.Panel -eq 'open' -and $probe.Centers.Length -eq 3) {
+        $aligned = $true
+        for ($i = 0; $i -lt 3; $i++) {
+            $center = ($probe.Centers[$i] * $probe.W - $x) / $w
+            if ((Get-LensSlot $center) -ne $i) { $aligned = $false }
+        }
+        if ($aligned) { $reply.icons = $probe.Tiles }
+    }
+    return $reply
+}
+
 function Wait-WinRtResult([object]$operation, [type]$resultType) {
     $generic = $asTask.MakeGenericMethod($resultType)
     $task = $generic.Invoke($null, @($operation))
@@ -30,49 +67,38 @@ try {
     if (-not $engine) { throw 'OCR' }
 
     $stage = 'system'
-    Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class LensWindow {
-    [StructLayout(LayoutKind.Sequential)]
-    public struct Rect { public int x, y, right, bottom; }
-    [StructLayout(LayoutKind.Sequential)]
-    public struct Point { public int x, y; }
-    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint id);
-    [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hwnd, out Rect rect);
-    [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hwnd, ref Point point);
-    [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr mode);
-}
-'@
-    $null = [LensWindow]::SetThreadDpiAwarenessContext([IntPtr](-4))
+    # 仅复用前台和画面识别，不启动持续观察、输入管道或点击检测。
+    Add-Type -TypeDefinition $windowCode
+    $probe = [LensProbe]::new()
+    $probe.EnableDpi()
     $stage = 'game'
-    $window = [LensWindow]::GetForegroundWindow()
-    [uint32]$owner = 0
-    $null = [LensWindow]::GetWindowThreadProcessId($window, [ref]$owner)
-    if ($owner -eq 0) { throw 'window' }
-    $process = [Diagnostics.Process]::GetProcessById($owner)
-    if ($process.ProcessName -ne 'League of Legends') { throw 'game' }
-    $rect = [LensWindow+Rect]::new()
-    $point = [LensWindow+Point]::new()
-    if (-not [LensWindow]::GetClientRect($window, [ref]$rect)) { throw 'rect' }
-    if (-not [LensWindow]::ClientToScreen($window, [ref]$point)) { throw 'origin' }
-    if ($rect.right -lt 640 -or $rect.bottom -lt 360 -or $rect.bottom -gt 5000) { throw 'size' }
+    if (-not $probe.Attach()) { throw 'window' }
 
-    # 只截一次客户区中央的标题带，前后台切换时丢弃。超宽屏按高度限制宽度。
-    $w = [int][Math]::Min(($rect.right * 0.89), ($rect.bottom * 1.40))
-    $h = [int]($rect.bottom * 0.36)
-    $x = [int]($point.x + ($rect.right - $w) * 0.5)
-    $y = [int]($point.y + $rect.bottom * 0.29)
-    $source = [Drawing.Bitmap]::new($w, $h)
-    $canvas = [Drawing.Graphics]::FromImage($source)
-    if ([LensWindow]::GetForegroundWindow() -ne $window -or $process.HasExited) { throw 'focus' }
+    # 只截一次。原手动模式标题区域保持不变，同一帧上方和两侧补齐卡框检测范围。
+    $w = [int][Math]::Min(($probe.W * 0.89), ($probe.H * 1.40))
+    $h = [int]($probe.H * 0.36)
+    $x = [int]($probe.X + ($probe.W - $w) * 0.5) - $probe.X
+    $y = [int]($probe.Y + $probe.H * 0.29) - $probe.Y
+    $top = $probe.Top - $probe.Pad
+    $titles = [Drawing.Rectangle]::new($x - $probe.Left, $y - $top, $w, $h)
+    $gate = [Drawing.Rectangle]::new(0, 0, $probe.BandWidth, $probe.BandHeight + $probe.Pad)
+    $format = [Drawing.Imaging.PixelFormat]::Format32bppRgb
     $stage = 'capture'
-    $canvas.CopyFromScreen($x, $y, 0, 0, $source.Size)
+    $source = [Drawing.Bitmap]::new($gate.Width, [Math]::Max($gate.Height, $titles.Bottom), $format)
+    $canvas = [Drawing.Graphics]::FromImage($source)
     $stage = 'game'
-    if ([LensWindow]::GetForegroundWindow() -ne $window -or $process.HasExited) { throw 'focus' }
+    if (-not $probe.SameWindow()) { throw 'focus' }
+    $stage = 'capture'
+    $canvas.CopyFromScreen($probe.X + $probe.Left, $probe.Y + $top, 0, 0, $source.Size)
+    $stage = 'game'
+    if (-not $probe.SameWindow()) { throw 'focus' }
     $canvas.Dispose()
     $canvas = $null
+
+    $stage = 'capture'
+    $bits = $source.LockBits($gate, [Drawing.Imaging.ImageLockMode]::ReadOnly, $format)
+    try { $null = $probe.Review($bits.Scan0, $bits.Stride, $gate.Width, $gate.Height) }
+    finally { $source.UnlockBits($bits) }
 
     $stage = 'failed'
     $width = [Math]::Min(2340, [int][Windows.Media.Ocr.OcrEngine]::MaxImageDimension)
@@ -80,7 +106,8 @@ public static class LensWindow {
     $scaled = [Drawing.Bitmap]::new($width, $height)
     $gfx = [Drawing.Graphics]::FromImage($scaled)
     $gfx.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-    $gfx.DrawImage($source, 0, 0, $width, $height)
+    $target = [Drawing.Rectangle]::new(0, 0, $width, $height)
+    $gfx.DrawImage($source, $target, $titles, [Drawing.GraphicsUnit]::Pixel)
     $gfx.Dispose()
     $gfx = $null
     $memory = [IO.MemoryStream]::new()
@@ -91,28 +118,14 @@ public static class LensWindow {
     $bitmap = Wait-WinRtResult ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
     $result = Wait-WinRtResult ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
 
-    # 系统可能把三张卡并成同一行，按单词中心横坐标重新分列。
-    $lines = @(
-        foreach ($line in $result.Lines) {
-            $columns = @('', '', '')
-            foreach ($word in $line.Words) {
-                $box = $word.BoundingRect
-                $center = ($box.X + $box.Width * 0.5) / $width
-                $slot = if ($center -lt 0.36) { 0 } elseif ($center -gt 0.64) { 2 } else { 1 }
-                $columns[$slot] += $word.Text
-            }
-            for ($i = 0; $i -lt 3; $i++) {
-                if ($columns[$i] -and $columns[$i].Length -le 36) {
-                    @{slot = $i; text = $columns[$i]}
-                }
-            }
-        }
-    )
-    $reply = @{lines = $lines}
+    $stage = 'game'
+    if (-not $probe.SameWindow()) { throw 'focus' }
+    $stage = 'failed'
+    $reply = New-LensReply $result.Lines $width $probe $x $w
 } catch {
     $reply = @{error = $stage}
 } finally {
-    foreach ($object in @($bitmap, $inputStream, $memory, $gfx, $scaled, $canvas, $source, $process)) {
+    foreach ($object in @($bitmap, $inputStream, $memory, $gfx, $scaled, $canvas, $source)) {
         if ($null -ne $object) { $object.Dispose() }
     }
 }

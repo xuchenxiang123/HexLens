@@ -1,5 +1,5 @@
 'use strict'
-window.ribbon.listen(({cards,gear,counter,notice})=>{
+window.ribbon.listen(({cards,gear,counter,notice,show})=>{
   const make=(parent,tag,label)=>{
     const n=document.createElement(tag)
     if(label)n.textContent=label
@@ -8,6 +8,7 @@ window.ribbon.listen(({cards,gear,counter,notice})=>{
   }
   const view=document.createDocumentFragment()
   if(cards.length) {
+    if(show)make(view,'footer',show)
     const space=(cards.at(-1).x-cards[0].x)/(cards.length-1)
     cards.forEach((c,i)=>{
       const node=make(view,'aside')

@@ -72,8 +72,21 @@ function layout(lines,map,rect,previous){
   return {row:groups.length===1?groups[0]:null,partial:occupied||hits.length>0}
 }
 
+// 已见过的旧版标题可能沿用其他卡的图标。只在本局词表未命中时调用，允许以后同名回归。
+const retired=new Set(['砍伤','无休回复','接二连三','虚空裂隙','裁决使'])
+function excludedTitle(text){
+  if(/碎片$/u.test(norm(text)))return 'shard'
+  return retired.has(fold(text))?'retired':null
+}
 // 视觉检测提供独立的卡位坐标。不能按识别出的标题数量重新分列，否则缺字会把四选一挤成三选一。
-function panelRow({rect,lines,columns:n,centers,changed=[]},map){
+function fuse(map,name,icon,match){
+  const hit=match&&icon?match(icon):null
+  if(!hit||!hit.strong)return name?{name,via:'text'}:null
+  if(name)return hit.names.includes(name)?{name,via:'both'}:null
+  if(hit.names.length!==1||!map.exact.has(hit.names[0]))return null
+  return {name:hit.names[0],via:'icon'}
+}
+function panelRow({rect,lines,columns:n,centers,changed=[],icons},map,match){
   if((n!==3&&n!==4)||!Array.isArray(centers)||centers.length!==n||
     !Array.isArray(changed)||changed.length>n||changed.some(i=>!Number.isInteger(i)||i<0||i>=n)||
     !Array.isArray(lines)||lines.length>128)return null
@@ -82,7 +95,8 @@ function panelRow({rect,lines,columns:n,centers,changed=[]},map){
   if(centers.some((x,i)=>Math.abs(x-centers[0]-i*pitch)>.15*pitch)||
     Math.abs((centers[0]+centers[n-1])/2-.5)>.034||pitch*rect.w/rect.h<.16||pitch*rect.w/rect.h>.54)return null
   const hits=centers.map(()=>[])
-  const shards=new Set()
+  const shards=new Set(),blocked=new Set()
+  const usable=match&&Array.isArray(icons)&&icons.length===n
   for(const line of lines){
     if(!line||![line.x,line.y,line.w,line.h].every(Number.isFinite)||typeof line.text!=='string')return null
     const x=line.x+line.w/2,y=line.y+line.h/2
@@ -91,7 +105,11 @@ function panelRow({rect,lines,columns:n,centers,changed=[]},map){
     if(index<0)continue
     const name=resolve(map,line.text)
     if(name)hits[index].push({name,y})
-    else if(/碎片$/u.test(norm(line.text)))shards.add(index)
+    else {
+      const excluded=excludedTitle(line.text)
+      if(excluded==='shard')shards.add(index)
+      else if(excluded)blocked.add(index)
+    }
   }
   // 属性碎片也使用三列卡框。两列独立出现该后缀时撤销提示和点击，即使另一列误中词库。
   if(shards.size>=2)return null
@@ -101,13 +119,23 @@ function panelRow({rect,lines,columns:n,centers,changed=[]},map){
   const y=ys.length?ys[Math.floor(ys.length/2)]:.41
   const aligned=unique.map(s=>s&&Math.abs(s.y-y)<.032&&
     unique.filter(c=>c?.name===s.name).length===1?s:null)
-  return centers.map((x,i)=>({x,y:aligned[i]?.y??y,name:aligned[i]?.name??''}))
+  // 不用图标补齐有矛盾的文字。同图或强证据冲突时保留空位，不能跨列挪动。
+  const slots=centers.map((x,i)=>{
+    const text=aligned[i]
+    const slot={x,y:text?.y??y,name:text?.name||''}
+    if(!usable)return slot
+    if(shards.has(i)||blocked.has(i)||(hits[i].length&&!text))return {...slot,name:''}
+    const result=fuse(map,slot.name,icons[i],match)
+    return result?{...slot,...result}:{...slot,name:''}
+  })
+  return slots.map(s=>s.name&&slots.some(c=>c!==s&&s.name===c.name)?{x:s.x,y:s.y,name:''}:s)
 }
 
 // 读取器通常每 185ms 采样，稳定时最多约 810ms 才重新 OCR。缓存心跳不能刷新点击时效。
 const freshMs=900,closeDelayMs=650,closedSpanMs=750
 class Tracker{
-  constructor(labels){
+  constructor(labels,match=null){
+    this.match=match
     this.map=dictionary(labels)
     this.reset()
   }
@@ -153,7 +181,7 @@ class Tracker{
     }
     // 未知、遮挡、继续显示以及任意组合复现都终止上一次点击，不允许穿过刷新或新一轮选卡。
     if(msg.panel!=='open')return hide()
-    const row=panelRow(msg,this.map)
+    const row=panelRow(msg,this.map,this.match)
     if(!row)return hide()
     this.tap=null;this.blanks=0
     const before=this.pending
@@ -167,7 +195,7 @@ class Tracker{
     this.current=slots.every(s=>s.name)?slots:null
     this.streak=this.current?2:1
     if(this.current)this.lastTrusted=ms
-    if(eq(this.visible,slots))return null
+    if(eq(this.visible,slots)&&slots.every((s,i)=>s.via===this.visible[i].via))return null
     // 只有卡框没有可读标题时，也可在连续两帧稳定后提示“识别中”。不授权点击，不填充候选。
     const emptyPanel=sameGrid&&!row.some(s=>s.name)&&!before.some(s=>s.name)
     if(!this.visible&&!slots.some(s=>s.name)&&!emptyPanel)return reset?{kind:'clear'}:null
@@ -231,7 +259,7 @@ class Tracker{
     return event
   }
 }
-const api={Tracker,layout,dictionary,resolve,rectOk}
+const api={Tracker,layout,dictionary,resolve,rectOk,panelRow,fuse,excludedTitle}
 if(typeof module!=='undefined')module.exports=api
 else root.HexTrack=api
 })(globalThis)

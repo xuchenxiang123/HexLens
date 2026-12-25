@@ -1,0 +1,1409 @@
+{
+ "patch": "16.24",
+ "release": 29,
+ "catalogHash": "1e86eb5899a31b25c589c57dd7dce5213bac3fc2e3725213bdad549173834176",
+ "groups": [
+  {
+   "ids": [
+    1205
+   ],
+   "key": "assets/ux/cherry/augments/icons/adapt_large.png",
+   "feature": "APAFy8YQAiv9IwD8BOX39wcABQQHBvL85PsA+BD6/foFD/X++e0BChD+AAj+DQAGDf/7Bv38CgH8+QcA/P4C+QkJ+AID/wMDBv399vsCAfb4Bv/4AP0BBfsFAAYKAvj7AQEE+fgEBfcE+wIG+v73+ggABf4E//8M/gcBAOf2IgA="
+  },
+  {
+   "ids": [
+    1141
+   ],
+   "key": "assets/ux/cherry/augments/icons/allforyou_large.png",
+   "feature": "/g34wMX2Ai0D5wYB/RP29/wABQ8M/gkADAMLAffv+fIWCAkA5fEB+u8B/wUCAAINCwH8/PoIAPj8/f8AAAcGBgQBAQUEBAL6//3/AAMFAP8BAgACAv7z8QL+AQQAAAIF/v0B/PoA/P///vwA/AECCgMB/wgDBwD/BAQAACD6JgA="
+  },
+  {
+   "ids": [
+    1002
+   ],
+   "key": "assets/ux/cherry/augments/icons/apexinventor_large.png",
+   "feature": "CvQBwMIF+xz4Hv79/+z48wr8BhERAPMJ6QEDAxD8+fn+CPcBAfz9Bw37+QQACgABAgj+CAD6BwL7//7//gEG8gMJ9gD89QcAA/379/4EAPP3Bv32/gAHDvkEAQMKB/n7/AEJ9voHCfsF/AIC/QL1/ggCBv0KAgMNAQr+/yf6LQA="
+  },
+  {
+   "ids": [
+    2087,
+    1030
+   ],
+   "key": "assets/ux/cherry/augments/icons/eureka_large.png",
+   "feature": "//sGv9oLBSn+C/77/+8e4P3+BOIaBwj/+Pz/+gYAAADvD/38Ee0B+v4E//3/Bf/3CAAFAv4IAfkQ+wT8/wXvCQcB/QIKBwALBAD+/gH0Af/8/gIKAgrw/fUBAfcPAQH///z9/Pv/9vv7/wEE/AAGAgP+/wIL+vz7/vcCAvQVNEc="
+  },
+  {
+   "ids": [
+    1004
+   ],
+   "key": "assets/ux/cherry/augments/icons/backtobasics_large.png",
+   "feature": "AAQVzcP5/RUA/eLuAwH7/gT/FvT3AQgB/AwE/wYn9frt/f0BGQ4A9v0B/f3/Cvnw7AIGAQwC/vnvAv78AhARCv38/vf2/v8E///+AgX6AwIDBAECAvvz8QEAAgT///79/Pz/+v0BAP4F/f4FBAL9Egn9/gMIBvwBBwEB//IQMBs="
+  },
+  {
+   "ids": [
+    2103
+   ],
+   "key": "assets/ux/kiwi/augments/icons/questbangbang_large.png",
+   "feature": "+A0C0Mv6CDEN4gP/+BX8Af4E/fXz/AXzGPoA/+kXAv0KDAH5+/gM/fcOAvf/Bvvy8/8JAgYO9vn1/v/9+wcIGAAJ//8GCP8DAgD/Bf78BPwA/wIG/v3x8AX7BwL+/AAL8/37/vz++P39AwYC9AcFCfsCAfgDA/77//0BBCP7JwA="
+  },
+  {
+   "ids": [
+    1180
+   ],
+   "key": "assets/ux/cherry/augments/icons/bigbrain_large.png",
+   "feature": "/hYBzNjwAgsD3f8A/g308fv/AhASAhsBAQEB/wj4/f0VDgkB4u8B9vD//RQAAv4UDwTzAAP+APHxAP76ABUO8/4BAQD2+QD9/wEAAQUGCP8D/gH9/esCAu74ARoS/AEK//j/8Pn//AMAAf/88wAAA/0DAgEBBAEACAcDAB/6JQA="
+  },
+  {
+   "ids": [
+    1006
+   ],
+   "key": "assets/ux/cherry/augments/icons/bladewaltz_large.png",
+   "feature": "//3/wr0AASsC/fwB/gYBCf/8Cg4GBQAABAP8+v3l9gMJCAIF7OwGAP/++QEA/wEUGQr/A/v+/e32Afn/ARMR+PwAAwb68/8ECAL+BAD7A/31/QID/Af+Af4B+/oCAAUABAAAAf/9/wL//QH8AAMBAwQD+/0AAgcAB/8CA/YQLC0="
+  },
+  {
+   "ids": [
+    1007
+   ],
+   "key": "assets/ux/cherry/augments/icons/bluntforce_large.png",
+   "feature": "/wD+wb38AikD9/0C/Q0DBgH8CQwIBPwBBgH8/Prn+AMGCwIG8OkEAgD9+QMC/gARGQj9//z+/e3zAPv/ARQU+f0ABAb78f8DBwP/AwD8A/73+wEC/Aj9Av8C+/kB/gf+BgH/AgD9/wH//QH8AQEBAwMD+v0AAQYBB/8BBOv4HQA="
+  },
+  {
+   "ids": [
+    1103,
+    1151,
+    1150,
+    2064,
+    2100,
+    2078,
+    3088,
+    3085,
+    3123,
+    2096,
+    2133,
+    3060,
+    3075
+   ],
+   "key": "assets/ux/kiwi/augments/icons/genericabilityaugmenticon_gold.png",
+   "feature": "9Q74zs/xCjMW5hEQ7RsODQb/4PHx9PUADPX3CPQIFRIFA//+/AAEBgQF/QQC9f//+wX9/AP6/P4FAvr+/wL5BPoDA///Bgb9AAT5BAYBB/4A+AUE/f4B/fX9AwIM/gMH+/z+Avv8/P/8Af8C/AIHAf4EAwP9Af36AAYCBCX8KQA="
+  },
+  {
+   "ids": [
+    1011
+   ],
+   "key": "assets/ux/cherry/augments/icons/canttouchthis_large.png",
+   "feature": "/wcGw9L7/x0B9/X0AfkOCAEBF+bsARD9/AYK/wcl8e35+v8ABwwDAgIC/wL/Dfz08QEIAgj4/vbpAf70AA8UDgEA/vwA/wELAf/9Afz6/f8AAAL6AfTx8P7+ARAAAAH7/gUB9QAABP0H/QADAQD3FAb+/gABB/4EAAEB//UPMSE="
+  },
+  {
+   "ids": [
+    1013
+   ],
+   "key": "assets/ux/cherry/augments/icons/celestialbody_large.png",
+   "feature": "/hIN1MvvAAQD5e/6/xLl6//+ARkZAhIDAQb9/wb8AQgIDgYB9PP/7e7/+w7/APsQCgT0AAgGAPX2Av8BARYM8Pv+Afvt+P74/wEAAQwGDAEFAf8C/vICAfL7Ag4Q/P4K/PH+9fYB+gP/AP3/9gEEAwACAQQIBAD9DgYDARz5IwA="
+  },
+  {
+   "ids": [
+    1015
+   ],
+   "key": "assets/ux/cherry/augments/icons/circleofdeath_large.png",
+   "feature": "/goEycT+BTEA7P/9/gn3+/n/AgUDBQ/+Cfz++/r7AQEVFgf85uUB9+8FAAb/BP8NDP/6Av4MAPPx+gX//xIOAwUB/gP4AP/7AwAA/QUFB//8AAEEAPr58wH9AQQEAP8K/vf+/vcA9/3+/wEC8wADDgEAAgEHDP3/BwMDAgAMLSs="
+  },
+  {
+   "ids": [
+    1310
+   ],
+   "key": "assets/ux/cherry/augments/icons/clowncollege_large.png",
+   "feature": "A//8wrwG/Cj3BgQGDfT6DPoE+Qn2Agn0/QH8+wUD/gMB9QD76QQH//0OCP8FBQIUBPwA+AAB+P72A/v+AhIH/Pj0A/v0Bvr/9f4DBwH+BgcQAgQDAfz8+QP7BAoG+v4OAgD/8u73AwIDBAH/9foCBfr+AAEEC/7/BQICBPIRKiY="
+  },
+  {
+   "ids": [
+    1018
+   ],
+   "key": "assets/ux/cherry/augments/icons/courageofthecolossus_large.png",
+   "feature": "//0BxNkFABgBDf8AAOQZ/v4AAewEABL/6AAAABv+/gDtAvsAB/UC/wsBAAz/AQAUGv/9AgDu/gPvBgD0AQUU5/X//gH38P8JAf8BAQP6CAH/Av//AOoCA/f7ARsIAf8DAAH/7vsAAAECAAD//gD9CwH/Af8GCQEACwMCAO4SLyo="
+  },
+  {
+   "ids": [
+    1118
+   ],
+   "key": "assets/ux/cherry/augments/icons/criticalhealing_large.png",
+   "feature": "AAUByrz7AScB5f///xHo+wL/AgsMAAcCGAABAfQC//0XEgQB9ej/9/D+AAgAAf/7CAD6AAIOAfP0+//6/xAKAwsBAP/2BAH3AAH/AQMI+QAB/wEEAP399v79AAEF/wEJAP///Pn/+wD8AP8B9gABCwABAAELCgACBQQBASD6JgA="
+  },
+  {
+   "ids": [
+    1323
+   ],
+   "key": "assets/ux/kiwi/augments/icons/cruelty_large.png",
+   "feature": "AuwAxcQQ/B39Kf//BuL18wYDBQwPAvn84gIB/hD9+fsFD/UA/fT/CA3+/gT9CAEDBgEDB/75BgD7/wT9//8F9wMD+QD//AUGA/39+f7///z6B/33AfsCB/QE/woNBPr7AgMD+vgECPoH/QIEAf71/QUAA/wCAAEI+gcC//gSLTU="
+  },
+  {
+   "ids": [
+    1019,
+    2098
+   ],
+   "key": "assets/ux/cherry/augments/icons/dashing_large.png",
+   "feature": "EAYGw8j59iXt+PP1BwgNBQT+GfL2BAEGCQoGAvkY7PLu+QD8FQ39/fgG/vr/DP/y9gEFBwEI/v/1/QH+BQUQ/Ar7+QH97v0D/P8E+QL++v0CAv0A/gH+CwUD/gD6A/35A/wI9wUH/QP5AwD+A/8GBv3+AAAO//4ACgX/+fQQMyE="
+  },
+  {
+   "ids": [
+    1020
+   ],
+   "key": "assets/ux/cherry/augments/icons/dawnbringersresolve_large.png",
+   "feature": "/g8B0dH3AgwC5/7//RDs7Pj/ARYSAhACBQED/wAA/gAQDQoB6e4A9ewA/g8AAPsSDAXwBAUH/vL2//0C/xQU8P0B/QHx9P/2/wH//wsKCwAE/AIC/PMIAPD8ABUU+gAO//P/7/AA+AP8AgP88AEGAvoEBAAHCAL+DAoBAB/6JQA="
+  },
+  {
+   "ids": [
+    1022
+   ],
+   "key": "assets/ux/cherry/augments/icons/deft_large.png",
+   "feature": "/AQFxcD/CDQC9/78+wf+AQP8AwMEB/oCBf3+9/jvAAENDfv+7OUFBAQB/QD9AgAUHQQAA/0DAPH1/P3/ABMR9AUBAgP48/8BBgD/AwABAfz7/wMA/gX9AQQA/fr//AEBA/7+Av78/f7+/QH+/QICBgQD/QADAgMBBgMEBuv4HQA="
+  },
+  {
+   "ids": [
+    1025
+   ],
+   "key": "assets/ux/cherry/augments/icons/divebomber_large.png",
+   "feature": "ABEKzLbx/x0A4fP8ARPpCfz//hL8ABUCDQP8Af4DBQoHAQcB+f/96+3//gIB/P4IBQD7/AMJAfjx/wEFAQ4T9wD9Av758//5/gAA/wkHBwEGAv//AP38BAEAAQT+/P////P/9wIB+AAHAf4CAAH7A/4B/wQJ/v4AAQAAAez5GwA="
+  },
+  {
+   "ids": [
+    2099,
+    1325
+   ],
+   "key": "assets/ux/kiwi/augments/icons/glasscannon_large.png",
+   "feature": "//3/wr0AASsC/fwB/gYBCf/8Cg4GBQAABAP8+v3l9gMJCAIF7OwGAP/++QEA/wEUGQr/A/v+/e32Afn/ARMR+PwAAgb68/8ECAL+BAD7A/31/QID/Af+Af4B+/oCAAUABAAAAf/9/wL//QH8AAMBAwQD+/0AAgcAB/8CA/YQLC0="
+  },
+  {
+   "ids": [
+    1301
+   ],
+   "key": "assets/ux/cherry/augments/icons/slowactingpainkillers_large.png",
+   "feature": "AA0Bvsv0/hsA6v7/AAcHBgMAAvv7/QsCCAABBvsC/v0H/P8B7//6BwL8B/sAAv4VEPUP/wP3B+3sAQrw/xkT7wEFAf/49/gQAAEJ9/70APgC/vj9/vb8//n9AxQJ/gH++gAI6PYGAQIEAP/++gf6Bv8CAQEJCwECAQIC/R76JAA="
+  },
+  {
+   "ids": [
+    1026
+   ],
+   "key": "assets/ux/cherry/augments/icons/dontblink_large.png",
+   "feature": "AAL7vMH6BC0B+AUG+wwGBAX6+wkKA/oFBQMB+/vr+/0QDAAB6OcHAf7++wD8AgARFgYABP8A//L2APn9Ag8V9wEBAgL78gH/BP0BAwT/AP39AwEA/QX/Av///Pv//gECBf7/Af39AwH//gH8AP8CAwECAAMBAgQBAwABAuv4HQA="
+  },
+  {
+   "ids": [
+    2010,
+    1225
+   ],
+   "key": "assets/ux/cherry/augments/icons/dualwield_large.png",
+   "feature": "AAgE0sn1/A3/9wIOCAjy9AUD2vv/BAf4/fzz+QUmFxz0///9EwwJ9/sJ/AD88/fz8gUDBQ//9vv8APr7BBEK/P/4Afnu8PwHAwQDBwz2BwT8+v8G/vcGDPMDAAUIAQb5APP9AQj++QL8AwL/AwIJ+/7/+/388gH5BwP+BeoXLyM="
+  },
+  {
+   "ids": [
+    1134
+   ],
+   "key": "assets/ux/cherry/augments/icons/drawyoursword_large.png",
+   "feature": "/gQLwrj6ASAC+/H7AAX2AAT9Aw4KBQMD/wj8+QHz/QkGBv4C9PIE/AD++f77/v8VFgoEBgH//+7zAvf9AxoT7f39AADw8AAEBP//BQX7A/38BAIB/gT+Af/+/fwC//4AAv0A/P3+AAIB/f/9AwQBCQYB/gIGBAX/BgEDA/MRLSQ="
+  },
+  {
+   "ids": [
+    1027
+   ],
+   "key": "assets/ux/cherry/augments/icons/earthwake_large.png",
+   "feature": "AwQMzsoCATf19vPwBwYNCgIAG+PqDf78CAMF9fQW7/H0/v36Df3/Af0GA/39Ef75BvoDBv4LBf759gsAAQMLAhD++wME9vkFAv8E9/7+/P4AAgAAAf73AwUE/gP8//z5BfsC+QQD+v35AgEDAPwHAf77AAIJ+voACAMC/PgPNSo="
+  },
+  {
+   "ids": [
+    2004
+   ],
+   "key": "assets/ux/kiwi/augments/icons/empoweredbythefaithful_large.png",
+   "feature": "Afrw0tkIAg38BSAZ/vnw8Pv7zgwJBwcHCuv7/PcNHw4S8QIB8QwA//sC+/QB+f8D/wYKAv8C/OsP/f3/Axb69AL6+gL2+AEEBPUBAQP/BQT6E/z9/wEHBvsD/QQIAfP/A/n/+fcCAQH/AQv5+gAA//0AA/ACBwoEAfr/Ae4ZLTU="
+  },
+  {
+   "ids": [
+    1028
+   ],
+   "key": "assets/ux/cherry/augments/icons/erosion_large.png",
+   "feature": "9wr0y8vxCCIV5RAV8CEIBQX/5f38+PX7C/LyBvYDEhf4AAICBQAHBAMF+wwJ8f/7+wf09v/5+PgBAvwA/wgACvYDBgX/AwL+BAj6AgQACv368gQG/AP//fL/Af0OAAkF/P7/BPv9/P/7Af8C+wII/v0D///7//76AwMBBe35GwA="
+  },
+  {
+   "ids": [
+    1029
+   ],
+   "key": "assets/ux/cherry/augments/icons/etherealweapon_large.png",
+   "feature": "9A7+1sbxCyAW5hEI7RwGCwb/2fH09PUADPP7CPMTFxb6/P/+CAQEBgQF/QT+9/z9AAX9AwT6/PkDAvr+/w3/APoDAf73/wb9/gL5BAYBB/4F+gUE+vz9+PH9AwQQ+QMH+/z+//j8/P/8AgEC+wIHBv4DBAL+BP36AAYCBB76IwA="
+  },
+  {
+   "ids": [
+    1194
+   ],
+   "key": "assets/ux/cherry/augments/icons/feymagic_large.png",
+   "feature": "AP4Gw8ICACEAAvX0Af4BAAEBGPHzAAj9/QcK//om8ez3/fn/Ew4D//0C/wL/Dfzs6wIHAggE/vnwAf77/wgRDwIB/vv8/gICAAD9AQL/Af//AAL+Af3z9AMBAQf7AAAA/gABAPwAAP4D/QAEAQH+EQb//gACCP78AAQE/vQPMR8="
+  },
+  {
+   "ids": [
+    1036
+   ],
+   "key": "assets/ux/cherry/augments/icons/firebrand_large.png",
+   "feature": "A//9xb///DD/9f8EBA4PGPwDB/fr/wP3Ef/9BO8C9//29Qj/BAcABPUKBvYECP4CAvYMAQQC+ff8/Az2BQgHAQX2+fkA/PYIBAUM+gT1/gX69fQJCAT+AP8F/P0CAQ35Bv7///0H+QMCAgD7BP3+/foA9/4BAQYBAPz/ASD6JQA="
+  },
+  {
+   "ids": [
+    1308
+   ],
+   "key": "assets/ux/cherry/augments/icons/firfox_large.png",
+   "feature": "AgMAvr4O/Sb96QAABP35+ekCABAN/hX+FgAAA/L1AAAICgL/9vf8BQkABwEAAAAGB/YBAADxBff6Awn6AAsK9vgCAAD89/kCAAAJ+Aj8BPoAAPgEAAICAgH/Af//AAAA/fsH+fgG+gL4AAD+AgYFAQAAAAAKDgEBCwQE/er4HgA="
+  },
+  {
+   "ids": [
+    1037
+   ],
+   "key": "assets/ux/cherry/augments/icons/firstaidkit_large.png",
+   "feature": "/hP+x8v1/yL/3/8AART++vcBAQEGAhIDBQMCAf0B/wIWFAoB6Of9+O4CAAsA+wAMBwD4AAEI/Ovs+wD6/xQWBgAAAf35/gH+Af4AAAcGBQAA/wACAfn58vgA/w4LAAIG/v0A9fkA9/8B////+AT9Df8AAP8GCAAC/v4BAOz5GwA="
+  },
+  {
+   "ids": [
+    1187
+   ],
+   "key": "assets/ux/cherry/augments/icons/flashbang_large.png",
+   "feature": "AwYMz8z/AzX08fPwBgsMBwP+GuPsDfsACwIE9vEX8fTzAP38D/z8A/wCA/7+D//3BvkCBfsLCP349Q3/AAMLAxIA/AYF9vgDAf4F9v8A/P0CBAAAAf/2AwYF/gL8/vv4BvoC+QQB+f76AgECAPsGAfz7AAIJ+fkBBwMC/ez4HAA="
+  },
+  {
+   "ids": [
+    1116
+   ],
+   "key": "assets/ux/cherry/augments/icons/flashy_large.png",
+   "feature": "EQkGxsr19iPs8PT2BxEMBQb9FvL1BPwJDwgFA/Ea7vXu9//+FhD6AvkC//cACgDw8wAKBQAGAf/3/QL7AwUN/gr9+wL+8PsD/P8F+QT++/wCAfwB/gL8CQQD/v/7Av75AvwI9wQG/AT5AwD8AwAGCP3+AAEPAP8ACQX/+hv5IgA="
+  },
+  {
+   "ids": [
+    1038
+   ],
+   "key": "assets/ux/cherry/augments/icons/frombeginningtoend_large.png",
+   "feature": "9gP9zLsCBSsG8vv++RD7BgX+Bgn/B/UFDQQE+e/x/v8HBvoF7+4GAwD7/AAC/QMYFwf+AQIG/uj3/PoCBRUS7ggC//738AL/BQAABAP9//r7/P8C/QYDAgD8+P/9/gQCBfz8/AD8AQAA/P8AAgMCBwIDAAEEBAECBwQFBSD6JgA="
+  },
+  {
+   "ids": [
+    1322
+   ],
+   "key": "assets/ux/kiwi/augments/icons/getexcited_large.png",
+   "feature": "+Qf81ND/CS0H8BMO+wv//QID3ezxA/vyCe33+PIeGRD9Avz1CP4OBwEUAgD/+/jz/P8DAAkC9f4C+AD4AAUCBgn/Af399/wGBgUCBAn7BwH68wIG//oBCvoDAgIG/gr+/fL5BAb79P71AgUA+AEM9/wB+v388P78BgYACSP7KAA="
+  },
+  {
+   "ids": [
+    1195
+   ],
+   "key": "assets/ux/cherry/augments/icons/giantslayer_large.png",
+   "feature": "+/cDvc0KDTIEDQD88PQT7Qf0BO0PCfgT//sB/f///vv5EPICBe32/RD59vgBCgH/CAkEAvsICAIIAgEJ///4A/4C+wUDBAUHAPv3/fT9/vwBCgf9//n6/vYCAQYM/vb8/gEC/Pz+AAD/AgIBAAQCAfwBBv4E/fz+AgEAAfUQMjs="
+  },
+  {
+   "ids": [
+    1041
+   ],
+   "key": "assets/ux/cherry/augments/icons/goliath_large.png",
+   "feature": "/QYBvcP6AiUC9/3//wADBgL+AwYEBQcB/wT/+QPv+gEOBf8B5/AGAwP++gH7/wAZGwkFB/75/+zwAff4AhkU7/8AAQP38QEIBf/+Bf77//z6AQL9/QD9Av39/QQC/wEAAwIB+f/9AgEC/QD8AQT9CQQD/v8BBAYBAQEDA/UQLSo="
+  },
+  {
+   "ids": [
+    1138
+   ],
+   "key": "assets/ux/cherry/augments/icons/goredrink_large.png",
+   "feature": "BAQN2c8MByH3Afb0/eru8e70CwIHAhwK6PX5+xcIBwf7EQL+B+gH+v0DCx4JBwb9Efzo9vb5/w35Afv4BfoR+/n6+v757Pz2AwIBABIMDfr//AIBB/sBBgL9/v79/QAEAfYDCQMA9Pf7+vwE/gMCAgYBAwf9AQIF//8ABOr4HgA="
+  },
+  {
+   "ids": [
+    1181
+   ],
+   "key": "assets/ux/cherry/augments/icons/heavyhitter_large.png",
+   "feature": "+gb71NEBCCwG9BUQ/Qf9+gEE2e71BP7wBOz29/ccGxH/B/31BvkPBAAUAgT/+fjz/v7/AAoD9f7/9wD7/wYFBgoAA/789PsEBwUDBAj+BwD68wEF/voBC/oEAgMF/gn8/PL6BAn99P72Agb/+QIL9/wB+/v77v/8BgX/COv4HAA="
+  },
+  {
+   "ids": [
+    2107
+   ],
+   "key": "assets/ux/kiwi/augments/icons/hellbent_large.png",
+   "feature": "/gz9zdD8AxP/8QIDAQPw7vX+/hMUAhP/AAb//AX6+AALDQoA4egB+OwF/wz+BAEXEgPyBAAEAfvz/////xYP9Pz7AQDv+QD3/v4AAA0FDgECAv4F+/UEBPf5BREQ/v0T//ID8/D/+AT9/wH67QAIAQACAgECCQb9CwkCAfoNLR0="
+  },
+  {
+   "ids": [
+    1105
+   ],
+   "key": "assets/ux/cherry/augments/icons/homeguard_large.png",
+   "feature": "/fz6tMz+CS4GBAYG8AQc8gv0/PASAvQTAAADAgL8/Pn5DvcFA+76+wn29vwABwL9AwkAAPsECAQEBP4GAfwBBf0D/gQFAgUF/vn6+/r7/fsECwX//vr7/fQC/wYK//n8AQEE/PsABQP+AwL+BP0EAfoBBgEE/v7/AP/9/ur4HwA="
+  },
+  {
+   "ids": [
+    1044
+   ],
+   "key": "assets/ux/cherry/augments/icons/icecold_large.png",
+   "feature": "APcAwcoIABgBEwAA/+4N9AEAAPQLAAgA6QAAAA0CAADlAvMAGPoB/gsBABAAAAALFQD5AAD5/wjzCQD9AP0U5fIAAADy7P//AAACAAcBDAABAP//APEFCfz8ABYCAAAKAP4A+PgB/wL+AAD+/gAEB/8AAAAFCgL3CwYG/+n3IAA="
+  },
+  {
+   "ids": [
+    1001
+   ],
+   "key": "assets/ux/kiwi/augments/icons/iamthejuggernaut_large.png",
+   "feature": "/wT9zcv9ABgD8f4D/wn19/X/CBoUBBT8AwH8/gXm9wMNEw0D6OYD8u4C+hAD//8UEQXwAPwC/PT3AQIAAA4M+/b/Agf2+/z6BQQC/goCEAD4+/0J+/UFAPL8/wsQAAMNAPT//vcC9gX9AQH78QAF/v0C/vz+BQP+DwUAAf0MLCE="
+  },
+  {
+   "ids": [
+    1149
+   ],
+   "key": "assets/ux/cherry/augments/icons/impassable_large.png",
+   "feature": "/QMBw9n9AhIEAf///O8ZAAP+AukA/wwD7f8BAhUF//7o+fgCDP4ABBH+/w4BAf4SFwH9/wPrAAXvCP/zAAQU5vIBAf/57wAJAAH/AgD8CP8C/gH7/uYCBfb5ASIJ/gIE/wP/6fv/AwEEAP/+/f/7Cv8CAQIGCQEADAMDAR/5JgA="
+  },
+  {
+   "ids": [
+    1045
+   ],
+   "key": "assets/ux/cherry/augments/icons/infernalconduit_large.png",
+   "feature": "DP//wcEC9y70AgEDB/sJDv0E/vv0/Qr7CAD+B/kF+/77+QT3AQgAAPQSB/P/Df8GAfYQCQYF9v36/AjzCAkI8wry8PL29/kE/wAL+wn6+wf+/fQJDAEEBgMC/f8ABQb8BPz/+/oJ9wIDAgL8A/38A/v/+/sIBwQBAAEAAPQSKi4="
+  },
+  {
+   "ids": [
+    1046,
+    1416
+   ],
+   "key": "assets/ux/cherry/augments/icons/infernalsoul_large.png",
+   "feature": "9wr0y8vxCCIV5RAV8CEIBQX/5f38+PX7C/LyBvYDEhf4AAICBQAHBAMF+wwJ8f/7+wf09v/5+PgBAvwA/wgACvYDBgX/AwL+BAj6AgQACv368gQG/AP//fL/Af0OAAkF/P7/BPv9/P/7Af8C+wII/v0D///7//76AwMBBe35GwA="
+  },
+  {
+   "ids": [
+    2005,
+    1053
+   ],
+   "key": "assets/ux/cherry/augments/icons/madscientist_large.png",
+   "feature": "/gEBwb3//ywF/P4AAAP/BP4BBA0DAgL/BAL++fzs+gELDAMC6vAE/gL9+gD7AAEYFQwFB//9APD0/vf+ABQR7/sAAgT38AH+BgH/Bv/9B/v4AAAE/QX+A/8B+/sA/wEBBf////78AAD+/gH7AgcABwIC/f0DBgkCBwICBfYQLC0="
+  },
+  {
+   "ids": [
+    1047
+   ],
+   "key": "assets/ux/cherry/augments/icons/itscritical_large.png",
+   "feature": "+O8Iz8INCSgLDPHw8/T6CAj6H/P7AfkICgkL/vkT7en4+vgEGAABCgj5+P0AEf3sAAoLAgf9AQcB/fnq/fv+AggG+/j8AgQA/gH7Awj+9vwD/wMJBfoB/v4BAQMC/wH+/QUB/wD9+QAC//7/AAP7BAH+/gMEAQICBQMBAiD6JgA="
+  },
+  {
+   "ids": [
+    1211
+   ],
+   "key": "assets/ux/cherry/augments/icons/itskillingtime_large.png",
+   "feature": "/wIM0ckEBjb9+PXw/wQFCgH9GObkCP3/Cf4H+PIh9+74/fv9CwUCBQECA/0AEfvx9P0GAAUIA//4+QT7/QQGFAkG/f0CBv0BBAH//gAB//r+/QQDA/vx7wYBAgP+/gEA/f7///z/+PoC/QEF/AH+Dgf9/gIFBPsBBwUDASD6JgA="
+  },
+  {
+   "ids": [
+    1048
+   ],
+   "key": "assets/ux/cherry/augments/icons/jeweledgauntlet_large.png",
+   "feature": "9gL30ML6CScR7hIT8hH0BQ0A3Pr9+vP+EPX1A/cQFRYE/vf+Cv8GAwkF+QkB8wDz/Qr5/wD//P0DAvn5/wj6AP0DAgH0CAj7AQT2AwMF//3++AYE/QAG/Pf7AvwMAAML+wL/BPr8/f77Af4D9wIEAv4DBAQAA/z8AAkEBOwTLiY="
+  },
+  {
+   "ids": [
+    2016
+   ],
+   "key": "assets/ux/kiwi/augments/icons/juiced_large.png",
+   "feature": "9Q/91sfwCR0U5hQK8BsEBgYB1PL69vX8CfH6BvYRGxn7Af/9CP8HBQQH/Qf/9fz9AgX5AwX6+/cAAvkA/w4CAPkDAf72/gX8/gP6AwYDCP0F+gUC+f399/L8AwMP+QMI+vz///n9/f/7AgIB+gMHB/4DBAH+BP76AAYCBO35GwA="
+  },
+  {
+   "ids": [
+    1305
+   ],
+   "key": "assets/ux/cherry/augments/icons/legday_large.png",
+   "feature": "BQgFxcgJ+yf24PX2CQcI/+oBFff8BhQAGgkG/O8R7/Tz/wUAFAb7AwL9AQT9CQDs9/38Bv/4BwD9/gcAAv4JAwP+/QIG8/z///4E+QMB+v8DBP3//wP9BwQD/fz2APz3Bv8E/QgD/AL2AwD/DPwGAPv9AAAH//4DCgEC/Oz4HAA="
+  },
+  {
+   "ids": [
+    1051
+   ],
+   "key": "assets/ux/cherry/augments/icons/lightemup_large.png",
+   "feature": "+gb71NEBCCwG9BUQ/Qf9+gEE2e71BP7wBOz29/ccGxH/B/31BvkPBAAUAgT/+fjz/v7/AAoD9f7/9wD7/wYFBgoAA/789PsEBwUDBAj+BwD68wEF/voBC/oEAgMF/gn8/PL6BAn99P72Agb/+QIL9/wB+/v77v/8BgX/COv4HAA="
+  },
+  {
+   "ids": [
+    1133
+   ],
+   "key": "assets/maps/particles/kiwi/magicmissile_large.png",
+   "feature": "8w780c31EDAW5RAN6hkEBQf94fHx+fP/DO/1BPAPFxL+/vr7AQEFBwcJ/wUD+P7//gP8+wH//P0F/v7+/gb6A/8FAgH8BAP+AwT5AgQDCPz/9wcD/v7//ff+BAAM/QMH+vv8Avn7+fz7AAAE+AIIAf8DAwT/Afr6AggEBiH7JgA="
+  },
+  {
+   "ids": [
+    1129,
+    2116
+   ],
+   "key": "assets/ux/cherry/augments/icons/marksmage_large.png",
+   "feature": "+Qf81ND/CS0H8BMO+wv//QID3ezxA/vyCe33+PIeGRD9Avz1CP4OBwEUAgD/+/jz/P8DAAkC9f4C+AD4AAUCBgn/Af399/wGBgUCBAn7BwH68wIG//oBCvoDAgIG/gr+/fL5BAb79P71AgUA+AEM9/wB+v388P78BgYACSP7KAA="
+  },
+  {
+   "ids": [
+    1054
+   ],
+   "key": "assets/ux/cherry/augments/icons/masterofduality_large.png",
+   "feature": "8/r/18sICxgbCg4H6fP39voD3/sF7wv6/vr8DQMYCxQKEAP4//UF/PsQ/fv4+vzw9QMGDgIB9fP+AQD8AxACE/37/wf8BAsB/QD4/gT/BAIIAfsD8fj07/EAAgYQ9/gB+/wCAfgJ+/sGCQQC/Qb5DfEFDfr9BgYCBfz7/fUTKzE="
+  },
+  {
+   "ids": [
+    1056
+   ],
+   "key": "assets/ux/cherry/augments/icons/mindtomatter_large.png",
+   "feature": "/hUAytnxAAwC4QABAAr37foAAA0VAxv//gAA/gv5/gATEgkA5esC9/AB/Rb/Af8SDwPyAQH7//HwAP/4ARUP9f7/AAH2+f/8AAABAAkFCgACAP///u4BAe74ARcT/gAL//YA8vgB+gT+AQD88wABBP0BAQAABQH/BwcD/+z5GwA="
+  },
+  {
+   "ids": [
+    1104
+   ],
+   "key": "assets/ux/cherry/augments/icons/minionmancer_large.png",
+   "feature": "/w0Fy9P6BSz/4v78/hQN9/r+A+3/BQsAFvv//OsOAgD5Bgz9Bv4B++QDAv4BBP/38v0E//4UAf0B7QT9/gT3FR0D/wIEFf76AgAA/gAE+f7//wIGAQL06gAMAf8G/gDx//3+/fb/9/0D/wED/QAABwH/AAECB/35/AT5AiH7JgA="
+  },
+  {
+   "ids": [
+    1057
+   ],
+   "key": "assets/ux/cherry/augments/icons/mountainsoul_large.png",
+   "feature": "/hUAytnxAAwC4QABAAr37foAAA0VAxv//gAA/gv5/gATEgkA5esC9/AB/Rb/Af8SDwPyAQH7//HwAP/4ARUP9f7/AAH2+f/8AAABAAkFCgACAP///u4BAe74ARcT/gAL//YA8vgB+gT+AQD88wABBP0BAQAABQH/BwcD/+z5GwA="
+  },
+  {
+   "ids": [
+    2055,
+    2062,
+    2072,
+    3053,
+    2123,
+    2054
+   ],
+   "key": "assets/ux/kiwi/augments/icons/genericabilityaugmenticon_prismatic.png",
+   "feature": "9wz2zc3zCDMR6xMT8hYKDAUA3PTy+ff+CPX1A/gHFRYJBf/++P4GBAME+QYA8/8B+gr6/wH7/P0DA/kA/wX7BfgDAgL8Bgn8AQT2AwUDB/79+AYD/P0C+/X7AgEMAQMK+/3/BPz8/f79Af4D+gIFAv4DBAT7Avz6AAcDBPATLzk="
+  },
+  {
+   "ids": [
+    1058
+   ],
+   "key": "assets/ux/cherry/augments/icons/mysticpunch_large.png",
+   "feature": "CgT2ys37+hz4/BQUAQL9+QMB2f7+AAP8AvX2AAAeFBP8AP/5CgwM/fwR+///9frv7QgCBgsA8P/8//X7BAkJ/wP7//3y7v8DAgUBBgr8BAD59P4G+/sLE/kC/wAEBAn8/vQBBQkB+AT3BAX6/QQK+/sD/Pr99AP6Cgn8BOsYLi4="
+  },
+  {
+   "ids": [
+    1060
+   ],
+   "key": "assets/ux/cherry/augments/icons/oceansoul_large.png",
+   "feature": "BQsGz9j//wn5+fj6Aen48/H4CAEK/ioJ5f38ASMMAgX5CAYCBfQE+fz9ByEHAgX/Df/s+Prr/gXtB/jwBgIa9vX5/P376v7+AAEBAxEGCfwC/gD9BfQBB/r7/QsB/wEAA/wF/gUA+vsB/PsBAgL6BgUBAgX6AwQF+Pz/Aer4HgA="
+  },
+  {
+   "ids": [
+    1061
+   ],
+   "key": "assets/ux/cherry/augments/icons/okboomerang_large.png",
+   "feature": "/gQHycACBzb/9f76/Qf9BQL9Bfz3A/sBDfn/AO77Av4IBfv88PH7BQMCCvcBBv4TFfIK/gAGCPX4+hD7/BAK9gcIAAL5+/YHAwEK9QH7BfYA/fsEAP38/gIBBAYG/AAD+fgE9fMF+f7+/wEB9AcDAQEBAgMLB/0ACQYE/yP7KAA="
+  },
+  {
+   "ids": [
+    1062
+   ],
+   "key": "assets/ux/cherry/augments/icons/omnisoul_large.png",
+   "feature": "/vsEwLsGBTsACf79/vgACAX/AwH8BPb++P39+wLy/wIMB/b96/EDBw4EAQT+AwEVEv/+BPr+/vz+/wH+/ggC+AAD/QX8AP8CBP7/Av8AAP/7AwMAAPf8/PwAAwoIAvwA+wH8+Pr+/fz+/wEDAAMBAwL+AgAEAP4CAwEEBPsNKzA="
+  },
+  {
+   "ids": [
+    1063
+   ],
+   "key": "assets/ux/cherry/augments/icons/outlawsgrit_large.png",
+   "feature": "/QIA2MgF+yj27/H1CRIMCAUEGejrDfX/EwsK+Oca8fbq+voFFgT+Avr8BfwEBQX6/PoBAgALBfD69woCBwYN/xEB+P4F9fwDAv0H9wb3/fn/APoF/wH9//7/+Aj8Av/8B/UA8QQC/gH7AP8EBP4JBvv7AwELAfcACQYD/Bz5IgA="
+  },
+  {
+   "ids": [
+    1311
+   ],
+   "key": "assets/ux/cherry/augments/icons/overflow_large.png",
+   "feature": "9A7+1sbxCyAW5hEI7RwGCwb/2fH09PUADPP7CPMTFxb6/P/+CAQEBgQF/QT+9/z9AAX9AwT6/PkDAvr+/w3/APoDAf73/wb9/gL5BAYBB/4F+gUE+vz9+PH9AwQQ+QMH+/z+//j8/P/8AgEC+wIHBv4DBAL+BP36AAYCBB76IwA="
+  },
+  {
+   "ids": [
+    12317
+   ],
+   "key": "assets/ux/cherry/augments/icons/pandoras_box_large.png",
+   "feature": "AAgAxNX9+yAC6P8AAw4T8PEEA/YIARj9F//+/e4I/QDxChgBCAX+9t7//P3/AQD+7QYJAwAMAQD+6wD7/wT5DRf/AQL/EQP0AwL+AQEFAAD9/v4H/v/47P0P/gEFAAHvAv3+/vf+/P0FAQABAgP8Cf4A//8BCwL8AQL2A/QSMjE="
+  },
+  {
+   "ids": [
+    1390,
+    3036
+   ],
+   "key": "assets/ux/kiwi/augments/icons/aram_phenomenalevil_large.png",
+   "feature": "7wD91NAHFCke/g8M4/r39vz/5Pj68gf8AvP2DPwZEBAKC/71/foD/v0UAQD++/zw8f0BAwEH+PoC+wf8AQf6Fwb+AwgCCgUAAgP7+gQBBP8B/f0E9fr08/gBAwMM+PkA+vkBAfgI9voBBgQD+gX/CfQIDPoBBAIBBf/+/ib7KwA="
+  },
+  {
+   "ids": [
+    1324
+   ],
+   "key": "assets/ux/kiwi/augments/icons/proteinshake_large.png",
+   "feature": "/xEAwcr1/yAA5AABAQj++/kBAAQGARr/BQEA/wL//gAUEQr/5e4A+O4B/gn+AQAOCQH9AwACAO3p/wH4ARgV/wH//gH4/QEBAQD//wQAAwD+Af8A//X49Pv6AQ4GAf8H//wA9fgB/AACAAAA9wD+EQAAAgAFDgAAAgACAfsNLSQ="
+  },
+  {
+   "ids": [
+    2018
+   ],
+   "key": "assets/ux/kiwi/augments/icons/puristcaster_large.png",
+   "feature": "9g/2xtnxCRkU5hMS8Rv99wYB3Pn29vX8CfP2BvYWGBT49v/9DQwHBQQH/QcD8/8A/wX5+wP6+/H6AvoA/woN+/kDA//7+gX8AAT6AwYDCP0A+AQC/QUA9vL8A/8S/gMI+vz/APX9/f/7Af8B+gMHBf4EAwL/BP76DwYCBO35GwA="
+  },
+  {
+   "ids": [
+    1152
+   ],
+   "key": "assets/ux/cherry/augments/icons/quest_steelyourheart_large.png",
+   "feature": "//oBwM0B/xYAFP/+A+r/+AkABgMKA/0B5AED/RcA+PgCBfgE+fn+DBD1+wr9Cv8KDAUACAHwDPv0/gP4/AYJ8QQK+AAB+gYLBfz79/j+/fT3CP7w//YBCPECARIQBvj4/wcG7fsEDfoL+wEE/v/u/ggABv0EAAIP+AYA/yb6LAA="
+  },
+  {
+   "ids": [
+    1154
+   ],
+   "key": "assets/ux/kiwi/augments/icons/quest_urfschampion_large.png",
+   "feature": "AvEBxMwL/Bv9I/7/Bt79+AYDBQULAv784QIB/hj9+fsGDfgA9vP/Cw/+/gT9CAEICQAEB/7yBv71/wX4/wMH9wQD+QAB/QQLBPz9+fn7/Pz6B/30AfYBBfECAA8QBPr5AgYD8/oEC/oJ/QIEAP3x/gUAA/wC/wAN+gUB//gSLTY="
+  },
+  {
+   "ids": [
+    1361
+   ],
+   "key": "assets/ux/kiwi/augments/icons/quest_voidimmolation_large.png",
+   "feature": "BAX/xM/7+iv6/AMCCf4IEvsH/O7s/wv0/AEAAf8B+f/18Qz4/gEBBPQOCPL+D/4RDfMSCAQB+vHz/wv0BgwK+gjz8u8AAfkPAAEL+wf2+Qn/APQGDf4BAvr+/QUJAgf9B/v9/P0H9gEQAQH+Bvv5//3/+/sEAgT9CvT9AfITKig="
+  },
+  {
+   "ids": [
+    1156
+   ],
+   "key": "assets/ux/cherry/augments/icons/quest_woogletswitchcap_large.png",
+   "feature": "AvEBxMwL/Bv9I/7/Bt79+AYDBQULAv784QIB/hj9+fsGDfgA9vP/Cw/+/gT9CAEICQAEB/7yBv71/wX4/wMH9wQD+QAB/QQLBPz9+fn7/Pz6B/30AfYBBfECAA8QBPr5AgYD8/oEC/oJ/QIEAP3x/gUAA/wC/wAN+gUB//gSLTY="
+  },
+  {
+   "ids": [
+    1067
+   ],
+   "key": "assets/ux/cherry/augments/icons/rabblerousing_large.png",
+   "feature": "9A/4zc7xCh0W5hAQ7BwFAgUA3/X09fYADPX4CfIZFhT49/7+BgoDBwMG/gQD9Pz/+Qb8/wT8+vgAAvn+/gwG+/oD/wD3/QX+AAT4AgcCB/4B9gYD/P8E+/P+AgYQ/AMH+v3+9/P9+/78AgIB+gMHBPsEBQICB/36AAgBBBz6IgA="
+  },
+  {
+   "ids": [
+    1068
+   ],
+   "key": "assets/ux/cherry/augments/icons/recursion_large.png",
+   "feature": "CgYBuNf5/Bv3/v7//QIc4AX8Au4d/gIJ+wD/BgcL/gDpBP/+GwP++vsE/QACAwDr9AQCAgID/PkN/fz6AgbyBwcA+/4GAQEJ/gH//wj0//z+/f8LAQ3zA/YDAfULBQP7/PkE9/wE9wD1AAD/AAQMCAL//gASAAD5//n//SL6KAA="
+  },
+  {
+   "ids": [
+    1170
+   ],
+   "key": "assets/ux/cherry/augments/icons/scopedweapons_large.png",
+   "feature": "+Qj7ysj3AyUQ5AIG+BkAAfsEAwD9+AnxFf7+BPAN+gAFDQj//vgN+fMM//4DAfzt7wMB/wQI8fLyA/z//QkNH/YGAgMKBv8CBAP/Bv/6Bv77+wEJ+wPw8f/9Bf8B/wQK9QD8AP//+wD+BAYB9wcEBvkC/vQAAAH8APn+BOz5GwA="
+  },
+  {
+   "ids": [
+    1071
+   ],
+   "key": "assets/ux/cherry/augments/icons/scopierweapons_large.png",
+   "feature": "+wn8y8j2AiYO4gEF+RwBBfwDBP/4+gfzGv/+A+sO+v8ECQgA//wL+/IJ//oEAfzu7gMG/wQI8/TzAv3+/AcLHvgGAgIKB/8FAwP/Bf74Bf78+wAK/AHy8QD9BAEB/wUI9gH8//7/+gD+AwUA+AYFBvoC/fX/AgH7Afn+AyD7JQA="
+  },
+  {
+   "ids": [
+    1115
+   ],
+   "key": "assets/ux/cherry/augments/icons/scopiestweapons_large.png",
+   "feature": "+QX9ysf7AycQ6/8E+BL/AvoFBwH7+QvwEwL+AvMO9f8IDQf++/gO9/UO/PsBAv3t7gUEBAEJ8PLyBfsB/goMIPMEAAUJBwIFBAP8Bvv4B//7/AEH+gLw8AD7BP8AAAIN9gP8AP///v7/BQUC9gcDB/cCAPf/AgH8Afn/BPYQKys="
+  },
+  {
+   "ids": [
+    1072
+   ],
+   "key": "assets/ux/cherry/augments/icons/searingdawn_large.png",
+   "feature": "/Aj/28f5ARgH8RQH/w4BBQAG0+z1/P7zCfL//vciGRX4/wP6EgIMBfwOAP76+ffx/wIECw379Pf//fr4Ag4JAQL8//j28f8FAAMCBwv5BgMD9wAH+vj+A/ICAAgL+Qr+//T8/gT8+QL3BAb9/QEK/fsA+/v79QL7BAP9Bh76JQA="
+  },
+  {
+   "ids": [
+    1073
+   ],
+   "key": "assets/ux/cherry/augments/icons/shadowrunner_large.png",
+   "feature": "CAT8vsr3/i/28P8BBBYXCwb7Cu32BfoFDgoH/fQP7O/7/wQBB/sA//X9APz8DwD0/v0CBv4GBf/5+wX/A/4TBgsA+wMJ8/wA//kG+AT/+/4DCf7+//75Bf4E/QX8Afv6B/wE+AMDBAP8AwH/BPYG/vr7BAQH+v0CBAD++ev4HAA="
+  },
+  {
+   "ids": [
+    1074
+   ],
+   "key": "assets/ux/cherry/augments/icons/shrinkray_large.png",
+   "feature": "/wn+0Mz3ARQE5/0C/BXy9vj9Cx0UAxAACP/9/wDo+AAOEQ0G6ekC8+z/+hMGAP4PDQXs+/8F/fP5AAED/w4K//kCBAX6+/33BAUAAAcGDf/79wAG/PYDAfD9/wwR/QcLAPb//PkA+AP8AQD98gAF+/0D/f3/AQP+EAUAAiH7JwA="
+  },
+  {
+   "ids": [
+    1113
+   ],
+   "key": "assets/ux/cherry/augments/icons/skilledsniper_large.png",
+   "feature": "Ag7/yMnzACQG4wIC9xf9/QAC/QD79gf6Gf8BCOwYAP4FCQP6AQQL+vQO//UAA/zs5wQLAgcL8fnxA/f8/ggMFPwG/v0BAgIC/gD/BwH8A/wB/wAG/AD29gX7BgD9/wEL8v7//P0B+wH9BAX+9wkFDPsEAvgHBwL6Af//Ah/6JQA="
+  },
+  {
+   "ids": [
+    1136
+   ],
+   "key": "assets/ux/cherry/augments/icons/slaparound_large.png",
+   "feature": "9/L71ssWACEDEvv//e4Q+wIDBe8ABvz/8wME/QcAAgPgBvIEFe8E/Az/BA4H+wYTFv7w/AD//fz3AgMFBgAT5/oC+/348AD9A/4E/gn8DPv9/fsG//IKAPv3+hYBAQMLAfb78fwAAAD+/gAE/QIICf4AA/8JDPv+FgkFAen3IAA="
+  },
+  {
+   "ids": [
+    3262
+   ],
+   "key": "assets/ux/cherry/augments/icons/slimetime_large.png",
+   "feature": "AgIBw8MA/Rv8/P//AwT8/AAD/wQB///+BQACBPgIAQMBAP8A9ff7Bf8BCPkA//wUEPYIBAP/A+3vAAr4/xge6/4D+gLz8fcG/wAJ9Qn6BfoC/fkF/v8C+/wCAA4M/QAC/PoH5usH+gH/AQX9+AcDB/wBBP4REgH/BQYA/Or4HgA="
+  },
+  {
+   "ids": [
+    2088
+   ],
+   "key": "assets/ux/kiwi/augments/icons/snowday_large.png",
+   "feature": "/g0FytT8BioA5P/8/hEO8fj+Au4GBQ7/FPr+++0KAwH4Cg79BvoB+uEEAf8BA//69f4C//4UAf4B6gT9/wT3EyACAAMCFP75AgAA/gIF+v7//wIGAAL27AANAf8F/gDv//v+/fj/9vwEAAED/AAABgEAAAEBBf35/AP3Aez5GwA="
+  },
+  {
+   "ids": [
+    1076
+   ],
+   "key": "assets/ux/cherry/augments/icons/sonicboom_large.png",
+   "feature": "/g4Fysf6BS8A5f/8/RD39vv+AgMFBQv/C/r+/Pf+AwEVGAb96eQB+O8EAgoBBP8ICv72//4NAfHy+QQA/xIOBwgC/wL7AP74AgAA/gYIBf7//wIDAf329P/+AQIF/wAI//b+/vj/9v39/wEC9QAEDAH/AAEHCf3/BgMDAuz5GwA="
+  },
+  {
+   "ids": [
+    1077
+   ],
+   "key": "assets/ux/cherry/augments/icons/soulsiphon_large.png",
+   "feature": "BPkG3MUMAhH6Afj5/uza8vr2Cg4W/hUN+v39ABMJAwP+DP0EGOkE+AH7BxwIAwXqEADq9/r4/g/6BfbwBfcL+fr6/fz18//0/wIBBBMOAv4C/AACBf4JCP/8/fkA/wEHAv4ECgMA+Pv7+/oB/gL9/wUBAgf/AAYI/AL+ACH6JwA="
+  },
+  {
+   "ids": [
+    1214
+   ],
+   "key": "assets/ux/cherry/augments/icons/spintowin_large.png",
+   "feature": "/AQFxcD/CDQC9/78+wf+AQP8AwMEB/oCBf3+9/jvAAENDfv+7OUFBAQB/QD9AgAUHQQAA/0DAPH1/P3/ABMR9AUBAgP48/8BBgD/AwABAfz7/wMA/gX9AQQA/fr//AEBA/7+Av78/f7+/QH+/QICBgQD/QADAgMBBgMEBuv4HQA="
+  },
+  {
+   "ids": [
+    2104
+   ],
+   "key": "assets/ux/kiwi/augments/icons/spiritbomb_large.png",
+   "feature": "BQAF084L/w75Cfn6Aefx8e37BwkK/iEH6P7+ARwOAgb0CQcCCvED9fcBCBkFAgIADP/q//z2/AfxBfn4BQAg8/T69/725/73AAAAABgJDf4A/gEFA/wHAv3//AUD/v4DA/YC/vsB8/v+/QAB/wMBBgICBQH/CQQC/AD8AvoQNCg="
+  },
+  {
+   "ids": [
+    1204
+   ],
+   "key": "assets/ux/cherry/augments/icons/stackosaurusrex_large.png",
+   "feature": "6vny2c0QDB0eAwwQ5/n28P0G5f0B8wT4Avz8C/oaDhEDDvz7AvgI+voQAgQD8wLz7AD6AgQH8+z//AMABwwCEgb+/wIBBgr+AgL8/Ar8Bv3/+/gH8/z78vP9/gcJ/PwD+/P//PwI+/sCBQMH/ggBDPEID/gBCP8BCAD+/ur4HgA="
+  },
+  {
+   "ids": [
+    1404
+   ],
+   "key": "assets/ux/cherry/augments/icons/stats_large.png",
+   "feature": "/wAAsMH9ASoBAgAA/wT9/AcAAAT8//MA+gH/AAL9/wIB+vkB+/4CBwz/AAX//wEVEwH7Av36//H0Av0A/wsV8P0C/wP89v8BAf8AAwAA///+AwEA//789vgAAgoNAv7//AL+9fb+/wH9AAD/AwMCBwH/Af8FAwEAEf4CAur4HgA="
+  },
+  {
+   "ids": [
+    1403
+   ],
+   "key": "assets/ux/cherry/augments/icons/statsonstats_large.png",
+   "feature": "/QMBs8D6BCoF+///+gr7Agf9AwX2/vIFAQEBAfz+/v4C9PoD+gUACAr8/gH/Af8WEgP/AQH7APH4Avz//gsR7f4EAQH89AABAQH/BAD///7//wIA/v79+fb/AgoNAf8A/AH+9fj9/wL+AP/9AgMBBgEAAgIGAQIBEf8CAh/6JQA="
+  },
+  {
+   "ids": [
+    1402
+   ],
+   "key": "assets/ux/cherry/augments/icons/statsonstatsonstats_large.png",
+   "feature": "APwAs8ACACwACv8AAfr7AAQAAQf7APf/9wL//wX5/QIH+/oA9f4DBgwB/wP9AAIXEgL/Bfv5/fL3A/3+/wsQ8PwC/QT8+AECAv7/BAH+/wD8BAIA//z99/b/AgsOA/wA+wP99vb+AP//AAABAwMABgH/Av8FAwACDwACAvYPLCU="
+  },
+  {
+   "ids": [
+    1413
+   ],
+   "key": "assets/ux/kiwi/augments/icons/stuckinherewithme_large.png",
+   "feature": "Afrwz9UHAg79BSAZ//ru8P37zw8NBgoGB+z4+/UGHg8U9f4B8w4B//oA+vcB+QIB/QYN//wD/e4Q/v39AxLz9wT6/gH2/AIFBPYBAgL+BgT5E/z7AQEECvsD/QIEA/X/Bfn/AvsCAgEAAAj6/P8A/v8AAfH+AwoA/fsCAe4ZLTU="
+  },
+  {
+   "ids": [
+    2073,
+    2144,
+    2125,
+    2076,
+    2136,
+    2138
+   ],
+   "key": "assets/ux/kiwi/augments/icons/genericabilityaugmenticon_silver.png",
+   "feature": "9g/2ztDxCTEU5hMS8RsNCAYB3PL39vX8CfT2BvcGGBQGCP/9+/oHBQQH/QcD8/7//AX5+wP6+/0CAvoA/wP8BfkDA///BQX8AAT6AwYDCP0A+AQC/f4A/PX8AwEM/gMI+vz/Avz9/f/7Af8B+gMHAv4EAwL9Af76/wYCBO35GwA="
+  },
+  {
+   "ids": [
+    1079,
+    2135
+   ],
+   "key": "assets/ux/cherry/augments/icons/symphonyofwar_large.png",
+   "feature": "9/3v28oL/yEC+xIVAwP7+wEI3PT0CPzzBvj79fYfFhP4A/r/C/8Q/v0KAQQC8P/49QP6BAwF9PEA+vwBBwoIAAr//fr48gADCAQEBAz1B/318/wK+vkMCfP++QkEBAv/A+76AQr9+gD5AgQC/wIN+vgA//n59Pz6CgoABusYLi8="
+  },
+  {
+   "ids": [
+    1353
+   ],
+   "key": "assets/ux/cherry/augments/icons/tank_engine_large.png",
+   "feature": "9wn828sCAhYE5/v+/A/s7/sBBhQQBwoBCQMF/Pj2//8OEwME6+cE8u7+ABIF/gQVDALq/gMM/uv6/AAHBBAL9AQD/f33+QHzAgAC/w0FDfwA/P0G/PMI//D2/BMN/gMRAO379Pn/+gL8AP8C8gEJAvwDBAEEBvz/EQwFASH6JgA="
+  },
+  {
+   "ids": [
+    1080
+   ],
+   "key": "assets/ux/cherry/augments/icons/tankitorleaveit_large.png",
+   "feature": "/wIA0sb/ARgB7gAAAAbg7QIAABQeAgv/CwEA/gL3/wAXFwL/9eAC9PQB/RT/AAABEwPuAQAH//j6/v/5AA0F9wMAAQHxAP/zAAABAAsLAwABAP8F/vYIAvT6AAcQ/v8Q//cA/fcB+AT4AQD87gAF//0CAQAFBAIACwoD/+z5GwA="
+  },
+  {
+   "ids": [
+    1081
+   ],
+   "key": "assets/ux/cherry/augments/icons/tapdancer_large.png",
+   "feature": "9fnzx9EFDCMZCBIW5/kB9f7+4gAJ8Ab+Af76DQINBQsQEQL69PIH+/sO+/z7/P/x8QMEB/0B9voBAQD8AwUDFf3+AQoEBQv///75/QYABQEDBfsB9Pr59/IAAgQM/PcC+/oBA/gJAfoGCAMC/AH7BfAFDv79AwYEBPz7/fcTKjY="
+  },
+  {
+   "ids": [
+    2065
+   ],
+   "key": "assets/ux/cherry/augments/icons/desecrator_large.png",
+   "feature": "AAIAvLv9ACQA+wAAAAgHCgUAAPj2AAEA/gAAAPgGAADw7PYADBAAAQIAAAYAAAAREQABAAADAP0BAgD/AAgI3gEAAADu6gAAAAAAAP8DAAAAAAD6APwJE/kBAAsDAAAAAAMA+fwAAwABAAAAAgAAAgAAAAAHBgD8/gMEAOv4HQA="
+  },
+  {
+   "ids": [
+    1084
+   ],
+   "key": "assets/ux/cherry/augments/icons/threadtheneedle_large.png",
+   "feature": "+gcFyL/8CjMF8v37+A37BwT6BQb/B/cFCv0A+PLv//4OCPz/6usEBgMA+/7+A/4WHAYDAgAFAfL3+/z/ABIO8gcCAgL38wABBQH/BP4B//z8/QP//wT/AwQA/fv//AIABAD9Af/7/v7//QD+/gIABAQD/gICAAMCBQIEBiP7KAA="
+  },
+  {
+   "ids": [
+    1243
+   ],
+   "key": "assets/ux/cherry/augments/icons/transmutechaos_large.png",
+   "feature": "APsAurgD/DMECP8BAvsDBgIEAgn9/vv8+QD9/wTy/AIICf0C7PkBAg3//wX+AQIWCwQBBfz3//v7AP39/gkF9fgC/wX8/AH+BAD/BP/+Bf/6A/8D//f8/vkCAAsIA/z//QP89/r9AP7+AAEABgb/BP/+Af0FBAMEBQECBfkOLCw="
+  },
+  {
+   "ids": [
+    1237
+   ],
+   "key": "assets/ux/cherry/augments/icons/transmutegold_large.png",
+   "feature": "/wAAuLj9/TMGAAABAAQGAwUEAQb+/ff9/f79AAH1/wIEC/0C8Pn/Ag7+/wj/AAEUCgT+Av74APv4//3//QkI9fkCAQT8+wD8AwEABP7/Bv78Af4D/vj7/voDAAoGAv7+/gP99/v8///8AAH+BgYBBf/+AP0GBAQCBQACBer4HgA="
+  },
+  {
+   "ids": [
+    1238
+   ],
+   "key": "assets/ux/cherry/augments/icons/transmuteprismatic_large.png",
+   "feature": "/QIBurf7ADMJ+v8A+woECQUBBAf4/PYCA///Avv2/v4EBP4E8P/+Awv6/gQAAf8VCgYCAQL5Avv8/vz+/AkF8voEAgL8+QH8AwP/Bf3/Bf39/f8D/fj8AfkCAAoHAQD//gL99v38/wD9AAD9BQYABP//AQAGAgUCBQACBiP7KAA="
+  },
+  {
+   "ids": [
+    1087
+   ],
+   "key": "assets/ux/cherry/augments/icons/typhoon_large.png",
+   "feature": "/gDyzc38/xwH8xIYABEEAP4D5Pz9AAHxBvLz/fsPDxT2AwgADP8NAfkM/QgG8fnu9wT5+wf78ff+/f77AQYJDv79BwMC8/oFCQoEBAn3CAL07f4K+/8CDfMG/gEIARH4Aff8BQv+9wP3AwX8/wEK8vkB9Pb37AT8CP/7B+v4HAA="
+  },
+  {
+   "ids": [
+    1088
+   ],
+   "key": "assets/ux/cherry/augments/icons/ultimaterevolution_large.png",
+   "feature": "C/8Gw8UA+yX3A/T0/fwFAgP9GPb1/QMGAgYIBwAh8e/1/v39EA8C/f4I/fsCDfzr5gUGAgcD+P7wAfn8AgkQDgEA/Pz5+wIA/gD9AQMA//3//gEB///4+AcAAv/6AgH/+v4D//8E//8B/gEB/gT/FAcB//8JCP8BCgYA/vYPMSI="
+  },
+  {
+   "ids": [
+    1112
+   ],
+   "key": "assets/ux/cherry/augments/icons/ultimateunstoppable_large.png",
+   "feature": "AQEFw9kA/xf+/fb1AgL8+f4AFfHpAQIABAYJ//ws8+/w8AIBGxUBAfz+AP0AC/309QAEAQYBAe/p///9/wkhBwIC//wB9gD/AAD/AAIA//4AAQEBAQXz6QAAAAIEAAAA/wAC/PgA/v8C/QEBAQH9Ewb+/v8ECP8BGQIA/+v4HgA="
+  },
+  {
+   "ids": [
+    1320
+   ],
+   "key": "assets/ux/kiwi/augments/icons/upgradecollector_large.png",
+   "feature": "APAFy8YQAiv9IwD8BOX39wcABQQHBvL85PsA+BD6/foFD/X++u0BChD+AAj+DQAGDf/7Bv38CgH8+QcA/P4C+QkJ+AID/wMDBv399vsCAfb4Bv/4AP0BBfsFAAYLAvj7AQEE+fgEBfcE+wIG+v73+ggABf4E//8M/gcBAOf2IgA="
+  },
+  {
+   "ids": [
+    1336,
+    2143
+   ],
+   "key": "assets/ux/kiwi/augments/icons/upgradeie_large.png",
+   "feature": "AOoAzL4O/yEAGwD+Aunt+w4ABQcRAvIB9QEE/A78+fcFBvIECe/+BBH2/An9CgD6EwT6CAH7DAAA/QL5/AEA8gcK+AD7/gb/Bf379/0F+vX3B/75AP4HB/kEAAMKBvj9AAYG+PoECvoD+wEE+v/1/AgABv4JAQMO/wn+/yj6LQA="
+  },
+  {
+   "ids": [
+    1319
+   ],
+   "key": "assets/ux/kiwi/augments/icons/upgradeimmolate_large.png",
+   "feature": "B+UAyccR+h75J/0CAuv4+goDAwUKAewA5gEA/hD/+/sGCfwB/+4BBwj+/goBDAAEDgP5BQL7CP/6+QIB+wEJ9wcF9v/9/gUEBPoA9P/+Avj4CPn7/fkDAPYBAgsQBfcAAgAK9PUCCvcJ/QMG/fz0+wYACf0IAAEN+AL/Auf2IgA="
+  },
+  {
+   "ids": [
+    1996,
+    2140
+   ],
+   "key": "assets/ux/kiwi/augments/icons/upgradesheen_large.png",
+   "feature": "/Aj30NP6ARQH8RIR/g4A+gAG2/L1/v/zCPT7//UrFhL19wH7DgoLBvwPAf7/9Pf09QMDBA3+8vf6/vr4AQ0T+wH9/Pz37v0FAgUBBA36BgP+8wEG/vwHCPUE/wsL/Qr+//X79P3++AH3Awf8+wML+vgC/fsB+QL7Awb8Bxz5IwA="
+  },
+  {
+   "ids": [
+    1318
+   ],
+   "key": "assets/ux/kiwi/augments/icons/upgradezh_large.png",
+   "feature": "AvIAwsEX/SL9EwD/BuP08vQDAxMTAQX88QAC/Q74+/kED/wB//YAChP7/g3+CAH8AAL1B//uCQT//wMB/voB+f8G+QAD/AUBBP399/8D//j5B/33AAAHCfsE/wEFBPn5AgMG/f0EB/r//AEDBP75+QcABf4CAwINAQYC/+f2IgA="
+  },
+  {
+   "ids": [
+    1092
+   ],
+   "key": "assets/ux/cherry/augments/icons/vulnerability_large.png",
+   "feature": "AOoAzL4O/yEAGwD+Aunt+w4ABQcRAvIB9QEE/A78+fcFBvIECe/+BBH2/An9CgD6EwT6CAH7DAAA/QL5/AEA8gcK+AD7/gb/Bf379/0F+vX3B/75AP4HB/kEAAMKBvj9AAYG+PoECvoD+wEE+v/1/AgABv4JAQMO/wn+/yj6LQA="
+  },
+  {
+   "ids": [
+    1005
+   ],
+   "key": "assets/ux/kiwi/augments/icons/weewooweewoo_large.png",
+   "feature": "AwUF09ATARH87/r6/u3u7N74CBMV/SkJ/v7+AA0BAwL6DAcDDPUE/AX8BR4GAgT0BADm+f3q/gz+B/j7A/cM+vD9/vz97ADzAAIBAxINCf4B/f8AA/8HCgD9/vr6/wEBAfsCCQUB+Pz5/PwACAIB/wQCAgX9BgQFAwABASP6KQA="
+  },
+  {
+   "ids": [
+    1095
+   ],
+   "key": "assets/ux/cherry/augments/icons/windspeakersblessing_large.png",
+   "feature": "/xEAwcv1/yAA5AABAQj++/kBAAQGARr/BQEA/wL//gAUEQr/5e4A+O4B/gn+AQAOCQH9AwACAO3p/wH4ARgV/wH//gH4/QEBAQD//wQAAwD+Af8A//X49Pv6AQ4GAf8H//wA9fgB/AACAAAA9wD+EQAAAgAFDgAAAgACAfsNLSQ="
+  },
+  {
+   "ids": [
+    1097
+   ],
+   "key": "assets/ux/cherry/augments/icons/witchfulthinking_large.png",
+   "feature": "/gUAusj7AyIC+P8A/Qn5+QL+AQkDA/wCBAIA+/v3/gEGAQAB9/QEAwD++//8/gAWHQcBBP/+AOftAPn/AhYg7AAAAwH36gEBBAD/BQH/AP38AAEA/gv+/P///PoE/QIBBf8A//r8AAH//QD8AAIBCQMD/QADBQYBEgECBOv4HQA="
+  },
+  {
+   "ids": [
+    1098
+   ],
+   "key": "assets/ux/cherry/augments/icons/withhaste_large.png",
+   "feature": "AwIBtcf6BykC//7+7QYU8gzyBPUOAPMbAwAACf4E/P3wBfQFDv/z/wz29foDBgL7/AwDAf0DBwQEBfsFAAD8/v0D+wP+/gUE/P35/fv9/vgDBwX//f39AvgBAAQKAfn7/QAG+PwAAAb9AwH7AwQDBvsDBf0LAv/9AwP9/yP6KAA="
+  },
+  {
+   "ids": [
+    2009,
+    3055
+   ],
+   "key": "assets/ux/kiwi/augments/icons/zealot_large.png",
+   "feature": "9fQS0sMLCiAQEu3i8fEGBP/+H+76//8D/gcQ//0X7u3zAv8AE/0CCQP/9/f9E/31AgoMCAT7AAL9/vv0/gMJAgQF+Pj79wQC/P38AQf8/fwJBAIGA/X6+PgCAgsG+wD8/AAB/P/++gIF/wH+BAP7CQP9/gL+AgABA/8BA+n3IQA="
+  },
+  {
+   "ids": [
+    1206
+   ],
+   "key": "assets/ux/cherry/augments/icons/escapade_large.png",
+   "feature": "APAFy8YQAiv9IwD8BOX39wcABQQHBvL85PsA+BD6/foFD/X++e0BChD+AAj+DQAGDf/7Bv38CgH8+QcA/P4C+QkJ+AID/wMDBv399vsCAfb4Bv/4AP0BBfsFAAYKAvj7AQEE+fgEBfcE+wIG+v73+ggABf4E//8M/gcBAOf2IgA="
+  },
+  {
+   "ids": [
+    3118
+   ],
+   "key": "assets/ux/kiwi/augments/icons/arcaneaxiom_large.png",
+   "feature": "AgMFxdn+/xn9+ff2Awf9/f8AFPDmAgAACAUJ/vcr9O7w7AICGxkAA/z9APsAC/zz8wAHAQgBAvHu///7/gcbBwME//sC+QAAAAD/AAP//v0A/wEDAgT06f4AAQMGAAEA/gAC+/YA/P4D/QACAQL9Egb+/gEFCf8AGAMA/xn5IAA="
+  },
+  {
+   "ids": [
+    3049
+   ],
+   "key": "assets/ux/kiwi/augments/icons/armoredimpact_large.png",
+   "feature": "+w0Bv8XzBSMF6v7/+g4BCAX8AwUBBAIFBwIB/Pry/P4NAv8D6PQEBwL8+gH9AP4YGgkGAwP6AOzvAPj4AhkV7QMAAgD28AEHBAH+Bvz9+/39/gL7/f/+BP7+/AQB/QP9BQX/+QD8AwED/v/8AgL7BwMD/gEBAgYDAAADBSD6JQA="
+  },
+  {
+   "ids": [
+    3086
+   ],
+   "key": "assets/ux/kiwi/augments/icons/bees_large.png",
+   "feature": "/AP2zsz4BiQP7A8W6x4CCAv/3PT18+sEDPXyC+8RFBUA+gD/BgIEBwEH/wcF+v/9/wT7/AX++v0D/vn9/AcAAP8C/vz3BAf+AAL7Agf+BwAA+QIH/PoC+fP7BQUS/QIK+/sB/vX6/foAAwAG+/8EAfsEBgECAvz8/AMCBh36IwA="
+  },
+  {
+   "ids": [
+    3018
+   ],
+   "key": "assets/ux/kiwi/augments/icons/bigshot_large.png",
+   "feature": "///3wtoCAB4CAAIOAPz75/wBAPb/AAoAAQL7AQMh/QEbDAQC+AH89fX7/QAH/ADo+P/+8voOB9z5/wcH/hgHEAUFCQkS/AIC/QEB+/QA9fwDAvz7/Ark+vP+APoPAfwCAQsD+fkDCQD5Av8AAwEFCP0AAgEI/QADBf0D/fgQLyo="
+  },
+  {
+   "ids": [
+    1329
+   ],
+   "key": "assets/ux/kiwi/augments/icons/biggestsnowballever_large.png",
+   "feature": "CQkBwdP7/Bz36/7//wwQ7vb9AvkPARUGFgH/A+8J/QHxBRL+DAcA+NwF+/oAAQD46QYHAgAQ/AL/8Pz6AgX6Dhv+/gH5EAP3/wH9AAUH+v///gAE/QD87wEMAf4DAQHx/fwC//gC+wAFAQAA/gL+CwADAQEDCv/6AQT2//MSMi0="
+  },
+  {
+   "ids": [
+    3051
+   ],
+   "key": "assets/ux/kiwi/augments/icons/bluenote_large.png",
+   "feature": "ABUBws7wABwA3QAAABD+9/sAAAIIARcAB/8AAAEDAAAUEgoA6O4A+e4AAA4AAAAJBgD6AAABAOzp/gD4ARkVAgQAAAD7/QD+AAAAAAQDAv8AAAD/APf29fn7AA0IAAAFAPwA9foA/AABAAAA+QD+EAAAAAAGCwAAAAECAOz5GwA="
+  },
+  {
+   "ids": [
+    2111,
+    3052
+   ],
+   "key": "assets/ux/kiwi/augments/icons/bonk_large.png",
+   "feature": "9fQS0sMLCiAQEu3i8fEGBP/+H+76//8D/gcQ//0X7u3zAv8AE/0CCQP/9/f9E/31AgoMCAT7AAL9/vv0/gMJAgQF+Pj79wQC/P38AQf8/fwJBAIGA/X6+PgCAgsG+wD8/AAB/P/++gIF/wH+BAP7CQP9/gL+AgABA/8BA+n3IQA="
+  },
+  {
+   "ids": [
+    3048
+   ],
+   "key": "assets/ux/kiwi/augments/icons/kingme_large.png",
+   "feature": "9Pb1zM0JCh0cCQwT6fj79fkA7QYI8Qz6APv0DgMLAhIHEAb9/PcF+voP+/8B9v7t7gQBA/0B8/T/AQP9AwoAHfr6BQ4ECAgDAwb5/QP7BgL8+vsG8v329fEDAAEP/f3+/f0CBvwJ+vsGCAMD/QX6BfAGCPf6AQYCB/n6/vYTKjI="
+  },
+  {
+   "ids": [
+    3071
+   ],
+   "key": "assets/ux/kiwi/augments/icons/camo_large.png",
+   "feature": "AA4AwNz2ABn/4///ARYI7vgAAfP/AA4AFQAAAO4X///y+RIAEg0A++H/AP0AAAD48QAEAAAPAfL58QD9AAcHDRkBAAADDAD6AAAAAAMD+AAAAAAHAAn25foLAP8MAADxAP4A+vIA+gAEAAAAAQD/CwAA/wACCgD5CQP2ABv6IgA="
+  },
+  {
+   "ids": [
+    2083
+   ],
+   "key": "assets/ux/kiwi/augments/icons/questburstingteeth_large.png",
+   "feature": "9gP9zLsCBSsG8vv++RD7BgX+Bgn/B/UFDQQE+e/x/v8HBvoF7+4GAwD7/AAC/QMYFwf+AQIG/uj3/PoCBRUS7ggC//738AL/BQAABAP9//r7/P8C/QYDAgD8+P/9/gQCBfz8/AD8AQAA/P8AAgMCBwIDAAEEBAECBwQFBSD6JgA="
+  },
+  {
+   "ids": [
+    1328
+   ],
+   "key": "assets/ux/kiwi/augments/icons/criticalrhythm_large.png",
+   "feature": "+Qf81ND/CS0H8BMO+wv//QID3ezxA/vyCe33+PIeGRD9Avz1CP4OBwEUAgD/+/jz/P8DAAkC9f4C+AD4AAUCBgn/Af399/wGBgUCBAn7BwH68wIG//oBCvoDAgIG/gr+/fL5BAb79P71AgUA+AEM9/wB+v388P78BgYACSP7KAA="
+  },
+  {
+   "ids": [
+    2077,
+    3150
+   ],
+   "key": "assets/ux/kiwi/augments/icons/upgradehubris_large.png",
+   "feature": "/AgBwb0DBSsE5v7++gv5AvX8AxEIAwcFEwIC/PHt/f0NCAEC7vMDBgb8+QP+AP4OEQj+AwL5APP6Afn/AQ8N8v4AAgD38QL+AwH+BQAB/f79/gH//gYDBgP//Pj7/gH/BAP+BAL8AAH8/v/8BQIBAwIC/wECBAUDCAEEBCD6JgA="
+  },
+  {
+   "ids": [
+    1384
+   ],
+   "key": "assets/ux/kiwi/augments/icons/donation_large.png",
+   "feature": "APwBxNT8/xn/GP/8Au/2+QkABAAGA/QB2QMF/Rn39vr1/wEE/PL9DA32+wH9DP4PEAUACP72DPPxAgMB/AUI+gIK+f0IBAcQBP/79/wA/PX4Cf7y/vwDCez/AQsXBPv+/wAG9/4FB/oV+gAEAADw+QwCB/wF+wIIDvr6/yP6KgA="
+  },
+  {
+   "ids": [
+    2131
+   ],
+   "key": "assets/ux/kiwi/augments/icons/dontchangethechannel_large.png",
+   "feature": "9Q/91sfwCR0U5hQK8BsEBgYB1PL69vX8CfH6BvYRGxn7Af/9CP8HBQQH/Qf/9fz9AgX5AwX6+/cAAvkA/w4CAPkDAf72/gX8/gP6AwYDCP0F+gUC+f399/L8AwMP+QMI+vz///n9/f/7AgIB+gMHB/4DBAH+BP76AAYCBO35GwA="
+  },
+  {
+   "ids": [
+    1331,
+    3149
+   ],
+   "key": "assets/ux/kiwi/augments/icons/empyreampromise_large.png",
+   "feature": "/wz/xtn9/h395P4AAg4X9fABA+wHBhoCEAUC/vEJ/QL2BBQBBf/9+98C/fz++wEB8QMIAgAO/Pz97QD2AAX9Ehf/AP79FQT+Av/+AAIF+wH//wADAPr65voP/wwLAAPv/gIA+PgA+v4J//8A/gT3Cf4BAQD+Bv799/72APMSMjA="
+  },
+  {
+   "ids": [
+    3163
+   ],
+   "key": "assets/ux/kiwi/augments/icons/enchantedbuttery_large.png",
+   "feature": "AwcO284KCR75+vXy+u/o7+7xDgcIAxwO7vT6+hIICAX7EAEACOgH+v4BCh0JCAb8Efzo9ff5/hD7Avr3BPgP/Pj8+/367Pz1AwMBARMODvr/+gEBB/sCBgD9/v4A/QAEAfYCCgIA8/b7+voE/gMAAQgCAwn7AAIG/gEAAyf7LAA="
+  },
+  {
+   "ids": [
+    2091
+   ],
+   "key": "assets/ux/cherry/augments/icons/endlessdecimate_large.png",
+   "feature": "/gQHycACBzb/9f76/Qf9BQL9Bfz3A/sBDfn/AO77Av4IBfv88PH7BQMCCvcBBv4TFfIK/gAGCPX4+hD7/BAK9gcIAAL5+/YHAwEK9QH7BfYA/fsEAP38/gIBBAYG/AAD+fgE9fMF+f7+/wEB9AcDAQEBAgMLB/0ACQYE/yP7KAA="
+  },
+  {
+   "ids": [
+    1333
+   ],
+   "key": "assets/ux/kiwi/augments/icons/escapeplan_large.png",
+   "feature": "BQcFw9v5+xj18vX2CQ4E+wEBFu3tB/4BCgkG/PYi7vPr7gQBHhD7Avj9Af39CQD5BP0DBv4EB/Du+gf/Agcg+Av9/QME6vsC/v4F+QL/+wADBf4AAAf4/P4E/QIEAPz5B/wE9f4C/QP7AwD/BPsEBfv8AAEJ/v4BFwH/++z4HAA="
+  },
+  {
+   "ids": [
+    1344
+   ],
+   "key": "assets/ux/kiwi/augments/icons/finalform_large.png",
+   "feature": "/f4MzscIBzcAAvTv/vkFBwD/GufoBgD8Av8I+fof9e37A/r7CP4EAQMHAv4AEfvz9v4DAQUH//30+gP+/gYKFAcD/f4BBP8CBAD+//4AAf3+/wUAAvvx7wcBAgL9/gAA/f3+Af7//PkA/AIH+wH/Dwj+/wEDBPoCBwQDAfoNMiw="
+  },
+  {
+   "ids": [
+    2032
+   ],
+   "key": "assets/ux/kiwi/augments/icons/fishbait_large.png",
+   "feature": "/g8F0bv6BTIB4f/8+xDtEvn9Aw7xAhADFvoA//P7BP8SAgX/6/j/8vEAAv4CAf4LC/78+wANAv33+wMH/QUK/AUEAwIA+f/6AQH//wMJB/4C/QL+//39BAMBAgP++wEB/vX9/AL/9/0DAf8C+wD8//0CAAQF+/4CAAQBAiP7KAA="
+  },
+  {
+   "ids": [
+    1348
+   ],
+   "key": "assets/ux/kiwi/augments/icons/flash2_large.png",
+   "feature": "AA0Avt/3ABUA5AAAABQI6PYAAPUGABEAFAAAAPATAADx/BQAEwoA+d4AAP4AAAD79AADAAAPAPP57wD8AAcIChsAAQACCgH4AAD/AAQE+QAAAAAGAAj35voNAP8L/wDvAPwA+vMA+f8EAAABAAD/Cf8BAAACCAD5CgL1AOz5GwA="
+  },
+  {
+   "ids": [
+    2127
+   ],
+   "key": "assets/ux/kiwi/augments/icons/forgedbythemaster_large.png",
+   "feature": "AvgAxdMA/Rr9HwD+Bun2+AgCAgEHAvX81QIE/B34+Pz4AwEB/PD/DA37/gP+C/8NDQL/Bv31CfXvAQQA/gMJ/QMG+v0IBQUPA/799/3++/j6Cf30//wDB/AA/woUA/v9AQAG+P0FBvoT+wEEAf/y+QoCBvwE/AIHDPn6/+f2IgA="
+  },
+  {
+   "ids": [
+    3265
+   ],
+   "key": "assets/ux/kiwi/augments/icons/fortified_large.png",
+   "feature": "/hUAytnxAAwC4QABAAr37foAAA0VAxv//gAA/gv5/gATEgkA5esC9/AB/Rb/Af8SDwPyAQH7//HwAP/4ARUP9f7/AAH2+f/8AAABAAkFCgACAP///u4BAe74ARcT/gAL//YA8vgB+gT+AQD88wABBP0BAQAABQH/BwcD/+z5GwA="
+  },
+  {
+   "ids": [
+    3121
+   ],
+   "key": "assets/ux/kiwi/augments/icons/fruitseason_large.png",
+   "feature": "Bg4G1OH6AAz4+/n4Ae/u8vD4Bv4H/SEJ2f79ACUEAgfsAQ8CCe0F+vn+BxkHBgUFEf/t9/by/v3qC/j4BgAZAPL5/vgB9AAD/wMAAhQHCPwCAP//BPsDB/b4/AMH/QMGBPYFBwkB9PsM+/kBBAT8AQgEAwT8/wT/D/D4Aur4HgA="
+  },
+  {
+   "ids": [
+    3004,
+    2119
+   ],
+   "key": "assets/ux/kiwi/augments/icons/overextender_large.png",
+   "feature": "AA0AxtP2/CID4QAAAhcQ9vcEA/QA/hD+F/7+AO4Q///1CBQCCAf+9uP+//8AAQD36gMHAAENAvv97QD8/gb7EBUBAgEEDwD2AgIAAQAC/v7+//0K/wT07vwO/v8HAADvAv/++vb/+v4DAQEABAT+Cf7//v0DDAP7/gT3Ax/6JQA="
+  },
+  {
+   "ids": [
+    3063
+   ],
+   "key": "assets/ux/kiwi/augments/icons/giftofthedrowned_large.png",
+   "feature": "/gT2vcj7AyUD9wIO/Qr+/AL9AgX9A/wCBAb9+/v29fsMCwAB7vIEAwD++///Af4ZHwcB/v/+AO/pAPn+AhQc6QAACAX47wEBBQH/BQL/AP36AQEA/QP4/fz//P0H/wABBf8A//f8AAH//gD8AQIACgEB+gECBAYBAgACBOv4HQA="
+  },
+  {
+   "ids": [
+    1392
+   ],
+   "key": "assets/ux/kiwi/augments/icons/goldensnowball_large.png",
+   "feature": "AQgAwtL9/xn+6v8AAg4N7fQAAfYOBBkAEwIA/eoL/QDyBBAADgcA+9sB/P/+AAD57QMIAwAQAP//7wD5AAT6Dhz/AAH7EwP4AQH+AAQH+gH//wEC///47f0NAAQEAADwAP0AAPYA/P8GAP8CAAD+Cf8BAAH/Cf/2+QL5APISMio="
+  },
+  {
+   "ids": [
+    1335
+   ],
+   "key": "assets/ux/kiwi/augments/icons/goldrend_large.png",
+   "feature": "/gIBv7wJAiwB8/7///77AfP+AxELBAwBDAQA+vnq+wAOCgEB7e8FAwb/+gP7/wAQEwn+Bv74//P6Avj+ARAN8/sAAQP48gIABAD+BQL/AP36AQIB/QYCBAL+/fj8AAABAwEAAwD9/wH7/gH8BAMDBQMC//8CBgYBCAIEAvUQLCs="
+  },
+  {
+   "ids": [
+    1401
+   ],
+   "key": "assets/ux/kiwi/augments/icons/growthspurt_large.png",
+   "feature": "+gLyzOH/BgoK+R0X9wTr7/z+0gwB/AYCC+z4AvcOHg8N6QcB+xUDAPYA/fQD+AIDAwML/f0B/eQJ+v7/ARQB9Ab//wH89QIKA/cBAgH4BAH7Efv+AAkCAfcD/f0LAfX+Bfr//vkCBQH6/wj6/P0E/gACA/EAAgoDDvr/AR/6JQA="
+  },
+  {
+   "ids": [
+    3172,
+    3170,
+    3173,
+    3171
+   ],
+   "key": "assets/ux/kiwi/augments/icons/pentakill_large.png",
+   "feature": "BBAC08D9/R/94f38/wfi//L/BCUH+RoGFP0DCPnvBP8JDv4B7vn78AL9Av4D/vwT/AAB/AIDAxL6Cv0E//QF+u8B/gL6Awj3AgP5AvoJCf/8/QL9Av0F/QAEAwT9Av33/v8A+gT8AP8JAP/9B//1AP7+AgIJAAQC+gn5AyP7KAA="
+  },
+  {
+   "ids": [
+    1389
+   ],
+   "key": "assets/ux/kiwi/augments/icons/handofbaron_large.png",
+   "feature": "//n01dgMBx79BSAW/Pbw8/z60AcHCwUGCub49/UDIA0Y+f/+7AQBAP4E+/UB/QECBAMKAPwF/fAU+QEAAhHu+wf8/gP6/wAEB/UBAQAABgP3FP39Af8DB/4C//4EAfT/A/f9A/0B//7+AAn8+P8A/QAAAfL/AQcEA/oCAvAaLEM="
+  },
+  {
+   "ids": [
+    3132
+   ],
+   "key": "assets/ux/kiwi/augments/icons/heavyisthecrown_large.png",
+   "feature": "/wUAwL0KAi0D5v///QQEDe3/AgL3/w8DFgABAvL9//348AABBQ7/BAv+/wQAAf4JCQH7AAP1AQIMA/8C/wL96PkCAP737wH+AAL+Af4D/v8A/QH8AP4LEPsAAQEA/wH9/wX//QP/AwD5AP4ACQED/wABAQMIBgEFCgMDARz5IwA="
+  },
+  {
+   "ids": [
+    1388
+   ],
+   "key": "assets/ux/kiwi/augments/icons/infiniterecursion_large.png",
+   "feature": "+vb9xNYRACAADPv+APEe3v4CBuUbBwX/+wQD+wMD/gHnDfsDGO8C9/sAAP8E/gX5AgEAAQAJ/u0P/AL/BQjzBQgB+v0KBQMJBP///gfvAf37/f0NAAz2+/D9/PwNAwMBAfj89v0A+v38/v8HAAEJBQH+AQAN//r7APoDAfIVNDw="
+  },
+  {
+   "ids": [
+    2026
+   ],
+   "key": "assets/ux/kiwi/augments/icons/killsecure_large.png",
+   "feature": "BQgFxcgJ+yf24PX2CQcI/+oBFff8BhQAGgkG/O8R7/Tz/wUAFAb7AwL9AQT9CQDs9/38Bv/4BwD9/gcAAv4JAwP+/QIG8/z///4E+QMB+v8DBP3//wP9BwQD/fz2APz3Bv8E/QgD/AL2AwD/DPwGAPv9AAAH//4DCgEC/Oz4HAA="
+  },
+  {
+   "ids": [
+    3094
+   ],
+   "key": "assets/ux/kiwi/augments/icons/lichbrain_large.png",
+   "feature": "/w4H2Mn3ARAB6gH3/w3w8vgA+Q4VAhH/Av8F/gT5AQUQFwv/7uMC9e0B/RL7A/0OFQPvCgID//L3//8BABUN9v0A/gDx9//0/f4BAA0JDQAHAv8E+vH/++76AA8U+f8O//EA+fUB9wT6AgP88QAHBf0BAv8BBgL+CwcC/+z5GwA="
+  },
+  {
+   "ids": [
+    3134
+   ],
+   "key": "assets/ux/kiwi/augments/icons/adamant_large.png",
+   "feature": "/wEBw9oAABMBB/8AAOoa/QIAAOkDAA8A6v8AARoCAADp//kAC/gBAQ8AAA8AAP8SGQD7AAHt/wTsCAD2AQUX5vP/AAH37/4IAP8BAQD8BwABAP/7/+kCBPj5AB4H/wEEAAMA7PwBAwIDAAD+/v/9CgAAAAAFCQH/CwIDAOn3IAA="
+  },
+  {
+   "ids": [
+    1314
+   ],
+   "key": "assets/ux/kiwi/augments/icons/mightyshield_large.png",
+   "feature": "/Aj/wcL7AigC8v4A/goFBQD/AgEEBQAF/wUC/P7x/QMOCv8C6+gBBAP//AD8+gEYGwcCAwD//Ovv/vn6ARUZ8/3/A/728QIHBf4ABQD/Af38/wH//wL///0C+wUF/QT/AwUA+f78/v8C/AD7AAb6BwID/v4CAgYE/v4DBOv4HQA="
+  },
+  {
+   "ids": [
+    3264
+   ],
+   "key": "assets/ux/kiwi/augments/icons/mysticguard_large.png",
+   "feature": "/hUAytnxAAwC4QABAAr37foAAA0VAxv//gAA/gv5/gATEgkA5esC9/AB/Rb/Af8SDwPyAQH7//HwAP/4ARUP9f7/AAH2+f/8AAABAAkFCgACAP///u4BAe74ARcT/gAL//YA8vgB+gT+AQD88wABBP0BAQAABQH/BwcD/+z5GwA="
+  },
+  {
+   "ids": [
+    2043
+   ],
+   "key": "assets/ux/kiwi/augments/icons/natureishealing_large.png",
+   "feature": "BAcGz90DAgP6/Pj5/vPk5u/2Cg8I/RwM7/39ABYRAwPy/ggEF/0F+Pn7BxkHAwX9DwDq9/vz/gHwBvb5Bfwj8vP7/fz84v/0/wIBBBYMDf4C/P8CBQMD//n8/f4I/wEFA/cEBvwA9/z+/PoBAgL/BAUBAgf7BAUFD//9AB75JQA="
+  },
+  {
+   "ids": [
+    1326
+   ],
+   "key": "assets/ux/kiwi/augments/icons/nightstalking_large.png",
+   "feature": "/QP/xL35BCkG8vwB+hQACwL6Cw4DBPoECwH+/PTn+AAIBQMG7u8EBP77+AAD//8TGAr//////u72//r/ARMR9/8ABAT68f8CBgT/BP79AP74+QIC/Qf/BP8C+/oB/gf+BgP+AgH8AAEA/gD8AgEAAQID+/8A/wYCB/8BBSH7JwA="
+  },
+  {
+   "ids": [
+    3059
+   ],
+   "key": "assets/ux/kiwi/augments/icons/nomananoproblem_large.png",
+   "feature": "9g7sytrxCRwT5hYi8RsD+gYB3fTv9vb8CfjzBvcWDg7/AP/9AwoHBQQH/QcF9vwEAgX59QP6+/r2Avr//wgI+PoECQT8AAX8AQb6AwYDCP3++QQC/f35+PD9AwIUAQII+vz/APL9/f/7Av4B+wMHBvwCAAT+A/76/gQCBO35GwA="
+  },
+  {
+   "ids": [
+    1332
+   ],
+   "key": "assets/ux/cherry/augments/icons/wisdomofages_large.png",
+   "feature": "8/r4x9sICxQbCg4Q6fPx5/oD5QIC7wv6/vz4DQMdCA8HBQP4BAIF/PsQ/fv7+P7z8wMGBwAB9e34AQD8AwwNDv37AggAAAsB/wL4/gT/BAIDAPsD9AD37/EAAgIS+/gB+/wCAvUJ+/sGCAIC/Qb5C/EGDPv+BgYCE/z7/fMTKyk="
+  },
+  {
+   "ids": [
+    2139
+   ],
+   "key": "assets/ux/kiwi/augments/icons/pincushion_large.png",
+   "feature": "/A4G1c/7CCEC5v77+g3r8Pr9BBEPBw4BBvsA+v3zAP4XFgb94+QC9fAE/xAABv4TEwHv/wALAfj7+gMD/g4G+QMDAQL3/P31AgEA/wcLDP4B/QMC/vECAfX7Ag4Q+wAO/vH9+/f/9QD6AQH/7QAH/v4DAgIDAf7/DwoFAiX7KQA="
+  },
+  {
+   "ids": [
+    1358
+   ],
+   "key": "assets/ux/kiwi/augments/icons/pinballsnowball_large.png",
+   "feature": "CQ8Bw9H0/B/55P7//hUN8/z9AvgI/g4HFgD/Be8Q/wH1Aw7/DAr/+OED/vwCAQDx5gMFAAAR/P3+8vz7AQb8ERkA/gD+DgD5/gAAAAQE+P4A//8H/gX58QALAfwEAQHx/f0C+/cD+QEDAAH+AAIACwACAP8GCgH5/gb2/x76JAA="
+  },
+  {
+   "ids": [
+    1347,
+    1034
+   ],
+   "key": "assets/ux/kiwi/augments/icons/poltergeist_large.png",
+   "feature": "/wwAzM4FARcB3wAAAAXw6ugAARocAh7/DgEA/v7v/wAQFQn/7usC9/kB/hT/AAAICQLrAQD5//j9Av8DAAoG+PkAAQH5+f/0/wABAAsKCgABAP8B/voFA/f8AAQJ/v8JAPQA/vkB+AP2AQD8+gEIAP4BAQADCQIADwcE/+z5GwA="
+  },
+  {
+   "ids": [
+    2102
+   ],
+   "key": "assets/ux/kiwi/augments/icons/questpressurecooker_large.png",
+   "feature": "+//70L8I/TL/9v8BAwgKEwAHAfDnAf73EwIDAekO/v729/79BgUDA/gKC/UEBwIIAfMLAwgJ+vH9+Qz5CQoI+A758/H8+vkEAgEN+gn1/gL9+PIJCAID/v//+gT+AQn+Bff8+P0G+wICAP//BP8BBPoA/gAGBgABAQICAR/6JQA="
+  },
+  {
+   "ids": [
+    1421
+   ],
+   "key": "assets/ux/kiwi/augments/icons/promqueen_large.png",
+   "feature": "APYCxs4LABgBF/39AOgO+fwABPcL/wf/7f//ABP9AAHoAP3/FPsB/QcCAQcBAgIKEwD6AP32/gTzBf/9AAcZ4PT//f/28P8BAQABAQj+CwH+AP8EAu0HBvj8AAr+Af4HAPz/9fgA/QH+/v///QAD/wIBAgAVFQH+GQ4BAO0SLyc="
+  },
+  {
+   "ids": [
+    2141
+   ],
+   "key": "assets/ux/kiwi/augments/icons/ultrahydra_large.png",
+   "feature": "AewEzMcTASr8KP78BOD4+AUBBQYIBfX85v0A+w/5+/wHEvb+9+sACRABAAL+CwAGDP4BB/38BgL9+wf+/v4B+wcF+QICAAMFBf39+Pv///v5Bv/5AfsBBPgEAAYNAvn8AQEC+vkEBfgF/AIG/P72+wb/BP0D/v8M/wYCAPwRLEE="
+  },
+  {
+   "ids": [
+    3159,
+    1349
+   ],
+   "key": "assets/ux/kiwi/augments/icons/zerohour_large.png",
+   "feature": "AP4O1L4CACIAAvboAf0GDv4BD+jsAAP9AQQQ//8l9fL2AAH/EgIDAP4C//z6EPnv+AIEDAoA/vfy//7+AA8SDwEB+/r6/QIB/v79AQH+AAAGAgIB/Pjv6f8AAQcC+gAA/v8B/P0AAP0C/gQD/wH+Fgb+AP4CCP4CBQIA/vYPMSM="
+  },
+  {
+   "ids": [
+    3039
+   ],
+   "key": "assets/ux/kiwi/augments/icons/salvation_large.png",
+   "feature": "BAcGz90DAgP6/Pj5/vPk5u/2Cg8I/RwM7/39ABYRAwPy/ggEF/0F+Pn7BxkHAwX9DwDq9/vz/gHwBvb5Bfwj8vP7/fz84v/0/wIBBBYMDf4C/P8CBQMD//n8/f4I/wEFA/cEBvwA9/z+/PoBAgL/BAUBAgf7BAUFD//9AB75JQA="
+  },
+  {
+   "ids": [
+    3129
+   ],
+   "key": "assets/ux/kiwi/augments/icons/mercysstrike_large.png",
+   "feature": "/Aj30NP6ARQH8RIR/g4A+gAG2/L1/v/zCPT7//UrFhL19wH7DgoLBvwPAf7/9Pf09QMDBA3+8vf6/vr4AQ0T+wH9/Pz37v0FAgUBBA36BgP+8wEG/vwHCPUE/wsL/Qr+//X79P3++AH3Awf8+wML+vgC/fsB+QL7Awb8Bxz5IwA="
+  },
+  {
+   "ids": [
+    1373
+   ],
+   "key": "assets/ux/kiwi/augments/icons/shrinkengine_large.png",
+   "feature": "CAX8wcr1/S/17f8CBRkWDgf8Ce3yBfgEEwkH/O8Q7u/7+wMBBwAAAvf9APj8D//0+/0HBv8FBgD8+wX9Av4PBwkB+wIJ9vsD//oG+AT8/P0DB/7///74A/0D/QX+Avz7BfwE+AEDAwP7AgH+A/gGAPv7AwUH/P0CBAH/+R76JAA="
+  },
+  {
+   "ids": [
+    1420
+   ],
+   "key": "assets/ux/kiwi/augments/icons/sonata_large.png",
+   "feature": "+Qbu0tr/BREJ8x8Z9wX3+vr+0QMD/goGBe/8A/oKHg4Y8QUC7goA//oC/vQB9AIEAQMN/f4C+egO+P35ABT4+wP+Av77+wMRBvMCA//3BQL6FPr9Af4EBvcH/AkL//b7AwAA+P0CA//+/Qf4+wH9/P8DAu//AAsH+fYAASP6KAA="
+  },
+  {
+   "ids": [
+    1375
+   ],
+   "key": "assets/ux/kiwi/augments/icons/souleater_large.png",
+   "feature": "9wn828sCAhYE5/v+/A/s7/sBBhQQBwoBCQMF/Pj2//8OEwME6+cD8u7+ABIF/gQVDALq/gMM/uv6/AAHBBAL9AQD/f33+QHzAgAC/w0FDfwA/P0G/PMI//D2/BMN/gMRAO379Pn/+gL8AP8C8gEJAvwDBAEEBvz/EQwFASH6JgA="
+  },
+  {
+   "ids": [
+    3025,
+    1315
+   ],
+   "key": "assets/ux/kiwi/augments/icons/swiftandsafe_large.png",
+   "feature": "AA0AxMUCACUA3AAAAAz38+sAAA8PABoAFQAAAPb6AAARFQoA8O4A+vYAAAwAAAABAQDzAAD+APP2/wACAA8MBP8AAAD9/QD3AAAAAAYIAgAAAAABAAL6+AD+AP3/AAADAPoA//oA+gD6AAAA/wAEDAAAAAAIDgAACAEDAOz5GwA="
+  },
+  {
+   "ids": [
+    2115
+   ],
+   "key": "assets/ux/kiwi/augments/icons/squishyslappygrab_large.png",
+   "feature": "/fUGzM8RBy8AF/77/eQQ/f7+BOwBBQX+7fr++xD4AQDuCvf7COkD/gwGAwkABf8TH/35Af38/wn5AAT9//4M7PoB/gP49PwBAwAC/wb/DP/9AAEEAfACAv/9AQ8F//4H/vr9+PkA+f39/wIB+AAEBgL/AQAIB/7+EgYEAvERLzc="
+  },
+  {
+   "ids": [
+    3263
+   ],
+   "key": "assets/ux/kiwi/augments/icons/steadfastpresence_large.png",
+   "feature": "/hYBzNjwAgsD3f8A/g308fv/AhASAhsBAQEB/wj4/f0VDgkB4u8B9vD//RQAAv4UDwTzAAP+APHxAP76ABUO8/4BAQD2+QD9/wEAAQUGCP8D/gH9/esCAu74ARoS/AEK//j/8Pn//AMAAf/88wAAA/0DAgEBBAEACAcDAB/6JQA="
+  },
+  {
+   "ids": [
+    3131
+   ],
+   "key": "assets/ux/kiwi/augments/icons/stillhere_large.png",
+   "feature": "+w0Bv8XzBSMF6v7/+g4BCAX8AwUBBAIFBwIB/Pry/P4NAv8D6PQEBwL8+gH9AP4YGgkGAwP6AOzvAPj4AhkV7QMAAgD28AEHBAH+Bvz9+/39/gL7/f/+BP7+/AQB/QP9BQX/+QD8AwED/v/8AgL7BwMD/gEBAgYDAAADBSD6JQA="
+  },
+  {
+   "ids": [
+    2134
+   ],
+   "key": "assets/ux/kiwi/augments/icons/surgefield_large.png",
+   "feature": "/f4MzscIBzcAAvTv/vkFBwD/GufoBgD8Av8I+fof9e37A/r7CP4EAQMHAv4AEfvz9v4DAQUH//30+gP+/gYKFAcD/f4BBP8CBAD+//4AAf3+/wUAAvvx7wcBAgL9/gAA/f3+Af7//PkA/AIH+wH/Dwj+/wEDBPoCBwQDAfoNMiw="
+  },
+  {
+   "ids": [
+    3116
+   ],
+   "key": "assets/ux/kiwi/augments/icons/takeemdowndowndown_large.png",
+   "feature": "7wD91NAHFCke/g8M4/r39vz/5Pj68gf8AvP2DPwZEBAKC/71/foD/v0UAQD++/zw8f0BAwEH+PoC+wf8AQf6Fwb+AwgCCgUAAgP7+gQBBP8B/f0E9fr08/gBAwMM+PkA+vkBAfgI9voBBgQD+gX/CfQIDPoBBAIBBf/+/ib7KwA="
+  },
+  {
+   "ids": [
+    2129
+   ],
+   "key": "assets/ux/cherry/augments/icons/lightningstrikes_large.png",
+   "feature": "+gcFyL/8CjMF8v37+A37BwT6BQb/B/cFCv0A+PLv//4OCPz/6usEBgMA+/7+A/4WHAYDAgAFAfL3+/z/ABIO8gcCAgL38wABBQH/BP4B//z8/QP//wT/AwQA/fv//AIABAD9Af/7/v7//QD+/gIABAQD/gICAAMCBQIEBiP7KAA="
+  },
+  {
+   "ids": [
+    3078
+   ],
+   "key": "assets/ux/kiwi/augments/icons/theboomandthebass_large.png",
+   "feature": "/gf3y80JACAE4hEQAAb9+OsE4f8A/BL2GPb6//AWEw37AAP7DgkLBggLAgQA9vvq8AH9/wnw9QAFAPn7AgEBBPz8A/v/9f4CAgQCCAr8BQP+9gEEAAAHDfsC//z/AAr6Aff9Bgn8+AHzAgL+BQEM9vwA+f78+AL9CQQBBh76JAA="
+  },
+  {
+   "ids": [
+    3016
+   ],
+   "key": "assets/ux/kiwi/augments/icons/silverbeats_large.png",
+   "feature": "9/3v28oL/yEC+xIVAwP7+wEI3PT0CPzzBvj79fYfFhP4A/r/C/8Q/v0KAQQC8P/49QP6BAwF9PEA+vwBBwoIAAr//fr48gADCAQEBAz1B/318/wK+vkMCfP++QkEBAv/A+76AQr9+gD5AgQC/wIN+vgA//n59Pz6CgoABusYLy8="
+  },
+  {
+   "ids": [
+    3058
+   ],
+   "key": "assets/ux/kiwi/augments/icons/ticklemonster_large.png",
+   "feature": "/AfozeD5ARYH8Rgm/w4A9gAF3u/o/P7zCPv1/vgnCAb9/gP6CxAMBfwOAP4C+vf7/wIE+Qv79Pvy/fv4AgYR9wL9CgD+8v8FBAcBBgv6BgP59wAG/vn6BPACAAcRAwj+//T8APz8+QL3BAL9/QEK/fj+9f779AL8AAH9Bh35IwA="
+  },
+  {
+   "ids": [
+    3079
+   ],
+   "key": "assets/ux/kiwi/augments/icons/totentanz_large.png",
+   "feature": "A//8wrwG/Cj3BgQGDfT6DPoE+Qn2Agn0/QH8+wUD/gMB9QD76QQH//0OCP8FBQIUBPwA+AAB+P72A/v+AhIH/Pj0A/v0Bvr/9f4DBwH+BgcQAgQDAfz8+QP7BAoG+v4OAgD/8u73AgIDBAH/9foCBfr+AAEEC/7/BQICBPIRKiY="
+  },
+  {
+   "ids": [
+    1415
+   ],
+   "key": "assets/ux/kiwi/augments/icons/twinfire_large.png",
+   "feature": "9fQS0sMLCiAQEu3i8fEGBP/+H+76//8D/gcQ//0X7u3zAv8AE/0CCQP/9/f9E/31AgoMCAT7AAL9/vv0/gMJAgQF+Pj79wQC/P38AQf8/fwJBAIGA/X6+PgCAgsG+wD8/AAB/P/++gIF/wH+BAP7CQP9/gL+AgABA/8BA+n3IQA="
+  },
+  {
+   "ids": [
+    2157
+   ],
+   "key": "assets/ux/kiwi/augments/icons/upgradedeathdance_large.png",
+   "feature": "AfAAxsYM/Bj9Jf/+Buf38wYEAwkKA/T84gAE/RMH/Pz+B/kC//b/Cgz8/gb+B/4GBwP7CgH5CPz3/QP//QQQ8QMH9AH++AMEBP389f8B//f5Bv73//4HBPYG/g0PA/j7AQMF7fIFCPoF/AUD/P/2/QQBCPwIBQIM/Af+/+f2IgA="
+  },
+  {
+   "ids": [
+    1379
+   ],
+   "key": "assets/ux/kiwi/augments/icons/upgrademikaelsblessing_large.png",
+   "feature": "BQAEzNgK/wz6Cfr7Aefs7O77BwsH/SAG6f/9AR0KAAPzAggBEvgD9fgABhgEAwUBEf7r/Pr1/gHtBPr5Bf0j8vX6/P375v/2AAABAhYIDf//AP8GBAMD/fz+/f4FAP4DA/YDBvwA9Pz+/P0CAQEABgUBAgL8BgQBDf/9AfkQMyQ="
+  },
+  {
+   "ids": [
+    2132
+   ],
+   "key": "assets/ux/kiwi/augments/icons/warlockjuicebox_large.png",
+   "feature": "AwcO284KCR75+vXy+u/o7+7xDgcIAxwO7vT6+hIICAX7EAEACOgH+v4BCh0JCAb8Efzo9ff5/hD7Avr4BPgP/Pj8+/367Pz1AwMBARMODvr/+gEBB/sCBgD9/v4A/QAEAfYCCgIA8/b7+voE/gMAAQgCAwn7AAIG/gEAAyf7LAA="
+  },
+  {
+   "ids": [
+    3081
+   ],
+   "key": "assets/ux/kiwi/augments/icons/protagonistssignatureweapon_large.png",
+   "feature": "+O770MAU/yEBHvz9Ae339gkCCQcIB+0A7AQH+gf9+vr7C/IIAfEBBw31/wgDBgUKCQP2BgD/CvT++QUFAQIG8goN9P0C+ggAB/z99QD+AvH0Bfr6/v4IBfQA+wwKB/r+AfsC8foEC/gH+QEJ/gH4/Qf/Cf0HAv0NAQsCACj6LQA="
+  },
+  {
+   "ids": [
+    1386
+   ],
+   "key": "assets/ux/kiwi/augments/icons/youspinmerightround_large.png",
+   "feature": "AwYMz8z/AzX08fPwBgsMBwP+GuPsDfsACwIE9vEX8fTzAP38D/z8A/wCA/7+D//3BvkCBfsLCP349Q3/AAMLAxIA/AYF9vgDAf4F9v8A/P0CBAAAAf/2AwYF/gL8/vv4BvoC+QQB+f76AgECAPsGAfz7AAIJ+fkBBwMC/ez4HAA="
+  }
+ ]
+}

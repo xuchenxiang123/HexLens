@@ -6,23 +6,23 @@ HexLens 随源码提供本地只读 MCP 服务。它让支持 stdio 的客户端
 
 ## 连接本地服务
 
-准备 Node.js 22 或以上版本，将源码包完整解压到固定目录，保持 `app` 和 `mcp` 同级。无需 npm 安装或启动桌面程序。下面以 Windows 上的 `D:\Games\HexLens-0.3` 为例，请换成实际解压位置。用 Windows 便携包时，脚本在 `D:\Games\HexLens-0.3\resources\mcp\server.cjs`，相对源码包多一层 `resources`。桌面版的识别、出装、模型分析不依赖 MCP，应用不会自动写入客户端配置。
+准备 Node.js 22 或以上版本，将源码包完整解压到固定目录，保持 `app` 和 `mcp` 同级。无需 npm 安装或启动桌面程序。下面以 Windows 上的 `D:\Games\HexLens-0.4` 为例，请换成实际解压位置。用 Windows 便携包时，脚本在 `D:\Games\HexLens-0.4\resources\mcp\server.cjs`，相对源码包多一层 `resources`。桌面版的识别、出装、模型分析不依赖 MCP，应用不会自动写入客户端配置。
 
 在 [Codex CLI](https://developers.openai.com/codex/mcp/) 中注册并检查服务。
 
 ```powershell
-codex mcp add hexlens -- node "D:\Games\HexLens-0.3\mcp\server.cjs"
+codex mcp add hexlens -- node "D:\Games\HexLens-0.4\mcp\server.cjs"
 codex mcp list
 ```
 
-支持 `mcpServers` 格式的客户端可以合并下方配置。若客户端找不到 `node`，可把 `command` 换成本机 Node 可执行文件的绝对路径。macOS 或 Linux 可将参数改为形如 `/Users/me/HexLens-0.3/mcp/server.cjs` 的绝对路径。
+支持 `mcpServers` 格式的客户端可以合并下方配置。若客户端找不到 `node`，可把 `command` 换成本机 Node 可执行文件的绝对路径。macOS 或 Linux 可将参数改为形如 `/Users/me/HexLens-0.4/mcp/server.cjs` 的绝对路径。
 
 ```json
 {
   "mcpServers": {
     "hexlens": {
       "command": "node",
-      "args": ["D:\\Games\\HexLens-0.3\\mcp\\server.cjs"]
+      "args": ["D:\\Games\\HexLens-0.4\\mcp\\server.cjs"]
     }
   }
 }

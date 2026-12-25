@@ -22,15 +22,39 @@ function loadLexicon(){
   const entries=Object.entries(ids).map(([id,name])=>({id:Number(id),name}))
   if(entries.length!==Object.keys(db.rarities).length||entries.some(e=>!Object.hasOwn(db.rarities,e.name)))return null
   const base={patch:db.version,release:db.seq,entries}
-  const service=require('./lexicon.cjs').createLexicon(dir,base,{
-    request:(url,options)=>net.fetch(url,{...options,bypassCustomProtocolHandlers:true})
-  })
-  function describe({patch,release,checkedAt,entries}){
+  const request=(url,options)=>net.fetch(url,{...options,bypassCustomProtocolHandlers:true})
+  const service=require('./lexicon.cjs').createLexicon(dir,base,{request})
+  const {createMatcher,decodeIcon}=require('./icons.cjs')
+  const icons=require('./icon-store.cjs').createIconStore(dir,{request,decode:decodeIcon})
+  let prepared,lastIndex
+  function describe(snapshot,iconError=''){
+    const {patch,release,checkedAt,entries}=snapshot
+    const index=icons.read(snapshot)
+    const groups=index?.groups.length||0
     // 同一张卡改名或同名换 ID 都不能继承旧样本。
-    return {patch,release,checkedAt,names:entries.map(e=>e.name),
+    return {patch,release,checkedAt,groups,iconError,names:entries.map(e=>e.name),
       unrated:entries.filter(e=>ids[e.id]!==e.name).map(e=>e.name)}
   }
-  return {read:()=>describe(service.snapshot()),check:async force=>describe(await service.check(force))}
+  async function check(force){
+    const snapshot=await service.check(force)
+    // 词库可单独更新。图标暂不可用时仍让新版文字识别生效，不带入旧版特征。
+    try{await icons.check(snapshot,force)}
+    catch(err){return describe(snapshot,err.message)}
+    return describe(snapshot)
+  }
+  function matcher({labels,patch,release}){
+    const snapshot=service.snapshot()
+    if(snapshot.patch!==patch||snapshot.release!==release||labels.length!==snapshot.entries.length||
+       !snapshot.entries.every((e,i)=>e.name===labels[i]))return null
+    const index=icons.read(snapshot)
+    if(!index)return null
+    if(index!==lastIndex){
+      prepared=createMatcher(index,snapshot.entries)
+      lastIndex=index
+    }
+    return prepared
+  }
+  return {read:()=>describe(service.snapshot()),check,matcher}
 }
 const boundsFile=path.join(dir,'bounds.json')
 function geometry() {
@@ -98,7 +122,7 @@ function start() {
     autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,
       nodeIntegration:false,sandbox:true,webSecurity:true,webviewTag:false,devTools:false,spellcheck:false}})
   win.setMenu(null)
-  assistant=require('./assistant.cjs').attach(win,send)
+  assistant=require('./assistant.cjs').attach(win,send,lexicon?.matcher)
   function revoke(){captureAllowed=false;assistant.disable()}
   win.webContents.on('render-process-gone',revoke)
   win.webContents.on('did-start-navigation',revoke)
@@ -147,7 +171,7 @@ function start() {
       return frame
     }catch(e){assistant.readResult(id,null);throw e}
   },true)
-  route('scan',async names=>{
+  route('scan',async (names,version)=>{
     if(!captureAllowed)throw new Error('请先开启本机读取。')
     if(assistant.active())throw new Error('自动识别已打开，无需再次扫描。')
     if(scanning)throw new Error('正在识别中。')
@@ -156,7 +180,7 @@ function start() {
     try {
       win.hide()
       await new Promise(resolve=>setTimeout(resolve,300))
-      return await game.scanCards(names)
+      return await game.scanCards(names,lexicon?.matcher({...version,labels:names}))
     } finally { scanning=false;if(win&&!win.isDestroyed())win.showInactive() }
   },true)
   route('key',async data=>{

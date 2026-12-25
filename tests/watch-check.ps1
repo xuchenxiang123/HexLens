@@ -133,3 +133,84 @@ try {
     if ($probe.Panel -ne 'unknown') { throw 'blackout must not confirm selection' }
 } finally { [Runtime.InteropServices.Marshal]::FreeHGlobal($memory) }
 'OK: synthetic 3/4-column panels, occlusion, changed icon, empty scene and blackout.'
+
+# 同一块内存中，新增的图标上沿在原标题带前 15 行。色块区分列号、方向、RGB 顺序。
+$probe=[LensProbe]::new()
+$probe.W=960; $probe.H=540; $probe.Left=46; $probe.Top=143
+$probe.BandWidth=868; $probe.BandHeight=197
+if ($probe.Pad -ne 30) { throw 'icon capture offset' }
+$memory=[Runtime.InteropServices.Marshal]::AllocHGlobal(432*113*4)
+try {
+    foreach ($count in @(3,4)) {
+        # 四列在超宽窗口里复用同宽的居中截带。
+        if ($count -eq 4) { $probe.W=1280; $probe.Left=206 }
+        $view=[int[]]::new(432*113)
+        for ($i=0;$i -lt $count;$i++) {
+            $cx=[int](216+($i-($count-1)*.5)*91)
+            for ($x=$cx-27;$x -lt $cx+27;$x++) {
+                $color=0x2266aa+$i*0x10000
+                if ($x -ge $cx) { $color+=0x11 }
+                for ($y=0;$y -lt 15;$y++) { $view[432*$y+$x]=$color }
+            }
+        }
+        foreach ($status in @('open','unknown','closed')) {
+            $n=if ($status -eq 'closed') { 0 } else { $count }
+            $band=[GateFixture]::Band($n,-1,($status -eq 'unknown'))
+            $band.CopyTo($view,15*432)
+            [Runtime.InteropServices.Marshal]::Copy($view,0,$memory,$view.Length)
+            $null=$probe.Review($memory,432*4,432,113)
+            if ($probe.Panel -ne $status) { throw "unexpected status after icon capture $status" }
+            if ($status -ne 'open') {
+                if ($probe.Tiles.Length) { throw 'stale icons on closed or uncertain panel' }
+                continue
+            }
+            if ($probe.Tiles.Length -ne $count) { throw 'wrong icon count' }
+            for ($i=0;$i -lt $count;$i++) {
+                $rgb=[Convert]::FromBase64String($probe.Tiles[$i])
+                if ($rgb.Length -ne 3072) { throw 'wrong RGB dimensions' }
+                if ($rgb[0] -ne (34+$i) -or $rgb[1] -ne 102 -or $rgb[2] -ne 170 -or
+                    $rgb[95] -ne 187 -or $rgb[3071] -ne 15) { throw "icon geometry or RGB order at $i" }
+            }
+        }
+    }
+    $black=[int[]]::new(432*113)
+    [Runtime.InteropServices.Marshal]::Copy($black,0,$memory,$black.Length)
+    $null=$probe.Review($memory,432*4,432,113)
+    if ($probe.Panel -ne 'unknown' -or $probe.Tiles.Length) { throw 'blackout returned a tile' }
+} finally { [Runtime.InteropServices.Marshal]::FreeHGlobal($memory) }
+'OK: 32x32 RGB samples in column order, extended band, occlusion, closed panel and blackout.'
+
+# 单次模式只注入同一段 C#，不运行窗口或输入 API。
+$manual=[IO.File]::ReadAllText((Join-Path (Split-Path -Parent $PSScriptRoot) 'app/ocr.ps1'))
+$block=[regex]::Match($source,'(?m)^\$windowCode = @''\r?\n[\s\S]*?\r?\n''@')
+if (-not $block.Success -or [regex]::Matches($manual,'# LENS_PROBE').Count -ne 1) { throw 'probe marker' }
+$manual=$manual.Replace('# LENS_PROBE',$block.Value)
+if (($manual.Length+[regex]::Matches($manual,'"').Count) -gt 22000) { throw 'manual command length' }
+$ast=[System.Management.Automation.Language.Parser]::ParseInput($manual,[ref]$null,[ref]$errors)
+if ($errors) { throw $errors[0].Message }
+foreach ($fn in @('Get-LensSlot','New-LensReply')) {
+    $method=$ast.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fn}, $true)
+    . ([scriptblock]::Create($method.Extent.Text))
+}
+$words=@(
+    New-MockWord 100 '小'
+    New-MockWord 140 '蜜蜂'
+    New-MockWord 500 '钢化你心'
+    New-MockWord 850 '巨人杀手'
+)
+foreach ($scene in @('open','misaligned','four','closed','unknown')) {
+    $panel=@{W=1280; Panel='open'; Centers=@(.31,.5,.69); Tiles=@('A','B','C')}
+    switch ($scene) {
+        'misaligned' { $panel.Centers=@(.42,.5,.58) }
+        'four' { $panel.Centers=@(.25,.42,.58,.75); $panel.Tiles=@('A','B','C','D') }
+        'closed' { $panel.Panel='closed' }
+        'unknown' { $panel.Panel='unknown' }
+    }
+    $reply=New-LensReply @(@{Words=$words}) 1000 $panel 140 1000
+    if (($reply.lines.text -join ',') -ne '小蜜蜂,钢化你心,巨人杀手' -or
+        ($reply.lines.slot -join ',') -ne '0,1,2') { throw "manual OCR columns $scene" }
+    if ($scene -eq 'open') {
+        if (($reply.icons -join ',') -ne 'A,B,C') { throw 'missing manual icons' }
+    } elseif ($reply.ContainsKey('icons')) { throw "manual icons on $scene" }
+}
+'OK: shared single-scan script, unchanged text slots and strict three-column icon gate.'

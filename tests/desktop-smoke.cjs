@@ -14,7 +14,8 @@ const errors=[]
 let requests=0,updates=0
 let readEvent,stopped=0,mainWindow,overlay
 const watcher=require('../app/watcher.cjs')
-watcher.run=(labels,onEvent)=>{
+watcher.run=(labels,onEvent,onFailure,launch,now,match)=>{
+  assert.equal(typeof match,'function')
   assert.ok(labels.includes('利刃华尔兹'))
   readEvent=onEvent
   return {stop(){stopped++}}
@@ -22,7 +23,10 @@ watcher.run=(labels,onEvent)=>{
 const game=require('../app/game.cjs')
 const fakeTeam=names=>names.map(name=>({name,k:2,d:1,a:2,cs:37,items:[],itemIds:[]}))
 game.readLive=async()=>({time:123,mode:'KIWI',blue:fakeTeam(['亚索','妮蔻','奥恩','易','阿狸']),red:fakeTeam(['永恩','菲奥娜','蒙多医生','艾希','娑娜'])})
-game.scanCards=async()=>['利刃华尔兹','泰坦的坚决','秘术冲拳']
+game.scanCards=async(names,match)=>{
+  assert.equal(typeof match,'function')
+  return ['利刃华尔兹','泰坦的坚决','秘术冲拳']
+}
 const {net}=require('electron')
 net.fetch=async (url,opts)=>{
   if(url==='https://raw.githubusercontent.com/czgreat/aramhex-data/main/latest.json'){
@@ -61,6 +65,7 @@ async function run(win,w){
  await snap('cards')
  await click('settings');await click('dictionary')
  await check('#inside','识别词库 '+globalThis.HEX_DATA.version)
+ await check('#inside','组图标特征')
  assert.equal(updates,0)
  await click('checkDictionary');await wait(120)
  assert.equal(updates,1)
@@ -129,8 +134,11 @@ async function run(win,w){
     assert.deepEqual(overflow,[],tab+' horizontal overflow '+overflow)
  }
  await click('connection');await check('#inside','开启本机读取')
+ await js("let show=document.getElementById('showRule');show.value='heartsteel';show.dispatchEvent(new Event('change'))")
+ await check('#showHint','贴纸')
  await click('toggleLive')
  await wait(350)
+ await check('#page','心之钢 · 选中带贴纸')
  await check('#foot','已连接')
  await click('connection');await click('dictionary')
  await check('#inside','锁定本局词库')
@@ -141,9 +149,11 @@ async function run(win,w){
  await click('scan');await wait(450);await check('#page','利刃华尔兹')
  await click('connection');await click('toggleAuto');await wait(350)
  await check('#foot','自动')
- const slots=['巨人杀手','秘术冲拳','泰坦的坚决'].map((name,i)=>({name,x:.30+i*.20,y:.43}))
+ const slots=['巨人杀手','秘术冲拳','泰坦的坚决'].map((name,i)=>({name,x:.30+i*.20,y:.43,via:['icon','text','both'][i]}))
  readEvent({kind:'focus',rect:{x:0,y:0,w:1600,h:900}})
  readEvent({kind:'offer',slots});await wait(270)
+ assert.ok(await overlay.executeJavaScript("document.querySelector('footer').textContent.includes('心之钢')"))
+ assert.deepEqual(await overlay.executeJavaScript("Array.from(document.querySelectorAll('aside small'),n=>n.textContent.split(' · ')[0])"),['图标','文字','双重确认'])
  assert.deepEqual(await overlay.executeJavaScript("Array.from(document.querySelectorAll('aside b'),n=>n.textContent)"),slots.map(s=>s.name))
  assert.ok(await overlay.executeJavaScript("document.querySelector('aside strong').textContent.length>0"))
  assert.equal(await overlay.executeJavaScript("document.body.innerText.includes('%')"),false)

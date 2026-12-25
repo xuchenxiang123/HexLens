@@ -78,6 +78,7 @@ public sealed class LensProbe {
     public void Blur() {
         game = IntPtr.Zero;
         cache = press = null;
+        Tiles=null;
         icons = null;
         followUntil = 0;
         Interlocked.Exchange(ref armUntil, 0);
@@ -112,7 +113,7 @@ public sealed class LensProbe {
         Interlocked.Exchange(ref armUntil, 0);
         return true;
     }
-    bool SameWindow() {
+    public bool SameWindow() {
         Point p; Rect r; uint pid;
         return game != IntPtr.Zero && GetForegroundWindow() == game &&
             GetWindowThreadProcessId(game, out pid) != 0 && pid == owner &&
@@ -177,7 +178,8 @@ public sealed class LensProbe {
             Thread.Sleep(delay);
         }
     }
-    // 标题带直接缩放到固定大小的内存位图，不创建完整屏幕或整局截图。
+    // 同帧向上扩到图标顶端。轮廓检测和 OCR 保留原来的标题带。
+    public int Pad { get { return Top-(int)(H*.21); } }
     public bool Capture(IntPtr target, int width, int height) {
         if (!Pulse()) return false;
         beforeCapture=press!=null;
@@ -187,7 +189,7 @@ public sealed class LensProbe {
             SetStretchBltMode(target, 4);
             SetBrushOrgEx(target, 0, 0, IntPtr.Zero);
             if (!SameWindow()) { Blur(); return false; }
-            if (!StretchBlt(target, 0, 0, width, height, source, X + Left, Y + Top, BandWidth, BandHeight, 0x00CC0020))
+            if (!StretchBlt(target, 0, 0, width, height, source, X + Left, Y+Top-Pad, BandWidth, BandHeight+Pad, 0x00CC0020))
                 throw new InvalidOperationException("capture");
         } finally { ReleaseDC(IntPtr.Zero, source); }
         return Pulse();
@@ -296,139 +298,169 @@ public sealed class LensProbe {
         Array.Resize(ref changes,nc);
         Changes=changes;
     }
+    public string[] Tiles;
+    public bool Review(IntPtr p,int s,int w,int h) {
+      int rows=(int)Math.Round((double)BandHeight*w/BandWidth);
+      if(rows<1 || h<rows)throw new ArgumentException();
+      IntPtr band=IntPtr.Add(p,(h-rows)*s);
+      bool changed=Changed(band,s,w,rows);
+      Inspect(band,s,w,rows);
+      Tiles=new string[Centers.Length];
+      // 中心高度 29%，边长 14.4% 窗高。每像素均匀取 4×4 点，按行输出 RGB。
+      for(int i=0;i<Tiles.Length;i++) {
+        byte[] rgb=new byte[3072];
+        double cx=Centers[i]*W-Left,dy=.29*H-Top+Pad,d=.144*H/128;
+        for(int j=0;j<1024;j++) {
+          int r=8,g=8,b=8;
+          for(int k=0;k<16;k++) {
+            int x=(int)((cx+(j%32*4+k%4-63.5)*d)*w/BandWidth);
+            int y=(int)((dy+(j/32*4+k/4-63.5)*d)*h/(BandHeight+Pad));
+            if((uint)x>=w || (uint)y>=h)continue;
+            int v=Marshal.ReadInt32(p,s*y+4*x);
+            r+=(v>>16)&255; g+=(v>>8)&255; b+=v&255;
+          }
+          rgb[3*j]=(byte)(r>>4);
+          rgb[3*j+1]=(byte)(g>>4);
+          rgb[3*j+2]=(byte)(b>>4);
+        }
+        Tiles[i]=Convert.ToBase64String(rgb);
+      }
+      return changed;
+    }
     public void CommitFingerprint() { fingerprint = sampled; }
 }
 '@
 
 function Wait-LensOcr([object]$operation, [type]$resultType) {
-    $generic = $asTask.MakeGenericMethod($resultType)
-    $task = $generic.Invoke($null, @($operation))
-    $started = $probe.Now
-    while (-not $task.IsCompleted) {
-        if ($probe.Stopping -or $probe.Now - $started -gt 3500) { throw 'timeout' }
-        # 失焦后让本次 WinRT 操作结束并释放图像，不向下一次前台会话传递结果。
-        if ($probe.Pulse()) { $probe.Pause(14) } else { [Threading.Thread]::Sleep(18) }
-    }
-    return $task.GetAwaiter().GetResult()
+  $generic=$asTask.MakeGenericMethod($resultType)
+  $task=$generic.Invoke($null, @($operation))
+  $started=$probe.Now
+  while (-not $task.IsCompleted) {
+    if ($probe.Stopping -or $probe.Now - $started -gt 3500) { throw 'timeout' }
+    # 失焦后让本次 WinRT 操作结束并释放图像，不向下一次前台会话传递结果。
+    if ($probe.Pulse()) { $probe.Pause(14) } else { [Threading.Thread]::Sleep(18) }
+  }
+  return $task.GetAwaiter().GetResult()
 }
 
 function Convert-LensLines($rows, $layout) {
-    # WinRT 可能把多个标题识别为同一行。按字间空白断开，保留实际位置，不预设卡片数。
-    foreach ($row in $rows) {
-        $text = ''
-        foreach ($word in (@($row.Words) + @($null))) {
-            $box = $word.BoundingRect
-            if ($text -and ($null -eq $word -or ($box.X - $right) -gt [Math]::Max(12.0, ($bottom - $top) * 1.12))) {
-                if ($text.Length -le 36 -and $text -match '[\p{L}\p{N}]' -and $text -notmatch '[#\p{Cc}]') {
-                    $x = ($layout.Left + $left * $layout.ScaleX) / $layout.W
-                    $y = ($layout.Top + $top * $layout.ScaleY) / $layout.H
-                    @{
-                        text = $text
-                        x = [Math]::Round($x, 6)
-                        y = [Math]::Round($y, 6)
-                        w = [Math]::Round(($right - $left) * $layout.ScaleX / $layout.W, 6)
-                        h = [Math]::Round(($bottom - $top) * $layout.ScaleY / $layout.H, 6)
-                    }
-                }
-                $text = ''
-            }
-            if ($null -eq $word) { break }
-            if (-not $text) {
-                $left = [double]$box.X
-                $top = [double]$box.Y
-                $bottom = $top + $box.Height
-            }
-            $right = $box.X + $box.Width
-            $top = [Math]::Min($top, [double]$box.Y)
-            $bottom = [Math]::Max($bottom, [double]($box.Y + $box.Height))
-            $text += $word.Text
+  # WinRT 可能把多个标题识别为同一行。按字间空白断开，保留实际位置，不预设卡片数。
+  foreach ($row in $rows) {
+    $text=''
+    foreach ($word in (@($row.Words) + @($null))) {
+      $box=$word.BoundingRect
+      if ($text -and ($null -eq $word -or ($box.X - $right) -gt [Math]::Max(12.0, ($bottom - $top) * 1.12))) {
+        if ($text.Length -le 36 -and $text -match '[\p{L}\p{N}]' -and $text -notmatch '[#\p{Cc}]') {
+          $x=($layout.Left + $left * $layout.ScaleX) / $layout.W
+          $y=($layout.Top + $top * $layout.ScaleY) / $layout.H
+          @{
+            text=$text
+            x=[Math]::Round($x, 6)
+            y=[Math]::Round($y, 6)
+            w=[Math]::Round(($right - $left) * $layout.ScaleX / $layout.W, 6)
+            h=[Math]::Round(($bottom - $top) * $layout.ScaleY / $layout.H, 6)
+          }
         }
+        $text=''
+      }
+      if ($null -eq $word) { break }
+      if (-not $text) {
+        $left=[double]$box.X
+        $top=[double]$box.Y
+        $bottom=$top + $box.Height
+      }
+      $right=$box.X + $box.Width
+      $top=[Math]::Min($top, [double]$box.Y)
+      $bottom=[Math]::Max($bottom, [double]($box.Y + $box.Height))
+      $text += $word.Text
     }
+  }
 }
 
 function Read-LensBand($image, $layout) {
-    $stream = $random = $bitmap = $null
-    try {
-        $stream = [IO.MemoryStream]::new($image.Width * $image.Height * 4 + 1024)
-        $image.Save($stream, [Drawing.Imaging.ImageFormat]::Bmp)
-        $stream.Position = 0
-        $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
-        $decoder = Wait-LensOcr ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
-        if (-not $probe.Pulse()) { return }
-        $bitmap = Wait-LensOcr ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-        if (-not $probe.Pulse()) { return }
-        $recognized = Wait-LensOcr ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
-        if ($probe.Pulse()) { Convert-LensLines $recognized.Lines $layout | Select-Object -First 48 }
-    } finally {
-        if ($bitmap) { $bitmap.Dispose() }
-        if ($random) { $random.Dispose() }
-        if ($stream) { $stream.Dispose() }
-    }
+  $stream=$random=$bitmap=$null
+  try {
+    $stream=[IO.MemoryStream]::new($image.Width * $image.Height * 4 + 1024)
+    $image.Save($stream, [Drawing.Imaging.ImageFormat]::Bmp)
+    $stream.Position=0
+    $random=[IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
+    $decoder=Wait-LensOcr ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
+    if (-not $probe.Pulse()) { return }
+    $bitmap=Wait-LensOcr ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+    if (-not $probe.Pulse()) { return }
+    $recognized=Wait-LensOcr ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
+    if ($probe.Pulse()) { Convert-LensLines $recognized.Lines $layout | Select-Object -First 48 }
+  } finally {
+    if ($bitmap) { $bitmap.Dispose() }
+    if ($random) { $random.Dispose() }
+    if ($stream) { $stream.Dispose() }
+  }
 }
 
 function Read-LensWindow {
-    $width = [Math]::Min(1880, [int][Windows.Media.Ocr.OcrEngine]::MaxImageDimension)
-    $height = [int]($probe.BandHeight * $width / $probe.BandWidth)
-    $layout = @{W=$probe.W; H=$probe.H; Left=$probe.Left; Top=$probe.Top;
-        ScaleX=$probe.BandWidth/$width; ScaleY=$probe.BandHeight/$height}
-    $rect = @{x=$probe.X; y=$probe.Y; w=$probe.W; h=$probe.H}
-    $area = [Drawing.Rectangle]::new(0, 0, $width, $height)
-    $format = [Drawing.Imaging.PixelFormat]::Format32bppRgb
-    $image = [Drawing.Bitmap]::new($width, $height, $format)
-    $lastRead = -5000
-    $confirm = $false
-    try {
-        while ($probe.Pulse()) {
-            $started = $probe.Now
-            $script:stage = 'capture'
-            $gfx = [Drawing.Graphics]::FromImage($image)
-            try {
-                $hdc = $gfx.GetHdc()
-                try {
-                    if (-not $probe.Capture($hdc, $width, $height)) { return }
-                } finally { $gfx.ReleaseHdc($hdc) }
-            } finally { $gfx.Dispose() }
-            $locked = $image.LockBits($area, [Drawing.Imaging.ImageLockMode]::ReadOnly, $format)
-            try {
-                $changed = $probe.Changed($locked.Scan0, $locked.Stride, $width, $height)
-                $probe.Inspect($locked.Scan0, $locked.Stride, $width, $height)
-            }
-            finally { $image.UnlockBits($locked) }
-            $probe.CheckPanel()
-            $script:stage = 'failed'
-            $age = $started - $lastRead
-            $opened = $probe.Panel -eq 'open'
-            $report = $true
-            $lines = @()
-            if ($probe.SentPress) {
-                # 复采只用于验证刚才的点击，不能把这张图当作点击后面板仍在的证据。
-                $report = $false
-            } elseif (-not $opened) {
-                # 关闭与遮挡也各自发新序号，便于上层只累计实测的关闭时间。
-                $lastRead = -5000
-                $confirm = $false
-            } elseif ($probe.Shift -or $confirm -or $probe.Changes.Length -or $age -ge 540 -or
-                    ($changed -and ($probe.Armed -or $age -ge 440)) -or
-                    ($probe.FollowClick -and $age -ge 305)) {
-                $lines = @(Read-LensBand $image $layout)
-                $probe.CommitFingerprint()
-                $confirm = ($probe.Shift -or $probe.Changes.Length -gt 0)
-                $lastRead = $started
-            } else { $report = $false }
-            if ($report -and $probe.Pulse()) {
-                $script:seq++
-                $msg = @{type='frame'; rect=$rect; lines=$lines; seq=$script:seq; panel=$probe.Panel}
-                if ($opened) {
-                    $msg.columns=$probe.Centers.Length
-                    $msg.centers=$probe.Centers
-                    $msg.changed=$probe.Changes
-                }
-                $probe.Send(($msg | ConvertTo-Json -Compress -Depth 5))
-            }
-            $delay = if ($probe.LowContrast) { 380 } elseif ($probe.FollowClick) { 155 } else { 185 }
-            $probe.Pause([int][Math]::Max(12L, $delay - ($probe.Now - $started)))
+  $w=[Math]::Min(1880,[int][Windows.Media.Ocr.OcrEngine]::MaxImageDimension)
+  $band=[int]($probe.BandHeight*$w/$probe.BandWidth)
+  $h=[int](($probe.BandHeight+$probe.Pad)*$w/$probe.BandWidth)
+  $crop=[Drawing.Rectangle]::new(0,$h-$band,$w,$band)
+  $layout=@{W=$probe.W; H=$probe.H; Left=$probe.Left; Top=$probe.Top;
+    ScaleX=$probe.BandWidth/$w; ScaleY=$probe.BandHeight/$band}
+  $rect=@{x=$probe.X; y=$probe.Y; w=$probe.W; h=$probe.H}
+  $area=[Drawing.Rectangle]::new(0,0,$w,$h)
+  $fmt=[Drawing.Imaging.PixelFormat]::Format32bppRgb
+  $image=[Drawing.Bitmap]::new($w,$h,$fmt)
+  $last=-5000
+  $confirm=$false
+  try {
+    while ($probe.Pulse()) {
+      $start=$probe.Now
+      $script:stage='capture'
+      $gfx=[Drawing.Graphics]::FromImage($image)
+      try {
+        $hdc=$gfx.GetHdc()
+        try {
+          if (-not $probe.Capture($hdc,$w,$h)) { return }
+        } finally { $gfx.ReleaseHdc($hdc) }
+      } finally { $gfx.Dispose() }
+      $bits=$image.LockBits($area,[Drawing.Imaging.ImageLockMode]::ReadOnly,$fmt)
+      try { $changed=$probe.Review($bits.Scan0,$bits.Stride,$w,$h) }
+      finally { $image.UnlockBits($bits) }
+      $probe.CheckPanel()
+      $script:stage='failed'
+      $age=$start-$last
+      $open=$probe.Panel -eq 'open'
+      $lines=@()
+      $report=$true
+      if ($probe.SentPress) {
+        # 复采只验证点击，不作点击后面板仍在的证据。
+        $report=$false
+      } elseif (-not $open) {
+        # 新序号区分实测和缓存的关闭帧。
+        $last=-5000
+        $confirm=$false
+      } elseif ($probe.Shift -or $confirm -or $probe.Changes.Length -or $age -ge 540 -or
+          ($changed -and ($probe.Armed -or $age -ge 440)) -or
+          ($probe.FollowClick -and $age -ge 305)) {
+        $ocr=$image.Clone($crop,$fmt)
+        try { $lines=@(Read-LensBand $ocr $layout) } finally { $ocr.Dispose() }
+        $probe.CommitFingerprint()
+        $confirm=($probe.Shift -or $probe.Changes.Length -gt 0)
+        $last=$start
+      } else { $report=$false }
+      if ($report -and $probe.Pulse()) {
+        $script:seq++
+        $msg=@{type='frame'; rect=$rect; lines=$lines; seq=$script:seq; panel=$probe.Panel}
+        if ($open) {
+          $msg.columns=$probe.Centers.Length
+          $msg.centers=$probe.Centers
+          $msg.changed=$probe.Changes
+          $msg.icons=$probe.Tiles
         }
-    } finally { $image.Dispose() }
+        $probe.Send(($msg | ConvertTo-Json -Compress -Depth 5))
+      }
+      $delay=if ($probe.LowContrast) { 380 } elseif ($probe.FollowClick) { 155 } else { 185 }
+      $probe.Pause([int][Math]::Max(12L,$delay-($probe.Now-$start)))
+    }
+  } finally { $image.Dispose() }
 }
 
 $probe = $null

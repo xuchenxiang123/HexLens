@@ -6,8 +6,8 @@ const {Tracker,rectOk}=require('./tracking.js')
 const problems={language:'缺少系统简体中文文字识别组件，可切回手动模式。',system:'Windows 本机 OCR 未能启动，请检查系统组件。',capture:'无法读取前台游戏画面，请检查无边框或窗口模式。',failed:'OCR 进程响应异常。已停用自动识别，请重新开启。',timeout:'读取器长时间没有响应，已停止识别。',game:'当前窗口未通过游戏识别。'}
 
 // 每次启用只启动一个后台进程。当前会话失效时先断开回调，随后回收进程。
-function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now()){
-  const tracker=new Tracker(labels)
+function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),match=null){
+  const tracker=new Tracker(labels,match)
   const exe=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe')
   const script=fs.readFileSync(path.join(__dirname,'watch.ps1'),'utf8')
   const child=launch(exe,['-NoLogo','-NoProfile','-NonInteractive','-Command',script],{

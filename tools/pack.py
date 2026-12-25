@@ -16,7 +16,7 @@ VERSION = "45.8.2"
 CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
 REQUIRED = ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
             'index.html','style.css','engine.js','session.js','ui.js','data.js',
-            'assistant.cjs','lexicon.cjs','tracking.js','watcher.cjs','watch.ps1','overlay.html','overlay.js','overlay-preload.cjs']
+            'assistant.cjs','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','shows.js','tracking.js','watcher.cjs','watch.ps1','overlay.html','overlay.js','overlay-preload.cjs']
 MCP = ['server.cjs','tools.cjs','catalog.json']
 DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','NOTICE-data.md','MCP说明.md']
 def digest(file):
@@ -71,7 +71,7 @@ def preview(target):
         return '<script>'+code+'</script>'
     page=re.sub(r'<script src="\./([\w.-]+\.js)"></script>',embed,page)
     page=page.replace("script-src 'self'",'script-src '+' '.join(hashes))
-    if len(hashes)!=5:
+    if len(hashes)!=6:
         raise ValueError('页面资源未完整打包')
     target.write_bytes(page.encode('utf-8'))
 

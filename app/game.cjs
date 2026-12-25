@@ -152,24 +152,45 @@ const OCR_ERRORS = {
 };
 
 // 老调用方仍按去标点后的唯一性裁决。使用带版本的完整词表时先核对原名。
-function matchCards(names, lines, versioned = false) {
-  const {dictionary, resolve} = require('./tracking.js');
+function matchCards(names, lines, versioned = false, icons, match) {
+  const {dictionary, resolve, fuse, excludedTitle} = require('./tracking.js');
   const allowed = dictionary(names);
   const normalize = text => typeof text === 'string' ?
     text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') : '';
   // 一列只接受一个完整卡名。避免把说明中出现的同名短词当成另一个候选。
   const slots = [new Set(), new Set(), new Set()];
+  const shards = new Set(), blocked = new Set();
   for (const row of lines) {
     if (!Number.isInteger(row?.slot) || row.slot < 0 || row.slot > 2) continue;
     const found = versioned ? resolve(allowed, row.text) : allowed.get(normalize(row.text));
     if (found) slots[row.slot].add(found);
+    else if (match) {
+      const excluded = excludedTitle(row.text);
+      if (excluded) blocked.add(row.slot);
+      if (excluded === 'shard') shards.add(row.slot);
+    }
+  }
+  if (match && Array.isArray(icons) && icons.length === 3) {
+    if (shards.size >= 2) return [];
+    const result = slots.map((slot,i) => blocked.has(i) || slot.size > 1 ? null :
+      fuse(allowed,[...slot][0],icons[i],match)?.name);
+    return result.filter(name => name && result.indexOf(name) === result.lastIndexOf(name));
   }
   const result = slots.filter(slot => slot.size === 1).map(slot => [...slot][0]);
   return [...new Set(result)];
 }
 
+// 从本地只读脚本复用同一套 C# 检测器，两种模式的采样区域和颜色顺序保持一致。
+function singleScript() {
+  const read = name => fs.readFileSync(path.join(__dirname,name),'utf8');
+  const block = read('watch.ps1').match(/^\$windowCode = @'\r?\n[\s\S]*?\r?\n'@/m);
+  const scan = read('ocr.ps1');
+  if (!block || !scan.includes('# LENS_PROBE')) throw new Error('缺少共享采样代码。');
+  return scan.replace('# LENS_PROBE',()=>block[0]);
+}
+
 let scanning = false;
-async function scanCards(names) {
+async function scanCards(names, match) {
   if (process.platform !== 'win32') throw new Error('本机识别需要 Windows，可直接手动选卡。');
   if (scanning) throw new Error('正在识别，请稍候。');
   if (!Array.isArray(names) || !names.length) throw new Error('请先加载强化符文列表。');
@@ -179,7 +200,7 @@ async function scanCards(names) {
     const exe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
     let script;
     try {
-      script = fs.readFileSync(path.join(__dirname, 'ocr.ps1'), 'utf8');
+      script = singleScript();
     } catch {
       throw new Error('缺少本机识别脚本，请检查本地文件。');
     }
@@ -198,7 +219,7 @@ async function scanCards(names) {
     if (!Array.isArray(payload?.lines)) {
       throw new Error(Object.hasOwn(OCR_ERRORS, payload?.error) ? OCR_ERRORS[payload.error] : OCR_ERRORS.failed);
     }
-    const result = matchCards(names, payload.lines, true);
+    const result = matchCards(names, payload.lines, true, payload.icons, match);
     if (!result.length) throw new Error('未认出卡名，请等待三选一展开或手动选卡。');
     return result;
   } finally {
@@ -206,4 +227,4 @@ async function scanCards(names) {
   }
 }
 
-module.exports = { readLive, scanCards, decodeLive, matchCards };
+module.exports = { readLive, scanCards, decodeLive, matchCards, singleScript };
