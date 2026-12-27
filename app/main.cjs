@@ -1,5 +1,5 @@
 'use strict'
-const {app, BrowserWindow, ipcMain, globalShortcut, screen, safeStorage, session, net, clipboard}=require('electron')
+const {app, BrowserWindow, ipcMain, globalShortcut, screen, safeStorage, session, net, clipboard, shell}=require('electron')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const fs=require('node:fs')
@@ -122,7 +122,10 @@ function start() {
     autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,
       nodeIntegration:false,sandbox:true,webSecurity:true,webviewTag:false,devTools:false,spellcheck:false}})
   win.setMenu(null)
-  assistant=require('./assistant.cjs').attach(win,send,lexicon?.matcher)
+  const relay=require('./game-assist.cjs').createGameAssist()
+  let linkGeneration=0
+  function stopLink(){linkGeneration++;relay.stop()}
+  assistant=require('./assistant.cjs').attach(win,send,lexicon?.matcher,{publish:view=>relay.publish(view),stop:stopLink})
   function revoke(){captureAllowed=false;assistant.disable()}
   win.webContents.on('render-process-gone',revoke)
   win.webContents.on('did-start-navigation',revoke)
@@ -156,6 +159,30 @@ function start() {
   route('watch',opts=>assistant.start(opts),true)
   route('update',opts=>assistant.update(opts))
   route('pause',()=>assistant.pause())
+  route('gameAssist',async command=>{
+    if(command==='stop'){stopLink();return false}
+    if(command!=='copy'&&command!=='open')throw new Error('全屏提示操作无效。')
+    if(!captureAllowed||!assistant.active())throw new Error('请先开启本机读取与自动识别。')
+    if(command==='open'){
+      // 仅唤起系统小组件，绝不把剪贴板链接、令牌或外部参数传递给系统协议。
+      try{
+        await shell.openExternal('ms-gamebar://launch/activate/Microsoft.Edge.GameAssist_8wekyb3d8bbwe_App_EdgeGameAssist')
+      }catch{throw new Error('未能打开游戏栏，请按 Win + G 手动打开 Edge Game Assist。')}
+      return
+    }
+    const generation=linkGeneration
+    try{
+      const url=await relay.start()
+      // 链接只写入剪贴板。若等待监听期间关闭或重启了服务，旧请求不能写入。
+      if(generation!==linkGeneration||!captureAllowed||!assistant.active())return false
+      clipboard.writeText(url)
+      return true
+    }catch{
+      if(generation!==linkGeneration)return false
+      stopLink()
+      throw new Error('未能创建或复制本机全屏链接，请稍后重试。')
+    }
+  },true)
   route('copyPlan',text=>{
     if(typeof text!=='string'||text.length>8192)throw new Error()
     const plan=JSON.parse(text)

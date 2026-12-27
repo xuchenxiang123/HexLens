@@ -1,21 +1,146 @@
 'use strict'
 const path=require('node:path')
-const {BrowserWindow,screen}=require('electron')
+const {BrowserWindow,screen,globalShortcut}=require('electron')
 const watcher=require('./watcher.cjs')
-const modes=new Set(['KIWI','KIWI_JADE','ARAM_MAYHEM'])
+const {isHexMode}=require('./game.cjs')
 const hint=x=>typeof x==='string'?x.slice(0,80):''
 // 自动识别只在通过本机对局检查、用户本次开启、读取器有新鲜心跳时运行。
 // 独立透明提示窗不提供 Node 能力或控制接口，也不会把 OCR 文本回传到用户界面。
-function attach(owner,send,matcher){
+function attach(owner,send,matcher,relay=null){
   let enabled=false,child=null,ribbon=null,ready=false,lease=null,ticket=0,token=0
   let bounds=null,slots=[],visible=false,wasOpen=false,data={},notice='',expire=null,signature='',previousTime=0
-  let lastGame,sequence=0
+  // 旧消息中的 exclusive 仅指 Windows 的全屏通知状态，无法确定逐帧呈现方式。
+  let lastGame,sequence=0,exclusive=false,topCheck=null,roundOpen=false
+  let pid,full=false,native=null,renderer='',gpu=false,blank=false,visibility=''
+  let nativeView=null,relayView=null
   function publish(payload){send('watch',{...payload,ticket})}
+  function share(view){
+    relayView=view
+    relay?.publish(view)
+  }
+  // 快捷键仅在游戏前台且对应功能可用时存在，失焦/切局后旧回调也失效。
+  const shortcuts=new Map()
+  let receipt={},inspection=null
+  function shortcut(letter,needed,action){
+    const key='Control+Alt+'+letter
+    if(!needed||!visible||exclusive){
+      if(shortcuts.delete(key))globalShortcut.unregister(key)
+      return false
+    }
+    if(shortcuts.has(key))return true
+    const handler=()=>{if(visible&&!exclusive&&shortcuts.get(key)===handler)action()}
+    try{
+      if(!globalShortcut.register(key,handler))return false
+      shortcuts.set(key,handler)
+      return true
+    }catch{return false}
+  }
+  function resetMoment(){
+    clearTimeout(expire);notice='';receipt={}
+    clearTimeout(inspection);inspection=null
+  }
+  function inspect(){
+    const close=!!inspection
+    resetMoment()
+    if(!close)inspection=setTimeout(()=>{inspection=null;paint()},6000)
+    paint()
+  }
+  // 漏记时才短时注册整组快捷键。局面和上次完整牌面必须与主窗一致。
+  let recovery=null
+  function cancelRecovery(){
+    if(!recovery)return
+    clearTimeout(recovery.timer)
+    for(const key of recovery.keys)globalShortcut.unregister(key)
+    recovery=null
+  }
+  function matches(names){
+    return recovery&&Array.isArray(names)&&names.length===recovery.names.length&&names.every((n,i)=>n===recovery.names[i])
+  }
+  function offerRecovery(names){
+    if(!visible||exclusive||!ready||![3,4].includes(names.length)||names.some(n=>!n))return
+    const record=recovery={names,keys:[]}
+    // 先等连续关闭的推断结束，避免用户重复记录。
+    record.timer=setTimeout(()=>{
+      if(record!==recovery)return
+      if(!matches(data.recent)||!visible||exclusive)return cancelRecovery()
+      try{
+        for(const [i,name] of names.entries()){
+          const key='Control+Alt+'+(i+1)
+          if(!globalShortcut.register(key,()=>{
+            if(record!==recovery||!visible||exclusive||!matches(data.recent))return
+            cancelRecovery()
+            publish({kind:'supplement',names,name})
+            paint()
+          }))return cancelRecovery()
+          record.keys.push(key)
+        }
+      }catch{return cancelRecovery()}
+      record.timer=setTimeout(()=>{if(record===recovery){cancelRecovery();paint()}},12000)
+      paint()
+    },1200)
+  }
+  function endNative(){
+    const old=native
+    native=null;nativeView=null;renderer='';visibility=''
+    old?.stop()
+  }
+  function diagnostics(){
+    if(!pid||!visible)return
+    publish({kind:'graphics',full:full||exclusive,gpu,blank,visibility,renderer:renderer||'electron'})
+  }
+  function syncNative(){
+    if(!pid||!visible||!(full||exclusive)||process.platform!=='win32'){
+      endNative()
+      return
+    }
+    if(native||renderer==='electron')return
+    renderer='starting'
+    try{
+      const handle=require('./native.cjs').start(mode=>{
+        if(native!==handle||!visible)return
+        // 原生层自行完成两种绘制方式的尝试。仅最后一种方式明确未检出才交回桌面。
+        if(mode==='missing'&&renderer==='layered'){
+          endNative()
+          renderer='electron';visibility='missing'
+          diagnostics()
+          paint(true)
+          return
+        }
+        if(['readback','missing','unknown','checking'].includes(mode)){
+          visibility=mode;diagnostics();return
+        }
+        visibility='';renderer=mode
+        if(mode==='electron'){native=null;nativeView=null}
+        diagnostics()
+        paint(true)
+      })
+      native=handle
+    }catch{renderer='electron'}
+  }
+  function restoreTop(force=false){
+    if(!visible||!ready||!ribbon||ribbon.isDestroyed()||!ribbon.isVisible())return
+    // Windows 可能移除 WS_EX_TOPMOST 而不隐藏窗口。moveTop 单独调用不能恢复置顶。
+    if(!force&&ribbon.isAlwaysOnTop())return
+    ribbon.setAlwaysOnTop(true,'pop-up-menu')
+    ribbon.moveTop()
+  }
+  function maintainOverlay(){
+    // 原生进程在短暂失焦时也会自行收起。原样续发最后一份有效提示，使它能重新校验前台窗口。
+    // 相同 JSON 只续期，不要求重绘。blur、停机或本局租约到期仍由原有流程立即回收。
+    if(visible&&relayView)relay?.publish(relayView)
+    if(native&&nativeView&&visible)native.show(pid,bounds,nativeView)
+    else restoreTop(renderer==='electron'&&visibility==='missing')
+  }
   function clearOverlay(){
-    bounds=null;slots=[];notice='';clearTimeout(expire)
+    share(null)
+    endNative();pid=undefined;full=gpu=blank=false
+    cancelRecovery()
+    clearInterval(topCheck);topCheck=null
+    shortcut('G',false);shortcut('K',false);shortcut('F',false)
+    bounds=null;slots=[];roundOpen=false;resetMoment()
     if(ribbon&&!ribbon.isDestroyed())ribbon.hide()
     if(wasOpen&&!owner.isDestroyed()&&!owner.isMinimized()&&!owner.isVisible())owner.showInactive()
-    wasOpen=false;visible=false
+    wasOpen=false;visible=false;exclusive=false
   }
   function shutdown(){
     clearTimeout(lease);token++
@@ -27,29 +152,75 @@ function attach(owner,send,matcher){
   }
   function disable(reason){
     sequence++;lastGame=null
-    enabled=false;shutdown()
+    enabled=false;shutdown();relay?.stop()
     if(!owner.isDestroyed()&&!owner.webContents.isDestroyed())owner.webContents.setBackgroundThrottling(true)
     if(reason)publish({kind:'disabled',message:reason})
   }
-  function paint(){
+  function paint(raise=false){
     if(!ready||!visible||!bounds||!ribbon||ribbon.isDestroyed())return
     // 只有同时匹配当前候选版本、原始卡名和卡位时才画提示。过期建议绝不挪到新卡旁。
     const cards=slots.map((s,i)=>{
       if(!s.name)return {x:s.x,name:'识别中',note:'等待卡面稳定',value:''}
       const c=data.cards?.[i]
       const matched=c?.name===s.name
-      const via={icon:'图标',both:'双重确认',text:'文字'}[s.via]
-      const note=matched?hint(c.note):'卡位已识别'
-      return {x:s.x,name:s.name,note:via?via+' · '+note:note,value:matched?hint(c.value):''}
+      const note=matched?hint(c.note):'正在核对本轮'
+      return {x:s.x,name:s.name,note,value:matched?hint(c.value):'',
+        rarity:matched&&['silver','gold','prismatic'].includes(c.rarity)?c.rarity:'',
+        why:matched?hint(c.why):'',low:matched&&c.low===true,
+        focus:matched&&c.focus===true,caution:matched&&c.caution===true}
     })
-    const gear=data.showGear?hint(data.gear):'',counter=data.showGear?hint(data.counter):''
-    if(!cards.length&&!notice&&(!gear||!data.showGear)){ribbon.hide();return}
+    const paired=cards.length===data.cards?.length&&cards.every((c,i)=>c.value&&c.name===data.cards[i].name)
+    const brief=paired&&cards.length?hint(data.brief):''
+    const supplement=recovery?.keys.length?recovery.names:null
+    const gearReady=data.showGear&&!!hint(data.gear)
+    const check=shortcut('G',gearReady&&!cards.length&&!supplement&&!data.dead,inspect)
+    const confirm=shortcut('K',data.confirm&&!supplement,()=>publish({kind:'confirmEdition'}))
+    const follow=shortcut('F',data.canFollow&&paired&&cards.length>=3&&!data.confirm,()=>{
+      publish({kind:'follow',names:slots.map(c=>c.name)})
+    })
+    const prompt=data.confirm?(confirm?'Ctrl+Alt+K 确认本局为 26.24 常规海斗':'流派待确认 · 选卡页核对 26.24 常规海斗'):''
+    const show=[prompt,hint(data.show),follow&&'Ctrl+Alt+F 切换流派'].filter(Boolean).join('　')
+    let status=hint(data.status),tag='海斗镜',scene='idle',gear='',counter=''
+    if(supplement){
+      scene='supplement';tag='补记'
+    }else if(notice){
+      scene='pick';tag=notice.startsWith('推断')?'待核对':'本局'
+      gear=hint(receipt.detail);counter=hint(receipt.tip)
+    }else if(gearReady&&(data.dead||inspection&&check)){
+      scene=data.dead?'gear':'check';tag=data.dead?'复活前':'出装'
+      status=hint(data.title)||status
+      gear=hint(data.gear);counter=hint(data.counter)
+    }else{
+      status=[status,prompt||check&&'Ctrl+Alt+G 出装'].filter(Boolean).join('　')
+    }
+    const view={cards,status,tag,scene,gear,counter,notice,brief,show,supplement}
+    // Game Assist 只同步当前牌面。失焦或收牌马上清空，避免把旧评级带到下一轮。
+    share(cards.length?view:null)
+    if(!cards.length&&!notice&&!gear&&!status&&!supplement){
+      if(native)endNative()
+      ribbon.hide();return
+    }
+    syncNative()
+    if(native){
+      nativeView={...view,exclusive}
+      native.show(pid,bounds,nativeView)
+      if(renderer==='dcomp'||renderer==='layered'){
+        if(ribbon.isVisible())ribbon.hide()
+        return
+      }
+    }
     const r={x:bounds.x,y:bounds.y,width:bounds.w,height:bounds.h}
     const area=process.platform==='win32'?screen.screenToDipRect(null,r):r
-    const box={x:area.x,y:area.y+Math.max(0,Math.round(area.height*(cards.length ? .21 : .17))-72),width:area.width,height:72}
+    // 加长的解释向上展开，底边不进入下方的卡面识别区。
+    const bottom=Math.max(1,Math.floor(area.height*(cards.length ? .21 : .17))-2)
+    const scale=Math.max(.72,Math.min(2.5,area.height/1000,area.width/1330))
+    const height=Math.min(bottom,Math.ceil((cards.length?114:84)*scale))
+    const box={x:area.x,y:area.y+Math.max(0,bottom-height),width:area.width,height}
     ribbon.setBounds(box)
-    ribbon.webContents.send('ribbon',{cards,gear,counter,notice,show:hint(data.show)})
-    if(!ribbon.isVisible())ribbon.showInactive()
+    ribbon.webContents.send('ribbon',view)
+    const opening=!ribbon.isVisible()
+    if(opening)ribbon.showInactive()
+    restoreTop(opening||raise)
   }
   function createRibbon(){
     if(ribbon&&!ribbon.isDestroyed())return
@@ -58,7 +229,7 @@ function attach(owner,send,matcher){
       backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'overlay-preload.cjs'),contextIsolation:true,
       sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
     w.setIgnoreMouseEvents(true)
-    w.setAlwaysOnTop(true,'floating')
+    w.setAlwaysOnTop(true,'pop-up-menu')
     w.webContents.setWindowOpenHandler(()=>({action:'deny'}))
     w.webContents.on('will-navigate',e=>e.preventDefault())
     w.webContents.once('did-finish-load',()=>{
@@ -70,24 +241,51 @@ function attach(owner,send,matcher){
     })
   }
   function event(e){
+    if(e.kind==='display'){
+      const changed=exclusive!==e.exclusive||full!==!!e.full
+      exclusive=e.exclusive;full=!!e.full;gpu=!!e.gpu;blank=!!e.blank
+      if(exclusive)cancelRecovery()
+      if(changed){
+        if(renderer==='electron')endNative()
+        visibility='';paint(true)
+      }
+      publish({kind:'display',exclusive})
+      diagnostics()
+      return
+    }
     if(e.kind==='focus'){
-      bounds=e.rect;visible=true
+      bounds=e.rect;visible=true;exclusive=e.exclusive===true
+      pid=e.pid;full=e.full===true
       wasOpen=owner.isVisible()&&!owner.isMinimized()
       if(wasOpen)owner.hide()
+      if(!topCheck)topCheck=setInterval(maintainOverlay,800)
       paint();return
     }
     if(e.kind==='blur'){
       clearOverlay();publish({kind:'clear'});return
     }
+    if(e.kind==='owned'||e.kind==='shared'){
+      if(visible)publish(e.kind==='owned'?{kind:'owned',names:e.names}:{kind:'shared',slots:e.slots,...(e.manual?{manual:true}:{})})
+      return
+    }
     if(e.kind==='offer'||e.kind==='partial'){
-      slots=e.slots;notice='';clearTimeout(expire)
+      cancelRecovery()
+      // 待机提示可能被遮住。每轮稳定识别整排后可再试一次，不因单列刷新反复启动。
+      if(e.kind==='offer'){
+        if(!roundOpen&&renderer==='electron'&&visibility==='missing')endNative()
+        roundOpen=true
+      }
+      slots=e.slots;resetMoment()
       publish({kind:e.kind,names:slots.map(s=>s.name)})
     }else {
+      if(e.kind==='guess'||e.kind==='clear')roundOpen=false
+      if(e.kind==='guess')cancelRecovery()
+      else if(slots.length)offerRecovery(slots.map(s=>s.name))
       slots=[]
       if(e.kind==='guess')publish({kind:'guess',name:e.name,names:e.slots.map(s=>s.name)})
       else publish({kind:'clear'})
     }
-    paint()
+    paint(e.kind==='offer'||e.kind==='partial')
   }
   function permit(auto){
     disable()
@@ -99,7 +297,7 @@ function attach(owner,send,matcher){
   function readResult(id,frame){
     if(id!==sequence)return
     lastGame=null
-    if(!enabled||!frame||!modes.has(frame.mode.toUpperCase())){
+    if(!enabled||!frame||!isHexMode(frame.mode)){
       if(child){shutdown();publish({kind:'clear'})}
       return
     }
@@ -128,18 +326,23 @@ function attach(owner,send,matcher){
     }
     clearTimeout(lease)
     lease=setTimeout(()=>{if(child){shutdown();publish({kind:'clear'})}},8500)
-    update(opts)
+    update(opts,true)
     return true
   }
-  function update(opts){
+  function update(opts,raise=false){
     if(!child||!enabled||opts.ticket!==ticket)return
-    data={cards:opts.cards,show:opts.show,gear:opts.gear,counter:opts.counter,showGear:!!opts.showGear}
-    if(opts.notice){
+    if(recovery?.keys.length&&!matches(opts.recent))cancelRecovery()
+    data={cards:opts.cards,status:opts.status,show:opts.show,brief:opts.brief,title:opts.title,gear:opts.gear,
+      counter:opts.counter,showGear:!!opts.showGear,recent:opts.recent,dead:opts.dead===true,confirm:opts.confirm===true,
+      canFollow:Array.isArray(opts.options)&&opts.options.length>0}
+    if(!data.showGear||data.dead){clearTimeout(inspection);inspection=null}
+    if(opts.notice&&!slots.length){
+      resetMoment()
       notice=hint(opts.notice)
-      clearTimeout(expire)
-      expire=setTimeout(()=>{notice='';paint()},2700)
+      receipt={detail:hint(opts.receipt?.detail),tip:hint(opts.receipt?.tip)}
+      expire=setTimeout(()=>{notice='';receipt={};paint()},4500)
     }
-    paint()
+    paint(raise)
   }
   function pause(){
     sequence++;lastGame=null

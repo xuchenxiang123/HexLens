@@ -18,6 +18,7 @@ public sealed class LensProbe {
     [StructLayout(LayoutKind.Sequential)]
     struct Rect { public int left, top, right, bottom; }
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out Rect r);
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref Point p);
@@ -32,12 +33,26 @@ public sealed class LensProbe {
     [DllImport("gdi32.dll")] static extern bool StretchBlt(IntPtr dest, int dx, int dy, int dw, int dh,
         IntPtr src, int sx, int sy, int sw, int sh, uint rasterOp);
 
+    [StructLayout(LayoutKind.Sequential)]
+    struct MonitorInfo { public int size; public Rect screen,work; public uint flags; }
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr hwnd,uint flags);
+    [DllImport("user32.dll")] static extern bool GetMonitorInfoW(IntPtr h,ref MonitorInfo info);
+    public uint Owner { get { return owner; } }
+    public bool CoversDisplay() {
+        MonitorInfo i = new MonitorInfo();
+        i.size = Marshal.SizeOf(i);
+        if (!GetMonitorInfoW(MonitorFromWindow(game,0),ref i))return false;
+        return X==i.screen.left && Y==i.screen.top && X+W==i.screen.right && Y+H==i.screen.bottom;
+    }
+
     readonly Stopwatch clock = Stopwatch.StartNew();
     volatile bool stopping;
     long armUntil, followUntil;
     bool sawUp, beforeCapture;
     public bool SentPress, Shift;
-    string press;
+    volatile string press;
+    readonly object inputGate = new object();
+    readonly AutoResetEvent check = new AutoResetEvent(false);
     long at;
     IntPtr game;
     uint owner;
@@ -48,12 +63,29 @@ public sealed class LensProbe {
     public bool Armed { get { return Now < Interlocked.Read(ref armUntil); } }
     public bool FollowClick { get { return Now < followUntil; } }
     public int X, Y, W, H, Left, Top, BandWidth, BandHeight;
+    // QUNS_RUNNING_D3D_FULL_SCREEN。仅在游戏前台检查，独占全屏可能遮住桌面提示。
+    public bool Exclusive() {
+        int state;
+        return SHQueryUserNotificationState(out state) == 0 && state == 3;
+    }
 
     // 仅此线程阻塞等待 stdin。父进程关闭管道后，前台循环会停止。
     public void StartPipe() {
+        Thread sample = new Thread(Sample);
+        sample.IsBackground = true;
+        sample.Start();
         Thread pipe = new Thread(ReadPipe);
         pipe.IsBackground = true;
         pipe.Start();
+    }
+    // 大分辨率抓帧、识别与序列化期间主循环可能停顿。仅在完整牌面授权期间采样。
+    void Sample() {
+        try { EnableDpi(); } catch { return; }
+        while(!stopping) {
+            if(!Armed || press!=null) { check.WaitOne(350); continue; }
+            lock(inputGate) { if(!stopping && Armed) CheckPress(); }
+            Thread.Sleep(6);
+        }
     }
     void ReadPipe() {
         try {
@@ -62,8 +94,12 @@ public sealed class LensProbe {
                 while (!stopping && (line = input.ReadLine()) != null) {
                     if (line.Length > 80) break;
                     string command = line.Replace(" ", "").Replace("\t", "");
-                    if (command == "{\"arm\":true}") Interlocked.Exchange(ref armUntil, Now + 1450);
-                    else if (command == "{\"arm\":false}") Interlocked.Exchange(ref armUntil, 0);
+                    if (command == "{\"arm\":true}") {
+                        Interlocked.Exchange(ref armUntil, Now + 1450);
+                        check.Set();
+                    } else if (command == "{\"arm\":false}") {
+                        lock(inputGate) { Interlocked.Exchange(ref armUntil, 0); sawUp=false; press=null; }
+                    }
                     else break;
                 }
             }
@@ -76,6 +112,7 @@ public sealed class LensProbe {
             throw new InvalidOperationException("DPI");
     }
     public void Blur() {
+        lock(inputGate) {
         game = IntPtr.Zero;
         cache = press = null;
         Tiles=null;
@@ -83,6 +120,7 @@ public sealed class LensProbe {
         followUntil = 0;
         Interlocked.Exchange(ref armUntil, 0);
         sawUp = false;
+        }
         if (!stopping) Console.WriteLine("{\"type\":\"blur\"}");
     }
     static bool Client(IntPtr h, out Point p, out Rect r) {
@@ -131,18 +169,17 @@ public sealed class LensProbe {
         if (!sawUp || !Armed || !SameWindow() || stopping) return;
         sawUp = false;
         at = Now;
+        // .NET Framework 要把最后的数字占位符与 JSON 右括号隔开。
         press = String.Format(CultureInfo.InvariantCulture,
-            "{{\"type\":\"click\",\"x\":{0:F6},\"y\":{1:F6}}}", (p.x-X)/(double)W, (p.y-Y)/(double)H);
+            "{{\"type\":\"click\",\"x\":{0:F6},\"y\":{1:F6} }}", (p.x-X)/(double)W, (p.y-Y)/(double)H);
     }
-    // 只在按下之后另取一帧，确认还是原面板时才传递点击。关闭或换卡先撤销，再考虑 OCR。
+    // 按下后复采原牌面或明确关闭。后者仍要交给跟踪器验证连续关闭。
     public void CheckPanel() {
+        lock(inputGate) {
         SentPress=false;
-        if(Panel!="open" || Shift || Changes.Length!=0) {
-            cache=press=null;
-            sawUp=false;
-            Interlocked.Exchange(ref armUntil,0);
-        } else if(beforeCapture && press!=null) {
-            if(Armed && !stopping && Now-at<120 && SameWindow()) {
+        bool valid=!Shift && Changes.Length==0;
+        if(beforeCapture && press!=null) {
+            if(valid && (Panel=="open" || Panel=="closed") && Armed && !stopping && Now-at<120 && SameWindow()) {
                 Console.WriteLine(press);
                 SentPress=true;
                 followUntil=Now+1700;
@@ -150,12 +187,18 @@ public sealed class LensProbe {
             press=null;
             Interlocked.Exchange(ref armUntil,0);
         }
+        if(Panel!="open" || !valid) {
+            cache=press=null;
+            sawUp=false;
+            Interlocked.Exchange(ref armUntil,0);
+        }
+        }
     }
     public bool Pulse() {
         if (stopping || game == IntPtr.Zero) return false;
         if (!SameWindow()) { Blur(); return false; }
         if (cache != null && Now - lastReadTime > 1550) { Blur(); return false; }
-        CheckPress();
+        lock(inputGate) { CheckPress(); }
         if (cache != null && Now - lastFrameTime >= 630) {
             lastFrameTime = Now;
             Console.WriteLine(cache);
@@ -180,9 +223,13 @@ public sealed class LensProbe {
     }
     // 同帧向上扩到图标顶端。轮廓检测和 OCR 保留原来的标题带。
     public int Pad { get { return Top-(int)(H*.21); } }
-    public bool Capture(IntPtr target, int width, int height) {
+    public bool BeginCapture() {
         if (!Pulse()) return false;
         beforeCapture=press!=null;
+        return SameWindow();
+    }
+    public bool Capture(IntPtr target, int width, int height) {
+        if (!BeginCapture()) return false;
         IntPtr source = GetDC(IntPtr.Zero);
         if (source == IntPtr.Zero) throw new InvalidOperationException("DC");
         try {
@@ -409,20 +456,47 @@ function Read-LensWindow {
   $fmt=[Drawing.Imaging.PixelFormat]::Format32bppRgb
   $image=[Drawing.Bitmap]::new($w,$h,$fmt)
   $last=-5000
+  $captured=-5000
+  $checked=-1000
   $confirm=$false
+  $dx=$null
+  $flat=0
+  $full=$probe.CoversDisplay()
   try {
     while ($probe.Pulse()) {
       $start=$probe.Now
       $script:stage='capture'
+      if ($start-$checked -ge 1000) {
+        $exclusive=$probe.Exclusive()
+        $full=$probe.CoversDisplay()
+        $checked=$start
+      }
+      $skip=$false
+      $gpu=$false
+      if (($full -or $exclusive) -and $canDup -and !$dx) { $dx=[LensDxgi]::new() }
+      if (!$full -and !$exclusive -and $dx) { $dx.Dispose(); $dx=$null }
       $gfx=[Drawing.Graphics]::FromImage($image)
       try {
         $hdc=$gfx.GetHdc()
         try {
-          if (-not $probe.Capture($hdc,$w,$h)) { return }
+          if ($dx) {
+            if (!$probe.BeginCapture()) { return }
+            $gpu=$dx.Capture($hdc,($probe.X+$probe.Left),($probe.Y+$probe.Top-$probe.Pad),$probe.BandWidth,($probe.BandHeight+$probe.Pad),$w,$h)
+            if (!$probe.Pulse()) { return }
+            # 静止画面无新帧时短暂等待。候选、点击及计分板仍须逐次实采。
+            $skip=!$gpu -and $dx.LastError -eq [int]0x887A0027 -and $probe.Panel -eq 'closed' -and !$probe.Armed -and !$probe.FollowClick -and $start-$captured -lt 400
+          }
+          if (!$skip -and !$gpu -and !$probe.Capture($hdc,$w,$h)) { return }
         } finally { $gfx.ReleaseHdc($hdc) }
       } finally { $gfx.Dispose() }
+      if ($skip) { $probe.Pause(165); continue }
+      $captured=$probe.Now
       $bits=$image.LockBits($area,[Drawing.Imaging.ImageLockMode]::ReadOnly,$fmt)
-      try { $changed=$probe.Review($bits.Scan0,$bits.Stride,$w,$h) }
+      try {
+        $changed=$probe.Review($bits.Scan0,$bits.Stride,$w,$h)
+        $seen=$board.Read($bits.Scan0,$bits.Stride,$w,$h,$probe.H,$probe.BandWidth,($probe.Top-$probe.Pad))
+        if ($seen) { $probe.Panel='unknown' }
+      }
       finally { $image.UnlockBits($bits) }
       $probe.CheckPanel()
       $script:stage='failed'
@@ -430,7 +504,7 @@ function Read-LensWindow {
       $open=$probe.Panel -eq 'open'
       $lines=@()
       $report=$true
-      if ($probe.SentPress) {
+      if ($probe.SentPress -and $open) {
         # 复采只验证点击，不作点击后面板仍在的证据。
         $report=$false
       } elseif (-not $open) {
@@ -448,7 +522,10 @@ function Read-LensWindow {
       } else { $report=$false }
       if ($report -and $probe.Pulse()) {
         $script:seq++
-        $msg=@{type='frame'; rect=$rect; lines=$lines; seq=$script:seq; panel=$probe.Panel}
+        $flat=if ($probe.LowContrast) { $flat+1 } else { 0 }
+        $msg=@{type='frame'; rect=$rect; lines=$lines; seq=$script:seq; panel=$probe.Panel; exclusive=$exclusive;
+          full=$full; pid=$probe.Owner; gpu=$gpu; blank=($flat -ge 4)}
+        if ($seen) { $msg.board=@{row=$board.Row; icons=$board.Icons} }
         if ($open) {
           $msg.columns=$probe.Centers.Length
           $msg.centers=$probe.Centers
@@ -457,16 +534,23 @@ function Read-LensWindow {
         }
         $probe.Send(($msg | ConvertTo-Json -Compress -Depth 5))
       }
-      $delay=if ($probe.LowContrast) { 380 } elseif ($probe.FollowClick) { 155 } else { 185 }
+      $delay=if ($seen) { 90 } elseif ($probe.LowContrast) { 380 } elseif ($probe.FollowClick) { 155 } else { 185 }
       $probe.Pause([int][Math]::Max(12L,$delay-($probe.Now-$start)))
     }
-  } finally { $image.Dispose() }
+  } finally { if ($dx) { $dx.Dispose() }; $image.Dispose() }
 }
 
 $probe = $null
 $seq = 0
 try {
     Add-Type -TypeDefinition $windowCode
+    Add-Type -TypeDefinition ([IO.File]::ReadAllText((Join-Path $env:HEXLENS_APP 'board.cs')))
+    $board=[LensBoard]::new()
+    $canDup=$false
+    try {
+      Add-Type -TypeDefinition ([IO.File]::ReadAllText((Join-Path $env:HEXLENS_APP 'dxgi.cs')))
+      $canDup=$true
+    } catch { $canDup=$false }
     $probe = [LensProbe]::new()
     $probe.StartPipe()
     $probe.EnableDpi()

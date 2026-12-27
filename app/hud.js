@@ -1,0 +1,111 @@
+'use strict'
+// 局内信息只做摘要。用识别到的原始卡位取数，不改变评分、卡序或玩家的选择。
+;((root)=>{
+  const {HexPaths,HexInsights,Engine,HEX_DATA:D}=root
+  const join=(...parts)=>parts.filter(Boolean).join(' · ')
+  function cue(paths,name){
+    if(paths.reason||D.version!==HexPaths.patch)return ''
+    return HexPaths.cues[name]||root.HexCardTips?.[name]||''
+  }
+  function card(s,paths,row){
+    if(!row)return {name:'',value:'',note:''}
+    const {name,grade}=row
+    const low=row.games>0&&row.games<D.lowSample
+    const guide=HexInsights.cardGuide(row,s)
+    // 外框只表达已确认的本版品质，与英雄样本量、本局评分和流派匹配无关。
+    const rarity=!paths.reason&&!row.versionMismatch&&D.version===HexPaths.patch?D.rarities[name]||'':''
+    const result={name,value:grade||'—',why:guide.why,note:guide.sample,low,rarity}
+    if(!grade||low||row.versionMismatch||paths.reason)return result
+    const info=HexPaths.card(paths,name)
+    const mechanism=cue(paths,name)
+    const fit=guide.rule?.split('、')[0]
+    // 局面中的明确冲突优先，不能把命中流派的颜色画成正向信号。
+    if(info?.conflict)return {...result,why:mechanism,note:info.conflict,caution:true}
+    if(info){
+      let why=mechanism
+      if(s.hero==='普朗克'&&name==='回归基本功')why='强化小技能，失去大招炮幕'
+      if(s.hero==='普朗克'&&name==='你摸不到')why='开大自身免伤，远程支援难用上'
+      if(name==='双发快射')why='暴击多触发一次攻击特效'
+      if(name==='珠光手镯'&&info.row.id==='lucian')why='需核对指定技能是否为大招'
+      const link=fit?.startsWith('配合已选「')?fit.slice(5,-1):''
+      const badge=join(info.row.name,info.role)
+      const note=link&&badge.length+link.length<=14?join(badge,link):badge
+      return {...result,why:why||fit||guide.why,note,focus:info.focus,
+        caution:info.row.id==='lucian'&&name==='珠光手镯'}
+    }
+    if(mechanism)return {...result,why:mechanism,note:fit||guide.history}
+    return result
+  }
+  function receipt(s,paths,notice){
+    const name=notice.split(' · ')[1]
+    if(!name||!s.picked.includes(name)||s.unratedCards?.includes(name))return {}
+    const pending=s.rounds.some(r=>r.name===name&&r.inferred)
+    const info=HexPaths.card(paths,name)
+    const active=paths.active
+    const effect=cue(paths,name)
+    if(pending)return {
+      detail:join(info?.row.name,info?info.role+'待核对':effect),
+      tip:'按住 Tab 核对本人已选强化'
+    }
+    if(info?.conflict)return {detail:info.conflict,tip:effect}
+    if(!info)return {detail:effect,tip:active?join(active.name,active.status):''}
+    const {row}=info
+    // 接到新核心时说明打法或代价。只命中搭配时不声称路线已成立。
+    const condition=row.status==='已有核心'?row.tip.split('。')[0]:effect
+    return {detail:join(row.name,row.status),tip:row.conflict||condition}
+  }
+  function equipment(s,res,paths){
+    if(paths.reason&&!paths.confirm)return {}
+    const main=res.gear[0],other=res.counters[0]
+    if(!main&&!other)return {}
+    const path=paths.active
+    const route=path&&!path.conflict?path.name:''
+    const first=main&&main.name!==other?.name?main:null
+    // 装备只证明队友有挂重伤的手段，不能证明已经覆盖关键目标。
+    if(/重伤/.test(other?.reason)){
+      const allies=HexInsights.grievousAllies(s)
+      const heals=s.red.filter(p=>p.name&&Engine.profile(root.Match.getHero(p.name)).includes('回复'))
+      const target=heals[0]?.name||'关键目标'
+      const title=allies.length?allies[0].name+'已有重伤装，能否覆盖'+target+'？':
+        heals.length>=2?heals.slice(0,2).map(p=>p.name).join('、')+'都有回复':'敌方回复多，留意重伤覆盖'
+      return {title,gear:join('覆盖不足',other.name,other.reason.split('，').at(-1)),
+        counter:first?join('覆盖稳定',first.name,'常规路线'):''}
+    }
+    const reason=first?.reason?.split(' · ').filter(n=>!/[％%]/.test(n)).at(-1)
+    return {title:join(route||s.hero,other?'出装取舍':'出装参考'),
+      gear:first?join('常规',first.name,reason||'本英雄常用'):join('对策',other.name),
+      counter:first&&other?join('对策',other.name,other.reason):other?.reason||''}
+  }
+  // 固定按卡位遍历。关注后某张牌可能显示另一流派的搭配关系，不能因此改变切换顺序。
+  function choices(paths,cards){
+    if(paths.reason||![3,4].includes(cards.length)||cards.some(c=>!c.name))return []
+    const options=new Set()
+    const neutral={...paths,active:undefined}
+    for(const c of cards){
+      if(!c.value||c.value==='—'||c.low)continue
+      const info=HexPaths.card(neutral,c.name)
+      if(info&&!info.conflict&&!info.row.conflict)options.add(info.row.id)
+    }
+    return [...options]
+  }
+  function build(s,res,paths,{names=[],partial=false,showGear=true,show,recent,unresolved=0}={}){
+    const cards=names.map(name=>card(s,paths,name&&(partial?Engine.card(D,s,name):res.cards.find(r=>r.name===name))))
+    const last=s.picked.at(-1)
+    const inferred=last&&s.rounds.some(r=>r.name===last&&r.inferred)
+    const selected=last?'已选 '+s.picked.length+' · '+last+(inferred?'（推断）':''):''
+    const equipped=showGear&&s.items.length?'已购 '+s.items.length+' · '+s.items.slice(-3).join('、'):''
+    const active=paths.active
+    const path=active?join(paths.manual?'关注':'匹配',active.name,active.status):''
+    const rule=show?.columns&&cards.length&&cards.length!==show.columns?'本轮应有四列，留意被遮挡的候选。':show?.tip
+    const blocked=paths.reason&&!paths.confirm?'常规 26.24 不适用':''
+    const pending=unresolved?'共用图标待确认':recent?'漏记可按住 Tab 核对':inferred?last+'待核对 · 按住 Tab':''
+    const status=pending||path||blocked||selected||s.hero
+    const options=partial?[]:choices(paths,cards)
+    const footer=[blocked||path||(options.length?'自动匹配':''),show&&join(show.name,rule),selected,equipped].filter(Boolean).join('　')
+    return {cards,status,show:footer,showGear,recent,options,confirm:!!paths.confirm,dead:s.isDead===true,
+      ...(showGear?equipment(s,res,paths):{})}
+  }
+  const api=Object.freeze({card,receipt,equipment,build})
+  root.HexHUD=api
+  if(typeof module!=='undefined')module.exports=api
+})(globalThis)

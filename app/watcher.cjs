@@ -8,11 +8,48 @@ const problems={language:'缺少系统简体中文文字识别组件，可切回
 // 每次启用只启动一个后台进程。当前会话失效时先断开回调，随后回收进程。
 function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),match=null){
   const tracker=new Tracker(labels,match)
+  const known=new Set(labels)
+  let previous=null
+  function confirmOwned(msg,t){
+    const board=msg.board
+    // 短按 Tab 有时只采到一帧。允许同一前台会话内短时间再次展开时交叉核对。
+    if(!board&&msg.panel==='closed'&&previous&&t-previous.t<=5000&&msg.seq>previous.seq)return
+    // 只接受计分板上唯一带本人麦克风标志的行。没有明确匹配的卡位留空。
+    if(!match||msg.panel!=='unknown'||!Number.isSafeInteger(msg.seq)||msg.seq<0||
+       !Number.isInteger(board?.row)||board.row<0||board.row>9||!Array.isArray(board.icons)||
+       !board.icons.length||board.icons.length>5){previous=null;return}
+    if(previous?.seq===msg.seq)return
+    let manual=false
+    const groups=board.icons.map(tile=>{
+      const hit=tile&&(match.board||match)(tile)
+      // 共用图标只产生待核对列表，必须再有本轮卡名或本人确认。
+      if(Array.isArray(hit?.review)&&hit.review.length>1&&hit.review.length<=16&&hit.review.every(n=>known.has(n))){
+        manual=true
+        return hit.review
+      }
+      const shared=hit?.names?.length>1&&hit.score>=.915&&hit.margin>=.012
+      return (hit?.strong||shared)&&Array.isArray(hit.names)&&hit.names.length<=16&&hit.names.every(n=>known.has(n))?hit.names:[]
+    })
+    const names=groups.map(a=>a.length===1?a[0]:'')
+    const prior=previous
+    previous={names,groups,seq:msg.seq,row:board.row,t,manual}
+    if(!prior||prior.row!==board.row||names.length!==prior.names.length||msg.seq<=prior.seq||
+       t-prior.t<60||t-prior.t>5000)return
+    const stable=names.filter((name,i)=>name&&prior.names[i]===name&&names.indexOf(name)===names.lastIndexOf(name))
+    const slots=groups.map((a,i)=>a.length===prior.groups[i].length&&a.every((n,k)=>n===prior.groups[i][k])?a:[])
+    const confirm=manual||prior.manual
+    previous.shared=JSON.stringify([slots,confirm])
+    if(slots.some(a=>a.length>1)&&previous.shared!==prior.shared)onEvent({kind:'shared',slots,...(confirm?{manual:true}:{})})
+    const key=stable.join('|')
+    previous.key=key
+    if(stable.length&&key!==prior.key)onEvent({kind:'owned',names:stable})
+  }
   const exe=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe')
-  const script=fs.readFileSync(path.join(__dirname,'watch.ps1'),'utf8')
+  const script=fs.readFileSync(path.join(__dirname,'watch.ps1'),'utf8').replace(/\r\n/g,'\n').replace(/^ +/gm,'')
   const child=launch(exe,['-NoLogo','-NoProfile','-NonInteractive','-Command',script],{
-    windowsHide:true,stdio:['pipe','pipe','ignore'],shell:false})
-  let buf='',ended=false,armed=false,foreground=false,timer,box,lastActivity=now()
+    env:{...process.env,HEXLENS_APP:__dirname},windowsHide:true,stdio:['pipe','pipe','ignore'],shell:false})
+  let buf='',ended=false,armed=false,foreground=false,timer,box,exclusive,pid,full,gpu,blank,lastActivity=now()
+  let changedSource=0,sourceSeq
   function stop(){
     if(ended)return
     ended=true;tracker.reset();clearInterval(timer)
@@ -35,9 +72,10 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
     armed=value
   }
   function blur() {
+    previous=null
     arm(false);tracker.reset()
     if(!ended&&foreground)onEvent({kind:'blur'})
-    foreground=false;box=undefined
+    foreground=false;box=undefined;exclusive=pid=full=gpu=blank=undefined
   }
   function consume(msg) {
     const t=now();lastActivity=t
@@ -52,17 +90,30 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
     }
     if(msg.type!=='frame'||!rectOk(msg.rect))return fail('failed')
     const {x,y,w,h}=msg.rect
-    const move=!box||x!==box.x||y!==box.y||w!==box.w||h!==box.h
+    const owner=Number.isSafeInteger(msg.pid)&&msg.pid>0?msg.pid:undefined
+    const move=!box||pid!==owner||x!==box.x||y!==box.y||w!==box.w||h!==box.h
     if(move){
       blur()
       if(ended)return
-      foreground=true;box={x,y,w,h}
-      onEvent({kind:'focus',rect:box})
+      foreground=true;box={x,y,w,h};pid=owner
+      onEvent({kind:'focus',rect:box,exclusive:msg.exclusive===true,...(pid?{pid,full:msg.full===true}:{})})
+      if(ended)return
+    }
+    // 采集诊断只在新帧连续切换来源后刷新。失焦、模式变化和持续黑屏仍然立即上报。
+    const displayChange=msg.exclusive!==exclusive||full!==msg.full||blank!==msg.blank
+    if(move||displayChange||gpu===msg.gpu)changedSource=0
+    else if(msg.seq!==sourceSeq)changedSource++
+    sourceSeq=msg.seq
+    if(typeof msg.exclusive==='boolean'&&(displayChange||changedSource>=3)){
+      exclusive=msg.exclusive
+      full=msg.full;gpu=msg.gpu;blank=msg.blank
+      onEvent({kind:'display',exclusive,...(pid?{full:!!full,gpu:!!gpu,blank:!!blank}:{})})
       if(ended)return
     }
     const event=tracker.frame(msg,t)
     arm(tracker.armed)
     if(!ended&&event)onEvent(event)
+    if(!ended)confirmOwned(msg,t)
   }
   child.stdin.on('error',()=>fail('failed'))
   child.stdout.on('error',()=>fail('failed'))

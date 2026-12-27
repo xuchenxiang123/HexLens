@@ -76,6 +76,13 @@
     return {heroes, players, n, tags, cost, gaps, physical, magic};
   }
 
+  function compatiblePool(data, state) {
+    if (state.nonStandard || state.mode && !['KIWI','ARAM_MAYHEM'].includes(String(state.mode).toUpperCase())) return false;
+    if (state.cardPatch && state.cardPatch !== data?.version) return false;
+    // 公告补丁 26.24 和资源版本 16.24 已核对，其他版本不自行换算。
+    return !state.gamePatch || state.gamePatch === data?.version ||
+      (state.gamePatch === '26.24' && data?.version === '16.24');
+  }
   function context(data, state = {}) {
     const resolve = indexHeroes(data);
     function slots(list) {
@@ -93,9 +100,12 @@
     const band = Object.hasOwn(bandNames, state.band) ? state.band : 'all';
     // 本局牌池随快照固定。只有同版本、同名、同编号的牌能使用离线统计。
     const cardPool = Array.isArray(state.cardPool) ? new Set(state.cardPool) : null;
-    const outOfDate = !!state.cardPatch && state.cardPatch !== data?.version;
+    const outOfDate = !compatiblePool(data, state);
     const unrated = new Set(arr(state.unratedCards));
-    return {data, hero, band, items, picked, cardPool, outOfDate, unrated, blue: side(blue, resolve), red: side(red, resolve),
+    // 区分成装和方向明确的散件。仅持有散件时，不套用完整成装的权重。
+    const gear = items.filter(name => !components.has(name) && arr(hero?.items).some(row => row?.name === basic(name)));
+    const parts = items.filter(name => components.has(name));
+    return {data, hero, band, items, gear, parts, picked, cardPool, outOfDate, unrated, blue: side(blue, resolve), red: side(red, resolve),
       preferences: preferences(state.preferences)};
   }
 
@@ -157,10 +167,47 @@
   }
 
   // 协同只调整推荐分。历史胜场和胜率始终保持原始统计口径。
-  const health = /坦克引擎|歌利亚巨人|钢化你心|狂徒豪气|星界躯体/;
-  const attack = /台风|灵巧|双刀流|踢踏舞|神射法师|战争交响乐|点亮他们/;
-  const crit = /珠光护手|关键暴击|暴击律动|升级：无尽之刃|易损/;
-  const spells = /大法师|巫师式思考|尤里卡|超凡邪恶|沃格勒特/;
+  const health = ['坦克引擎','歌利亚巨人','钢化你心','星界躯体'];
+  const conversion = ['重量级打击手','由心及物'];
+  const frequent = ['循环往复','无限循环往复','面包和黄油','面包和果酱','面包和奶酪','急速之追求'];
+  const onSpell = ['魔法飞弹','炼狱导管','精怪魔法','虚幻武器'];
+  const components = new Set(['遗失的章节','增幅典籍','爆裂魔杖','无用大棒','恶魔法典','海克斯科技发电机','女神之泪','冰川圆盾',
+    '万世催化石','反曲之弓','狂热','灵巧披风','正午箭袋','巨人腰带','燃烧宝石','考尔菲德的战锤','耀光']);
+  const sustainedCasting = types => types.includes('Mana') && types.includes('AbilityHaste') && types.includes('SpellDamage');
+  // 选卡与出装共用搭配条件。只匹配完整卡名，避免将名称相近的不同卡误归到同一组。
+  // pair 指定互补组，例如频繁施法与技能命中效果。没有指定时只看同组的其他卡。
+  const routes = [
+    {cards: ['台风','灵巧','双刀流','踢踏舞','神射法师','战争交响乐','点亮他们！','火上浇油','缩小射线',
+      '万用瞄准镜','更万用的瞄准镜','最万用的瞄准镜'],
+      label: '已有普攻组合', amount: 1.5, gear: '普攻', bonus: 3,
+      fits: (name, types) => name !== '炽热香炉' && (types.includes('AttackSpeed') || types.includes('OnHit'))},
+    {cards: ['珠光护手','关键暴击','暴击律动','升级：无尽之刃','易损','会心防御','灵魂虹吸','升级：收集者'],
+      label: '已有暴击路线', amount: 1.5, gear: '暴击', bonus: 3,
+      fits: (_, types) => types.includes('CriticalStrike')},
+    {cards: ['大法师','巫师式思考','尤里卡','超凡邪恶','沃格勒特的巫师帽','超强大脑','升级：风暴狂涌'],
+      label: '已有法强路线', amount: 1, gear: '法强', bonus: 2,
+      fits: (name, types) => types.includes('SpellDamage') && !['斯塔缇克电刃','鬼索的狂暴之刃'].includes(name)},
+    {cards: ['急救用具','风语者的祝福','加固护盾','天音爆','会心治疗','全心为你','拯救','升级：花晓之剑'],
+      label: '已有治疗护盾路线', amount: 1, gear: '治疗护盾', bonus: 3,
+      fits: name => ['月石再生器','海力亚的回响','黎明核心','流水法杖','炽热香炉','救赎','米凯尔的祝福','花晓之剑'].includes(name)},
+    {cards: ['蓝色屏障','溢流','由心及物'],
+      label: '已有法力值路线', amount: 1, gear: '法力值', bonus: 2,
+      fits: (_, types) => types.includes('Mana')},
+    // 装甲冲击的施法后普攻伤害受额外护甲加成。纯生命值装备不满足此条件。
+    {cards: ['装甲冲击'],
+      label: '已有护甲装备', amount: 1, gear: '护甲', bonus: 2,
+      fits: (_, types) => types.includes('Armor')},
+    {cards: frequent, pair: onSpell,
+      label: '已有技能触发效果', amount: 1, gear: '频繁施法', bonus: 2,
+      fits: name => ['兰德里的折磨','黯炎火炬','卢登的回声','瑞莱的冰晶节杖','三相之力','巫妖之祸','冰脉护手'].includes(name)},
+    {cards: onSpell, pair: frequent,
+      label: '已有技能急速', amount: 1, gear: '技能急速', bonus: 2,
+      fits: (_, types) => types.includes('AbilityHaste')},
+    {cards: ['终极循环往复','终极刷新','终极唤醒','终极不可阻挡','最终形态'],
+      label: '已有终极技能路线', amount: 1, gear: '终极技能', bonus: 2,
+      fits: name => ['公理圆弧','残疫'].includes(name)}
+  ];
+  const routeFor = new Map(routes.flatMap(rule => rule.cards.map(name => [name, rule])));
   const defense = /防护面纱|巨像的勇气|逃跑计划|升级：中娅|歌利亚巨人|自适应防护/;
   const upgrades = {
     '钢化你心': ['心之钢'], '升级：中娅': ['中娅沙漏'], '升级：献祭': ['日炎圣盾'],
@@ -172,7 +219,7 @@
   }
   function synergy(ctx, name) {
     const {red, items, picked, hero} = ctx;
-    const tags = profile(hero), choices = picked.join('|'), owned = items.join('|');
+    const tags = profile(hero);
     const reasons = [];
     let total = 0;
     function add(amount, why) {
@@ -181,12 +228,22 @@
     }
     const target = upgradeTargets(name).find(item => items.includes(item));
     if (target) add(2.5, '已有' + target);
-    if (/重量级打击手|由心及物|装甲冲击/.test(name) &&
-        (health.test(choices) || /心之钢|狂徒铠甲|霸王血铠/.test(owned))) add(2, '已有生命值路线');
-    if (health.test(name) && /重量级打击手|由心及物/.test(choices)) add(1.5, '配合已选生命转化');
-    if (attack.test(name) && (/鬼索|破败王者|纳什之牙|海妖杀手/.test(owned) || attack.test(choices))) add(1.5, '已有普攻组合');
-    if (crit.test(name) && (/无尽之刃|收集者|幻影之舞|育恩塔尔/.test(owned) || crit.test(choices))) add(1.5, '已有暴击路线');
-    if (spells.test(name) && (/灭世者|影焰|风暴狂涌/.test(owned) || spells.test(choices))) add(1, '已有法强路线');
+    const route = routeFor.get(name);
+    const fits = n => route.fits(n, itemTypes(ctx, n));
+    const casting = n => sustainedCasting(itemTypes(ctx, n));
+    // 同一组合只计一次。升级已有装备时优先展示专属加分，不重复奖励其通用属性。
+    if (conversion.includes(name) && (picked.some(n => health.includes(n)) ||
+        items.some(n => ['心之钢','狂徒铠甲','霸王血铠'].includes(n)) ||
+        ctx.gear.some(n => itemTypes(ctx, n).includes('Health')))) add(2, '已有生命值路线');
+    else if (health.includes(name) && picked.some(n => conversion.includes(n))) add(1.5, '配合已选生命转化');
+    else if (route && !target) {
+      if (picked.some(n => n !== name && (route.pair || route.cards).includes(n)) || ctx.gear.some(fits))
+        add(route.amount, route.label);
+      else if (frequent.includes(name) && ctx.gear.some(casting)) add(1, '已有法力与急速');
+      else if (frequent.includes(name) && ctx.parts.some(casting)) add(0.5, '已有法力与急速散件');
+      else if (ctx.parts.some(fits)) add(0.5, '已有' + route.gear + '散件');
+    } else if (name === '重量级打击手' && ctx.parts.some(n => itemTypes(ctx, n).includes('Health')))
+      add(0.5, '已有生命值散件');
     if (/巨人杀手|穿针引线/.test(name) && red.n('前排') >= 2) add(2, '敌方多前排');
     if (/风语者的祝福|急救用具/.test(name) && tags.includes('保护')) add(1, '适合保护队友');
     if (red.n('突进') >= 2 && !tags.includes('前排')) {
@@ -207,6 +264,7 @@
     return 'D';
   }
   const cardScore = value => round(clip(50 + 3 * value, 0, 100));
+  const smooth = (delta, games) => delta * games / (games + 300);
 
   function cardFor(ctx, name) {
     const {hero, band} = ctx;
@@ -227,7 +285,7 @@
     const delta = rateOf(sample) - rateOf(base);
     const {adjustment, reasons} = synergy(ctx, name);
     // 两次换算都使用未舍入的差值。先截断基础分再叠加适配会改变极端样本的原始评分。
-    const baseline = delta * sample[1] / (sample[1] + 300);
+    const baseline = smooth(delta, sample[1]);
     const value = baseline + adjustment;
     const baseScore = cardScore(baseline), score = cardScore(value);
     if (source !== band) result.reasons.push('本段缺数据，使用全体');
@@ -287,17 +345,24 @@
     for (const pick of ctx.picked) {
       if (upgradeTargets(pick).includes(name)) return {bonus: 25, why: '匹配' + pick, upgrade: true};
     }
+    let fit = {bonus: 0, why: ''};
     for (const pick of ctx.picked) {
-      if ((health.test(pick) || /重量级打击手|由心及物/.test(pick)) && types.includes('Health'))
+      if ((health.includes(pick) || conversion.includes(pick)) && types.includes('Health'))
         return {bonus: 3, why: '叠生命配合' + pick};
-      if (attack.test(pick) && (types.includes('OnHit') || types.includes('AttackSpeed')))
-        return {bonus: 3, why: '普攻配合' + pick};
-      if (crit.test(pick) && types.includes('CriticalStrike'))
-        return {bonus: 3, why: '暴击配合' + pick};
-      if (spells.test(pick) && types.includes('SpellDamage'))
-        return {bonus: 2, why: '法强配合' + pick};
+      const route = routeFor.get(pick);
+      if (route && route.bonus > fit.bonus && (route.fits(name, types) || (frequent.includes(pick) && sustainedCasting(types))))
+        fit = {bonus: route.bonus, why: route.gear + '配合' + pick};
     }
-    return {bonus: 0, why: ''};
+    return fit;
+  }
+
+  // 散件只提供属性方向。离线包没有商店合成树，不能据此断言能合成某件装备。
+  function partMatch(ctx, name) {
+    const types = itemTypes(ctx, name);
+    return ctx.parts.find(part => {
+      const tags = itemTypes(ctx, part).filter(t => ['Health','AbilityHaste','Mana','AttackSpeed','CriticalStrike','OnHit','SpellDamage'].includes(t));
+      return tags.length > 0 && tags.every(t => types.includes(t));
+    });
   }
 
   function recommendations(ctx, skipped) {
@@ -325,9 +390,10 @@
       if (!parts.length || !validStats(asStats(row))) continue;
       if (parts.some(item => !owned.includes(item) && (blocked.has(basic(item)) || !available(owned, item)))) continue;
       const synergy = parts.reduce((sum, name) => sum + itemFit(ctx, name).bonus, 0);
+      const aligned = parts.some(item => !owned.includes(item) && partMatch(ctx, item));
       const favored = parts.some(item => !owned.includes(item) && favorites.has(item));
       const priority = 8 * matches + Math.log10(row.games) + (rateOf(asStats(row)) - 50) * 0.12 + synergy * 0.4
-        + (favored ? 3 : 0);
+        + (favored ? 3 : 0) + (aligned ? 1 : 0);
       if (!route || priority > route.priority) route = {parts, matches, priority, row};
     }
     // 一次只选一套核心路线，避免把同一英雄的物理与法术方案混成一套。
@@ -335,7 +401,8 @@
       const {parts, matches, row} = route;
       parts.filter(item => !owned.includes(item)).forEach((name, i) => {
         const order = row.ordered !== false;
-        const why = matches ? '衔接已有出装' : (row.band === 'high' ? '前 5% 常用组合' : '常用组合');
+        const part = partMatch(ctx, name);
+        const why = matches ? '衔接已有出装' : part ? '属性契合' + part : (row.band === 'high' ? '前 5% 常用组合' : '常用组合');
         plan(name, 20 - (order ? i * 3 : 0), why);
       });
     }
@@ -534,7 +601,15 @@
       players: [...scoreboard(ctx.blue), ...scoreboard(ctx.red)]
     };
   }
-  const Engine = Object.freeze({profile, analyze, draft, preferences, equipment, itemSet, grade,
+  const Engine = Object.freeze({profile, analyze, draft, preferences, equipment, itemSet, grade, compatiblePool,
+    sampleWeight: games => smooth(1, games),
+    // 无历史样本时只核对当前搭配，不生成分数或把条件写入历史评分。
+    cardContext(data, state, name) {
+      const ctx = context(data, state);
+      if (!ctx.hero || ctx.outOfDate || ctx.unrated.has(name) || !Object.hasOwn(data.rarities || {}, name) ||
+          (ctx.cardPool && !ctx.cardPool.has(name))) return [];
+      return synergy(ctx, name).reasons.map(reason => reason.replace(/ [+-][\d.]+$/, ''));
+    },
     card: (data, state, name) => cardFor(context(data, state), clean(name))});
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   root.Engine = Engine;

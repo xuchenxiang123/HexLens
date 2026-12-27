@@ -132,7 +132,7 @@ function panelRow({rect,lines,columns:n,centers,changed=[],icons},map,match){
 }
 
 // 读取器通常每 185ms 采样，稳定时最多约 810ms 才重新 OCR。缓存心跳不能刷新点击时效。
-const freshMs=900,closeDelayMs=650,closedSpanMs=750
+const freshMs=900,releaseMs=320,closeDelayMs=650,closedSpanMs=750
 class Tracker{
   constructor(labels,match=null){
     this.match=match
@@ -179,10 +179,12 @@ class Tracker{
       this.discard()
       return event
     }
-    // 未知、遮挡、继续显示以及任意组合复现都终止上一次点击，不允许穿过刷新或新一轮选卡。
+    // 未知或遮挡立即撤销。松手前短暂保留的同一排不算重开，也不延长关闭期限。
     if(msg.panel!=='open')return hide()
     const row=panelRow(msg,this.map,this.match)
     if(!row)return hide()
+    if(this.tap&&!this.blanks&&ms>=this.tap.at&&ms-this.tap.at<=releaseMs&&
+       !msg.changed?.length&&eq(this.current,row))return null
     this.tap=null;this.blanks=0
     const before=this.pending
     const sameGrid=before&&before.length===row.length&&row.every((s,i)=>Math.abs(s.x-before[i].x)<.025)

@@ -11,6 +11,11 @@ const NO_GAME = '等待进入对局。未检测到本机游戏数据。';
 const BAD_DATA = '本机对局数据不完整，请稍后重试。';
 const NOT_READY = '等待双方十名英雄加载完成。';
 const TIMEOUT_MESSAGE = '本机对局接口超时，请稍后重试。';
+const HEX_MODES = new Set(['KIWI', 'KIWI_JADE', 'ARAM_MAYHEM']);
+
+function isHexMode(mode) {
+  return typeof mode === 'string' && HEX_MODES.has(mode.toUpperCase());
+}
 
 // 每次只读同一帧，避免跨局或断线重连时把两次请求拼到一起。
 function requestFrame() {
@@ -107,8 +112,12 @@ function decodeLive(frame) {
   if (Array.isArray(events?.Events) && events.Events.some(e => e?.EventName === 'GameEnd')) {
     throw new Error('本局已结束，等待下一局。');
   }
-  if (allPlayers.length !== 10 || allPlayers.some(p => !['ORDER', 'CHAOS'].includes(p?.team))) {
-    throw new Error(NOT_READY);
+  // 海克斯自定义局可单人开局。仅返回真实玩家，空位由界面补齐。
+  const hex = isHexMode(mode);
+  if (!hex && allPlayers.length !== 10) throw new Error(NOT_READY);
+  if (!allPlayers.length) throw new Error('等待本局英雄加载完成。');
+  if (allPlayers.length > 10 || allPlayers.some(p => !['ORDER', 'CHAOS'].includes(p?.team))) {
+    throw new Error(hex ? BAD_DATA : NOT_READY);
   }
   // 姓名仅在本次解析中用于定位自己。新版优先比对完整 ID，避免同名玩家串位。
   const full = p => (typeof p?.riotId === 'string' && p.riotId) ||
@@ -121,8 +130,15 @@ function decodeLive(frame) {
   const me = active[0];
   const ally = [me, ...allPlayers.filter(p => p !== me && p.team === me.team)];
   const enemy = allPlayers.filter(p => p.team !== me.team);
-  if (ally.length !== 5 || enemy.length !== 5) throw new Error(NOT_READY);
-  return { blue: ally.map(playerRow), red: enemy.map(playerRow), time: Math.floor(clock), mode };
+  if (ally.length > 5 || enemy.length > 5) throw new Error(hex ? BAD_DATA : NOT_READY);
+  const result = { blue: ally.map(playerRow), red: enemy.map(playerRow), time: Math.floor(clock), mode };
+  // 只取自己的当帧状态。缺失、数字或字符串都视为未知。
+  if (typeof me.isDead === 'boolean') result.isDead = me.isDead;
+  // 部分客户端不提供版本。词库版本不能当作客户端回报的补丁。
+  const version = typeof gameData.gameVersion === 'string' && /^(\d{1,2}\.\d{1,2})(?:\.\d+){0,3}$/.exec(gameData.gameVersion);
+  if (version) result.gamePatch = version[1];
+  if ([2410,2450,3280].includes(Number(gameData.queueId))) result.nonStandard = true;
+  return result;
 }
 
 let pending;
@@ -186,7 +202,7 @@ function singleScript() {
   const block = read('watch.ps1').match(/^\$windowCode = @'\r?\n[\s\S]*?\r?\n'@/m);
   const scan = read('ocr.ps1');
   if (!block || !scan.includes('# LENS_PROBE')) throw new Error('缺少共享采样代码。');
-  return scan.replace('# LENS_PROBE',()=>block[0]);
+  return scan.replace('# LENS_PROBE',()=>block[0]).replace(/\r\n/g,'\n').replace(/^ +/gm,'');
 }
 
 let scanning = false;
@@ -227,4 +243,4 @@ async function scanCards(names, match) {
   }
 }
 
-module.exports = { readLive, scanCards, decodeLive, matchCards, singleScript };
+module.exports = { isHexMode, readLive, scanCards, decodeLive, matchCards, singleScript };

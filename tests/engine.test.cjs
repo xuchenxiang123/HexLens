@@ -105,6 +105,124 @@ test('已选强化、装备和对方阵容会相互影响推荐分，清空后�
   assert.deepEqual(Engine.card(data, fresh, '巨人杀手'), before);
 });
 
+test('内瑟斯的法力、急速散件只影响相关牌，互补强化替代散件加分，不重复计算', () => {
+  const hero = '内瑟斯', candidates = ['舞会女王','无限循环往复','史上最大雪球','大法师'];
+  const items = ['遗失的章节','鞋子','增幅典籍'];
+  const cards = (items, picked=[]) => Object.fromEntries(
+    Engine.analyze(data, {hero,candidates,items,picked}).cards.map(c => [c.name,c]));
+  const empty = cards([]), partial = cards(items), boosted = cards(items,['炼狱导管']);
+  assert.deepEqual(cards(['鞋子','巫术合剂']),empty);
+  for (const name of ['舞会女王','史上最大雪球']) {
+    assert.deepEqual(partial[name],empty[name]);
+    assert.deepEqual(boosted[name],empty[name]);
+  }
+  const baseline = empty.无限循环往复;
+  assert.deepEqual([baseline.score,partial.无限循环往复.score,boosted.无限循环往复.score],[62.1,63.6,65.1]);
+  assert.equal(boosted.无限循环往复.grade,'S');
+  assert.equal(boosted.无限循环往复.rate,baseline.rate);
+  assert.equal(boosted.无限循环往复.baseScore,baseline.score);
+  assert.equal(partial.大法师.adjustment,0.5);
+  assert.equal(cards(['增幅典籍']).无限循环往复.adjustment,0);
+  assert.deepEqual(cards(['遗失的章节']).无限循环往复,partial.无限循环往复);
+  assert.deepEqual(cards([],['炼狱导管']).无限循环往复,boosted.无限循环往复);
+  assert.deepEqual(cards(['黯炎火炬'],['炼狱导管']).无限循环往复,boosted.无限循环往复);
+  assert.match(partial.无限循环往复.reasons.at(-1),/已有法力与急速散件/);
+  assert.equal(cards(items,['无限循环往复']).无限循环往复,undefined);
+  assert.equal(Engine.card(data,{hero,items,picked:['循环往复']},'魔法飞弹').score,null);
+  assert.deepEqual(cards([]),empty);
+});
+
+test('阿卡丽的发电机按法强散件计算，升级强化优先推荐风暴狂涌，买成装后不再推荐或重复加分', () => {
+  const hero = '阿卡丽', upgrade = '升级：风暴狂涌', name = '超凡邪恶';
+  const part = require('../mcp/catalog.json').items[3145];
+  assert.equal(part, '海克斯科技发电机');
+  const run = (items, picked = []) => Engine.analyze(data, {hero, items, picked, candidates: [name,upgrade]});
+  const base = run([]).cards.find(c => c.name === name);
+  const partial = run([part]).cards.find(c => c.name === name);
+  assert.equal(partial.adjustment, 0.5);
+  assert.equal(partial.reasons.at(-1), '已有法强散件 +0.5');
+  const chosen = run([part], [upgrade]);
+  assert.deepEqual(chosen.cards.map(c => c.name), [name]);
+  assert.deepEqual([base.score,partial.score,chosen.cards[0].score], [49.5,51,52.5]);
+  assert.equal(chosen.gear[0].name, '风暴狂涌');
+  assert.match(chosen.gear[0].reason, /匹配升级：风暴狂涌/);
+  const finished = run(['风暴狂涌'], [upgrade]);
+  assert.ok(finished.gear.length && !finished.gear.some(g => g.name === '风暴狂涌'));
+  assert.deepEqual(finished.cards, chosen.cards);
+  assert.deepEqual(finished.cards[0], run(['风暴狂涌']).cards.find(c => c.name === name));
+  assert.equal(finished.cards[0].rate, base.rate);
+});
+
+test('同一搭配由强化或成装触发一次，理由与局内解释接口一致', () => {
+  for (const [hero, name, pick, item, amount] of [
+    ['内瑟斯','重量级打击手','坦克引擎','振奋盔甲',2],
+    ['内瑟斯','蓝色屏障','溢流','冰霜之心',1],
+    ['索拉卡','天音爆','急救用具','月石再生器',1],
+    ['安妮','终极刷新','终极循环往复','残疫',1],
+    ['格雷福斯','珠光护手','会心防御','凡性的提醒',1.5],
+    ['金克丝','灵巧','缩小射线','卢安娜的飓风',1.5],
+    ['维克托','大法师','超强大脑','黯炎火炬',1]
+  ]) {
+    const base = Engine.card(data,{hero},name);
+    for (const state of [{picked:[pick]},{items:[item]},{picked:[pick],items:[item]}]) {
+      const input = {hero,...state};
+      const row = Engine.card(data,input,name);
+      assert.equal(row.adjustment,base.adjustment+amount,name);
+      assert.equal(row.rate,base.rate);
+      assert.equal(row.games,base.games);
+      assert.deepEqual(Engine.cardContext(data,input,name),[row.reasons.at(-1).split(' ')[0]]);
+      assert.match(row.reasons.at(-1),/^已有/);
+    }
+  }
+  const stacked = Engine.card(data,{hero:'亚索',items:['无尽之刃'],picked:['关键暴击']},'升级：无尽之刃');
+  assert.equal(stacked.adjustment,2.5);
+  assert.equal(Engine.card(data,{hero:'格雷福斯',picked:['假灵巧','双刀流！']},'台风').adjustment,0);
+});
+
+test('锤石的装甲冲击只响应护甲，成装覆盖散件，生命路线双向均不加分', () => {
+  const hero = '锤石', name = '装甲冲击';
+  const card = (items, picked = []) => Engine.card(data, {hero, items, picked}, name);
+  const base = card([]);
+  assert.equal(base.score, 66.5);
+  assert.deepEqual(card(['心之钢', '狂徒铠甲', '铁板靴'], ['坦克引擎']), base);
+  assert.deepEqual(Engine.card(data, {hero, picked: [name]}, '坦克引擎'),
+    Engine.card(data, {hero}, '坦克引擎'));
+  const part = card(['冰川圆盾']);
+  assert.deepEqual([part.adjustment, part.score, part.reasons.at(-1)], [0.5, 68, '已有护甲散件 +0.5']);
+  const armor = card(['冰霜之心']);
+  assert.deepEqual([armor.adjustment, armor.score, armor.reasons.at(-1)], [1, 69.5, '已有护甲装备 +1']);
+  assert.deepEqual([armor.baseScore, armor.rate, armor.games], [base.score, base.rate, base.games]);
+  assert.deepEqual(card(['荆棘之甲']), armor);
+  assert.deepEqual(card(['冰川圆盾', '荆棘之甲', '冰霜之心'], ['坦克引擎']), armor);
+  assert.deepEqual(Engine.cardContext(data, {hero, items: ['冰霜之心']}, name), ['已有护甲装备']);
+});
+
+test('已选装甲冲击只为护甲装备解释适配，不把纯生命装备标为协同', () => {
+  const hero = '锤石', picked = ['装甲冲击'];
+  const {gear} = Engine.equipment(data, {hero, picked});
+  assert.match(gear.find(g => g.name === '无终恨意').reason, /护甲配合装甲冲击/);
+  for (const name of ['心之钢', '狂徒铠甲'])
+    assert.doesNotMatch(gear.find(g => g.name === name).reason, /装甲冲击/);
+  const bought = Engine.equipment(data, {hero, picked, items: ['无终恨意']}).gear;
+  assert.ok(!bought.some(g => g.name === '无终恨意'));
+  assert.ok(bought.some(g => data.itemTypes[g.name].includes('Armor') && /护甲配合装甲冲击/.test(g.reason)));
+});
+
+test('散件与已选可以独立改变内瑟斯的核心路线，整件优先，卖出和撤销后恢复', () => {
+  const hero = '内瑟斯', items = ['遗失的章节','鞋子','增幅典籍'], picked = ['无限循环往复'];
+  const plan = state => Engine.equipment(data,{hero,...state}).gear;
+  const base = plan({});
+  assert.equal(base[0].name,'三相之力');
+  for (const state of [{items},{picked},{items,picked}]) {
+    const row = plan(state)[0];
+    assert.equal(row.name,'黯炎火炬');
+    if (state.items) assert.match(row.reason,/属性契合遗失的章节/);
+    if (state.picked) assert.match(row.reason,/配合无限循环往复/);
+  }
+  assert.equal(plan({items:[...items,'三相之力']})[0].name,'冰霜之心');
+  assert.deepEqual(plan({items:[],picked:[]}),base);
+});
+
 test('所有英雄可生成分段选卡与单套核心装备，持有胜率按单件展示', () => {
   assert.ok(data.champions.length > 160);
   for (const h of data.champions) {

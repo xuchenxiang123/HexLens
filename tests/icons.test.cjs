@@ -35,6 +35,8 @@ const names=slots=>slots.map(s=>s.name)
 test('同一幅图跨 BGRA、RGB 可靠匹配，拒绝空图、平坦背景和畸形输入',()=>{
   for(const [i,tile] of tiles.entries()){
     assert.equal(match(tile)?.strong,true)
+    assert.equal(match.board(tile)?.strong,true)
+    assert.deepEqual(match.board(tile).names,match(tile).names)
     assert.deepEqual(match(tile).names,i===3?['丁','戊']:[labels[i]])
   }
   for(const invalid of [undefined,null,{},'s','?'.repeat(4096),Buffer.alloc(3072,170).toString('base64')])
@@ -48,9 +50,28 @@ test('同图多卡、不同路径同特征均不能单靠图标猜名，弱匹�
   assert.deepEqual(fuse(map,'戊',tiles[3],match),{name:'戊',via:'both'})
   const tied=createMatcher({groups:[groups[0],{...groups[0],ids:[2]}]},entries)
   assert.equal(tied(tiles[0]).strong,false)
+  assert.deepEqual(tied.board(tiles[0]).names,['甲','乙'])
+  assert.equal(fuse(map,'',tiles[0],tied.board),null)
   assert.equal(fuse(map,'',tiles[0],tied),null)
   assert.deepEqual(fuse(map,'乙',tiles[0],tied),{name:'乙',via:'text'})
   assert.equal(fuse(dictionary(['甲']),'',tiles[1],match),null)
+})
+
+test('内置索引里三个不同组共用同一特征，计分板保留神射法师等四个可能卡名',()=>{
+  const {augments}=require('../mcp/catalog.json')
+  const index=require('../app/icon-index.json')
+  const entries=Object.entries(augments).map(([id,name])=>({id:+id,name}))
+  const expected=['神射法师','威能之追求','罪恶快感','暴击律动'].sort()
+  const base=index.groups.find(g=>g.ids.some(id=>augments[id]==='神射法师'))
+  assert.ok(base)
+  const shared=index.groups.filter(g=>g.feature===base.feature)
+  assert.equal(shared.length,3)
+  assert.deepEqual(shared.flatMap(g=>g.ids.map(id=>augments[id])).sort(),expected)
+  // 索引不保存原始图像。仅替换同特征组的取样图案，保留真实分组、卡号和其余模板。
+  const groups=index.groups.map(g=>g.feature===base.feature?{...g,feature:glyphs[0].feature}:g)
+  const matcher=createMatcher({groups},entries)
+  assert.deepEqual([...matcher.board(tiles[0]).names].sort(),expected)
+  assert.equal(fuse(dictionary(expected),'',tiles[0],matcher.board),null)
 })
 
 test('强冲突、跨列重名和退役标题不能用图标补齐，其余卡位保持原位',()=>{

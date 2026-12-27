@@ -33,11 +33,11 @@ function processPipe() {
   child.stdin.on('data', bytes => child.commands.push(JSON.parse(bytes.toString())))
   return child
 }
-function fixture(t) {
+function fixture(t,match=null) {
   const child = processPipe()
   const events = [], failures = [], launches = []
   const handle = run(labels, ev => events.push(ev), err => failures.push(err),
-    (exe, args, options) => { launches.push({ exe, args, options }); return child }, Date.now)
+    (exe, args, options) => { launches.push({ exe, args, options }); return child }, Date.now,match)
   t.after(() => { handle.stop(); child.close() })
   return { child, events, failures, launches, stop: handle.stop, kinds: () => events.map(ev => ev.kind) }
 }
@@ -75,6 +75,75 @@ test('同一进程复用样本，跨字节拆包和合包不混淆，重复序�
   assert.deepEqual(failures, [])
 })
 
+test('本人计分板需要同一行、同一卡位两次独立匹配，重复帧、同图、切出与弱匹配都不自动记录',t=>{
+  const tick=clock(t)
+  const {child,events,failures}=fixture(t,i=>({strong:i!==6,names:i===5?labels:[labels[i]||'词库外']}))
+  let seq=0
+  const send=(row,icons=[1,2,4,5,6],extra={})=>{
+    tick(185)
+    child.push({...frame(++seq,[]),panel:'unknown',board:{row,icons},...extra})
+  }
+  const accepted=()=>events.filter(e=>e.kind==='owned').map(e=>e.names)
+  send(1)
+  send(1,undefined,{seq:1})
+  send(2)
+  child.push({type:'blur'})
+  send(2)
+  send(2,undefined,{panel:'closed'})
+  send(2)
+  assert.deepEqual(accepted(),[])
+  send(2,[1,null,4,5,6])
+  send(2)
+  assert.deepEqual(accepted(),[['灵巧']])
+  send(2)
+  send(2)
+  assert.deepEqual(accepted(),[['灵巧'],['灵巧','钢化你心']])
+  send(2,[1,1])
+  send(2,[1,1])
+  assert.equal(accepted().length,2)
+  assert.deepEqual(failures,[])
+})
+
+test('短按两次 Tab 可交叉核对，间隔过长或新牌面出现时不能沿用', t=>{
+  const tick=clock(t),{child,events}=fixture(t,()=>({strong:true,names:[labels[1]]}))
+  let seq=0
+  const send=(panel,ms=185)=>{
+    tick(ms)
+    child.push({...frame(++seq,[]),panel,...(panel==='unknown'?{board:{row:5,icons:[1]}}:{})})
+  }
+  const owned=()=>events.filter(e=>e.kind==='owned')
+  send('unknown')
+  for(let i=0;i<8;i++)send('closed')
+  send('unknown')
+  assert.equal(owned().length,1)
+  send('open')
+  send('unknown')
+  for(let i=0;i<30;i++)send('closed')
+  send('unknown')
+  assert.equal(owned().length,1)
+})
+
+test('共用图标只传递两次确认过的候选，不会把其中第一张作为已选', t=>{
+  const tick=clock(t),{child,events}=fixture(t,i=>({strong:true,names:i===1?labels.slice(0,2):[labels[2]]}))
+  for(let i=1;i<=3;i++){
+    tick(185)
+    child.push({...frame(i,[]),panel:'unknown',board:{row:5,icons:[1,2,null]}})
+  }
+  assert.deepEqual(events.filter(e=>e.kind==='shared'),[{kind:'shared',slots:[labels.slice(0,2),[labels[2]],[]]}])
+  assert.deepEqual(events.filter(e=>e.kind==='owned'),[{kind:'owned',names:[labels[2]]}])
+})
+
+test('计分板近似图案连续确认只给出人工选项，不能取第一名写入',t=>{
+  const tick=clock(t),{child,events}=fixture(t,()=>({strong:false,names:[labels[0]],review:labels.slice(0,2)}))
+  for(const seq of [1,1,2,3]){
+    tick(180)
+    child.push({...frame(seq,[]),panel:'unknown',board:{row:0,icons:[1,null]}})
+    if(seq===1)assert.equal(events.some(e=>e.kind==='shared'),false)
+  }
+  assert.deepEqual(events.filter(e=>e.kind==='shared'),[{kind:'shared',slots:[labels.slice(0,2),[]],manual:true}])
+  assert.equal(events.some(e=>e.kind==='owned'),false)
+})
+
 test('切出时解除监听，重复失焦不重复通知，窗口移动或缩放后重新确认两帧', t => {
   const tick = clock(t)
   const { child, kinds, events } = fixture(t)
@@ -95,6 +164,20 @@ test('切出时解除监听，重复失焦不重复通知，窗口移动或缩�
   child.push(frame(8, lines, resized))
   assert.equal(kinds().at(-1), 'offer')
   assert.ok(!kinds().includes('guess'))
+})
+
+test('前台首次报告显示模式，仅在模式变化和重新聚焦后重发', t => {
+  clock(t)
+  const { child, events, failures } = fixture(t)
+  const sample = (seq, exclusive) => ({ ...frame(seq, []), exclusive })
+  child.push(sample(1, true), sample(2, true), sample(3, false), sample(4, false))
+  child.push({ type: 'blur' }, sample(5, false), sample(6, false))
+  assert.deepEqual(events, [
+    { kind: 'focus', rect, exclusive: true }, { kind: 'display', exclusive: true },
+    { kind: 'display', exclusive: false }, { kind: 'blur' },
+    { kind: 'focus', rect, exclusive: false }, { kind: 'display', exclusive: false }
+  ])
+  assert.deepEqual(failures, [])
 })
 
 test('短暂无心跳仅收起识别，持续超时停止，延迟退出只回收一次', t => {
@@ -183,18 +266,22 @@ test('控制管道积压导致停机后，本帧与后续帧均不可再发布�
 })
 
 // 授权和本局租约属于 assistant 层。仅替换窗口环境与进程启动函数，调用真实对局判断与管道。
-function assistant(t) {
+function assistant(t, { platform = process.platform, failNative = false } = {}) {
   const tick = clock(t)
-  const children = [], notices = [], painted = []
+  const children = [], notices = [], painted = [], windows = []
   class Window {
     constructor() {
+      windows.push(this)
+      this.raised = 0
       this.webContents = Object.assign(new EventEmitter(), {
         setWindowOpenHandler() {}, setBackgroundThrottling() {}, isDestroyed() { return false },
         send(_kind, value) { painted.push(value) }
       })
     }
     setIgnoreMouseEvents() {}
-    setAlwaysOnTop() {}
+    setAlwaysOnTop(value) { this.top = value }
+    isAlwaysOnTop() { return this.top }
+    moveTop() { if (this.isVisible() && this.top) this.raised++ }
     setBounds() {}
     async loadFile() { this.webContents.emit('did-finish-load') }
     isVisible() { return !!this.visible }
@@ -206,9 +293,28 @@ function assistant(t) {
     show() { this.visible = true }
     restore() {}
   }
+  const keys = new Map()
+  const globalShortcut = {
+    register(key, fn) { if(keys.has(key))return false; keys.set(key,fn); return true },
+    unregister(key) { keys.delete(key) }
+  }
+  const native = []
   const mockModules = {
+    './native.cjs': {
+      start(status) {
+        const handle = {
+          status, frames: [], stops: 0,
+          show(pid, bounds, view) { this.frames.push({pid, bounds, view}) },
+          stop() { this.stops++ }
+        }
+        native.push(handle)
+        if (failNative) throw new Error('native startup error')
+        return handle
+      }
+    },
     'node:path': path,
-    electron: { BrowserWindow: Window, screen: { screenToDipRect: (_, r) => r } },
+    './game.cjs': require('../app/game.cjs'),
+    electron: { BrowserWindow: Window, screen: { screenToDipRect: (_, r) => r }, globalShortcut },
     './watcher.cjs': { run: (names, event, fail) => run(names, event, fail, () => {
       const child = processPipe()
       children.push(child)
@@ -217,8 +323,8 @@ function assistant(t) {
   }
   const file = require.resolve('../app/assistant.cjs')
   const mod = { exports: {} }
-  vm.compileFunction(fs.readFileSync(file, 'utf8'), ['module', 'require', '__dirname'])(
-    mod, id => { assert.ok(Object.hasOwn(mockModules, id)); return mockModules[id] }, path.dirname(file))
+  vm.compileFunction(fs.readFileSync(file, 'utf8'), ['module', 'require', '__dirname', 'process'])(
+    mod, id => { assert.ok(Object.hasOwn(mockModules, id)); return mockModules[id] }, path.dirname(file), { platform })
   const owner = new Window()
   owner.show()
   const session = mod.exports.attach(owner, (kind, value) => notices.push({ kind, ...value }))
@@ -226,7 +332,7 @@ function assistant(t) {
   const game = { mode: 'KIWI', time: 40, blue: [{ name: '亚索' }], red: [{ name: '艾希' }] }
   const read = data => session.readResult(session.readStart(), data ?? game)
   const start = (ticket = 1) => session.start({ labels, ticket })
-  return { session, children, notices, painted, owner, tick, read, start, game }
+  return { session, children, notices, painted, owner, windows, tick, read, start, game, keys, native }
 }
 
 test('未授权、过期、非目标模式或乱序的读取结果均不能启动；授权不跨关闭保留', t => {
@@ -253,6 +359,344 @@ test('未授权、过期、非目标模式或乱序的读取结果均不能启�
   assert.equal(start(), false)
   assert.equal(session.active(), false)
   assert.deepEqual(children[0].commands.at(-1), { stop: true })
+})
+
+test('单人海克斯对局可以启动观察并持续接收选卡提示', t => {
+  const { session, read, start, game, children, notices, painted } = assistant(t)
+  session.permit(true)
+  const solo = { ...game, red: [] }
+  read(solo)
+  assert.equal(start(), true)
+  children[0].push(frame(1), frame(2))
+  assert.deepEqual(notices.at(-1).names, labels)
+  assert.equal(painted.at(-1).cards.length, 3)
+  read({ ...solo, time: 45 })
+  assert.equal(start(), true)
+  assert.equal(children.length, 1)
+})
+
+test('漏记只在同一组牌短时开放快捷补记，失焦、超时、换牌、快捷键冲突时撤销', async t => {
+  for (const end of ['chosen','blur','timeout','conflict','changed','reopen','exclusive','stop']) await t.test(end,t=>{
+    const { session, read, start, children, notices, painted, tick, keys } = assistant(t)
+    session.permit(true)
+    read()
+    start()
+    const child=children[0]
+    child.push(frame(1),frame(2))
+    const update=recent=>session.update({ticket:1,status:'已连接',recent})
+    child.push(frame(3,[]))
+    update(labels)
+    if(end==='conflict')keys.set('Control+Alt+2','reserved')
+    tick(300)
+    child.push(frame(4,[]))
+    tick(850)
+    assert.equal(keys.has('Control+Alt+1'),false)
+    tick(100)
+    if(end==='conflict'){
+      assert.deepEqual([...keys],[['Control+Alt+2','reserved']])
+      return
+    }
+    assert.equal(keys.size,3)
+    assert.deepEqual(painted.at(-1).supplement,labels)
+    const select=keys.get('Control+Alt+2')
+    if(end==='chosen')select()
+    if(end==='blur')child.push({type:'blur'})
+    if(end==='changed')update([...labels].reverse())
+    if(end==='reopen')child.push(frame(5),frame(6))
+    if(end==='exclusive')child.push({...frame(5,[]),exclusive:true})
+    if(end==='stop')session.disable()
+    if(end==='timeout'){
+      for(let i=0;i<12;i++){
+        child.push(frame(i+5,[]))
+        if(i%5===0){read();session.start({labels,ticket:1,status:'已连接',recent:labels})}
+        tick(1000)
+      }
+    }
+    assert.equal(keys.size,0,end)
+    select()
+    assert.deepEqual(notices.filter(e=>e.kind==='supplement').map(e=>e.name),end==='chosen'?['灵巧']:[])
+  })
+})
+
+test('局内版本与装备键仅在前台有效，装备按需展开、自动收起，出牌打断提示', t=>{
+  const {session,read,start,children,notices,painted,tick,keys}=assistant(t)
+  session.permit(true);read();start()
+  const send=opts=>session.update({ticket:1,showGear:true,status:'亚索',gear:'常规装备',title:'装备取舍',counter:'备选装备',...opts})
+  send({confirm:true})
+  assert.equal(keys.size,0)
+  const child=children[0],last=()=>painted.at(-1)
+  child.push({...frame(1,[]),exclusive:false})
+  const confirm=keys.get('Control+Alt+K'),gear=keys.get('Control+Alt+G')
+  assert.match(last().status,/Ctrl\+Alt\+K/)
+  confirm();assert.equal(notices.at(-1).kind,'confirmEdition')
+  send({confirm:false});confirm()
+  assert.equal(notices.filter(x=>x.kind==='confirmEdition').length,1)
+  gear();assert.equal(last().scene,'check')
+  assert.equal(last().counter,'备选装备')
+  for(let i=2;i<=7;i++){tick(1000);child.push({...frame(i,[]),exclusive:false})}
+  assert.equal(last().scene,'idle')
+  assert.equal(last().gear,'')
+  send({dead:true})
+  assert.equal(last().scene,'gear')
+  assert.equal(keys.size,0)
+  send({dead:false})
+  assert.equal(last().scene,'idle')
+  send({notice:'推断已选 · 灵巧',receipt:{detail:'待核对',tip:'按住 Tab'}})
+  assert.equal(last().scene,'pick')
+  assert.equal(last().counter,'按住 Tab')
+  child.push(frame(8),frame(9))
+  assert.equal(last().cards.length,3)
+  assert.equal(last().notice,'')
+  assert.equal(keys.size,0)
+  child.push({type:'blur'})
+  const n=painted.length
+  gear();confirm()
+  assert.equal(painted.length,n)
+  assert.equal(notices.at(-1).kind,'clear')
+})
+
+test('快捷键被占用或功能关闭，提示窗不展示不可用快捷键',t=>{
+  const {session,read,start,children,painted,keys}=assistant(t)
+  session.permit(true);read();start()
+  keys.set('Control+Alt+G','reserved')
+  keys.set('Control+Alt+K','reserved')
+  session.update({ticket:1,status:'本局',showGear:true,gear:'常规',confirm:true})
+  children[0].push({...frame(1,[]),exclusive:false})
+  assert.doesNotMatch(painted.at(-1).status,/Ctrl/)
+  session.update({ticket:1,status:'本局',showGear:false,dead:true,gear:'常规'})
+  assert.equal(painted.at(-1).gear,'')
+  children[0].push({type:'blur'})
+  assert.deepEqual([...keys.values()],['reserved','reserved'])
+})
+
+test('单人局关闭装备提示后仍能看到连接状态，切回游戏可重新置顶', t => {
+  const { session, read, start, game, children, notices, painted, owner, windows } = assistant(t)
+  session.permit(true)
+  read({ ...game, red: [] })
+  assert.equal(start(), true)
+  const ribbon = windows[1]
+  const status = '已连接 · 亚索 0:40'
+  session.update({ ticket: 1, status, showGear: false, gear: 'hidden' })
+  children[0].push({ ...frame(1, []), exclusive: false })
+  assert.equal(owner.isVisible(), false)
+  assert.equal(ribbon.isVisible(), true)
+  assert.ok(ribbon.raised > 0)
+  assert.deepEqual(notices.at(-1), { kind: 'display', exclusive: false, ticket: 1 })
+  assert.equal(painted.at(-1).status, status)
+  assert.equal(painted.at(-1).gear, '')
+  assert.deepEqual(painted.at(-1).cards, [])
+  const beforeSwitch = ribbon.raised
+  children[0].push({ ...frame(2, []), exclusive: true })
+  assert.deepEqual(notices.at(-1), { kind: 'display', exclusive: true, ticket: 1 })
+  assert.ok(ribbon.raised>beforeSwitch)
+  children[0].push({ ...frame(3, []), exclusive: false })
+  assert.ok(ribbon.raised > beforeSwitch)
+  children[0].push({ type: 'blur' })
+  assert.equal(ribbon.isVisible(), false)
+  assert.equal(owner.isVisible(), true)
+  const count = ribbon.raised
+  children[0].push({ ...frame(4, []), exclusive: false })
+  assert.ok(ribbon.raised > count)
+  assert.equal(painted.at(-1).status, status)
+})
+
+test('无边框窗口丢失置顶时，定期检查、新选卡和续约均能恢复，失焦后停止',t=>{
+  const {session,read,start,children,windows,tick}=assistant(t)
+  session.permit(true)
+  read()
+  start()
+  const ribbon=windows[1],child=children[0]
+  session.update({ticket:1,status:'已连接'})
+  child.push({...frame(1,[]),exclusive:false})
+  const before=ribbon.raised
+  tick(800)
+  assert.equal(ribbon.raised,before)
+  ribbon.top=false
+  tick(800)
+  assert.equal(ribbon.top,true)
+  assert.equal(ribbon.raised,before+1)
+  ribbon.top=false
+  child.push(frame(2),frame(3))
+  assert.equal(ribbon.top,true)
+  ribbon.top=false
+  read();start()
+  assert.equal(ribbon.top,true)
+  child.push({type:'blur'})
+  ribbon.top=false
+  tick(1600)
+  assert.equal(ribbon.top,false)
+  assert.equal(ribbon.isVisible(),false)
+})
+
+test('全屏原生层不可用时维持无焦点提示，恢复窗口后仍能置顶',t=>{
+  const {session,read,start,children,windows,tick}=assistant(t)
+  session.permit(true)
+  read();start()
+  const ribbon=windows[1],child=children[0]
+  ribbon.top=false
+  session.update({ticket:1,status:'已连接'})
+  child.push({...frame(1),exclusive:true},{...frame(2),exclusive:true})
+  tick(800)
+  assert.ok(ribbon.raised>0)
+  assert.equal(ribbon.top,true)
+  ribbon.top=false
+  child.push({...frame(3),exclusive:false})
+  assert.equal(ribbon.top,true)
+})
+
+// 将平台作为模块参数局部传入，所有主机都能检查两条显示路径，不改变真正的 process.platform。
+function fullscreen(t, options = {}) {
+  const f = assistant(t, {platform: 'win32', ...options})
+  f.session.permit(true)
+  f.read()
+  assert.equal(f.start(), true)
+  const cards = labels.map((name,i) => ({name, value: 'SBA'[i], why: '评分依据', note: '样本'}))
+  f.session.update({ticket: 1, status: '已连接', cards})
+  const push = (seq, extra = {}) => f.children[0].push({
+    ...frame(seq), pid: 73, full: true, exclusive: false, gpu: true, blank: false, ...extra
+  })
+  const graphics = () => f.notices.findLast(n => n.kind === 'graphics')
+  return {...f, push, graphics, cards, ribbon: f.windows[1]}
+}
+
+test('全屏时先显示 Electron，原生绘制成功才交接，画面回读状态与采集状态独立上报', t => {
+  const {push, native, ribbon, graphics, cards, session} = fullscreen(t)
+  push(1)
+  assert.equal(ribbon.isVisible(), true)
+  assert.equal(graphics().renderer, 'starting')
+  const handle = native[0]
+  handle.status('dcomp')
+  assert.equal(ribbon.isVisible(), false)
+  push(2)
+  const {pid, bounds, view} = handle.frames.at(-1)
+  assert.equal(pid, 73)
+  assert.deepEqual(bounds, rect)
+  assert.equal(view.exclusive, false)
+  assert.deepEqual(view.cards.map(c => [c.name,c.value]), cards.map(c => [c.name,c.value]))
+  assert.doesNotMatch(JSON.stringify(handle.frames), /private-ocr/)
+  for (const visibility of ['checking','readback','unknown','missing']) {
+    handle.status(visibility)
+    assert.deepEqual(graphics(), {kind:'graphics', ticket:1, renderer:'dcomp', full:true, gpu:true, blank:false, visibility})
+    assert.equal(ribbon.isVisible(), false)
+  }
+  push(3,{full:false,exclusive:true,gpu:false,blank:true})
+  assert.equal(handle.frames.at(-1).view.exclusive,true)
+  assert.deepEqual(graphics(), {kind:'graphics', ticket:1, renderer:'dcomp', full:true, gpu:false, blank:true, visibility:''})
+  handle.status('layered')
+  assert.equal(graphics().renderer, 'layered')
+  assert.equal(graphics().visibility, '')
+  assert.equal(ribbon.isVisible(), false)
+  session.update({ticket:1, cards:[cards[1],cards[0],cards[2]]})
+  assert.deepEqual(handle.frames.at(-1).view.cards.map(c=>c.value), ['','','A'])
+  assert.equal(native.length,1)
+})
+
+test('单帧采集回退、缓存心跳不反复刷新诊断，连续实采和持续黑屏立即反映',t=>{
+  const {push,graphics}=fullscreen(t)
+  push(1)
+  push(2,{gpu:false})
+  push(2,{gpu:false})
+  push(2,{gpu:false})
+  assert.equal(graphics().gpu,true)
+  push(3,{gpu:false})
+  assert.equal(graphics().gpu,true)
+  push(4,{gpu:false})
+  assert.equal(graphics().gpu,false)
+  push(5,{gpu:true,blank:true})
+  assert.equal(graphics().blank,true)
+  assert.equal(graphics().gpu,true)
+})
+
+test('原生层运行失败后 Electron 接续当前三卡，窗口模式切换前不会反复重启', t => {
+  const {push, native, ribbon, graphics, painted, session} = fullscreen(t)
+  push(1,{exclusive:true})
+  push(2,{exclusive:true})
+  const first = native[0]
+  first.status('dcomp')
+  first.status('readback')
+  first.status('electron')
+  assert.deepEqual(graphics(), {kind:'graphics', ticket:1, renderer:'electron', full:true, gpu:true, blank:false, visibility:''})
+  assert.equal(ribbon.isVisible(), true)
+  assert.deepEqual(painted.at(-1).cards.map(c=>c.value), ['S','B','A'])
+  first.status('dcomp')
+  assert.equal(graphics().renderer,'electron')
+  session.update({ticket:1,status:'已连接'})
+  assert.equal(native.length,1)
+  push(3,{full:false})
+  push(4)
+  assert.equal(native.length,2)
+  assert.equal(graphics().renderer,'starting')
+})
+
+test('原生层启动异常和非 Windows 主机都保留 Electron 提示', async t => {
+  for (const options of [{failNative:true},{platform:'linux'},{platform:'darwin'}]) {
+    await t.test(options.platform||'start error', t => {
+      const {push,native,ribbon,graphics,session,painted}=fullscreen(t,options)
+      push(1)
+      push(2)
+      assert.equal(native.length,options.failNative?1:0)
+      assert.equal(graphics().renderer,'electron')
+      assert.equal(ribbon.isVisible(),true)
+      assert.equal(session.active(),true)
+      assert.deepEqual(painted.at(-1).cards.map(c=>c.name), labels)
+    })
+  }
+})
+
+test('失焦、返回窗口和停止时释放原生提示，晚到的消息不能干扰下一窗口或重新显示', t => {
+  const {push,native,children,ribbon,owner,notices,session,graphics}=fullscreen(t)
+  push(1)
+  native[0].status('dcomp')
+  children[0].push({type:'blur'})
+  assert.equal(native[0].stops,1)
+  assert.equal(owner.isVisible(),true)
+  assert.equal(ribbon.isVisible(),false)
+  push(2,{pid:74})
+  assert.equal(native[1].frames.at(-1).pid,74)
+  const before=notices.length
+  native[0].status('readback')
+  native[0].status('electron')
+  assert.equal(notices.length,before)
+  assert.equal(graphics().renderer,'starting')
+  native[1].status('layered')
+  push(3,{pid:74,full:false})
+  assert.equal(native[1].stops,1)
+  assert.equal(ribbon.isVisible(),true)
+  assert.equal(graphics().renderer,'electron')
+  push(4,{pid:74})
+  native[2].status('dcomp')
+  session.disable()
+  session.disable()
+  assert.deepEqual(native.map(h=>h.stops),[1,1,1])
+  const after=notices.length
+  native[2].status('missing')
+  native[2].status('layered')
+  assert.equal(notices.length,after)
+  assert.equal(ribbon.isDestroyed(),true)
+  assert.equal(owner.isVisible(),true)
+  assert.deepEqual(children[0].commands.at(-1),{stop:true})
+})
+
+test('换牌时旧卡的解释和小样本标记不会留在新卡上',t=>{
+  const {session,read,start,children,painted}=assistant(t)
+  session.permit(true)
+  read()
+  start()
+  children[0].push(frame(1),frame(2))
+  const cards=labels.map(name=>({name,value:'A',rarity:'silver',why:'已有普攻组合',low:true,note:'4局 · 已降权'}))
+  session.update({ticket:1,cards})
+  assert.equal(painted.at(-1).cards[0].why,cards[0].why)
+  assert.ok(painted.at(-1).cards[0].low)
+  session.update({ticket:1,cards:[cards[1],cards[0],cards[2]]})
+  const [a,b,c]=painted.at(-1).cards
+  for(const slot of [a,b]){
+    assert.equal(slot.why,'')
+    assert.equal(slot.low,false)
+    assert.equal(slot.rarity,'')
+    assert.doesNotMatch(slot.note,/降权/)
+  }
+  assert.equal(c.why,cards[2].why)
+  assert.equal(c.rarity,'silver')
 })
 
 test('同局续约复用子进程，切局回收旧进程，旧候选不进入提示层或新局', t => {

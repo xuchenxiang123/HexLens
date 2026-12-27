@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const https = require('node:https');
 const { EventEmitter } = require('node:events');
 const { X509Certificate } = require('node:crypto');
-const { decodeLive, readLive, matchCards, scanCards } = require('../app/game.cjs');
+const { isHexMode, decodeLive, readLive, matchCards, scanCards } = require('../app/game.cjs');
 
 function frame() {
   const allPlayers = Array.from({ length: 10 }, (_, i) => ({
@@ -33,6 +33,17 @@ function mockGet(t, send) {
   });
 }
 
+test('局内提示只使用本人布尔阵亡状态，缺失时不根据死亡数判断',()=>{
+  const f=frame()
+  f.allPlayers[2].isDead=true
+  for(const dead of [undefined,'true',1,null,false,true]){
+    f.allPlayers[7].isDead=dead
+    const live=decodeLive(f)
+    assert.equal(live.isDead,typeof dead==='boolean'?dead:undefined)
+    assert.ok([...live.red,...live.blue].every(p=>!Object.hasOwn(p,'isDead')))
+  }
+})
+
 test('双方按当前玩家所属队伍归位，仅保留白名单字段', () => {
   const live = decodeLive(frame());
   assert.equal(live.red.length, 5);
@@ -44,6 +55,56 @@ test('双方按当前玩家所属队伍归位，仅保留白名单字段', () =>
   assert.equal(live.time, 109);
   assert.equal(live.mode, 'ARAM');
   assert.doesNotMatch(JSON.stringify(live), /private|riotId|summoner|activePlayer|events/);
+});
+
+test('海克斯单人和非满员局只返回真实玩家，双方人数可不等，本人始终排在首位', () => {
+  for (const mode of ['KIWI', 'kiwi_jade', 'ARAM_MAYHEM']) {
+    assert.ok(isHexMode(mode));
+    const f = frame();
+    f.gameData.gameMode = mode;
+    const { allPlayers } = f;
+    f.allPlayers = [allPlayers[7]];
+    const solo = decodeLive(f);
+    assert.deepEqual(solo.blue.map(p => p.name), ['亚索']);
+    assert.deepEqual(solo.red, []);
+    assert.doesNotMatch(JSON.stringify(solo), /private|riotId|summoner/);
+    f.allPlayers = [allPlayers[0], allPlayers[6], allPlayers[7], allPlayers[8]];
+    const small = decodeLive(f);
+    assert.deepEqual(small.blue.map(p => p.name), ['亚索', '英雄6', '英雄8']);
+    assert.deepEqual(small.red.map(p => p.name), ['英雄0']);
+    f.allPlayers = allPlayers;
+    assert.equal(decodeLive(f).blue.length, 5);
+    assert.equal(decodeLive(f).red.length, 5);
+  }
+});
+
+test('海克斯仍校验本人身份、阵营、每方人数、战绩和结束事件，其他模式仍需十人', () => {
+  const f = frame();
+  const players = f.allPlayers;
+  f.gameData.gameMode = 'KIWI';
+  f.allPlayers = [];
+  assert.throws(() => decodeLive(f), /等待本局英雄/);
+  f.allPlayers = [players[0]];
+  assert.throws(() => decodeLive(f), /无法确定/);
+  f.allPlayers = [players[7], { ...players[7] }];
+  assert.throws(() => decodeLive(f), /无法确定/);
+  f.allPlayers = [{ ...players[7], team: 'UNKNOWN' }];
+  assert.throws(() => decodeLive(f), /不完整/);
+  f.allPlayers = [{ ...players[7], scores: null }];
+  assert.throws(() => decodeLive(f), /不完整/);
+  f.allPlayers = [...players.slice(5), { ...players[0], team: 'CHAOS' }];
+  assert.throws(() => decodeLive(f), /不完整/);
+  f.allPlayers = [...players.slice(0, 5), { ...players[6], team: 'ORDER' }, players[7]];
+  assert.throws(() => decodeLive(f), /不完整/);
+  f.allPlayers = [players[7]];
+  f.events.Events.push({ EventName: 'GameEnd' });
+  assert.throws(() => decodeLive(f), /已结束/);
+  f.events.Events.pop();
+  for (const mode of ['ARAM', 'CLASSIC', 'KIWI_OTHER']) {
+    f.gameData.gameMode = mode;
+    assert.equal(isHexMode(mode), false);
+    assert.throws(() => decodeLive(f), /十名/);
+  }
 });
 
 test('兼容旧字段和拆开的 Riot ID，不猜同名或观战用户的身份', () => {

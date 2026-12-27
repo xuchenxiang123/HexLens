@@ -1,7 +1,7 @@
 ﻿# 仅验证脚本、内存指纹、模拟的 OCR 行与屏幕坐标。不读取屏幕、不调用用户输入 API。
 $ErrorActionPreference = 'Stop'
 $file = Join-Path (Split-Path -Parent $PSScriptRoot) 'app/watch.ps1'
-$source = [IO.File]::ReadAllText($file)
+$source = [IO.File]::ReadAllText($file).Replace("`r`n","`n") -replace '(?m)^ +',''
 $errors = $null
 $tree = [System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$errors)
 if ($errors) { throw $errors[0].Message }
@@ -184,7 +184,7 @@ try {
 $manual=[IO.File]::ReadAllText((Join-Path (Split-Path -Parent $PSScriptRoot) 'app/ocr.ps1'))
 $block=[regex]::Match($source,'(?m)^\$windowCode = @''\r?\n[\s\S]*?\r?\n''@')
 if (-not $block.Success -or [regex]::Matches($manual,'# LENS_PROBE').Count -ne 1) { throw 'probe marker' }
-$manual=$manual.Replace('# LENS_PROBE',$block.Value)
+$manual=$manual.Replace('# LENS_PROBE',$block.Value).Replace("`r`n","`n") -replace '(?m)^ +',''
 if (($manual.Length+[regex]::Matches($manual,'"').Count) -gt 22000) { throw 'manual command length' }
 $ast=[System.Management.Automation.Language.Parser]::ParseInput($manual,[ref]$null,[ref]$errors)
 if ($errors) { throw $errors[0].Message }

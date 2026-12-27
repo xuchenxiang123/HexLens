@@ -181,6 +181,28 @@ test('独立关闭帧至少三次且跨度达到 750ms，缓存不能计数，�
   assert.equal(another.frame(1120, closed)?.name, abc[2])
 })
 
+test('快速关牌与松手前短暂保留原牌均可记录，等待期间不能二次授权或延长关闭期限', () => {
+  for (const linger of [[], [370], [370, 560]]) {
+    const g = game()
+    g.deal()
+    g.click()
+    for (const t of linger) {
+      assert.equal(g.frame(t), null)
+      assert.equal(g.tracker.armed, false)
+    }
+    const first = linger.length ? 650 : 241
+    assert.equal(g.frame(first, closed)?.kind, 'uncertain')
+    assert.equal(g.frame(first + 200, closed), null)
+    assert.equal(g.frame(first + 750, closed)?.name, '灵巧')
+    assert.equal(g.frame(first + 950, closed), null)
+  }
+  const g = game()
+  g.deal()
+  g.click()
+  g.frame(560)
+  assert.equal(g.frame(891, closed)?.kind, 'clear')
+})
+
 test('短暂收起后原组、新组、错字或未知状态再出现均撤销点击，不能跨过遮挡', () => {
   for (const middle of [
     g => g.open(), g => g.open(adc), g => g.open(labels.slice(3, 6)), g => g.open([]),
@@ -208,7 +230,10 @@ test('收起按钮、过期命中、缓存心跳、失焦、移动窗口、长�
     g => g.tracker.click({ x: .5, y: .47 }, NaN),
     g => { g.click(); g.tracker.reset() },
     g => { g.click(); g.frame(370, { ...closed, rect: { ...box, x: 1 } }) },
-    g => { g.click(); g.frame(370, g.open()) },
+    g => { g.click(); g.frame(561, g.open()) },
+    g => { g.click(); g.frame(370, g.open(abc,[1])) },
+    g => { g.click(); g.frame(370, g.open(adc)) },
+    g => { g.click(); g.frame(370, unknown) },
     g => { g.click(); g.frame(370, { ...closed, seq: 0 }) },
     g => { g.click(); g.frame(370, { ...closed, seq: -1 }) }
   ]) {

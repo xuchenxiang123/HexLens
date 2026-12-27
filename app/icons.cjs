@@ -79,23 +79,38 @@ function prepare(index,entries){
 }
 
 // 32×32 截块保留边缘余量。只在小范围校正图标相对卡框的偏移，不搜索全屏。
-const windows=[]
-for(const side of [33,35])for(const dy of [0,-1.15,-2.45])for(const dx of [0,-1.25,1.25]){
+const windows=[],boardWindows=[]
+function addWindow(target,side,dx,dy){
   const coord=offset=>Array.from({length:16},(_,i)=>{
     const v=(i-7.5)*side/16+15.5+offset
     return [Math.floor(v)+4,v-Math.floor(v)]
   })
   const xx=coord(dx),yy=coord(dy)
-  windows.push(Array.from({length:256},(_,i)=>{
+  target.push(Array.from({length:256},(_,i)=>{
     const [x,a]=xx[i%16],[y,b]=yy[i>>4]
     return [y*40+x,(1-a)*(1-b),a*(1-b),(1-a)*b,a*b]
   }))
 }
+// 计分板小图标单独校正四个方向的取样与边缘，不扩大卡面搜索范围。
+for(const side of [33,35])for(const dy of [0,-1.15,-2.45])for(const dx of [0,-1.25,1.25])
+  addWindow(windows,side,dx,dy)
+for(const side of [33,35,36,38]){
+  const offsets=side===38?[0,-1,1]:[0,-1,1,-2,2]
+  for(const dx of offsets)for(const dy of offsets)addWindow(boardWindows,side,dx,dy)
+}
 function createMatcher(index,entries){
   const templates=prepare(index,entries)
+  // 同一幅图可能对应不同资源路径。计分板按实际特征合并，卡面仍按原逻辑核对文字。
+  const shared=new Map()
+  for(const {feature,ids} of index.groups){
+    if(!shared.has(feature))shared.set(feature,new Set())
+    for(const id of ids)shared.get(feature).add(id)
+  }
+  const board=shared.size===templates.length?templates:
+    prepare({groups:Array.from(shared,([feature,ids])=>({feature,ids:[...ids]}))},entries)
   const signal=new Float32Array(40*40),gray=new Float32Array(256),tmp=new Float32Array(256)
   const vector=new Float32Array(dimension),best=new Float32Array(templates.length)
-  return function match(encoded){
+  function compare(encoded,samples,refs=templates){
     if(typeof encoded!=='string'||encoded.length!==4096||!/^[A-Za-z0-9+/]+$/.test(encoded))return null
     const pixels=Buffer.from(encoded,'base64')
     const tone=color(pixels,3)
@@ -108,33 +123,47 @@ function createMatcher(index,entries){
     }
     if(max-min<55)return null
     best.fill(-1)
-    for(const window of windows){
+    for(const window of samples){
       for(let i=0;i<256;i++){
         const p=window[i],j=p[0]
         gray[i]=signal[j]*p[1]+signal[j+1]*p[2]+signal[j+40]*p[3]+signal[j+41]*p[4]
       }
       if(!project(gray,vector,tmp))continue
-      for(let i=0;i<templates.length;i++){
-        const ref=templates[i].vector
+      for(let i=0;i<refs.length;i++){
+        const ref=refs[i].vector
         let dot=0
         for(let n=0;n<dimension;n++)dot+=vector[n]*ref[n]
         if(dot>best[i])best[i]=dot
       }
     }
     let first=-1,second=-1,top=-1
-    for(let i=0;i<templates.length;i++){
-      const ref=templates[i].tone
+    for(let i=0;i<refs.length;i++){
+      const ref=refs[i].tone
       const diff=Math.abs(ref[0]-tone[0])+Math.abs(ref[1]-tone[1])+.5*Math.abs(ref[2]-tone[2])+.25*Math.abs(ref[3]-tone[3])
       const score=best[i]-Math.min(.08,diff*.00065)
+      best[i]=score
       if(score>first){second=first;first=score;top=i}
       else if(score>second)second=score
     }
     if(top<0||first<.84)return null
-    const names=templates[top].names
+    const names=refs[top].names
     const margin=first-second
     // 相近轮廓可能只差一个色阶，相关度和领先幅度必须同时达标。并列或同图不自动取第一项。
     const strong=first>=.915&&margin>=(first>=.96 ? .012:.018)
+    if(samples===boardWindows&&!strong&&first>=.90&&margin<.018){
+      // 近似图案只作为人工备选，不把低置信度结果交给自动记录。
+      const choices=refs.flatMap((r,i)=>i!==top&&first-best[i]<.018?r.names:[])
+      if(choices.length)return {names,score:first,margin,strong,review:[...new Set([...names,...choices])]}
+    }
     return {names,score:first,margin,strong}
   }
+  const match=encoded=>compare(encoded,windows)
+  match.board=encoded=>{
+    const result=compare(encoded,boardWindows,board)
+    // 小图标的重采样会降低相关度。仅在唯一卡名且明显领先时接纳，仍要过同一格的多帧核验。
+    if(result?.names.length===1&&result.score>=.90&&result.margin>=.05)result.strong=true
+    return result
+  }
+  return match
 }
 module.exports={createMatcher,encodeBitmap,decodeIcon}
