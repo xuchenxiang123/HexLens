@@ -152,3 +152,26 @@ test('新增 53 条的完整资料包逐一从前三版装入，重启后可恢�
     assert.deepEqual([recovered.version,recovered.previousVersion],[base.version,null])
   }
 })
+
+test('含补证和单例的第五版由前四份完整包分别装入，重启和回退恢复原有来源与行历史',async t=>{
+  const fourth=C.compile({at:2026122904}),next=C.compile({at:2026122905})
+  for(const [base,added,modified] of [[first,68,50],[second,59,33],[third,54,10],[fourth,1,10]]){
+    const diff=P.upgrade(base,next)
+    assert.deepEqual([diff.added.length,diff.modified.length],[added,modified])
+    for(const k of ['removed','changed','invalidated','restored'])assert.deepEqual(diff[k],[])
+    const {open}=await local(t)
+    await install(open(base),next)
+    const reopened=open(base)
+    const active=await reopened.run('read')
+    assert.deepEqual([active.version,active.previousVersion],[next.version,base.version])
+    assert.deepEqual(item(active.pack,'h48-pillar').sources,item(next,'h48-pillar').sources)
+    assert.deepEqual(item(active.pack,'h85-spark-weave'),item(next,'h85-spark-weave'))
+    assert.equal((await reopened.run('rollback')).version,base.version)
+    const old=await open(base).run('read')
+    assert.deepEqual([old.version,old.previousVersion],[base.version,null])
+    assert.equal(old.pack,null,'已切回该次安装的内置包')
+    const restored=old.pack||base
+    assert.ok(!item(restored,'h85-spark-weave'))
+    assert.deepEqual(item(restored,'h48-pillar'),item(C.compile({at:base.version}),'h48-pillar'))
+  }
+})

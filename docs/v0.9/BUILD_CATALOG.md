@@ -34,8 +34,9 @@ node tools/build-catalog.cjs --at 2026122901 --output /tmp/HexLens-2026122901.hx
 node tools/build-catalog.cjs --at 2026122902 --upgrade /tmp/HexLens-2026122901.hxb --output /tmp/HexLens-2026122902.hxb
 node tools/build-catalog.cjs --at 2026122903 --upgrade /tmp/HexLens-2026122902.hxb --output /tmp/HexLens-2026122903.hxb
 node tools/build-catalog.cjs --at 2026122904 --upgrade /tmp/HexLens-2026122903.hxb --output /tmp/HexLens-2026122904.hxb
+node tools/build-catalog.cjs --at 2026122905 --upgrade /tmp/HexLens-2026122904.hxb --output /tmp/HexLens-2026122905.hxb
 node tools/build-catalog.cjs --upgrade /tmp/HexLens-2026122901.hxb
-node tools/build-catalog.cjs --validate /tmp/HexLens-2026122904.hxb
+node tools/build-catalog.cjs --validate /tmp/HexLens-2026122905.hxb
 node tools/build-catalog.cjs --compare /tmp/HexLens-2026122901.hxb
 node tools/build-catalog.cjs --browser /tmp/build-data.js
 node tools/build-catalog.cjs --check /tmp/build-data.js
@@ -43,6 +44,10 @@ node --test tests/build-*.test.cjs
 ```
 
 更版后用 `--upgrade 旧包路径` 检查是否具备记录和兼容条件。按需手动运行 `python3 tools/collect-build-base.py 快照目录` 拉取配置中给定版本的公开资料，再运行 `node tools/build-base.cjs 快照目录 新文件.json` 比对旧基线，核实才更新机制文件。数据包不包含脚本。浏览器版脚本由维护者在程序构建时生成，不能通过流派导入接口加载。
+
+### 给随包研究增量补发文日
+
+以 [D7-01](../../data/revisions/D7-01.json) 为例，`changes` 内按 ID 填核对日期和理由。新引用放在 `addSources`。原来已经收录、能查到确切发布日期的链接，用 `sourceDates` 数组给出原始 `url` 和 `date`。必须唯一匹配原行的无日期引用。不能覆盖已有日期，不能把发布时间放到原核对日之后，不能从本批新增引用反推旧资料。缺证保留未知。此字段只用于受控研究增量，不改变玩家导入包的格式。
 
 ## 本地维护方案
 

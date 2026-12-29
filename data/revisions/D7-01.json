@@ -1,0 +1,194 @@
+{
+  "changes": {
+    "h8-pool": {
+      "checked": "2026-12-29",
+      "reason": "补血池高频使用的原始讨论，仅佐证玩法方向。",
+      "addSources": [
+        {
+          "title": "r/arammayhem · 弗拉基米尔反复使用血池的讨论",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xupo72/vlad_is_just_spamming_pool/",
+          "date": "2026-11-12",
+          "checked": "2026-12-29",
+          "note": "发帖主题是高频血池，回复也有败局。旧例未给可靠的技能槽急速、强化次序或连续规避时长。"
+        }
+      ]
+    },
+    "h13-mana-tank": {
+      "checked": "2026-12-29",
+      "reason": "补法力与生命换算的玩家配装讨论，机制按本版参数独立核对。",
+      "addSources": [
+        {
+          "title": "r/arammayhem · 瑞兹法力与生命出装讨论",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ydlqtg/help_me_improve_this_broken_ryze_build/",
+          "date": "2026-12-05",
+          "checked": "2026-12-29",
+          "note": "回帖提到末日寒冬和由心及物。玩家设想的多次转换缺少逐帧证据，不能按循环叠加计算。"
+        }
+      ]
+    },
+    "h16-renewal": {
+      "checked": "2026-12-29",
+      "reason": "补关于 W 冷却和治疗上限的反例。",
+      "addSources": [
+        {
+          "title": "r/ARAM · billyzaneee 对索拉卡续航的质疑",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xq8i81/comment/19sa6zz56smow/",
+          "date": "2026-11-07",
+          "checked": "2026-12-29",
+          "note": "玩家指出 W 有冷却，实际治疗受所选强化影响。未说明月石配置或同版本数值，只作续航风险参考。"
+        }
+      ]
+    },
+    "h16-wish": {
+      "checked": "2026-12-29",
+      "reason": "补终极刷新与祈愿的同局描述，未按自述次数推定实际触发。",
+      "addSources": [
+        {
+          "title": "r/arammayhem · SilverEloBoltsUwU 的祈愿个例",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yngf9f/comment/19ua8peamjj8j/",
+          "date": "2026-12-18",
+          "checked": "2026-12-29",
+          "note": "回帖提到祈愿配合终极刷新与重复施放。没有该局结算、时间轴和目标血量，不能证明稳定连放或全图治疗量。"
+        }
+      ]
+    },
+    "h36-steel": {
+      "checked": "2026-12-29",
+      "reason": "补旧版蒙多同钢化你心的公开作品。",
+      "addSources": [
+        {
+          "title": "抖音 · 蒙多叠钢案例",
+          "url": "https://www.douyin.com/video/7594787464015826186",
+          "date": "2026-01-13",
+          "checked": "2026-12-29",
+          "note": "原作品标题与标签同时提及蒙多、钢化你心和坦克引擎。仅核对可见标题与日期，未验证层数、伤害或整套出装。"
+        }
+      ]
+    },
+    "h37-butterfly": {
+      "checked": "2026-12-29",
+      "reason": "补娑娜 W 与迷人蝴蝶的玩家自述，不据此填写实际层数。",
+      "addSources": [
+        {
+          "title": "r/arammayhem · ExaminationSquare 的娑娜蝴蝶个例",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yngf9f/comment/19uaa1bcl4u1x/",
+          "date": "2026-12-18",
+          "checked": "2026-12-29",
+          "note": "回帖描述用 W 积攒迷人蝴蝶再攻击。没有施法前的层数、队友覆盖和实际战斗记录，不能认定每次 W 都能叠满。"
+        }
+      ]
+    },
+    "h41-barrel": {
+      "checked": "2026-12-29",
+      "reason": "按原帖标注补发帖日。连桶异常仍缺当前版本复现。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1rpmjzc/",
+          "date": "2026-03-10"
+        }
+      ]
+    },
+    "h48-pillar": {
+      "checked": "2026-12-29",
+      "reason": "按原文补首发日期。11 月 6 日校订基于 26.22，文中样本仍属 26.21。",
+      "sourceDates": [
+        {
+          "url": "https://dtodo.cn/zh-CN/blog/trundle-ap-terrain-expert-build",
+          "date": "2026-06-15"
+        }
+      ]
+    },
+    "h59-cataclysm": {
+      "checked": "2026-12-29",
+      "reason": "补皇子与地形专家的特定组合线索。",
+      "addSources": [
+        {
+          "title": "抖音 · 地形专家与法强皇子",
+          "url": "https://www.douyin.com/video/7649040876190043428",
+          "date": "2026-06-09",
+          "checked": "2026-12-29",
+          "note": "原作品标题点名皇子与地形专家，作为旧版思路。未核视频帧、墙体有效范围或每次触发伤害。"
+        }
+      ]
+    },
+    "h222-missile": {
+      "checked": "2026-12-29",
+      "reason": "按原作品页面的发布时间补日期，保留旧版远程大招案例的适用边界。",
+      "sourceDates": [
+        {
+          "url": "https://www.douyin.com/video/7710718966099954963",
+          "date": "2026-11-22"
+        }
+      ]
+    }
+  },
+  "additions": [
+    {
+      "hero": "凯南",
+      "id": "spark-weave",
+      "name": "雷印连击",
+      "aliases": [
+        "攻速凯南",
+        "特效凯南",
+        "普攻凯南"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "站在前排身后，用退出雷铠时的攻速接普攻和 W，连续压制最近的目标。",
+      "mechanism": "W 的强化普攻能施加雷缚印，主动 W 再为有印记的目标加印。纳什和鬼索提供攻速及攻击特效。鬼索满层的额外特效能否多叠雷印仍待验证。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "灵巧",
+        "万用瞄准镜"
+      ],
+      "conflicts": [],
+      "gear": [
+        "纳什之牙",
+        "鬼索的狂暴之刃"
+      ],
+      "order": [
+        "狂战士胫甲",
+        "纳什之牙",
+        "鬼索的狂暴之刃"
+      ],
+      "swap": [
+        "智慧末刃"
+      ],
+      "slots": [
+        "P",
+        "W",
+        "E",
+        "Q"
+      ],
+      "skill": "W 每第 5 次普攻附带额外伤害。离开 E 获得攻速，Q 命中可补印。同一目标三层雷缚印触发晕眩。",
+      "play": "借前排掩护持续普攻，先看敌人身上的雷印。两层时再接 W 补控制。被迫挪位用 E 横移避开技能，退出后继续打同一目标。",
+      "need": [],
+      "risk": "对方射程更远或先手稳定时很难连续普攻。用 E 接近后排会丢掉退路。不要只按普攻次数预判晕眩。",
+      "pivot": "敌方法术消耗高时可先补智慧末刃。队伍缺少反开或对方集中冲阵时，可改选雷印封场。",
+      "sources": [
+        {
+          "title": "ARAM Pick · 26.24 凯南普攻特效路线",
+          "url": "https://arampick.com/en/champions/kennen/",
+          "checked": "2026-12-29",
+          "note": "攻略列出攻速鞋、纳什和鬼索，建议站在前排身后，留 E 应对突进。页面标注补丁，未给出发文日和整套样本。"
+        },
+        {
+          "title": "16.24.1 凯南 · 雷缚印与雷铠",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Kennen.json",
+          "checked": "2026-12-29",
+          "note": "被动、W 和 E 的说明支持雷印控制与退出雷铠后的攻速。未提供与鬼索联动的独立雷印计数。"
+        },
+        {
+          "title": "16.24.1 装备 · 纳什和鬼索",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "纳什附加普攻魔法伤害，鬼索满层每第三次攻击附带两次攻击特效。不能把特效次数直接当成实际雷印数。"
+        }
+      ],
+      "status": "single",
+      "popularity": "本期凯南出装样本中，狂战士胫甲 14,124 人次、纳什之牙 35,587 人次、鬼索的狂暴之刃 17,776 人次。另计持卡，灵巧 11,350 人次、万用瞄准镜 6,778 人次。收录的三件套未列这套顺序，整套出现率未知。"
+    }
+  ]
+}
