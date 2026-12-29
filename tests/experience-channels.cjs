@@ -116,7 +116,8 @@ function setup(state,{full=false,exclusive=false,display={},mode='smart'}={}){
   api.readResult(api.readStart(),state)
   assert.equal(api.start({...hints(state,[],mode),labels:Object.keys(D.rarities),ticket}),true)
   focus()
-  return {window,layer,events,screen,api,keys,shared,emit,offer,update,focus,close,
+  // emit 保留初次观察的回调，便于模拟迟到消息。重连后通过 activeEvent 给当前观察进程送帧。
+  return {window,layer,events,screen,api,keys,shared,emit,activeEvent:e=>emit(e),offer,update,focus,close,
     panel:()=>shared.at(-1),desktop:()=>sent.at(-1)?.view,packet:()=>layer()?.last()}
 }
 module.exports={setup,ashe,thresh,hints,slots,names3,names4,project}

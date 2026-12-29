@@ -34,10 +34,11 @@ try {
     $ok=if($win){0}else{2}
     $result=Invoke-LensReport $ok 'normal'
     if ($result.checks[0].status -ne 'passed' -or (!$win -and $result.checks[5].status -ne 'unavailable')) { throw 'unexpected status' }
-    $expectedVersion='0.9.0-dev.2'
-    [IO.File]::WriteAllText($package,'{"version":"0.9.0-dev.2"}')
-    $dev=Invoke-LensReport $ok 'development'
-    if ($dev.checks[6].component -ne 'watch-opening' -or $dev.checks[6].status -ne 'passed') { throw 'missing opening checks' }
+    foreach ($expectedVersion in '0.9.0-dev.2','0.9.0-dev.3') {
+        [IO.File]::WriteAllText($package,('{"version":"'+$expectedVersion+'"}'))
+        $dev=Invoke-LensReport $ok ('development-'+$expectedVersion)
+        if ($dev.checks[6].component -ne 'watch-opening' -or $dev.checks[6].status -ne 'passed') { throw 'missing opening checks' }
+    }
     $expectedVersion='0.8.0-rc.1'
     [IO.File]::WriteAllText($package,'{"version":"0.8.0-rc.1"}')
     [IO.File]::WriteAllText((Join-Path $tests 'watch-check.ps1'), "throw 'private-fixture'")

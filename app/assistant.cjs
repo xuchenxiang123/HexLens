@@ -108,6 +108,61 @@ function attach(owner,send,matcher,relay=null,controls=null){
   // 快捷键仅在游戏前台且对应功能可用时存在，失焦/切局后旧回调也失效。
   const shortcuts=new Map()
   let receipt={},inspection=null
+  let signal=null,seenOpening='',seenChange=-1,pendingOpening=null
+  function clearSignal(){
+    if(signal)clearTimeout(signal.timer)
+    signal=null
+  }
+  function interruptSignal(){
+    pendingOpening=null
+    clearSignal()
+  }
+  function resetSignals(){
+    interruptSignal()
+    seenOpening='';seenChange=-1
+  }
+  // 只消费本次本机读取对应的事件。按游戏秒去重物品变化，与当前所选流派解耦。
+  // 失焦、撤销、静音或更高优先级内容打断后不排队重播。暂停读取不清同一局的去重记录。
+  function acceptSignal(input){
+    if(!data.journey||!input||input.frame!==previousTime)return interruptSignal()
+    const {frame,at,opening,gear}=input
+    const owner=hint(input.owner)
+    const valid=Number.isSafeInteger(at)&&at>=0&&at<=frame&&frame-at<=15
+    const fresh=valid&&at>seenChange&&at===frame
+    if(valid)seenChange=Math.max(at,seenChange)
+    const intro=owner&&frame>=0&&frame<120&&hint(opening?.status)
+    const equipment=owner&&valid&&data.showGear&&hint(gear?.status)
+    const identity=intro&&JSON.stringify([owner,intro])
+    const changed=identity&&identity!==seenOpening
+    if(identity)seenOpening=identity
+    if(pendingOpening&&(pendingOpening.identity!==identity||frame-pendingOpening.frame>10))pendingOpening=null
+    if(hidden||data.dead||data.confirm||data.chooseEdition||data.minimal||slots.length||notice||
+        inspection||recovery||controls?.display?.()?.quiet)return interruptSignal()
+    if(signal&&(signal.owner!==owner||(signal.tag==='装备'?
+        signal.at!==at||signal.status!==equipment:signal.status!==intro)))clearSignal()
+    if(fresh&&equipment){
+      clearSignal()
+      signal={owner,at,tag:'装备',status:equipment,queued:Date.now()}
+    }
+    // 新装备与城邦同时到达时只保留待复核的标识。下一帧仍相同才用最新文字，不在定时器里补播旧内容。
+    if(signal?.tag==='装备'){
+      if(changed)pendingOpening={identity,frame}
+    }else if(changed||pendingOpening&&frame>pendingOpening.frame){
+      interruptSignal()
+      signal={owner,tag:'开场',status:intro,queued:Date.now()}
+    }
+  }
+  function showSignal(){
+    if(!signal||signal.timer)return
+    // 首次启动时观察进程可能尚未报告游戏前台。只允许短暂等待，实际显示后再计时。
+    if(Date.now()-signal.queued>3500)return interruptSignal()
+    const current=signal
+    current.timer=setTimeout(()=>{
+      if(current!==signal)return
+      clearSignal()
+      paint()
+    },4000)
+  }
   const binding=letter=>controls?.key(letter)||'Control+Alt+'+letter
   const caption=letter=>binding(letter).replace('Control','Ctrl')
   function shortcut(letter,needed,action){
@@ -125,6 +180,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
     }catch{return false}
   }
   function resetMoment(){
+    interruptSignal()
     clearTimeout(expire);notice='';receipt={}
     clearTimeout(inspection);inspection=null
   }
@@ -249,7 +305,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
   function disable(reason,paused=false){
     sequence++;lastGame=null
     const active=enabled
-    enabled=hidden=openingAllowed=false;shutdown();relay?.stop()
+    enabled=hidden=openingAllowed=false;shutdown();resetSignals();relay?.stop()
     if(active)controls?.active(false)
     if(!owner.isDestroyed()&&!owner.webContents.isDestroyed())owner.webContents.setBackgroundThrottling(true)
     if(reason)publish({kind:'disabled',paused,message:reason})
@@ -318,6 +374,11 @@ function attach(owner,send,matcher,relay=null,controls=null){
       status=choose?String(action):[status,prompt||check&&caption('G')+(data.tracking?' 流派':' 出装')].filter(Boolean).join('　')
     }
     const display=controls?.display?.()||{}
+    if(display.quiet||scene!=='idle'||cards.length)interruptSignal()
+    else if(signal){
+      showSignal()
+      if(signal){tag=signal.tag;status=signal.status}
+    }
     if(display.quiet&&!cards.length&&scene==='idle'&&!data.confirm&&!data.attention)status=''
     const view={cards,status,tag,scene,gear,counter,notice,brief,show,supplement,left:!!display.left,
       scale:display.scale||100,lift:display.lift||0}
@@ -478,7 +539,10 @@ function attach(owner,send,matcher,relay=null,controls=null){
       return
     }
     const key=[frame.mode,frame.blue[0].en||frame.blue[0].name,...[frame.blue,frame.red].map(rows=>rows.map(p=>p.en||p.name).sort().join(','))].join('|')
-    if(signature!==key||frame.time<previousTime)shutdown()
+    if(signature!==key||frame.time<previousTime){
+      if(signature)resetSignals()
+      shutdown()
+    }
     previousTime=frame.time;signature=key
     const normal=['KIWI','ARAM_MAYHEM'].includes(String(frame.mode).toUpperCase())&&!frame.nonStandard
     const patch=!frame.gamePatch||['16.24','26.24'].includes(frame.gamePatch)
@@ -495,7 +559,10 @@ function attach(owner,send,matcher,relay=null,controls=null){
     const openingMs=opts.opening===true?lastGame.openingMs:0
     lastGame=null
     if(!Number.isSafeInteger(opts.ticket))throw new Error('对局标记无效。')
-    if(child&&ticket!==opts.ticket)shutdown()
+    if(ticket!==opts.ticket){
+      resetSignals()
+      if(child)shutdown()
+    }
     ticket=opts.ticket
     if(!child){
       closePreview()
@@ -525,6 +592,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
       journey:openingAllowed&&opts.journey===true,next:hint(opts.next),nextId:hint(opts.nextId),chooseEdition:opts.chooseEdition===true,
       tracking:opts.tracking===true,minimal:opts.minimal===true,canFollow:Array.isArray(opts.options)&&opts.options.length>0}
     if(!data.showGear||data.dead&&!data.minimal){clearTimeout(inspection);inspection=null}
+    acceptSignal(opts.signal)
     if(!hidden&&opts.notice&&!slots.length){
       resetMoment()
       notice=hint(opts.notice)
