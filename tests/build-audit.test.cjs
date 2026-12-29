@@ -19,7 +19,7 @@ test('冻结原稿只标注基础版本。更新当前清单不能冒充新库�
 test('逐版审计只使用入包路线，逐一匹配重建摘要、版本、引用及来源去重',()=>{
   for(const [at,rows,selectable,refs,origins,trios] of [
     [2026122901,292,290,585,491,240],[2026122902,301,299,663,539,244],[2026122903,306,304,752,608,244],
-    [2026122904,359,357,962,681,244],[2026122905,360,358,972,689,244]]){
+    [2026122904,359,357,962,681,244],[2026122905,360,358,972,689,244],[2026122906,360,358,1116,804,244]]){
     const result=main(['--at',String(at),'--json']),s=result.summary
     const pack=compile({at})
     assert.equal(result.scope,'compiled')
@@ -76,4 +76,19 @@ test('时效窗口按发布日期而非核对日，旧链接与带追踪参数�
   assert.equal(later.summary.dateBuckets.older,113)
   assert.equal(later.summary.dateBuckets.unknown,639)
   assert.ok(!Object.hasOwn(later,'routes'))
+})
+
+test('第六版英雄至少有一处带日期引用，仍保留无日期行和只见公告的路线',()=>{
+  const {summary:s,routes}=main(['--at','2026122906','--as-of','2026-12-29','--json'])
+  assert.deepEqual(s.dated,{other:143,officialOnly:98,unknown:119})
+  assert.deepEqual(s.heroDates,{other:108,officialOnly:65,unknown:0})
+  assert.deepEqual(s.dateBuckets,{'7d':13,'30d':97,'90d':93,older:109,unknown:804})
+  assert.deepEqual(s.noDatedSource,[])
+  assert.equal(s.noDatedNonOfficial.length,65)
+  assert.equal(s.links,811)
+  assert.equal(routes['h23-rage-bolts'].dated,'other')
+  assert.equal(routes['h23-rage-bolts'].refs[0].date,null)
+  assert.equal(routes['h23-hydra-quest'].dated,'officialOnly')
+  assert.equal(routes['h85-spark-weave'].dated,'officialOnly')
+  assert.equal(routes['h85-spark-weave'].status,'single')
 })

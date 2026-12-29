@@ -1,0 +1,317 @@
+{
+  "changes": {
+    "h246-edge": {
+      "checked": "2026-12-29",
+      "reason": "对照早期展示之后的 Q 调整，分清 W 自有刷新与超负荷。",
+      "addSources": [
+        {
+          "title": "16.24.1 奇亚娜 · 取元素与墙体",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Qiyana.json",
+          "checked": "2026-12-29",
+          "note": "W 取到元素后会刷新 Q。R 接触墙体会沿地形引爆，经过河流与草丛的爆炸有延迟。没有指定 W 的强化也能靠取元素打出第二个 Q。"
+        },
+        {
+          "title": "国服 26.21 公告 · 奇亚娜 Q 基础伤害",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "英雄通用调整将各级基础值改为 70、100、130、160、190，与 16.24 QiyanaQ 对应。8 至 9 月的片段不能直接用于本版伤害。"
+        }
+      ]
+    },
+    "h246-overloaded": {
+      "checked": "2026-12-29",
+      "reason": "核清早期同题转帖和另一串关于高频连招与耗蓝的说明。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/QiyanaMains/comments/1vxhor4/qiyana_aram_mayhem_augments_allows_her_to_spam_q/",
+          "date": "2026-08-24"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1wfzrms/has_anyone_ever_seen_an_overloaded_qiyana_lose/",
+          "date": "2026-09-14"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · PressureOk8223 的奇亚娜自述",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xsnk2y/crazy_qiyana_augments/",
+          "date": "2026-11-10",
+          "checked": "2026-12-29",
+          "note": "提及用其他技能重置 W 并交替出 Q。原作者已无录像，同串有人指出法力是限制。未证实无间断连招。"
+        }
+      ]
+    },
+    "h267-tide": {
+      "checked": "2026-12-29",
+      "reason": "给治疗中继目标补上技能上限和近月玩家反馈。",
+      "addSources": [
+        {
+          "title": "Reddit · Alex_Clique 的娜美回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1yhfcu1/circle_of_death/",
+          "date": "2026-12-10",
+          "checked": "2026-12-29",
+          "note": "在海斗场景提到蝴蝶等治疗强化，也讨论 W 与急速。只能支持选卡方向，未给出单局可归给 W 的总治疗。"
+        },
+        {
+          "title": "16.24 客户端 · 娜美 弹射上限",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/nami/nami.bin.json",
+          "checked": "2026-12-29",
+          "note": "NamiW 的 MaxTargets 为 3，BounceRatio 与 BounceRatioScaling 是另两个字段。必须先有可用的交替目标才可能走到第三人。"
+        }
+      ]
+    },
+    "h267-ap-bounce": {
+      "checked": "2026-12-29",
+      "reason": "核对三次命中个例与本月出装回复，未把旧伤害或缺署名楼层当成现版本证明。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1yjpzsk/i_love_how_underated_nami_is/",
+          "date": "2026-12-13"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1tuzgwu/nami_w_one_shot_for_3k/",
+          "date": "2026-06-02"
+        }
+      ]
+    },
+    "h360-inferno": {
+      "checked": "2026-12-29",
+      "reason": "补自动与手动施放冲突的两次公开反馈。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1x49cgo/triggered_inferno_bait_augment_on_samira/",
+          "date": "2026-10-12"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · Person045 的莎弥拉记录",
+          "url": "https://www.reddit.com/r/ARAM/comments/1yc4nes/if_samira_cant_use_triggered_inferno_augment_and/",
+          "date": "2026-12-03",
+          "checked": "2026-12-29",
+          "note": "对手控制多，本想靠主动 R 配合终极不可阻挡，自动施放先触发使进场安排落空。不能据此断言免控与每种触发均不兼容。"
+        }
+      ]
+    },
+    "h360-melee": {
+      "checked": "2026-12-29",
+      "reason": "补旧展示和另一位玩家提到亮剑的讨论，队列明确程度不同。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/leagueoflegends/comments/1pytf9f/draw_your_sword_samira_is_the_single_best_augment/",
+          "date": "2025-12-29"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · MinnesotanBrie 的亮剑回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1x8nwxu/draw_your_sword_graves/",
+          "date": "2026-10-17",
+          "checked": "2026-12-29",
+          "note": "海斗讨论中将亮剑莎弥拉和格雷福斯并列为搭配。只说明玩家认同这种组合，未提供同局收集者或成型概率。"
+        }
+      ]
+    },
+    "h429-rend": {
+      "checked": "2026-12-29",
+      "reason": "核对多目标电刀与拔矛的边界。没有按命中人数增加单目标长矛。",
+      "addSources": [
+        {
+          "title": "Reddit · Acrobatic_Cattle8193 的卡莉丝塔回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1weixkp",
+          "date": "2026-09-15",
+          "checked": "2026-12-29",
+          "note": "在另一张强化的讨论中声称电刀可以对多个目标叠矛。没有分目标层数、按键和重放，不能由此推算双刀流的追加次数。"
+        },
+        {
+          "title": "16.24.1 卡莉丝塔 · 撕裂与武术姿态",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Kalista.json",
+          "checked": "2026-12-29",
+          "note": "E 按目标身上的矛结算，击杀至少一个目标才涉及刷新。被动需配合移动指令。没有说明电刀和双刀流额外命中的处理。"
+        }
+      ]
+    },
+    "h429-resist-hop": {
+      "checked": "2026-12-29",
+      "reason": "同一主题有相反反馈，另有历史聚合表只支持共同出现。",
+      "risk": "旧帖对滑跳能否叠抗有分歧。先分开观察跳跃、界弓切换和贾修生效前后的双抗，别按跳数预支层数。被控后位移和输出都会受限。",
+      "addSources": [
+        {
+          "title": "Reddit · TheBestLlamas 的狂徒豪气讨论",
+          "url": "https://www.reddit.com/r/ARAM/comments/1owohvk",
+          "date": "2025-11-14",
+          "checked": "2026-12-29",
+          "note": "主帖称滑跳似乎没生效，楼里有人观察到双抗上升，也有人改口称未生效。旧版本个人说法互相冲突。"
+        },
+        {
+          "title": "海斗数据编辑部 · 卡莉丝塔与狂徒豪气",
+          "url": "https://hks.aramai.cc/article/hero-57-ai-guide-16-21-5",
+          "date": "2026-11-15",
+          "checked": "2026-12-29",
+          "note": "16.21.5 资料把本卡列入卡莉丝塔的强化与组合表。能说明该站有持卡记录，无法确认每次武术姿态是否都能触发。"
+        }
+      ]
+    },
+    "h432-meep": {
+      "checked": "2026-12-29",
+      "reason": "用玩家实际自报的卢登巫妖路线与 Q 字段补证，未从卡池提问推断叠角龙。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1xpmg1y/is_this_site_correct_that_bard_and_thresh_cant/",
+          "date": "2026-11-06"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · Accio_Validation 的巴德回帖",
+          "url": "https://www.reddit.com/r/bardmains/comments/1x0dvpp/new_bard_builds_in_mayhem/",
+          "date": "2026-10-08",
+          "checked": "2026-12-29",
+          "note": "自述神射法师配卢登、巫妖、帽子起步，对面有多名前排，后来补出破败和纳什，最终仍输。未核伤害归因。"
+        },
+        {
+          "title": "国服 26.23 公告 · 星界束缚",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "通用改动提高了巴德 Q 的基础伤害与法强收益。没有说明木灵、巫妖、神射法师的同次命中结算。"
+        },
+        {
+          "title": "16.24 客户端 · 巴德 Q 模式持续时间",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/bard/bard.bin.json",
+          "checked": "2026-12-29",
+          "note": "BardQ 的 Kiwi 覆盖分别列出减速和晕眩的持续时间，均为 1.6 到 2 秒。命中首个目标不意味着满足晕眩条件。"
+        }
+      ]
+    },
+    "h432-chime-care": {
+      "checked": "2026-12-29",
+      "reason": "核实通用推荐与巴德回帖的日期，保持圣坛充能问题独立。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ycg2of/enchanting_butterflies_tech/",
+          "date": "2026-12-04"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1ytveye/sword_of_blossoming_dawn_is_the_most_fun_item_in/",
+          "date": "2026-12-26"
+        }
+      ]
+    },
+    "h497-return": {
+      "checked": "2026-12-29",
+      "reason": "两条回响施放讨论中的 W 控制反馈不一致，不能预期第二次击飞。",
+      "addSources": [
+        {
+          "title": "Reddit · Embarrassed-News-669 的洛的 W 反馈",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1vmowkx",
+          "date": "2026-08-12",
+          "checked": "2026-12-29",
+          "note": "作者报告回响施放只看到特效，未见第二次击飞。未提供本版测试或重放。"
+        },
+        {
+          "title": "Reddit · Kurukato123 的回响施放回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xp643g/worst_echo_cast_augment/",
+          "date": "2026-11-06",
+          "checked": "2026-12-29",
+          "note": "也说看到了范围指示但未出现第二次伤害和击飞，同串另有玩家称使用体验好。两者都未给出可核的控制时间。"
+        }
+      ]
+    },
+    "h497-dance": {
+      "checked": "2026-12-29",
+      "reason": "区别再次施放窗口与实际护盾持续时间。",
+      "addSources": [
+        {
+          "title": "Reddit · PhoenixBisket 的洛的护盾回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1q0pxfd",
+          "date": "2026-01-01",
+          "checked": "2026-12-29",
+          "note": "描述治疗护盾强化下的单局体感，分别谈到自己和队友受到保护。不能把自身 W 相关护盾或 Q 治疗记成友方 E 盾。"
+        },
+        {
+          "title": "16.24 客户端 · 洛 轻舞成双",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/rakan/rakan.bin.json",
+          "checked": "2026-12-29",
+          "note": "RakanE 的 RecastWindow 为 5，Duration 为 3。前者用于再次施放，后者用于单次护盾持续。不能直接相加成连续覆盖秒数。"
+        }
+      ]
+    },
+    "h516-brittle": {
+      "checked": "2026-12-29",
+      "reason": "补 Q 造柱、W 最后一段易碎和 E 碰撞毁柱的顺序依据。",
+      "addSources": [
+        {
+          "title": "海斗数据编辑部 · 奥恩的地形与易碎",
+          "url": "https://hks.aramai.cc/article/hero-100-ai-guide-16-23-4",
+          "date": "2026-12-08",
+          "checked": "2026-12-29",
+          "note": "16.23.4 说明分别列出 Q 延迟成柱、W 末段易碎、E 撞地形产生击飞，支持留出立柱时间。"
+        },
+        {
+          "title": "16.24.1 奥恩 · 冲锋毁柱",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ornn.json",
+          "checked": "2026-12-29",
+          "note": "E 撞到地形才产生冲击波，还会摧毁自身熔岩之柱。想留柱造成持续影响时，需权衡立即撞柱的收益。"
+        }
+      ]
+    },
+    "h516-terrain": {
+      "checked": "2026-12-29",
+      "reason": "按原始日期区分三位作者的多柱尝试，排除按柱数直接叠伤。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1w3yser/ornn_q_multishot_terrand_only_works_on_the/",
+          "date": "2026-09-01"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1ym24qx/multishotqterraind_on_ornn_only_works_on_a_single/",
+          "date": "2026-12-16"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · OrigamiTim 的奥恩多柱帖子",
+          "url": "https://www.reddit.com/r/ARAM/comments/1uk5j5p",
+          "date": "2026-06-30",
+          "checked": "2026-12-29",
+          "note": "6 月已有人说多重射击产生的额外柱体没有触发地形专家。只能说明早期有同样现象，不证明各次成因一致。"
+        }
+      ]
+    },
+    "h517-crit": {
+      "checked": "2026-12-29",
+      "reason": "补玩家的夺萃暴击分支，保留后续装备差异和转载边界。",
+      "addSources": [
+        {
+          "title": "Reddit · 88isafat69 的塞拉斯回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1wyv33o/what_are_your_favourite_aram_mayhem_offmeta_builds/",
+          "date": "2026-10-08",
+          "checked": "2026-12-29",
+          "note": "海斗另类玩法征集中提到夺萃之镰与焚天的暴击方向。该回复没有指定毁坏仪式或死亡之舞。"
+        }
+      ]
+    },
+    "h517-spellblade": {
+      "checked": "2026-12-29",
+      "reason": "分清 W 治疗条件、神射法师持有与巫妖伤害。",
+      "addSources": [
+        {
+          "title": "海斗数据编辑部 · 塞拉斯的被动与弑君突刺",
+          "url": "https://hks.aramai.cc/article/hero-132-ai-guide-16-21-5",
+          "date": "2026-11-05",
+          "checked": "2026-12-29",
+          "note": "16.21.5 资料列出技能后强化普攻、对英雄使用 W 的回复及神射法师的组合记录。不能证明同时持有巫妖或巫妖触发次数。"
+        },
+        {
+          "title": "16.24 客户端 · 塞拉斯 弑君突刺",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/sylas/sylas.bin.json",
+          "checked": "2026-12-29",
+          "note": "SylasW 分列最低治疗的法强和额外生命收益，以及最大治疗增幅字段。回复还要看对英雄造成伤害和自身损失生命，未含重伤等局内变化。"
+        }
+      ]
+    }
+  },
+  "additions": []
+}

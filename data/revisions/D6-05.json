@@ -1,0 +1,209 @@
+{
+  "changes": {
+    "h117-machine": {
+      "checked": "2026-12-29",
+      "reason": "分开异类攻速出装与皮克斯未能等比例受益的反例。",
+      "addSources": [
+        {
+          "title": "Reddit · TouchCousinGetDizzy 的璐璐回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1umi1zr/best_off_meta_builds/",
+          "date": "2026-07-03",
+          "checked": "2026-12-29",
+          "note": "在海克斯大乱斗娱乐出装征集中列出攻速、特效或物理璐璐。没有声称双刀流、分箭和皮克斯全部独立生效。"
+        },
+        {
+          "title": "Reddit · Selkedoom 的皮克斯回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xy3l9a/tickle_monster_is_just_griefing_on_everyone_but/",
+          "date": "2026-11-17",
+          "checked": "2026-12-29",
+          "note": "怀疑皮克斯攻击存在频率限制，作者明确不记得准确数值。仅作持续提高攻速未必等比例增加飞弹的反例，不写固定阈值。"
+        }
+      ]
+    },
+    "h131-cascade": {
+      "checked": "2026-12-29",
+      "reason": "补原公告日，用当前字段校对额外生命收益，区分护盾触发次数与系数。",
+      "sourceDates": [
+        {
+          "url": "https://www.leagueoflegends.com/en-ph/news/game-updates/league-of-legends-patch-26-20-notes/",
+          "date": "2026-10-06"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "16.24 客户端 · 黛安娜 苍白之瀑",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/diana/diana.bin.json",
+          "checked": "2026-12-29",
+          "note": "DianaOrbs.ShieldBHPRatio 仍为 0.14，ShieldValue 公式分开基础护盾、法强和额外生命。最后一颗法球未引爆时不能按两份盾算。"
+        }
+      ]
+    },
+    "h136-channel": {
+      "checked": "2026-12-29",
+      "reason": "原文区分文章日和数据日。补两处明确提到龙王引导盾的独立发言，未认定能一直叠盾。",
+      "sourceDates": [
+        {
+          "url": "https://hks.aramai.cc/article/hero-12-ai-guide-16-24-1",
+          "date": "2026-12-15"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · iNonEntity 的引导盾主题",
+          "url": "https://www.reddit.com/r/leagueoflegends/comments/1x4tcq0/aurelion_sol_with_the_channeling_shield_augment/",
+          "date": "2026-10-13",
+          "checked": "2026-12-29",
+          "note": "题名明确是海克斯大乱斗的奥瑞利安·索尔与引导护盾。仅核可见主题和作者，不估算逐秒盾量或飞行中刷新次数。"
+        },
+        {
+          "title": "Reddit · Independent_Gas_1827 的龙王回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yqqwda/augments_on_certain_champs_when_you_know_this/",
+          "date": "2026-12-22",
+          "checked": "2026-12-29",
+          "note": "在英雄与强化组合讨论中直接点名龙王及别停止引导。没有给护盾上限、引导时长或多卡联动。"
+        }
+      ]
+    },
+    "h141-rhaast": {
+      "checked": "2026-12-29",
+      "reason": "补全凭身法和旋转至胜在同一玩家思路中出现的记录，未从英雄名识别变身。",
+      "addSources": [
+        {
+          "title": "Reddit · bwpknd 的凯隐回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1rzrya9",
+          "date": "2026-03-21",
+          "checked": "2026-12-29",
+          "note": "在海克斯大乱斗玩法征集串中并列凯隐、全凭身法、旋转至胜和其他强化。没有说明形态，不能证明暗裔的回血、W 击飞或固定触发次数。"
+        }
+      ]
+    },
+    "h142-snow-star": {
+      "checked": "2026-12-29",
+      "reason": "补主题日和两条不同的雪球讨论，区分 W 拾取与自己携带的标记。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1r0pzy8",
+          "date": "2026-02-10"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · squirtnforcertain 的佐伊回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xb3ajr/what_are_some_stupid_funny_interactions_you_think/",
+          "date": "2026-10-20",
+          "checked": "2026-12-29",
+          "note": "声称捡来的雪球也会继承自己的强化。缺少逐卡核验，不能直接拿掉落碎片当作可用的第二套强化雪球。"
+        },
+        {
+          "title": "Reddit · huskeden 的雪球主题",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xjo0wc/bruh/",
+          "date": "2026-10-30",
+          "checked": "2026-12-29",
+          "note": "自述佐伊同局出现弹墙、下雪天和史上最大雪球等多项效果。前段画面缺失，无法用该例确认单卡的穿兵轨迹或飞星伤害。"
+        }
+      ]
+    },
+    "h147-echo": {
+      "checked": "2026-12-29",
+      "reason": "按求助帖的发表日补证，区分 W 空档和回声治疗顺序。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/SeraphineMains/comments/1qxzve5",
+          "date": "2026-02-07"
+        }
+      ]
+    },
+    "h150-boomerang": {
+      "checked": "2026-12-29",
+      "reason": "对照两种 Q 的本版攻击力系数，区分接回力标和捡石头的冷却收益。",
+      "risk": "小型接回力标和巨型捡顽石缩短冷却的幅度不同。不要为接镖走进控制区，变大后 E 也不再提供小型的弹跳。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 纳尔两种 Q",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "英雄改动段将小型回力标攻击力收益提高到 135%，巨型顽石提高到 150%。这是伤害分支，不能由此推算两种形态的冷却返还。"
+        },
+        {
+          "title": "16.24 客户端 · 纳尔 回力标与顽石",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/gnar/gnar.bin.json",
+          "checked": "2026-12-29",
+          "note": "16.24 的 GnarQ 有独立的 MiniCDRefund 和 MegaCDRefund，分别为 0.4 与 0.7。计算伤害的两条分支另含 1.35 和 1.50 攻击力系数。"
+        }
+      ]
+    },
+    "h150-slam": {
+      "checked": "2026-12-29",
+      "reason": "新旧两次小型 R 异常报告都缺可核复现。另列讨论连锁反应的普通适配意见。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1w2s9a4",
+          "date": "2026-08-30"
+        }
+      ],
+      "risk": "开阔处推空可能把敌人送出队友射程。小型纳尔的 R 只有被动收益，个别异常报告没有可核复现。按巨型形态确认击退和撞墙。",
+      "addSources": [
+        {
+          "title": "Reddit · GCYPOS 的小型纳尔异常主题",
+          "url": "https://www.reddit.com/r/GnarMains/comments/1ybbh7l/r_bug/",
+          "date": "2026-12-02",
+          "checked": "2026-12-29",
+          "note": "称在海克斯大乱斗偶尔遇到小型可开 R，已无回放，也未提连锁反应。不能据此判定是哪张强化导致，不能纳入操作。"
+        },
+        {
+          "title": "Reddit · Falkueche 的连锁反应回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ym1m80/i_love_chain_reaction/",
+          "date": "2026-12-16",
+          "checked": "2026-12-29",
+          "note": "仅称纳尔和连锁反应配合好，没描述小型开大、额外控制时长或伤害。与异常报告分开。"
+        }
+      ]
+    },
+    "h161-fission": {
+      "checked": "2026-12-29",
+      "reason": "区分旧公告与当期客户端冷却。社区反馈不足以推算老练狙神的折线判距。",
+      "addSources": [
+        {
+          "title": "Reddit · Amneziel 的老练狙神回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1qfv1oa",
+          "date": "2026-01-19",
+          "checked": "2026-12-29",
+          "note": "自述尝试维克兹和奈德丽时，返还观感不稳定。没有给实际命中距离、飞行路径和技能结算记录。"
+        },
+        {
+          "title": "16.24.1 维克兹 · 等离子裂变",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Velkoz.json",
+          "checked": "2026-12-29",
+          "note": "Q 到达终点、命中目标或再次施放时分裂。当前技能表各等级基础冷却列为 7 秒，未计算模式修正、急速或额外返还。"
+        },
+        {
+          "title": "16.24 客户端 · 维克兹 等离子裂变",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/velkoz/velkoz.bin.json",
+          "checked": "2026-12-29",
+          "note": "VelkozQ.cooldownTime 与 Cooldown.values 均为 7，和早期国服公告的 6 秒有差异。不能直接当作实战冷却。"
+        }
+      ]
+    },
+    "h161-research": {
+      "checked": "2026-12-29",
+      "reason": "核实 26.23 修正的是三级射线的伤害总和，仍须先满足解构条件。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 生命形态瓦解射线",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "英雄段修正三级 R 的基础伤害总和，未修改研究目标的条件或引导护盾触发。不能把总和当成每次伤害。"
+        },
+        {
+          "title": "16.24.1 维克兹 · 射线伤害与研究状态",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Velkoz.json",
+          "checked": "2026-12-29",
+          "note": "R 的 effect[1] 为 450、700、950。对近期受过有机体解构伤害的目标改为真实伤害，持续引导也会增加解构层数。"
+        }
+      ]
+    }
+  },
+  "additions": []
+}

@@ -94,6 +94,48 @@
           "sha256": "4539094831e735818e63d71e7de39c1d110072f240ed907c4c0f7441949f08d3"
         }
       ]
+    },
+    {
+      "version": 2026122906,
+      "updated": "2026-12-29",
+      "files": [
+        {
+          "batch": "D6-01",
+          "sha256": "53738764e7ff034e7e69faea67fd97212f9bd39162aa77ea196367fe86e64a55"
+        },
+        {
+          "batch": "D6-02",
+          "sha256": "b072c510c60041c9729dff8466b88830c45fd16d68522f13a3c223310026c147"
+        },
+        {
+          "batch": "D6-03",
+          "sha256": "1327f635a14668a6d84c22ec8d928772d2f4edf6725b7880c382a0813a824f04"
+        },
+        {
+          "batch": "D6-04",
+          "sha256": "f98e75cee0f932fe6483a9ca34dbc0b64bdd015885a327de4aaa9d66cb8b9b63"
+        },
+        {
+          "batch": "D6-05",
+          "sha256": "d5e3df26ef836af75b7c46684248d3cfab6eada59122193f8e4bb7c1c9c7dafa"
+        },
+        {
+          "batch": "D6-06",
+          "sha256": "9fe982d919814c4ab88e1b04378788c0f83ee7ab0d66f7a66a44d723da37a232"
+        },
+        {
+          "batch": "D6-07",
+          "sha256": "e251a5cc9b2ba62e08d170c35203e70ac2e6fdf58b50cba1fbba2c7b28f132ff"
+        },
+        {
+          "batch": "D6-08",
+          "sha256": "cedbcd0df34a7033ec9ae2ed0673886039671d2e605c4d3cee355e9467d82878"
+        },
+        {
+          "batch": "D7-02",
+          "sha256": "22b07b8b9c97f03cd01114d8afb14dd7107ab7c118c19c965714e72a85e71aee"
+        }
+      ]
     }
   ]
 }

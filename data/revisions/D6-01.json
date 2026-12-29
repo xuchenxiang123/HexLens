@@ -1,0 +1,154 @@
+{
+  "changes": {
+    "h3-taunt-front": {
+      "checked": "2026-12-29",
+      "reason": "加入高压下由先手切到反开的一局描述，限制在保护站位。",
+      "addSources": [
+        {
+          "title": "Reddit · Ok-Guidance-5608 的加里奥回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1ynac9s/does_anyone_here_makes_tanks_work/",
+          "date": "2026-12-18",
+          "checked": "2026-12-29",
+          "note": "自述三射手一法师在后，自己先开容易被集火，转等塞拉斯进场再拦。仅支持保护分支，未给出本套装备、区服和补丁。"
+        }
+      ]
+    },
+    "h3-health-mage": {
+      "checked": "2026-12-29",
+      "reason": "补一条曾把生命强化与裂隙放在一起的案例，剔除循环叠算结论。",
+      "addSources": [
+        {
+          "title": "Reddit · KaneOrgen 的加里奥回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1vuivix",
+          "date": "2026-08-21",
+          "checked": "2026-12-29",
+          "note": "自述心之钢任务、坦克引擎、歌利亚巨人、尤里卡配裂隙。多项投入混在一起，不能外推无限急速、减伤上限或巫妖大脑叠算。区服及补丁未明。"
+        }
+      ]
+    },
+    "h6-purge-ring": {
+      "checked": "2026-12-29",
+      "reason": "核到双刀流提问日期，保留 W 触发效率争议。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1wwvz5m/does_dual_wield_work_with_urgot_w/",
+          "date": "2026-10-03"
+        }
+      ]
+    },
+    "h6-purge-medic": {
+      "checked": "2026-12-29",
+      "reason": "按两条讨论的首帖日分别补证，扫兵、出装和反对意见分别归于对应回复。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1ytveye/sword_of_blossoming_dawn_is_the_most_fun_item_in/",
+          "date": "2026-12-26"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1qpzmig/for_all_mayhem_urgot_pickers/",
+          "date": "2026-01-29"
+        }
+      ]
+    },
+    "h11-mystic-alpha": {
+      "checked": "2026-12-29",
+      "reason": "补同场多项急速与替代减冷却的两份讨论，不用观感推每段触发。",
+      "addSources": [
+        {
+          "title": "Reddit · DiligentFoundation83 的对局回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xnk4mr/tierlist_who_are_the_best_champs_with_mystic/",
+          "date": "2026-11-04",
+          "checked": "2026-12-29",
+          "note": "对手易带秘术冲拳，还提到 Q 急速、虚幻武器与开大后减冷却。自述无法锁定只代表同局观感，分不出各项返还。区服及补丁未知。"
+        },
+        {
+          "title": "Reddit · Baguette200IQ 的易回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1yvo949/perfectly_balanced_and_fair/",
+          "date": "2026-12-28",
+          "checked": "2026-12-29",
+          "note": "回帖指出位移急速或 Q 急速也可能造成频繁突袭。不能用连续 Q 的片段倒推出秘术冲拳，更不能据此认定每段生效。区服及补丁未知。"
+        }
+      ]
+    },
+    "h12-wall-bump": {
+      "checked": "2026-12-29",
+      "reason": "区分酒桶视频主题与明确提到阿利斯塔的回帖。",
+      "addSources": [
+        {
+          "title": "Reddit · El_Radioaktivo 的连锁反应回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ym1m80/i_love_chain_reaction/",
+          "date": "2026-12-16",
+          "checked": "2026-12-29",
+          "note": "回帖评价该强化适合阿利斯塔，主楼说的是古拉加斯。仅支持适配讨论，不证 W 必定绑定、撞墙额外时长或国服复现。"
+        }
+      ]
+    },
+    "h17-mushrooms": {
+      "checked": "2026-12-29",
+      "reason": "补从对手视角限制远处预埋的反例。",
+      "addSources": [
+        {
+          "title": "Reddit · Raithed 的清蘑菇回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xfzh5n/late_game_stacked_teemo_mushroom_is_almost/",
+          "date": "2026-10-27",
+          "checked": "2026-12-29",
+          "note": "建议等炮车线、避免贴己方小兵走。支持对面有视野和推进能力时预埋收益会变，不能推算固定清除数或当前模式探测范围。区服及补丁未明。"
+        }
+      ]
+    },
+    "h17-marksmage": {
+      "checked": "2026-12-29",
+      "reason": "链接指向具体回复，补神射法师提莫回帖日，保留旧例限制。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/leagueoflegends/comments/1pt7d9g/comment/nvi5hah/",
+          "date": "2025-12-23"
+        }
+      ]
+    },
+    "h19-lich-fang": {
+      "checked": "2026-12-29",
+      "reason": "补法强沃里克主楼日期，装备建议与落后反例分别来自回帖。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xnm88d/play_ap_warwick/",
+          "date": "2026-11-04"
+        }
+      ]
+    },
+    "h19-healing-ring": {
+      "checked": "2026-12-29",
+      "reason": "核清三强化旧帖日期，不拆成三个独立案例。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1t9de7n",
+          "date": "2026-05-10"
+        }
+      ]
+    },
+    "h21-rain": {
+      "checked": "2026-12-29",
+      "reason": "补老练狙神的玩家讨论，只支持消耗方向。",
+      "addSources": [
+        {
+          "title": "Reddit · Bodiax 的法强厄运小姐回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1yabna8/nothing_makes_me_want_to_play_less_than_ap_miss/",
+          "date": "2026-12-01",
+          "checked": "2026-12-29",
+          "note": "明确提到法强厄运小姐配老练狙神。原帖作者已不可见，署名来自该回复。没有给双灼烧顺序、触发距离或返还次数，区服与补丁不明。"
+        }
+      ]
+    },
+    "h24-jax": {
+      "checked": "2026-12-29",
+      "reason": "按贾克斯直接回帖日期补证，不把同楼其他英雄算为本路线。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yqqwda/comment/19uihuk3cjz1d/",
+          "date": "2026-12-22"
+        }
+      ]
+    }
+  },
+  "additions": []
+}

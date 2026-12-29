@@ -35,8 +35,9 @@ node tools/build-catalog.cjs --at 2026122902 --upgrade /tmp/HexLens-2026122901.h
 node tools/build-catalog.cjs --at 2026122903 --upgrade /tmp/HexLens-2026122902.hxb --output /tmp/HexLens-2026122903.hxb
 node tools/build-catalog.cjs --at 2026122904 --upgrade /tmp/HexLens-2026122903.hxb --output /tmp/HexLens-2026122904.hxb
 node tools/build-catalog.cjs --at 2026122905 --upgrade /tmp/HexLens-2026122904.hxb --output /tmp/HexLens-2026122905.hxb
+node tools/build-catalog.cjs --at 2026122906 --upgrade /tmp/HexLens-2026122905.hxb --output /tmp/HexLens-2026122906.hxb
 node tools/build-catalog.cjs --upgrade /tmp/HexLens-2026122901.hxb
-node tools/build-catalog.cjs --validate /tmp/HexLens-2026122905.hxb
+node tools/build-catalog.cjs --validate /tmp/HexLens-2026122906.hxb
 node tools/build-catalog.cjs --compare /tmp/HexLens-2026122901.hxb
 node tools/build-catalog.cjs --browser /tmp/build-data.js
 node tools/build-catalog.cjs --check /tmp/build-data.js

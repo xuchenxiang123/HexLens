@@ -1,0 +1,78 @@
+{
+  "changes": {
+    "h85-spark-weave": {
+      "checked": "2026-12-29",
+      "reason": "补齐攻速路线的雷铠增益时长与等级数据。公告只佐证技能变化，整套出装仍为单一攻略。",
+      "risk": "退出 E 后攻速加成基础持续 5 秒。面对长手或强开，留 E 躲技能，别为续攻速冲进后排。雷印看目标身上的层数，不能只按普攻次数预判晕眩。",
+      "addSources": [
+        {
+          "title": "腾讯 · 26.24 雷铠攻速与时长调整",
+          "url": "https://lol.qq.com/gicp/news/410/37104441.html",
+          "date": "2026-12-09",
+          "checked": "2026-12-29",
+          "note": "国服 12 月 10 日更新。雷铠的攻速加成从 4 秒延到 5 秒，各级为 50%、65%、80%、95%、110%。日期仅对应公告。"
+        },
+        {
+          "title": "16.24 凯南 · 雷铠技能参数",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/kennen/kennen.bin.json",
+          "checked": "2026-12-29",
+          "note": "KennenLightningRush 的 DurationAfterBall 和 TotalAS 对应退出雷铠后的基础时长与攻速。未根据暴击字段推算连续覆盖时间。"
+        }
+      ]
+    },
+    "h23-rage-bolts": {
+      "checked": "2026-12-29",
+      "reason": "补弩箭释放终极技能后的攻击窗口。低血加成以本版强化文本为准，尚无同时触发的逐帧记录。",
+      "risk": "弩箭的强化攻击限开大后的 8 秒内、最多 3 次。提前开 R 赶路或被控会浪费这段时间，无法普攻也就不能靠生命偷取续命。",
+      "addSources": [
+        {
+          "title": "Riot · 26.1 猎魔人弩箭推出",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-26-1-notes/",
+          "date": "2026-01-07",
+          "checked": "2026-12-29",
+          "note": "初版说明终极技能急速与开大后强化普攻的触发条件。时间按原文 UTC 日期，不能据此判定本版伤害或出装流行度。"
+        },
+        {
+          "title": "16.24.1 装备 · 猎魔人弩箭",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "装备 2512 仍给 30 终极技能急速，开大后 8 秒内的下 3 次攻击获得攻速和暴击。增益时间与无尽怒火的保命时长分别计算。"
+        },
+        {
+          "title": "16.24 国服文本 · 弩箭与屹立不倒",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "generatedtip_item_2512_description 要求施放大招。kiwi_augment_stillhere_tooltip 按已损生命提供攻速和生命偷取，与旧赛季公告描述有差异。"
+        },
+        {
+          "title": "r/ARAM · Admirable-Ad2148 的蛮王大招回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1yfu1ap/comment/19ttojf8a1pfk/",
+          "date": "2026-12-08",
+          "checked": "2026-12-29",
+          "note": "玩家提到屹立不倒与另一强化组合可帮助蛮王在大招结束后脱身。只支持低血搭配方向，未提弩箭、攻击次数或国服实战。"
+        }
+      ]
+    },
+    "h23-hydra-quest": {
+      "checked": "2026-12-29",
+      "reason": "补本版任务成品削弱与提亚马特修复，保留任务和成品分别核对。",
+      "risk": "任务占经济和装备栏。26.24 下调了成品主动和被动伤害。仅有强化不算完成，成品和三件材料不能重复累加。",
+      "addSources": [
+        {
+          "title": "腾讯 · 26.24 终极九头蛇下调与修复",
+          "url": "https://lol.qq.com/gicp/news/410/37104441.html",
+          "date": "2026-12-09",
+          "checked": "2026-12-29",
+          "note": "主动主目标的最大生命值系数降至 4%，其他敌人降至 7%，被动攻击力系数降至 60%。本版还修复了潘朵拉魔盒与这项任务移除提亚马特的问题。"
+        },
+        {
+          "title": "16.24 国服文本 · 终极九头蛇",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "generatedtip_item_226668_description 将成品的主动强化下一次普攻与被动顺劈分列。不能从一次背包变化反推伤害或任务交付时间。"
+        }
+      ]
+    }
+  },
+  "additions": []
+}

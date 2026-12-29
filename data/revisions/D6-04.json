@@ -1,0 +1,203 @@
+{
+  "changes": {
+    "h57-bush-sapling": {
+      "checked": "2026-12-29",
+      "reason": "给原讨论补日。核实草内外分支的法强收益有模式覆盖，不直接照搬通用参数。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1ybrvrb/in_your_opinion_is_it_worth_to_play_full_ap_on/",
+          "date": "2026-12-03"
+        }
+      ],
+      "risk": "普通和草丛强化树苗分开计算，别把两种法强收益相加。小兵能提前引走树苗，普通减速不满足帝国指令的定身要求。仆从大师的收益也不能照搬其他召唤物。",
+      "addSources": [
+        {
+          "title": "Reddit · killcraft1337 的树苗回帖",
+          "url": "https://www.reddit.com/r/leagueoflegends/comments/1ytxqe2/what_are_some_of_the_weirdest_ap_scalings/",
+          "date": "2026-12-26",
+          "checked": "2026-12-29",
+          "note": "一般英雄机制讨论指出强化树苗持续时间与额外生命有关。没有注明海克斯模式，不能单凭该回复计算当前草丛布置时间或爆炸总伤害。"
+        },
+        {
+          "title": "16.24 客户端 · 茂凯 树苗投掷",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/maokai/maokai.bin.json",
+          "checked": "2026-12-29",
+          "note": "MaokaiE 的普通持续时间字段为 30，草内另有 EmpoweredSaplingDuration。Kiwi 将普通与强化法强系数分别覆盖为 0.20、0.40，两个分支不相加。"
+        }
+      ]
+    },
+    "h58-mystic-fury": {
+      "checked": "2026-12-29",
+      "reason": "补多项特效同时出现的反例，不把 R 的特效表现归给秘术冲拳。",
+      "addSources": [
+        {
+          "title": "Reddit · gffvhhcg 的雷克顿回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xnk4mr/tierlist_who_are_the_best_champs_with_mystic/",
+          "date": "2026-11-05",
+          "checked": "2026-12-29",
+          "note": "主题同时讨论秘术冲拳和虚幻武器，回复把 R 触发特效、W 快速周转放在一起。不能据此推出只持秘术冲拳时红怒 W 触发三次返还。"
+        }
+      ]
+    },
+    "h64-chain-kick": {
+      "checked": "2026-12-29",
+      "reason": "补视频日期并核对两处明确提到李青 R 的独立回帖，分开撞人和撞墙。",
+      "sourceDates": [
+        {
+          "url": "https://www.youtube.com/watch?v=1y5-KKegxow",
+          "date": "2026-09-28"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · sloogz 的连锁反应回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ym1m80/i_love_chain_reaction/",
+          "date": "2026-12-16",
+          "checked": "2026-12-29",
+          "note": "主楼是古拉加斯，回复者单独提到李青 R 的适配。只支持尝试方向，未说明击退方向或墙体判定。"
+        },
+        {
+          "title": "Reddit · PM_ME_YOUR_TARDS 的回旋踢回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yf4lay/still_heretitans_resolve_is_busted/",
+          "date": "2026-12-07",
+          "checked": "2026-12-29",
+          "note": "自述李青 R 把芮尔撞向崔丝塔娜，同时有连锁反应。描述的是撞人，没有可复核的墙体额外控制或伤害分项。"
+        }
+      ]
+    },
+    "h78-buckler-bomb": {
+      "checked": "2026-12-29",
+      "reason": "另一个用户在不同主题更早讨论飞盾和装甲冲击。原帖日期未知，无尽结论只有同一人的主张。",
+      "risk": "原作者另称无尽能让这段额外伤害暴击，未在本版核实。飞盾出手后还要考虑落点，捡回圆盾的路线可能被截断。",
+      "addSources": [
+        {
+          "title": "Reddit · thesickpuppy27 的波比回帖",
+          "url": "https://www.reddit.com/r/PoppyMains/comments/1xnex8u/asking_for_poppy_stupid_and_fun_build_in_aram/",
+          "date": "2026-11-04",
+          "checked": "2026-12-29",
+          "note": "在波比玩法征集帖里提到堆护甲、装甲冲击与被动飞盾。仅保留施法接被动普攻的思路，不照搬六件材料或秒杀说法。"
+        }
+      ]
+    },
+    "h86-judgment": {
+      "checked": "2026-12-29",
+      "reason": "补易损争议帖日期，保留原有暴击和额外转数限制。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1xn1oee/vulnerability_doesnt_work_with_garen_e/",
+          "date": "2026-11-03"
+        }
+      ]
+    },
+    "h86-waltz-spin": {
+      "checked": "2026-12-29",
+      "reason": "两条讨论按各自首帖日补证。分清发帖人、给出操作顺序的回帖与英雄本身的审判效果。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1yi8g1z/the_funniestunusual_augment_combo_youve_seen_so/",
+          "date": "2026-12-11"
+        },
+        {
+          "url": "https://www.reddit.com/r/leagueoflegends/comments/1r3lsbh/broken_champ_augment_combos_aram_mayhem/",
+          "date": "2026-02-13"
+        }
+      ]
+    },
+    "h96-artillery": {
+      "checked": "2026-12-29",
+      "reason": "补混合出装中为 E 和 R 留出法力的理由，限定于资源管理。",
+      "addSources": [
+        {
+          "title": "Reddit · Ascendier 的克格莫回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xy90ru/does_ad_kog_suck_in_mayhem_or_do_i_suck_at_ad_kog/",
+          "date": "2026-11-17",
+          "checked": "2026-12-29",
+          "note": "在物理克格莫讨论里说明炽天使用来支撑 E 与 R 耗蓝，另有防护作用。配装包含普攻装备，未验证法强路线的三件顺序。"
+        }
+      ]
+    },
+    "h96-barrage": {
+      "checked": "2026-12-29",
+      "reason": "补缺少前排屏障时的反例，保持与法力路线的不同分工。",
+      "addSources": [
+        {
+          "title": "Reddit · AltruisticHomework39 的克格莫主题",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xy90ru/does_ad_kog_suck_in_mayhem_or_do_i_suck_at_ad_kog/",
+          "date": "2026-11-17",
+          "checked": "2026-12-29",
+          "note": "本人遇到比普攻距离更远的消耗和绕后威胁，缺少稳定正面互打的空间。即使 W 增加射程也未必能持续攻击，不代表整套出装的强弱。"
+        }
+      ]
+    },
+    "h99-prism": {
+      "checked": "2026-12-29",
+      "reason": "用国服海克斯大乱斗护盾调整校正旧页面口径，分开 W 去回两段和其他护盾链。",
+      "risk": "友军分散可能漏掉回程。国服 26.23 已将本模式护盾修正调回 100%，不沿用更早的 80%。实际护盾仍看本局，不能把往返次数和月石连锁数直接乘成蝴蝶数量。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 拉克丝护盾",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "海克斯大乱斗的英雄调整将护盾修正由 80% 调至 100%。这是 26.23 的变更记录，不能代表装备与强化后的实际护盾值。"
+        },
+        {
+          "title": "16.24.1 拉克丝 · 曲光屏障",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Lux.json",
+          "checked": "2026-12-29",
+          "note": "W 去程给途经的友军护盾，折返时再给途经友军等额护盾。并非每个去程命中的友军都能收到回程。"
+        },
+        {
+          "title": "Reddit · minkyunism 的辅助拉克丝回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1yq6sv2/back_to_basics/",
+          "date": "2026-12-21",
+          "checked": "2026-12-29",
+          "note": "在回归基本功主题中谈到辅助拉克丝的冷却和护盾。没有验证月石链数，也不表示普通双盾需要放弃大招。"
+        }
+      ]
+    },
+    "h106-storm": {
+      "checked": "2026-12-29",
+      "reason": "标出原帖对线与转引边界，另找两份讨论被动、电刃和蜜蜂共存的海克斯大乱斗材料。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/VolibearMains/comments/1y5bfcs/turns_out_statikk_shiv_volibear_doesnt_need_that/",
+          "date": "2026-11-25"
+        }
+      ],
+      "risk": "对线帖只说明电刃起手缺乏坦度。海克斯案例还拿了蜜蜂，不能把连锁全归给电刃或推断它与被动递归触发。敌人分散时收益也会下降。",
+      "addSources": [
+        {
+          "title": "Reddit · kumliaowongg 的电刃回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xr9y7o/bluetooth_nuclear_fusion_penta/",
+          "date": "2026-11-08",
+          "checked": "2026-12-29",
+          "note": "在海克斯大乱斗主题中把沃利贝尔被动、电刃与蜜蜂一同讨论。没有提供去掉蜜蜂的对照或分次触发记录。"
+        },
+        {
+          "title": "Reddit · zejakm 的沃利贝尔主题回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1y4y13p/nuclear_fusion_volibear_bees_penta/",
+          "date": "2026-11-25",
+          "checked": "2026-12-29",
+          "note": "发帖人回复说明使用法强、电刃和蜜蜂。与原对线帖同日但主题、作者及模式说明不同，无法认定互相递归、受击数量或单件贡献。"
+        }
+      ]
+    },
+    "h114-en-passant": {
+      "checked": "2026-12-29",
+      "reason": "区分转述梗图和本人自述，双标记不等于额外攻破一次大招破绽。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1uoad6x",
+          "date": "2026-07-05"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1vl885y",
+          "date": "2026-08-11"
+        }
+      ],
+      "risk": "一份旧例是转述，另一份本人自述有回复仍怕集火。额外标记不能直接算进大招的四个破绽，贴墙时强行绕行还可能离开队友的保护。"
+    }
+  },
+  "additions": []
+}

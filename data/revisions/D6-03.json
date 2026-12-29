@@ -1,0 +1,221 @@
+{
+  "changes": {
+    "h40-protein-shield": {
+      "checked": "2026-12-29",
+      "reason": "补风女双抗转治疗配迷人蝴蝶的自述，限定为两卡同局的玩家意见。",
+      "addSources": [
+        {
+          "title": "Reddit · ifritxi 的迦娜回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xgfm6h/where_are_spirit_bomb_and_tooth_fairy/",
+          "date": "2026-10-27",
+          "checked": "2026-12-29",
+          "note": "自述迦娜同时拿到蛋白粉奶昔和迷人蝴蝶。没有列出完整双抗装，不能把伤害归因于奶昔，也不能用来确认扩盾次数。"
+        }
+      ]
+    },
+    "h43-mantra-shield": {
+      "checked": "2026-12-29",
+      "reason": "补护盾型卡尔玛配灵魄炸弹的直接讨论，不把每名受盾者视为独立触发。",
+      "addSources": [
+        {
+          "title": "Reddit · Soupification 的卡尔玛回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1ww7fox/what_champion_is_the_most_under_complained_about/",
+          "date": "2026-10-07",
+          "checked": "2026-12-29",
+          "note": "将辅助卡尔玛列为靠护盾累积灵魄炸弹的例子。仅支持这张可选强化的思路，没有给梵咒群盾逐人叠加或本版频率。"
+        }
+      ]
+    },
+    "h43-soulflare": {
+      "checked": "2026-12-29",
+      "reason": "另一个高频 Q 例子提到开大时的技能重置，不能倒推持有尤里卡。",
+      "addSources": [
+        {
+          "title": "Reddit · Vengeful111 的梵咒回帖",
+          "url": "https://www.reddit.com/r/karmamains/comments/1xo1j3m/what_the_hell_did_riot_do_to_karma_and_why/",
+          "date": "2026-11-05",
+          "checked": "2026-12-29",
+          "note": "在海克斯大乱斗讨论中自述开 R 后重置并获临时急速，接连用 Q 帮助梵咒周转。没有点名尤里卡，亦不能把重置归于法强。"
+        }
+      ]
+    },
+    "h44-bravado": {
+      "checked": "2026-12-29",
+      "reason": "双击配秘术冲拳属于设想，保留炫光的施法间隔。",
+      "addSources": [
+        {
+          "title": "Reddit · npri0r 的塔里克回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xnk4mr/tierlist_who_are_the_best_champs_with_mystic/",
+          "date": "2026-11-04",
+          "checked": "2026-12-29",
+          "note": "秘术冲拳与虚幻武器讨论中 LaBiereFolle 设想双击接范围控制，npri0r 指出 E 有施法过程。只作反例，未验证每次攻击的冷却返还。"
+        }
+      ]
+    },
+    "h44-armor-medic": {
+      "checked": "2026-12-29",
+      "reason": "把旧帖自述拿到与近期没遇到分开，均不推演滚牌概率。",
+      "addSources": [
+        {
+          "title": "Reddit · KennyKennington 的护甲奶骑回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xl2uja/enchanting_butterflies_protein_shake_oneshots/",
+          "date": "2026-11-01",
+          "checked": "2026-12-29",
+          "note": "自述用塔里克拿到蛋白粉奶昔并搭配迷人蝴蝶，未核实其护盾数值、额外双抗来源或完整装备。"
+        },
+        {
+          "title": "Reddit · immagetchu 的卡池回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ywafgg/why_cant_most_tanks_not_allowed_to_roll_protein/",
+          "date": "2026-12-29",
+          "checked": "2026-12-29",
+          "note": "发言者称多月没在塔里克见到奶昔，同日 RbN420 给出相反意见。个人经历不能推翻国服结算持有记录，也不保证当前必出。"
+        }
+      ]
+    },
+    "h45-stardust-cage": {
+      "checked": "2026-12-29",
+      "reason": "补被动成长搭配叠角龙与尤里卡的同局描述。",
+      "addSources": [
+        {
+          "title": "Reddit · Mercus121 的维迦回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1ww7fox/what_champion_is_the_most_under_complained_about/",
+          "date": "2026-10-06",
+          "checked": "2026-12-29",
+          "note": "自述叠角龙、超强大脑与尤里卡同局。没有记录击杀和层数变化，不能从法强面板倒推出超凡邪力层数。"
+        }
+      ]
+    },
+    "h45-one-hit-q": {
+      "checked": "2026-12-29",
+      "reason": "补原帖日期，按本版海克斯大乱斗公告明确槽位急速参与转化，保留计算顺序与上限未知。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xwck33/veigar_onehit_wonder_eureka_500_haste_375_q_dmg/",
+          "date": "2026-11-14"
+        }
+      ],
+      "risk": "原 Q 案例来自五杀乐队演出。26.24 已将槽位技能急速纳入单曲红人转化，演出加成、封顶后的实际伤害与叠算次序仍待测。绑在 Q 时，急速不能让这次落空的 Q 更快转好。",
+      "addSources": [
+        {
+          "title": "国服 26.24 公告 · 单曲红人",
+          "url": "https://lol.qq.com/gicp/news/410/37104441.html",
+          "date": "2026-12-09",
+          "checked": "2026-12-29",
+          "note": "海克斯大乱斗强化调整明确加入槽位技能急速转化。未说明演出强化的独立倍率、转换次序或面板封顶后的实际伤害。"
+        },
+        {
+          "title": "Reddit · OlavAleksander 的单曲红人主题",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yimtsx/til_one_hit_wonder_still_grows_beyond_ah_cap/",
+          "date": "2026-12-11",
+          "checked": "2026-12-29",
+          "note": "帖中提到维迦、尤里卡与 W 被动，称面板到限后显示增伤仍增长。没有单独验证 Q 或区分提示值与伤害，不能改写 Q 的倍率。"
+        }
+      ]
+    },
+    "h50-demon-grip": {
+      "checked": "2026-12-29",
+      "reason": "补对手主动拉断持续吸取的视角，分清大招维持与装备作用。",
+      "addSources": [
+        {
+          "title": "Reddit · Dutch-Alpaca 的斯维因回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1ymjw0g/psa_how_illaois_ult_works/",
+          "date": "2026-12-16",
+          "checked": "2026-12-29",
+          "note": "在讨论脱离持续区域的主题中，举斯维因为不及时退出就可能让 R 延续的例子。没有给冰杖、英雄数量或恢复速率。"
+        }
+      ]
+    },
+    "h50-circle-drain": {
+      "checked": "2026-12-29",
+      "reason": "记录对无终恨意投资的异议，避免把单件反馈说成死亡之环已核实。",
+      "addSources": [
+        {
+          "title": "Reddit · Wobbar 的近身续航回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1wzn54c/what_do_we_think_the_strongest_item_in_mayhem_is/",
+          "date": "2026-10-07",
+          "checked": "2026-12-29",
+          "note": "对斯维因优先买无终恨意持保留意见，理由是已有回复，输出高也不直接提高这件装备的治疗。未验证死亡之环的过量回复和转伤。"
+        }
+      ]
+    },
+    "h51-headshot": {
+      "checked": "2026-12-29",
+      "reason": "分别核对夹网特殊射程和远射天资的版本调整，不把两个倍率相乘。",
+      "risk": "夹子有充能与同时存在上限。被夹住或中网的目标会给远距爆头机会，不保证远射天资拿满额外伤害。亮出你的剑会失去常规远射安全距离。",
+      "addSources": [
+        {
+          "title": "国服 26.24 公告 · 远射天资",
+          "url": "https://lol.qq.com/gicp/news/410/37104441.html",
+          "date": "2026-12-09",
+          "checked": "2026-12-29",
+          "note": "海克斯大乱斗段调整最大射程附伤的额外攻击力收益。未给夹网爆头的判距基准，不能假定每次爆头都得到最高附伤。"
+        }
+      ]
+    },
+    "h51-draw-sword": {
+      "checked": "2026-12-29",
+      "reason": "补旧帖日期，区分被动给的特殊爆头和转近战后的最终射程。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1w8i55k/til_draw_your_sword_caitlyn_gains_full_attack/",
+          "date": "2026-09-06"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "16.24.1 凯特琳 · 陷阱和绳网爆头",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Caitlyn.json",
+          "checked": "2026-12-29",
+          "note": "被动说明对命中陷阱或绳网的目标，爆头距离翻倍。没有说明亮出你的剑如何改变基准，不按原远程距离硬算。"
+        }
+      ]
+    },
+    "h53-multishot": {
+      "checked": "2026-12-29",
+      "reason": "补玩家遇到多重射击任务的描述，命中英雄次数仍按本局卡面。",
+      "addSources": [
+        {
+          "title": "Reddit · Tojaro5 的布里茨任务回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xif43t/kda_mission_hit_multiple_champions_with_an/",
+          "date": "2026-10-29",
+          "checked": "2026-12-29",
+          "note": "回复中称遇到布里茨的多重射击，认为积累命中并不轻松。主楼讨论 K/DA 任务，不能把演出任务和多重射击进度合并。"
+        }
+      ]
+    },
+    "h54-armored-slam": {
+      "checked": "2026-12-29",
+      "reason": "两帖分别核首帖日、对手阵容和被观察英雄，不移植蒙多的护甲收益。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1ys8h1n/watched_a_malphite_roll_armoured_impact_into_3/",
+          "date": "2026-12-24"
+        },
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xf37d1/til_malphite_can_roll_armored_impact/",
+          "date": "2026-10-25"
+        }
+      ]
+    },
+    "h55-on-hit-lotus": {
+      "checked": "2026-12-29",
+      "reason": "补虚幻武器是否重复结算的相反意见，核对死亡莲华自己的特效字段。",
+      "addSources": [
+        {
+          "title": "Reddit · InfernalAnivia 的卡特琳娜回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1yd31rt/augments_that_should_be_excluded_from_champ_pools/",
+          "date": "2026-12-10",
+          "checked": "2026-12-29",
+          "note": "同串 12 月 6 日 Liltub7 认为虚幻武器只帮 Q，12 月 10 日 InfernalAnivia主张原带特效的技能也受影响。缺逐次对照，不判重复次数。"
+        },
+        {
+          "title": "16.24 客户端 · 卡特琳娜 死亡莲华",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/katarina/katarina.bin.json",
+          "checked": "2026-12-29",
+          "note": "KatarinaR.OnHitRatio 的前三个技能等级取 0.25、0.30、0.35。它只描述技能本身的特效效率，未验证虚幻武器、海妖或破败分别如何结算。"
+        }
+      ]
+    }
+  },
+  "additions": []
+}

@@ -1,0 +1,353 @@
+{
+  "changes": {
+    "h523-moonlight": {
+      "checked": "2026-12-29",
+      "reason": "校对弹药与主手限制，保留荧焰多人命中仍未收掉目标的反例。",
+      "addSources": [
+        {
+          "title": "Reddit · Valuable-Ad8992 的荧焰大招讨论",
+          "url": "https://www.reddit.com/r/ApheliosMains/comments/1vulbbz/blue_ult_is_bait/",
+          "date": "2026-08-21",
+          "checked": "2026-12-29",
+          "note": "作者称荧焰 R 命中多人也未能击杀，有时更需要断魄续航。英雄版讨论未限定海斗模式，只用作选枪风险。"
+        },
+        {
+          "title": "16.24.1 厄斐琉斯 · 主副手与清辉夜凝",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Aphelios.json",
+          "checked": "2026-12-29",
+          "note": "五把武器中同时持有两把，耗尽弹药会换枪。R 爆炸后用主手追击命中的英雄。追求多人命中仍要先看主手与剩余弹药。"
+        }
+      ]
+    },
+    "h523-red-white": {
+      "checked": "2026-12-29",
+      "reason": "拆开双刀流特效、断魄贴身与折镜驻灵的证据，不从基础攻击次数字段推特效次数。",
+      "addSources": [
+        {
+          "title": "YouTube · Body Those Fools 2 的厄斐琉斯特效视频",
+          "url": "https://www.youtube.com/watch?v=BAZn_9gyBQk",
+          "date": "2026-06-23",
+          "checked": "2026-12-29",
+          "note": "视频标题列 Dual Wield 与 Double Tap，说明标注第 16 赛季海克斯大乱斗。仅核公开元数据，未核逐帧、红白枪序或指定三件套。"
+        },
+        {
+          "title": "Reddit · CoffeBreather 的断魄 Q 回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1y204wn/comment/19t0u2iwpsog0/",
+          "date": "2026-11-22",
+          "checked": "2026-12-29",
+          "note": "作者把近身用断魄 Q 的表现归在 Draw Your Sword 条件下。与双刀流视频的前提不同，未提折镜驻灵如何结算。"
+        },
+        {
+          "title": "16.24 客户端 · 厄斐琉斯 断魄与折镜",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/aphelios/aphelios.bin.json",
+          "checked": "2026-12-29",
+          "note": "断魄 Q 的 Duration 与 StartingAttacks 分别为 1.75 和 6。折镜 Q 的待机与激活时长分列，不能用驻灵存续时间或起始次数推算满额特效。"
+        }
+      ]
+    },
+    "h711-shadow-dive": {
+      "checked": "2026-12-29",
+      "reason": "分开愁煞二段、目标阵亡判定与重置后的时间，补留 W 应对反突进的失败场景。",
+      "risk": "R 首段标记只有 4 秒。目标在受此技能伤害后的 8 秒内阵亡才涉及临时重置。若 Q 已用掉恐惧，落地开 W 也可能挡不住反打。",
+      "addSources": [
+        {
+          "title": "Reddit · Roywah 的薇古丝对局回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1qdlii2/comment/nzrlax9/",
+          "date": "2026-01-15",
+          "checked": "2026-12-29",
+          "note": "拿到珠光护手与尤里卡后仍来不及发育。作者需要留恐惧和 W 防进场，提前对别人交掉会失去保护。没有给连续刷新记录。"
+        },
+        {
+          "title": "16.24 客户端 · 薇古丝 愁煞分段",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/vex/vex.bin.json",
+          "checked": "2026-12-29",
+          "note": "VexR 中 R2Duration、TakedownWindow、ResetWindow 分别为 4、8、12 秒。标记后的再施放、目标阵亡判定与临时重置各有前提，不能把三个时长相加。"
+        }
+      ]
+    },
+    "h711-anti-dash": {
+      "checked": "2026-12-29",
+      "reason": "核对回归基本功禁用 R 的限制，单卡统计只作旧版旁证。",
+      "addSources": [
+        {
+          "title": "海斗数据编辑部 · 薇古丝回归基本功",
+          "url": "https://hks.aramai.cc/article/hero-151-ai-guide-16-21-5",
+          "date": "2026-11-10",
+          "checked": "2026-12-29",
+          "note": "文章引用 16.21.5 的 2,778 份单卡样本，列出基础技能与护盾收益及无法使用终极技能的代价。无法确定当前装备与强化的联合持有。"
+        }
+      ]
+    },
+    "h799-weave": {
+      "checked": "2026-12-29",
+      "reason": "把诡步后接强化普攻与旧版虚幻武器争议分开，保留两条来自不同讨论串的能量反馈。",
+      "addSources": [
+        {
+          "title": "Reddit · R0xasXIII 的旧版回能警示",
+          "url": "https://www.reddit.com/r/ARAM/comments/1p2dxqj/comment/npyedgi/",
+          "date": "2025-11-21",
+          "checked": "2026-12-29",
+          "note": "作者称虚幻武器让技能消耗安蓓萨的强化攻击，却没能正常回能。时间在 2025 年，当前可选性与触发方式未核。"
+        },
+        {
+          "title": "Reddit · RickD0cs 的回能受阻回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1raixpv/comment/o6kvlz1/",
+          "date": "2026-02-21",
+          "checked": "2026-12-29",
+          "note": "另一讨论串的玩家也称使用虚幻武器时失去被动回能。未提供当前补丁、能量记录或可重复操作。"
+        },
+        {
+          "title": "16.24.1 安蓓萨 · 龙犬诡步",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ambessa.json",
+          "checked": "2026-12-29",
+          "note": "施法时还需输入攻击或移动指令，冲刺后下一次攻击获得强化并返还能量。不能把每次位移视作已经完成一次回能。"
+        }
+      ]
+    },
+    "h799-earthwake": {
+      "checked": "2026-12-29",
+      "reason": "核到对手视角的大地苏醒案例，保留其他强化同时存在和目标可能离开路径的限制。",
+      "addSources": [
+        {
+          "title": "Reddit · spowowowder 的安蓓萨对手视角",
+          "url": "https://www.reddit.com/r/ARAM/comments/1qn9cpw",
+          "date": "2026-01-26",
+          "checked": "2026-12-29",
+          "note": "对手称遇到同时带 Blade Waltz、Earthwake 与 Vampirism 的安蓓萨。多人讨论的是同一主题，无法分离大地苏醒的伤害贡献。"
+        }
+      ]
+    },
+    "h875-grit": {
+      "checked": "2026-12-29",
+      "reason": "补原帖署名和时间，并区分豪意一拳单局与本版三卡共同出现次数。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1urgig9/high_roll_aram_mayhem_sett_w_damage/",
+          "date": "2026-07-09"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "海斗数据编辑部 · 瑟提组合表",
+          "url": "https://hks.aramai.cc/article/hero-120-ai-guide-16-24-1",
+          "date": "2026-12-15",
+          "checked": "2026-12-29",
+          "note": "16.24.1 表列钢化你心、坦克引擎、屹立不倒共同出现 244 场，歌利亚巨人、钢化你心、屹立不倒共同出现 202 场。未提供这两组三卡与指定出装的联合明细。"
+        }
+      ]
+    },
+    "h875-suplex": {
+      "checked": "2026-12-29",
+      "reason": "区分珠光护手的玩家案例与高额外生命目标造成的范围伤害。",
+      "risk": "穿甲暴击装会少些坦度。被抱目标的额外生命值低，或对方后排离落点太远，伤害都会打折。拿到珠光护手也不能保证每次 R 都暴击。",
+      "addSources": [
+        {
+          "title": "Reddit · Androgenen 的珠光瑟提展示帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1qhwoel",
+          "date": "2026-01-20",
+          "checked": "2026-12-29",
+          "note": "原帖提供片段链接。Shodore 在同串指出，抓取科加斯本身就有利于范围杀伤。缺对照局，不能把结果全部归给珠光护手。"
+        },
+        {
+          "title": "Reddit · Xzkorpyo 的穿甲抱摔回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1rzrya9/comment/obrm9qc/",
+          "date": "2026-03-22",
+          "checked": "2026-12-29",
+          "note": "玩家描述拿到珠光护手后转穿甲，把坦克摔向法师。另有三相之力等装备，与本路线的固定三件套不同。"
+        },
+        {
+          "title": "16.24.1 瑟提 · 叹为观止",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Sett.json",
+          "checked": "2026-12-29",
+          "note": "落点伤害受被擒英雄的额外生命值影响，离着陆点越远的敌人受到的伤害越低。未给技能暴击的单独结算顺序。"
+        }
+      ]
+    },
+    "h887-mist": {
+      "checked": "2026-12-29",
+      "reason": "核实圣霭边界与剪切充能，补雾外防御塔例外和贴边站位。",
+      "risk": "防御塔仍能选取你，敌人进雾也能还手。普攻射程加长后，能叠剪的距离未必够 Q 中心命中。",
+      "addSources": [
+        {
+          "title": "Reddit · VictoryNo3480 的雾边站位回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xetg4d/comment/19rnnvtuofrgi/",
+          "date": "2026-10-26",
+          "checked": "2026-12-29",
+          "note": "玩家提到沿圣霭边缘走位，让近战攻击者仍留在雾外。该串未给本版国服对局信息，只支持站位思路。"
+        },
+        {
+          "title": "16.24.1 格温 · 圣霭与剪切",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Gwen.json",
+          "checked": "2026-12-29",
+          "note": "防御塔不受圣霭外无法选取的限制。Q 攻击充能上限为四层，中心区域只把部分伤害转为真实伤害。"
+        },
+        {
+          "title": "16.24 客户端 · 格温 剪切中心",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/gwen/gwen.bin.json",
+          "checked": "2026-12-29",
+          "note": "GwenQ 的 TrueDamageConversion 为 0.5。中心转化系数不能直接套到额外攻击特效或整次交战伤害。"
+        },
+        {
+          "title": "海斗数据编辑部 · 格温三卡旧表",
+          "url": "https://hks.aramai.cc/article/hero-43-ai-guide-16-21-5",
+          "date": "2026-11-03",
+          "checked": "2026-12-29",
+          "note": "16.21.5 的神射法师、术士果汁盒与屹立不倒三卡共同出现 213 场。只覆盖本路线两个可选强化，缺少本版同条件装备与站位记录。"
+        }
+      ]
+    },
+    "h887-scissors": {
+      "checked": "2026-12-29",
+      "reason": "保留回归基本功禁用大招的取舍，旧帖只作想法线索。",
+      "addSources": [
+        {
+          "title": "Reddit · Unusual_Comfort_8002 的基本功格温回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1olc4cx/comment/nmgza6a/",
+          "date": "2025-11-01",
+          "checked": "2026-12-29",
+          "note": "作者谈到额外治疗、伤害和急速的吸引力，也说没有主动选这张卡。没有提供可核对的选卡过程或对照数据。"
+        }
+      ]
+    },
+    "h888-bailout": {
+      "checked": "2026-12-29",
+      "reason": "补齐首帖和另一讨论串的质疑，分开终极技能急速、灼烧和 W 的续命条件。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/RenataMains/comments/1wy2hwp/what_should_i_be_doing_in_aram_mayhem/",
+          "date": "2026-10-05"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · iCommentOnGames 的残疫回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xr8t7f/comment/19scdtqpr4t0l/",
+          "date": "2026-11-08",
+          "checked": "2026-12-29",
+          "note": "作者认为烈娜塔 R 无法触发残疫的伤害被动。只有玩家反馈，未给本版对照或战斗记录，不能据此否定终极技能急速。"
+        },
+        {
+          "title": "16.24.1 烈娜塔 · 戈拉斯克 · 续命和反开",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Renata.json",
+          "checked": "2026-12-29",
+          "note": "E 命中友军提供护盾。W 延缓死亡后仍需在生命衰减期间参与击杀才能停止衰减。R 文本描述狂暴，未列出直接伤害公式。"
+        }
+      ]
+    },
+    "h888-butterfly": {
+      "checked": "2026-12-29",
+      "reason": "补原帖日期并区分花晓之剑配蝴蝶与另一路小蜜蜂案例。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ycg2of/enchanting_butterflies_tech/",
+          "date": "2026-12-04"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · EvilGenius666 的花晓与小蜜蜂回帖",
+          "url": "https://www.reddit.com/r/leagueoflegends/comments/1y7rxg3/comment/19tddumxkg5fn/",
+          "date": "2026-11-29",
+          "checked": "2026-12-29",
+          "note": "自述烈娜塔用升级花晓之剑、小蜜蜂和雪球。另一套触发条件，未证明电刀能触发多少次治疗或蝴蝶。"
+        }
+      ]
+    },
+    "h902-campfire": {
+      "checked": "2026-12-29",
+      "reason": "给治疗显示争议补时间与技能字段，保留月石联动和取整位置未知。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/MilioMains/comments/1txo5nl/how_does_milio_w_interact_with_heal_and_shield/",
+          "date": "2026-06-05"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "16.24 客户端 · 米利欧 炉火持续与总治疗",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/milio/milio.bin.json",
+          "checked": "2026-12-29",
+          "note": "MilioW 持续 6 秒，射程增幅从 10% 到 20%。TotalHealingOverTime 分级为 70、90、110、130、150，表示基础总量。不能按每次跳字套用。"
+        }
+      ]
+    },
+    "h902-kick": {
+      "checked": "2026-12-29",
+      "reason": "补近期玩家火球案例与 Q 的两段作用范围，区分另一张强化的条件。",
+      "addSources": [
+        {
+          "title": "Reddit · RedFing 的米利欧爆发帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yuf3se/onehit_wonder_milios_highly_specialized/",
+          "date": "2026-12-27",
+          "checked": "2026-12-29",
+          "note": "海克斯大乱斗版标题指向 One-Hit Wonder 与米利欧，回帖讨论 Q 的冷却。未见可复核的卢登三件套、老练狙神距离或本局版本。"
+        },
+        {
+          "title": "16.24.1 米利欧 · 火爆飞踢",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Milio.json",
+          "checked": "2026-12-29",
+          "note": "Q 击退首个命中目标，再弹到目标身后爆炸并减速。第一人位置和爆炸范围要分开看，打中前排不保证覆盖后排。"
+        }
+      ]
+    },
+    "h910-fissure": {
+      "checked": "2026-12-29",
+      "reason": "补齐原帖和另一个控场案例，明确持续地形与聚拢时序。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1wl4tdb/tips_for_playing_hewi_in_aram/",
+          "date": "2026-09-20"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · powah_dunk94 的彗控场回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1wss6q8/comment/pco8uqa/",
+          "date": "2026-09-28",
+          "checked": "2026-12-29",
+          "note": "玩家把 QE 接 EE 与 Cruelty 一起提及。只说明聚人打法有人讨论，无法确认额外伤害的触发次数。"
+        },
+        {
+          "title": "16.24 客户端 · 彗 熔岩与攒聚雷",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/hwei/hwei.bin.json",
+          "checked": "2026-12-29",
+          "note": "HweiQE 的 Duration 为 2.5 秒，HweiEE 与 HweiQW 的 Delay 分别为 0.6 秒与 1 秒。字段对应不同技能，不能叠为必中时长。"
+        }
+      ]
+    },
+    "h910-bolt": {
+      "checked": "2026-12-29",
+      "reason": "保留老练狙神两种相反的刷新报告，并说明 QW 增伤条件。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1wl4tdb/tips_for_playing_hewi_in_aram/",
+          "date": "2026-09-20"
+        }
+      ],
+      "risk": "QW 落雷有延迟，近身命中或落空都可能拿不到返还。先确认 Q 组是否可用，别按一次命中刷新两项技能来排连招。瞄后排时留意近处威胁。",
+      "addSources": [
+        {
+          "title": "Reddit · StickSouthern2150 的刷新异常回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1q64677/comment/ny4y9sd/",
+          "date": "2026-01-07",
+          "checked": "2026-12-29",
+          "note": "玩家称同一次施放有时会刷新两项技能。早期版本的异常报告，缺少本版输入和冷却日志。"
+        },
+        {
+          "title": "Reddit · Mangoslut47 的刷新不稳定回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1qfv1oa/comment/o07x612/",
+          "date": "2026-01-18",
+          "checked": "2026-12-29",
+          "note": "另一串玩家称在彗身上很少生效。两条反馈都没有逐次命中距离、技能页或冷却记录。"
+        },
+        {
+          "title": "16.24.1 彗 · 攒聚雷",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Hwei.json",
+          "checked": "2026-12-29",
+          "note": "QW 延时落雷，对孤立无援或被定身的目标可按已损失生命值增伤。没有说明老练狙神能多次刷新或跳过同组冷却。"
+        }
+      ]
+    }
+  },
+  "additions": []
+}
