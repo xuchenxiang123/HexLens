@@ -36,7 +36,9 @@ function origin(url){
   return host+key+(u.search?'?'+hash(u.search):'')
 }
 function readInputs(root,refs){
+  const manifest='data/build-revisions.json'
   const list=()=>['app/data.js','data/build-version.json','data/mechanics.json','mcp/catalog.json',
+    ...(fs.existsSync(path.join(root,manifest))?[manifest]:[]),
     ...fs.readdirSync(path.join(root,'data/builds')).filter(f=>f.endsWith('.jsonl')).sort().map(f=>'data/builds/'+f),
     ...(refs?['refs/latest.json','refs/core_builds.json','refs/hero_augments.json']:[])]
   const files=list()
@@ -71,7 +73,11 @@ function readInputs(root,refs){
     }
     upstream={at:m.snapshot_at,builds:table('core_builds.json'),cards:table('hero_augments.json')}
   }
-  return {version,data,base,catalog,rows,upstream,sha256}
+  // D1 是增量之前的原稿。清单中的最新版本不能标在这些稿件上，未使用增量时仍兼容旧目录。
+  const seed=raw[manifest]?json(manifest).base:version
+  check(Number.isSafeInteger(seed?.version)&&seed.version<=version.version&&day(seed.updated)!==null&&
+    seed.updated<=version.updated,'原稿对应的基础版本或日期无效')
+  return {version,data,base,catalog,rows,upstream,sha256,seedVersion:seed.version,seedUpdated:seed.updated}
 }
 function verifyTables(data,base,catalog,upstream){
   const names=new Set(), numbers=new Set()
@@ -131,7 +137,7 @@ function classify(row,h,base,asOf,threshold){
     popularity:row.popularity||null,fullBuildPopularity:null,strength:null,sourceApproved:null,
     recommendable:['theory','verified'].includes(status)?null:false,integrated:null,realTest:null}
 }
-function audit(input,asOf=input.version.updated){
+function audit(input,asOf=input.seedUpdated??input.version.updated){
   const {version,data,base,catalog,rows,upstream,sha256}=input
   check(day(asOf)!==null,'核对日期须为有效的 YYYY-MM-DD')
   verifyTables(data,base,catalog,upstream)
@@ -172,7 +178,8 @@ function audit(input,asOf=input.version.updated){
     citations:refs.length,origins:origins.size,repeated:count([...origins.values()],v=>v.length>1),
     dateBuckets:Object.fromEntries(['7d','30d','90d','older','unknown','future','invalid'].map(k=>[k,count(refs,r=>r.age===k)])),
     byHero:totals(roster),byRoute:totals(all)}
-  return {asOf,patch:version.patch,gamePatch:version.gamePatch,mode:version.mode,version:version.version,seq:data.seq,
+  return {scope:'drafts',asOf,patch:version.patch,gamePatch:version.gamePatch,mode:version.mode,
+    version:input.seedVersion??version.version,catalogVersion:version.version,seq:data.seq,
     license:version.license,upstreamCutoff:upstream?.at??null,sha256,summary,heroes,routes,
     repeatedOrigins:Object.fromEntries([...origins].filter(([,hits])=>hits.length>1))}
 }

@@ -1,5 +1,7 @@
 # 26.24 常规玩法的证据与标签审计
 
+本表只对增量应用前的原稿负责。命令输出中的 `scope=drafts` 表示原稿，`version` 为对应的基础版本，`catalogVersion` 为当前配置。查看实际纳入各版 `.hxb` 的条目和来源，请用[编译包审计](../DATA_SOURCES.md#按资料版本复核)。
+
 交接采用 2026-12-29 17:04:13 北京时间的四份冻结输入。早期的 113 人 182 条、16:57 的 173 人 284 条均不用于验收。仅统计国服端游巨星之路常规，客户端 16.24。对照[国服公告](https://lol.qq.com/gicp/news/410/37104441.html)本地副本、[Riot 26.24](https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/)、[AramHex 发布清单](https://raw.githubusercontent.com/czgreat/aramhex-data/main/latest.json)及[固定版口径](https://github.com/czgreat/aramhex-data/blob/data-v29/DATA-SOURCES-16.24.md)。由 czgreat / AramHex 发布的 data-v29 以 [CC BY-NC 4.0](../../../NOTICE-data.md) 非商业许可使用，本文按英雄和路线筛选、关联并复核样本。有效局 64,451,257，统计截止 12 月 23 日 11 时，不能覆盖截止后的新讨论。
 
 ## 交接结论
