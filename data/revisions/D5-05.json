@@ -1,0 +1,647 @@
+{
+  "changes": {},
+  "additions": [
+    {
+      "hero": "贝蕾亚",
+      "id": "wall-roar",
+      "name": "惊吼撞墙",
+      "aliases": [
+        "蓄力贝蕾亚",
+        "坦克贝蕾亚"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "站在窄口接第一轮伤害，主动结束血莽，向侧墙蓄满惊吼，给队友留下追击时间。",
+      "mechanism": "E 开始蓄力会解除血莽并减伤、回血。蓄满才击退，目标撞墙另有晕眩和魔法伤害。心之钢提供生命，振奋提高自身受到的治疗。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和奶酪"
+      ],
+      "conflicts": [],
+      "gear": [
+        "心之钢",
+        "振奋盔甲"
+      ],
+      "order": [
+        "心之钢",
+        "振奋盔甲",
+        "巨型九头蛇"
+      ],
+      "swap": [
+        "死亡之舞"
+      ],
+      "slots": [
+        "E",
+        "W",
+        "P"
+      ],
+      "skill": "接敌前先找墙。可以用短 W 靠近，看到危险就用 E 收住追击。海斗 E 蓄力减伤字段为 55%，完全蓄力且撞墙时基础晕眩 1.5 秒。",
+      "play": "把站位调整到敌人和墙在同一直线上。对面要交爆发时再蓄力，扛不住就先保命。面包和奶酪能缩短下次 E 的等待。",
+      "need": [],
+      "risk": "早放没有满蓄击退，击退没碰墙也没有墙晕。被动缺少自带生命回复。蓄力能否稳定触发引导类强化仍待核实。",
+      "pivot": "附近没有墙时把 E 用来脱离血莽和承伤。对方远程输出多就别强追，若只需一次短促爆发再转回噬击收尾。",
+      "sources": [
+        {
+          "title": "16.24.1 贝蕾亚 · 惊吼与血莽",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Briar.json",
+          "checked": "2026-12-29",
+          "note": "开始 E 可以结束血莽，完全蓄力才击退，撞墙还有额外判定。被动缺乏自带生命回复。"
+        },
+        {
+          "title": "16.24 客户端 · 贝蕾亚 海斗减伤",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/briar/briar.bin.json",
+          "checked": "2026-12-29",
+          "note": "BriarE 的 DRPercent 通用值为 35，Kiwi 五级均覆盖为 55。WallStunDuration 为 1.5。没有据此计算同一帧的其他减伤和治疗。"
+        },
+        {
+          "title": "16.24 国服文本 · 惊吼蓄力",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_briare_tooltip 直接使用 DRPercent 作为百分比。治疗分摊在 1 秒内，不能直接当作受到伤害后的瞬间返还。"
+        },
+        {
+          "title": "16.24.1 装备 · 心之钢和振奋",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "心之钢近身攻击才有叠层，振奋提升自身治疗和护盾。没有把心之钢层数视为已知。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期贝蕾亚常规出装样本中，心之钢 108,345 人次、振奋盔甲 129,131 人次。另计结算持卡，面包和奶酪 8,143 人次。未命中所列三件套。满蓄后撞墙成功率及整套热度未知。"
+    },
+    {
+      "hero": "佛耶戈",
+      "id": "mist-duelist",
+      "name": "黑雾破败双击",
+      "aliases": [
+        "特效破败王",
+        "攻速佛耶戈"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "先在黑雾边缘处理高血前排，每次技能伤到目标后补一轮双击，不等场上先出现幽魂。",
+      "mechanism": "佛耶戈 Q 的被动让攻击附加当前生命值伤害。技能伤过的敌人再被首次攻击时会受到两次打击并给佛耶戈回复。破败装备另有自己的当前生命值特效。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "灵巧"
+      ],
+      "conflicts": [],
+      "gear": [
+        "破败王者之刃",
+        "海妖杀手"
+      ],
+      "order": [
+        "破败王者之刃",
+        "海妖杀手",
+        "死亡之舞"
+      ],
+      "swap": [
+        "智慧末刃"
+      ],
+      "slots": [
+        "Q",
+        "E",
+        "W"
+      ],
+      "skill": "先用 E 覆盖附近墙面，在黑雾内换取攻速。Q 命中再接攻击，W 留给打断或补下一次标记。切换目标后要重新确认技能有没有命中。",
+      "play": "盯住能持续接触的第一排，打完第一轮再看是否有机会占据幽魂。若变身会把自己送入敌阵，可以继续用自己原本的装备和技能。",
+      "need": [],
+      "risk": "双击不能直接推成海妖触发两次或所有装备效果翻倍。占据后能用的物品和技能不同，黑雾也不保证能一直隐蔽攻击。",
+      "pivot": "前排威胁太大就先补死亡之舞或智慧末刃。对面没有可持续攻击的目标时，转回暴击收尾并等待队友击倒第一人。",
+      "sources": [
+        {
+          "title": "16.24.1 佛耶戈 · 双击和黑雾",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Viego.json",
+          "checked": "2026-12-29",
+          "note": "Q 被动保留到占据期间。占据会获得对方基础技能和装备，不能把原装备和借来的装备同时算进收益。"
+        },
+        {
+          "title": "16.24 客户端 · 佛耶戈 标记和区域",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/viego/viego.bin.json",
+          "checked": "2026-12-29",
+          "note": "ViegoQ 的 MarkDuration 为 4，ViegoE 的 MistDuration 为 8。技能伤害后的标记和整片黑雾并非同一个时限。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败和海妖",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "破败按当前生命附加物理伤害，海妖第三次攻击另有额外伤害。未核实每次双击推进海妖计数的方式。"
+        },
+        {
+          "title": "r/arammayhem · Gamer6322 的飞升仪式疑问",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1vi97mo",
+          "checked": "2026-12-29",
+          "note": "原作者未选择该卡，回帖提及两个精华与触发优先级。无法确认原帖绝对日期与本版服务器逻辑，不据此叠加刷新。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期佛耶戈常规出装样本中，破败王者之刃 585,545 人次、海妖杀手 267,298 人次。另计结算持卡，灵巧 109,651 人次。未命中所列三件套。双击带来的物品触发次数及整套热度未知。"
+    },
+    {
+      "hero": "艾克",
+      "id": "rewind-zone",
+      "name": "时光圈反打",
+      "aliases": [
+        "坦克艾克",
+        "回溯反打"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "在追兵必经处预放 W，先离开再折回引爆，给后排争取换位时间。",
+      "mechanism": "W 经过延迟才形成减速区域，艾克本人进入后才会晕人并获得护盾。R 会回到 4 秒前的位置并治疗自身。裂隙让额外生命参与法强转化。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "最终形态"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "心之钢",
+        "裂隙制造者"
+      ],
+      "order": [
+        "心之钢",
+        "裂隙制造者",
+        "中娅沙漏"
+      ],
+      "swap": [
+        "振奋盔甲"
+      ],
+      "slots": [
+        "W",
+        "E",
+        "R"
+      ],
+      "skill": "从队伍旁边预放 W，观察敌方是否继续前冲。能步行或用 E 进入就先保留 R。回溯前确认影子落点，别只按血量开大。",
+      "play": "把心之钢留给主动冲进来的人，先控制再攻击。若追兵聚在影子旁且 R 可用，再考虑回到那一侧打范围伤害，否则优先回到安全处。",
+      "need": [],
+      "risk": "W 的延迟和 R 的回看时间不同，提前进去又离开可能只有减速。R 回复与最近损失生命有关，不能保证回满。回归基本功会封住 R。",
+      "pivot": "对方不会追击时，用 W 挡进场，放弃继续叠血，转回三环爆发。法术压力大且仍需近身时可先补振奋。",
+      "sources": [
+        {
+          "title": "16.24.1 艾克 · 时光交错和时空断裂",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ekko.json",
+          "checked": "2026-12-29",
+          "note": "W 要本人进入才能触发晕眩和护盾，R 回到四秒前的位置并治疗。未假设两者自动重叠。"
+        },
+        {
+          "title": "16.24 客户端 · 艾克 时间和区域",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/ekko/ekko.bin.json",
+          "checked": "2026-12-29",
+          "note": "EkkoW 的 DelayBeforeDetonation 为 3，SlowZoneDuration 为 1.5，StunDuration 为 2.25，AoERadius 为 375。EkkoR 的 AoERadius 也为 375，中心位置各自独立。"
+        },
+        {
+          "title": "16.24.1 装备 · 生命转法强",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "裂隙的虚空灌注按额外生命转法强，虚空腐蚀另需持续作战。只核对已持有，不从装备推算心之钢成长。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期艾克常规出装样本中，心之钢 93,832 人次、裂隙制造者 86,872 人次。另计结算持卡，最终形态 46,207 人次。未命中所列三件套。回溯与控场重叠率及整套热度未知。"
+    },
+    {
+      "hero": "亚托克斯",
+      "id": "still-here",
+      "name": "屹立不倒普攻流",
+      "aliases": [
+        "平砍剑魔",
+        "攻速剑魔"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "用大灭的移速靠近能持续攻击的人，靠普攻和被动回血，Q 留给拦截和补控制。",
+      "mechanism": "屹立不倒随已损生命增加攻速和生命偷取。大灭提高攻击力与自我治疗，破败另有当前生命值攻击特效。要实际打到目标才能维持续航。",
+      "core": [
+        "屹立不倒"
+      ],
+      "alt": [],
+      "side": [],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "破败王者之刃"
+      ],
+      "order": [
+        "破败王者之刃",
+        "死亡之舞",
+        "振奋盔甲"
+      ],
+      "swap": [
+        "无穷饥渴"
+      ],
+      "slots": [
+        "R",
+        "P",
+        "W",
+        "E"
+      ],
+      "skill": "W 先限制走位，等待目标是否走出锁链区域。R 靠近后穿插被动强化普攻。E 用来跟进一小段或避开控制，别把每次冲刺都交给追人。",
+      "play": "先选择没有位移的近敌，贴住再连续攻击。生命下降时仍要给自己留退路，别为了吃满卡面效果主动挨打。",
+      "need": [],
+      "risk": "敌人控住你或拉开距离就没有连续吸血的机会。被动治疗、生命偷取和 E 的回复机制不同。回归基本功会封住大灭。",
+      "pivot": "缺少屹立不倒或近身时间太短就放弃攻速投入，回到焚天与 Q 剑锋。重伤和控制都多时先考虑自身抗性。",
+      "sources": [
+        {
+          "title": "r/arammayhem · RbN420 的 Still Here 剑魔",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xbqy9t/still_here_aatrox/",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "原发帖和本人回帖提到开 R 后连续普攻。支持卡和操作思路，未给本条三件次序或当前国服版本。"
+        },
+        {
+          "title": "16.24 国服文本 · 屹立不倒",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_augment_stillhere_name 对应屹立不倒，tooltip 明示按已损生命给攻速和生命偷取。描述中的变量名未作为额外全能吸血证据。"
+        },
+        {
+          "title": "16.24.1 亚托克斯 · 赐死剑气与大灭",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Aatrox.json",
+          "checked": "2026-12-29",
+          "note": "被动普攻治疗与目标最大生命有关。R 提升攻击力、自疗及移速，参与击杀另可延长。"
+        },
+        {
+          "title": "16.24 客户端 · 亚托克斯 追击窗口",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/aatrox/aatrox.bin.json",
+          "checked": "2026-12-29",
+          "note": "AatroxR 的 RDuration 为 10，AatroxW 的 WSlowDuration 为 1.5。未假设锁链一定将人拉回。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "破败提供攻速和生命偷取，雾之锋按目标当前生命值附加物理伤害。出装为机制推演。"
+        }
+      ],
+      "status": "single",
+      "popularity": "本期亚托克斯常规出装样本中，破败王者之刃 13,827 人次。另计结算持卡，屹立不倒 223,363 人次。未命中所列三件套。连续普攻的有效时长及整套热度未知。"
+    },
+    {
+      "hero": "俄洛伊",
+      "id": "slam-counter",
+      "name": "群体落锤反打",
+      "aliases": [
+        "大招俄洛伊",
+        "黑切触手妈"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "对方已交位移并聚在你身边时再开 R，不依赖墙边提前布好的触手。",
+      "mechanism": "R 每命中一名敌方英雄会生成一条触手。强化期内 W 有单独的冷却，攻击时会让附近触手猛击目标。黑切依靠对英雄的物理伤害逐步削甲。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "终极循环往复"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "黑色切割者",
+        "斯特拉克的挑战护手"
+      ],
+      "order": [
+        "黑色切割者",
+        "斯特拉克的挑战护手",
+        "死亡之舞"
+      ],
+      "swap": [
+        "振奋盔甲"
+      ],
+      "slots": [
+        "R",
+        "W",
+        "E"
+      ],
+      "skill": "先等敌方前排踩进同一范围再落 R。强化持续 8 秒，W 冷却字段为 2 秒。先选触手够得着的人，E 有机会再补，不必等拉到灵魂才开。",
+      "play": "在己方后排身边迎接突进，R 后把 W 用在走不远的人身上。对手散开就收住追击，借留下的触手掩护队友通过。",
+      "need": [],
+      "risk": "敌人可以直接离开大招区域。触手暂时不能被选取不等于俄洛伊免伤。冷却与持续时间不能直接相除当作打满次数。回归基本功会失去 R。",
+      "pivot": "只剩远程消耗时先用 E 与墙边触手守区，放弃等多人进场。法伤威胁大时用振奋替换死亡之舞。",
+      "sources": [
+        {
+          "title": "r/ARAM · EveryLittleDetail 的反制讨论",
+          "url": "https://www.reddit.com/r/ARAM/comments/1ymjw0g/psa_how_illaois_ult_works/",
+          "checked": "2026-12-29",
+          "note": "原帖标有 Mayhem，指出撤离大招范围是反制方式。2026-12-16 可核到回复，原帖仅显示相对时间，未补发布日期。"
+        },
+        {
+          "title": "16.24.1 俄洛伊 · 过界信仰与严酷训诫",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Illaoi.json",
+          "checked": "2026-12-29",
+          "note": "大招按命中的敌方英雄生成触手，强化期触手挥击变快，W 需要实际攻击。"
+        },
+        {
+          "title": "16.24 客户端 · 俄洛伊 大招期的 W",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/illaoi/illaoi.bin.json",
+          "checked": "2026-12-29",
+          "note": "IllaoiR 的 Duration 为 8，IllaoiW 的 CooldownDuringR 为 2。没有据此推断急速叠加与最终攻击次数。"
+        },
+        {
+          "title": "16.24.1 装备 · 黑切与斯特拉克",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "黑色切割者需要对英雄造成物理伤害，斯特拉克在低血量时提供衰减护盾。没有假设每条触手都独立叠满黑切。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期俄洛伊常规出装样本中，黑色切割者 84,715 人次、斯特拉克的挑战护手 104,515 人次。另计结算持卡，终极循环往复 80,197 人次。未命中所列三件套。触手实际命中人数及整套热度未知。"
+    },
+    {
+      "hero": "霞",
+      "id": "double-dagger",
+      "name": "狙神双刃消耗",
+      "aliases": [
+        "狙神霞",
+        "穿甲双刃"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "从兵线侧面用 Q 远距离消耗，只有确认返还后才接下一轮。羽毛留在对方靠近的路上。",
+      "mechanism": "老练狙神要求非终极技能从足够远处造成伤害。Q 掷出两把匕首，穿过第一名目标后伤害降低。夺萃的回蓝还需要施法后普攻。",
+      "core": [
+        "老练狙神"
+      ],
+      "alt": [],
+      "side": [
+        "面包和黄油"
+      ],
+      "conflicts": [],
+      "gear": [
+        "夺萃之镰"
+      ],
+      "order": [
+        "夺萃之镰",
+        "收集者",
+        "赛瑞尔达的怨恨"
+      ],
+      "swap": [
+        "饮血剑"
+      ],
+      "slots": [
+        "Q",
+        "P",
+        "E"
+      ],
+      "skill": "尽量在卡面所示的 600 码外先命中英雄。Q 只留下两支羽毛，借施法后的穿透普攻再补一支。至少三支实际穿过同一人，E 才能禁锢。",
+      "play": "远距离优先找干净射线。不能安全普攻就只投双刃，等对方进入队友控制范围再补羽毛，别为了夺萃回蓝硬走到前排。",
+      "need": [],
+      "risk": "两把匕首不会保证两次返还。命中时距离和触发间隔仍要看技能栏。两支羽毛不能直接完成禁锢，倒钩角度也可能被躲开。",
+      "pivot": "拿不到狙神时走常规暴击和 W 普攻线。敌人主动贴身就先用 R 拉开并留羽毛，缺续航可补饮血剑。",
+      "sources": [
+        {
+          "title": "海克斯大乱斗助手 · 老练狙神",
+          "url": "https://mayhemhelper.com/augment/1113",
+          "checked": "2026-12-29",
+          "note": "卡面提示从 600 码外伤害敌人，非终极技能有返还。没有给霞双匕首的独立结算记录。"
+        },
+        {
+          "title": "16.24.1 霞 · 双刃与倒钩",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Xayah.json",
+          "checked": "2026-12-29",
+          "note": "Q 留下两支羽毛，被动需要后续攻击。R 简述写 1.5 秒不可选取，和数据字段不一致，未用于操作时限。"
+        },
+        {
+          "title": "16.24 客户端 · 霞 羽毛与不可选取",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/xayah/xayah.bin.json",
+          "checked": "2026-12-29",
+          "note": "XayahQ 的 MultiHitRatio 为 0.5。XayahE 的 FeatherThreshold 为 3，RootDuration 为 1.25。XayahR 的 RUntargetable 为 1.25，保留文本差异。"
+        },
+        {
+          "title": "16.24.1 装备 · 夺萃之镰",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "施法后需要下一次普攻触发咒刃与法力回复。只在远处丢 Q 不能自动回蓝。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期霞常规出装样本中，夺萃之镰 42,278 人次。另计结算持卡，老练狙神 25,530 人次。未命中所列三件套。双刃的实际返还比例及整套热度未知。"
+    },
+    {
+      "hero": "芮尔",
+      "id": "cruelty-comet",
+      "name": "残忍彗星守阵",
+      "aliases": [
+        "彗星芮尔",
+        "残忍芮尔"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "等对方突进再用 Q 留人，让延迟彗星有机会落中。靠近目标时用深渊面具配合队伍魔法伤害。",
+      "mechanism": "残忍要求定身或缚地敌方英雄，彗星延迟落地。Q 晕眩和 W 轰落击飞能提供控制。深渊面具增加附近敌方英雄受到的魔法伤害。",
+      "core": [
+        "残忍"
+      ],
+      "alt": [],
+      "side": [],
+      "conflicts": [],
+      "gear": [
+        "深渊面具"
+      ],
+      "order": [
+        "深渊面具",
+        "基克的聚合",
+        "裂隙制造者"
+      ],
+      "swap": [
+        "千变者贾修"
+      ],
+      "slots": [
+        "Q",
+        "W",
+        "E",
+        "R"
+      ],
+      "skill": "对方靠近就先看有无护盾，Q 可以破盾并晕眩。需要拦第二人时再用 W。开 R 后的拖曳有助于聚拢，但不把每次拖动都当作新的定身。",
+      "play": "和需要保护的队友一起用 E 调整位置，在敌人已经交位移时出手。开大后的基克风暴能补减速，留意彗星着陆的位置。",
+      "need": [],
+      "risk": "控制命中与彗星落地有先后，敌人仍可能离开。每次技能施放和每个目标都有间隔。基克减速本身不满足定身或缚地要求。",
+      "pivot": "无残忍就回到常规披甲连控。对面物理火力集中，暂缓深渊或裂隙，先做护甲与贾修。没有 R 时仍能用 Q、W 拦人。",
+      "sources": [
+        {
+          "title": "r/ARAM · Routine-Put9436 对芮尔的回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1q2fksr",
+          "date": "2026-01-03",
+          "checked": "2026-12-29",
+          "note": "日期属于回帖。Patirole 提到法强芮尔，Routine-Put9436 提到残忍，Super_Dig7353 质疑必须全法强。旧讨论没有当前触发频率或这套半肉顺序。"
+        },
+        {
+          "title": "16.24 国服文本 · 残忍触发边界",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_cruelty_tooltip 同时写明定身或缚地英雄、延迟与每次技能施放及每个目标的间隔。不能按 R 的持续伤害次数计算。"
+        },
+        {
+          "title": "16.24.1 芮尔 · 裂阵和轰落",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Rell.json",
+          "checked": "2026-12-29",
+          "note": "Q 晕眩并破盾，W 轰落击飞，R 初次拉拽和后续持续拖曳分开。"
+        },
+        {
+          "title": "16.24 客户端 · 芮尔 技能与延迟",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/rell/rell.bin.json",
+          "checked": "2026-12-29",
+          "note": "RellQ 的 StunDuration 为 0.65。RellR 的 Duration 为 2。两个值都不代表彗星的触发冷却。"
+        },
+        {
+          "title": "16.24.1 装备 · 深渊和基克",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "深渊面具影响身边敌方英雄承受的魔法伤害。基克在开大后生成有减速效果的风暴，不要求 R 必须命中多人。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期芮尔常规出装样本中，深渊面具 24,915 人次。另计结算持卡，残忍 255,906 人次。未命中所列三件套。实际彗星命中率及整套热度未知。"
+    },
+    {
+      "hero": "派克",
+      "id": "shield-hook",
+      "name": "掠盾反钩",
+      "aliases": [
+        "破盾派克",
+        "巨蛇派克"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "盯住对方反复给盾的目标，先用 Q 打出掠盾，再用回返魅影拦住跟进的人。",
+      "mechanism": "巨蛇之牙需要先对敌方英雄造成伤害，能削减已有和随后获得的护盾。夜之锋刃提供法术护盾，帮助保留蓄力机会。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和黄油"
+      ],
+      "conflicts": [],
+      "gear": [
+        "巨蛇之牙",
+        "夜之锋刃"
+      ],
+      "order": [
+        "巨蛇之牙",
+        "夜之锋刃",
+        "幽梦之灵"
+      ],
+      "swap": [
+        "死亡之舞"
+      ],
+      "slots": [
+        "Q",
+        "E",
+        "W"
+      ],
+      "skill": "近身突进先用短 Q 减速，E 穿回己方阵型，让魅影经过追兵。目标躲在队伍外侧时才考虑蓄力拉回。W 留给重新找角度。",
+      "play": "从敌人准备套盾的时点倒推先手，打中才让队友跟进。敌人有多段控制时靠近队友侧面换血，不必等到处决线才动手。",
+      "need": [],
+      "risk": "先伤到挡在前面的人不能削掉后排身上的盾。巨蛇按伤害目标生效，不能直接当作全额破盾。派克的额外生命有特殊转化，别把堆血当作承伤保证。",
+      "pivot": "对面很少用盾时放弃巨蛇，转回公理连斩。进场后容易先阵亡就先补死亡之舞，改用短 Q 保护队友。",
+      "sources": [
+        {
+          "title": "16.24.1 派克 · 透骨尖钉和魅影",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Pyke.json",
+          "checked": "2026-12-29",
+          "note": "蓄力鱼叉命中第一名敌人，短 Q 优先英雄。E 魅影返回时晕眩。被动会把额外最大生命转为攻击力。"
+        },
+        {
+          "title": "16.24 客户端 · 派克 鱼叉蓄力",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/pyke/pyke.bin.json",
+          "checked": "2026-12-29",
+          "note": "PykeQ 的 MinChargeTime 为 0.5，ChargeTimeToGetMaxRange 为 1，MaxChargeTime 为 3。达到最远距离和蓄力上限不同。"
+        },
+        {
+          "title": "16.24.1 装备 · 巨蛇之牙与夜之锋刃",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "掠盾者持续 3 秒。装备静态文案有 0% 占位，不按无效或全破处理。夜之锋刃格挡下一次敌方技能。"
+        },
+        {
+          "title": "16.24 国服文本 · 掠盾动态值",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "generatedtip_item_6695_description 分别引用 ShieldShredMeleeRangedSplit 与 ShieldWoundMeleeRangedSplit，另有 DebuffDuration。没有由物品名称猜测削减百分比。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期派克常规出装样本中，巨蛇之牙 298,109 人次、夜之锋刃 936,353 人次。另计结算持卡，面包和黄油 154,450 人次。未命中所列三件套。削盾后队友跟进比例及整套热度未知。"
+    },
+    {
+      "hero": "永恩",
+      "id": "return-sweep",
+      "name": "灵体回身聚敌",
+      "aliases": [
+        "开团永恩",
+        "半肉永恩"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "留好本体退路再用灵体穿阵，借第三段 Q 和 R 把人聚到队友能打到的位置。",
+      "mechanism": "E 在原地留下身体，主动结束或时间到会回到本体。R 传送到命中最后一名英雄身后并聚拢敌人。破败有助处理前排，贾修需要持续战斗才能提高额外双抗。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "最终形态"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "破败王者之刃",
+        "千变者贾修"
+      ],
+      "order": [
+        "破败王者之刃",
+        "智慧末刃",
+        "千变者贾修"
+      ],
+      "swap": [
+        "死亡之舞"
+      ],
+      "slots": [
+        "Q",
+        "E",
+        "R",
+        "W"
+      ],
+      "skill": "先用 Q 叠出两层，再选择 E 的起点。Q 突进或 R 命中后确认落点，W 刮到敌人再借盾换血。对面有人守本体就尽早结束。",
+      "play": "从己方队伍侧前方切入，观察最后一名可能被大招命中的敌人。若落点过深，只打近处就返回。最终形态给开大后的短时保护。",
+      "need": [],
+      "risk": "E 的基础回身时限为 5 秒。贾修要与英雄交战 5 秒才提升额外双抗，两者计时起点不同。不能默认灵体刚进场已有满额双抗。回归基本功封住 R。",
+      "pivot": "对方分散时转为破败打近敌，没有 R 就留第三段 Q 反手。物理威胁高时可用死亡之舞换智慧末刃。",
+      "sources": [
+        {
+          "title": "16.24.1 永恩 · 破障之锋与封尘绝念斩",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Yone.json",
+          "checked": "2026-12-29",
+          "note": "E 回到起始位置，R 的落点取命中的最后一名英雄。Q 两层后才有带击飞的突进。"
+        },
+        {
+          "title": "16.24 客户端 · 永恩 回身与冲刺",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/yone/yone.bin.json",
+          "checked": "2026-12-29",
+          "note": "YoneE 的 ReturnTimer 为 5，YoneQ 的 BuffDuration 为 6。YoneR 的 BlinkDistanceBehindTarget 为 200，未据此推算实际落点或越墙结果。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败和贾修",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "破败的当前生命伤害由攻击触发。贾修需要与英雄持续作战 5 秒，强化额外双抗，不按总双抗直接相乘。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期永恩常规出装样本中，破败王者之刃 2,142,298 人次、千变者贾修 361,565 人次。另计结算持卡，最终形态 235,565 人次。未命中所列三件套。聚敌后成功返回的比例及整套热度未知。"
+    }
+  ]
+}

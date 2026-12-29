@@ -134,3 +134,21 @@ test('不相关更新不会复用先前的机制差异，无效包和取消预�
   assert.deepEqual(changed.comparison,{from:a.version,to:b.version,changed:[]})
   assert.deepEqual((await open().run('read')).comparison,changed.comparison)
 })
+
+test('新增 53 条的完整资料包逐一从前三版装入，重启后可恢复各自的真实基线',async t=>{
+  const fourth=C.compile({at:2026122904})
+  for(const [base,added,modified] of [[first,67,40],[second,58,23],[third,53,0]]){
+    const diff=P.upgrade(base,fourth)
+    assert.deepEqual([diff.added.length,diff.modified.length],[added,modified])
+    for(const k of ['removed','changed','invalidated','restored'])assert.deepEqual(diff[k],[])
+    const {open}=await local(t),store=open(base)
+    const result=await install(store,fourth)
+    assert.deepEqual([result.version,result.previousVersion],[fourth.version,base.version])
+    const reopened=open(base)
+    const current=await reopened.run('read')
+    assert.deepEqual([current.version,current.previousVersion],[fourth.version,base.version])
+    assert.equal((await reopened.run('rollback')).version,base.version)
+    const recovered=await open(base).run('read')
+    assert.deepEqual([recovered.version,recovered.previousVersion],[base.version,null])
+  }
+})

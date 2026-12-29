@@ -1,0 +1,632 @@
+{
+  "changes": {},
+  "additions": [
+    {
+      "hero": "拉莫斯",
+      "id": "ball-drop",
+      "name": "滚撞空降",
+      "aliases": [
+        "飞天龙龟",
+        "移速跳大"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "在侧面把速度滚起来，借 R 越过兵线，争取中心击飞打断后排施法。",
+      "mechanism": "Q 在滚动期间加速，撞到敌人就会停下。R 距离随移速提高，只有从动力冲刺状态起跳，中心区域才有额外击飞。亡者的板甲靠移动积累移速。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "最终形态"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "亡者的板甲"
+      ],
+      "order": [
+        "亡者的板甲",
+        "千变者贾修",
+        "自然之力"
+      ],
+      "swap": [
+        "兰顿之兆"
+      ],
+      "slots": [
+        "Q",
+        "R",
+        "E"
+      ],
+      "skill": "先在空旷一侧开 Q，避开小兵，等队友跟上再瞄准落点按 R。落地对最需要打断的人接 E，别只盯着攻速最高的对手。",
+      "play": "用同一路径往返积攒移速，队友刚要交控制时起跳。最终形态可以补落地保护，不把开大后获得的移速预先算进本次跳距。",
+      "need": [],
+      "risk": "大圈减速与中心击飞范围不同。Q 提前撞兵或回归基本功封住 R 时，整段起跳计划都要取消。跳太远队友跟不上。",
+      "pivot": "入口被堵就退回队友身侧，用 Q 的碰撞拦截突进。物理暴击威胁大时把自然之力换兰顿，再转防御反伤。",
+      "sources": [
+        {
+          "title": "16.24.1 拉莫斯 · 动力冲刺和冲天猛撞",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Rammus.json",
+          "checked": "2026-12-29",
+          "note": "R 距离随移速增加。中心额外伤害及击飞需要 Q 状态，普通冲撞和落地余震分开。"
+        },
+        {
+          "title": "16.24 客户端 · 拉莫斯 内外圈",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/rammus/rammus.bin.json",
+          "checked": "2026-12-29",
+          "note": "Tremors2 的 TremorsAoERange 为 400，TremorsKnockupRange 为 200，KnockupDuration 为 0.75。PowerBall 的 RollDuration 为 6。"
+        },
+        {
+          "title": "16.24.1 装备 · 亡者的板甲",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "移动会积攒额外移速，下一次攻击会消耗积攒效果。没有把面板数值换算成最终跳距。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期拉莫斯常规出装样本中，亡者的板甲 5,940 人次。另计结算持卡，最终形态 25,849 人次。未命中所列三件套。起跳命中中心的比例及整套热度未知。"
+    },
+    {
+      "hero": "艾瑞莉娅",
+      "id": "blade-prison",
+      "name": "刀阵封桥",
+      "aliases": [
+        "法强刀妹",
+        "法强艾瑞莉娅"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "沿桥面斜放两把刀，用晕眩接 R 封路，把法强投入刀阵，留 Q 给安全落点。",
+      "mechanism": "E 合拢造成魔法伤害并晕眩。R 命中首名英雄后展开刀墙，命中英雄造成伤害可触发残疫。敌人停留多久决定地面灼烧能打多少。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和奶酪"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "残疫",
+        "影焰"
+      ],
+      "order": [
+        "残疫",
+        "影焰",
+        "灭世者的死亡之帽"
+      ],
+      "swap": [
+        "中娅沙漏"
+      ],
+      "slots": [
+        "E",
+        "R",
+        "W",
+        "Q"
+      ],
+      "skill": "第一把 E 放在交战边缘，等对手前冲再补第二把。R 对准被留住的人，别把首段命中、触墙与残疫全程灼烧算成同一次必得伤害。",
+      "play": "从己方前排身后出手。刀墙分开前后排时先协助集火近侧。Q 只选可撤出的落点，W 用来接一轮预判到的爆发。",
+      "need": [],
+      "risk": "两把刀连线落空或 R 被挡，法强装备很难靠持续普攻补足伤害。W 是物理伤害。回归基本功会封住刀阵大招。",
+      "pivot": "拿不到大招机会时不要补残疫。若队伍更需要前排持续输出，换回破败标记折返。已走法强却总被切入时先补中娅。",
+      "sources": [
+        {
+          "title": "16.24.1 艾瑞莉娅 · 比翼双刃与先锋之刃",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Irelia.json",
+          "checked": "2026-12-29",
+          "note": "E 连线、R 首次命中英雄后展开刀阵，W 造成物理伤害。"
+        },
+        {
+          "title": "16.24 客户端 · 艾瑞莉娅 两种魔法伤害",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/irelia/irelia.bin.json",
+          "checked": "2026-12-29",
+          "note": "IreliaE 的 StunDuration 为 0.75，IreliaR 的 ZoneDuration 为 2.5，两者均有 APRatio 为 1 的字段。只确认基础参数，未当成每段必得加成。"
+        },
+        {
+          "title": "16.24.1 装备 · 残疫",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "装备 3118 的地面灼烧需要大招伤害到英雄。只有 E 命中或刀阵未伤到人不满足。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期艾瑞莉娅常规出装样本中，残疫 34,428 人次、影焰 41,258 人次。另计结算持卡，面包和奶酪 14,621 人次。未命中所列三件套。封路命中率及整套热度未知。"
+    },
+    {
+      "hero": "魔腾",
+      "id": "fear-stride",
+      "name": "影径缠斗",
+      "aliases": [
+        "攻速梦魇",
+        "反手魔腾"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "把影径铺回自家后排，靠挺进减速维持恐惧连接，普攻刷新被动回复。",
+      "mechanism": "魔腾的普攻缩短被动等待，被动攻击能打到周围敌人并自疗。W 成功挡住技能后暂时提高攻速，配合破败持续处理近敌。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "战争交响乐"
+      ],
+      "conflicts": [],
+      "gear": [
+        "挺进破坏者",
+        "破败王者之刃"
+      ],
+      "order": [
+        "挺进破坏者",
+        "破败王者之刃",
+        "死亡之舞"
+      ],
+      "swap": [
+        "智慧末刃"
+      ],
+      "slots": [
+        "P",
+        "W",
+        "Q",
+        "E"
+      ],
+      "skill": "Q 先穿过冲来的英雄，沿影径走位。E 需要连住 2 秒。看到敌人要用技能拉开或控制时开 W，法盾本身仅持续 1.5 秒。",
+      "play": "借挺进主动减速，让追兵难以走出恐惧范围。对方转身后继续沿影径打，避免脱离后排掩护。战争交响乐留给能持续普攻的局面。",
+      "need": [],
+      "risk": "W 若未挡到技能就没有那段额外攻速，恐惧连接也可能被位移扯断。被动命中多人不能直接折算成多次破败。",
+      "pivot": "对手不进身就用 Q 清线，把关灯留给队友进场。法伤密集可换智慧末刃。如果只能短时间摸到后排，回到穿甲突袭。",
+      "sources": [
+        {
+          "title": "r/arammayhem · Remarkable-Donut6107 的魔腾片段",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xjwhdd/was_nocturne_always_this_strong/",
+          "date": "2026-10-31",
+          "checked": "2026-12-29",
+          "note": "发帖讨论数张强化共同出现的对局，回复对持续作战的收益有分歧。没有确认本条装备次序，不把旧片段当国服当前强度。"
+        },
+        {
+          "title": "16.24.1 魔腾 · 被动与黑暗庇护",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Nocturne.json",
+          "checked": "2026-12-29",
+          "note": "普通攻击减少被动冷却，沿 Q 影径有移速和攻击力。挡住技能才提高 W 的攻速效果。"
+        },
+        {
+          "title": "16.24 客户端 · 魔腾 恐惧和法盾",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/nocturne/nocturne.bin.json",
+          "checked": "2026-12-29",
+          "note": "NocturneUnspeakableHorror 的 LeashDuration 为 2，NocturneShroudofDarkness 的 ShieldDuration 为 1.5，DoubleASDuration 为 5。"
+        },
+        {
+          "title": "16.24.1 装备 · 挺进与破败",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "挺进主动用于近身减速，破败的当前生命值伤害依赖持续攻击，不假定被动溅射能触发整套特效。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期魔腾常规出装样本中，挺进破坏者 66,575 人次、破败王者之刃 147,365 人次。另计结算持卡，战争交响乐 57,841 人次。未命中所列三件套。完整维持恐惧的比例及整套热度未知。"
+    },
+    {
+      "hero": "伊莉丝",
+      "id": "spider-flurry",
+      "name": "落地掠行",
+      "aliases": [
+        "攻速蜘蛛",
+        "纳什伊莉丝"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "蜘蛛形态落地后开 W 连续普攻，把盘丝给的被动增益用在能够持续接触的近敌上。",
+      "mechanism": "蜘蛛形态普攻附带魔法伤害并自疗。盘丝落地强化被动，掠行狂暴主动让本体与小蜘蛛短时加速攻击。纳什之牙给自己的普攻附加魔法伤害。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "物法皆修"
+      ],
+      "conflicts": [],
+      "gear": [
+        "纳什之牙",
+        "裂隙制造者"
+      ],
+      "order": [
+        "纳什之牙",
+        "裂隙制造者",
+        "中娅沙漏"
+      ],
+      "swap": [
+        "影焰"
+      ],
+      "slots": [
+        "P",
+        "R",
+        "W",
+        "E"
+      ],
+      "skill": "安全时才盘丝落地，落地后被动增强持续 5 秒，W 主动攻速持续 3 秒。等敌人交位移再开 W，尽量重合两个窗口。",
+      "play": "人形先用技能命中敌人准备小蜘蛛，转形态贴住队友控制的目标。能贴身再盘丝跟进或躲技能。物法皆修适合交替施法和普攻。",
+      "need": [],
+      "risk": "把盘丝用来接近就少一次自保。小蜘蛛有自己的攻击，不能把本体纳什、回复和强化按小蜘蛛数量翻倍。裂隙也需要持续作战。",
+      "pivot": "没有连续普攻时间时保留盘丝躲技能，改回人形消耗。若只缺收尾伤害，可换影焰，用蜘蛛 Q 收尾后退回。",
+      "sources": [
+        {
+          "title": "16.24.1 伊莉丝 · 蜘蛛女皇的两种形态",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Elise.json",
+          "checked": "2026-12-29",
+          "note": "人形命中准备小蜘蛛，蜘蛛形态普攻附加魔法伤害并治疗。人形 W 与蜘蛛形态 W 用途不同。"
+        },
+        {
+          "title": "16.24 国服文本 · 掠行狂暴与盘丝",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_elisespiderw_tooltip 区分被动只给小蜘蛛和主动给本体及小蜘蛛。spell_elisespidere_tooltip 写明被动伤害和治疗在落地时增强。"
+        },
+        {
+          "title": "16.24 客户端 · 伊莉丝 两个增益时长",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/elise/elise.bin.json",
+          "checked": "2026-12-29",
+          "note": "EliseSpiderE 的 BuffDuration 为 5，EliseSpiderW 的 BuffDuration 为 3，未当作同一持续时间。"
+        },
+        {
+          "title": "16.24.1 装备 · 纳什与裂隙",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "纳什提供攻速与攻击特效。裂隙对英雄持续作战后才给满额增伤和全能吸血。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期伊莉丝常规出装样本中，纳什之牙 28,420 人次、裂隙制造者 12,159 人次。另计结算持卡，物法皆修 7,301 人次。未命中所列三件套。落地后的有效普攻次数及整套热度未知。"
+    },
+    {
+      "hero": "兰博",
+      "id": "redline-punch",
+      "name": "过热铁拳",
+      "aliases": [
+        "红温兰博",
+        "攻速兰博"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "在能贴住敌人时主动过热，先交需要的护盾和减速，再靠普攻渡过沉默。",
+      "mechanism": "过热会自我沉默，同时增加攻速并让攻击附带魔法伤害。纳什之牙补普攻特效，裂隙更适合先交战再进入过热窗口。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "物法皆修"
+      ],
+      "conflicts": [],
+      "gear": [
+        "纳什之牙",
+        "裂隙制造者"
+      ],
+      "order": [
+        "裂隙制造者",
+        "纳什之牙",
+        "中娅沙漏"
+      ],
+      "swap": [
+        "瑞莱的冰晶节杖"
+      ],
+      "slots": [
+        "P",
+        "W",
+        "Q",
+        "E"
+      ],
+      "skill": "看热量条决定最后一个技能。先用 E 限制目标走位，预留 W 的护盾或 Q 的喷火。进入过热后把注意力放在普攻和走位上。",
+      "play": "只在对方用过位移、己方能留人时主动冲满热量。需要大招封路就提前放。沉默结束再安排下一轮鱼叉和护盾。",
+      "need": [],
+      "risk": "被拉开时既打不到人又无法施法。W 的盾比过热持续时间短。物法皆修的属性叠加不能补回这段施法空窗。",
+      "pivot": "对方全是远程或控制多时先放弃纳什，换瑞莱，保留热量余地，用 R 和鱼叉分割阵形。",
+      "sources": [
+        {
+          "title": "r/Rumblemains · Cuyi17 的海斗兰博讨论",
+          "url": "https://www.reddit.com/r/Rumblemains/comments/1w2slqj",
+          "date": "2026-08-30",
+          "checked": "2026-12-29",
+          "note": "旧帖提到毁坏仪式与暴击卡近战体验，也担心发卡变化。未验证可选卡池、概率或本条纳什组合。"
+        },
+        {
+          "title": "16.24 客户端 · 兰博 机械重组与护盾",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/rumble/rumble.bin.json",
+          "checked": "2026-12-29",
+          "note": "RumbleHeatSystem 的 DangerZoneHeat 为 50，OverheatingHeat 为 150，OverheatDuration 为 4。RumbleShield 的 ShieldDuration 为 1.5。"
+        },
+        {
+          "title": "16.24 国服文本 · 热量提示冲突",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "generatedtip_passive_rumbleheatsystem_tooltip 使用动态参数。旧 game_buff_tooltip_rumbleheatpunch 写 100，game_buff_tooltip_rumbleoverheat 同时确认过热沉默、攻速与攻击附伤。"
+        },
+        {
+          "title": "16.24.1 兰博 · 机械重组",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Rumble.json",
+          "checked": "2026-12-29",
+          "note": "静态被动简述写成百分比，不能直接代替客户端热量阈值。只采用过热期间普攻强化和禁用施法。"
+        },
+        {
+          "title": "16.24.1 装备 · 纳什与裂隙",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "纳什附加攻击特效，裂隙需要与英雄持续交战。不据此计算过热四秒能打几次。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期兰博常规出装样本中，纳什之牙 61,507 人次、裂隙制造者 695,335 人次。另计结算持卡，物法皆修 27,570 人次。未命中所列三件套。过热贴身时长及整套热度未知。"
+    },
+    {
+      "hero": "卡西奥佩娅",
+      "id": "stone-counter",
+      "name": "石化反冲",
+      "aliases": [
+        "反手蛇女",
+        "石化蛇女"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "站在后排侧前方，等突进者面向自己时反手石化，把毒云留给第二波。",
+      "mechanism": "R 会伤害命中的敌人。面朝蛇女的敌人会被晕眩，背向的只受减速。残疫看大招有没有伤到英雄，是否晕眩另判。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "终极循环往复"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "残疫",
+        "中娅沙漏"
+      ],
+      "order": [
+        "残疫",
+        "中娅沙漏",
+        "黯炎火炬"
+      ],
+      "swap": [
+        "瑞莱的冰晶节杖"
+      ],
+      "slots": [
+        "R",
+        "Q",
+        "W"
+      ],
+      "skill": "用 Q 命中英雄获得移速，调整到敌人想继续追击就得面向你的位置。R 基础控制时间 2 秒。W 放在援军或退路一侧补缚地。",
+      "play": "优先盯着要冲队友的人，看到他交出突进再反向接大。若石化没留住其他人，等下一轮集火到身上再按中娅。",
+      "need": [],
+      "risk": "对手转身仍能避开晕眩，离开灼烧地面也会减少伤害。缚地不会强迫敌人面向你。回归基本功会封住 R。",
+      "pivot": "对手远距离消耗时放弃等大招反开，用 Q 探路，瑞莱补留人，转回中毒后连续打 E。",
+      "sources": [
+        {
+          "title": "16.24.1 卡西奥佩娅 · 石化凝视与剧毒迷雾",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Cassiopeia.json",
+          "checked": "2026-12-29",
+          "note": "R 伤害与朝向控制分别判定，W 有缚地效果，Q 命中英雄后加速。"
+        },
+        {
+          "title": "16.24 客户端 · 卡西奥佩娅 朝向条件",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/cassiopeia/cassiopeia.bin.json",
+          "checked": "2026-12-29",
+          "note": "CassiopeiaR 的 RCCDuration 为 2，RSlowPercent 为 40。CassiopeiaW 的 CloudDuration 为 5，不能把云持续时间当作离开后的控制时长。"
+        },
+        {
+          "title": "16.24.1 装备 · 残疫与中娅",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "残疫灼烧以大招伤害英雄为条件，中娅为自身提供凝滞。并未假设敌人会在地面范围停留 3 秒。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期卡西奥佩娅常规出装样本中，残疫 8,803 人次、中娅沙漏 49,615 人次。另计结算持卡，终极循环往复 23,760 人次。未命中所列三件套。面向石化比例及整套热度未知。"
+    },
+    {
+      "hero": "黑默丁格",
+      "id": "rocket-salvo",
+      "name": "升级导弹齐射",
+      "aliases": [
+        "导弹大头",
+        "火箭黑默丁格"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "没有机会守炮台时，先用手雷定住落点，再把升级技能留给四波导弹。",
+      "mechanism": "常规 W 由五颗导弹组成，同一目标后续命中会衰减。R 可以把下一次 W 变成四波导弹。卢登另提供技能伤害触发的回声。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和果酱"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "卢登的回声",
+        "影焰"
+      ],
+      "order": [
+        "卢登的回声",
+        "影焰",
+        "虚空之杖"
+      ],
+      "swap": [
+        "中娅沙漏"
+      ],
+      "slots": [
+        "E",
+        "W",
+        "R"
+      ],
+      "skill": "普通 E 的中心能晕人，先丢 E 再开 R。确定对方退路后收拢 W 的弹道。若多名敌人冲进来，也可把升级机会改给 E 拦人。",
+      "play": "挪到兵线侧面，等队友控制命中再齐射。敌人躲在兵后时保留升级，先用普通 W 探路和清线。面包和果酱只作为常规 W 的搭配。",
+      "need": [],
+      "risk": "提前按 R 再扔手雷会用掉升级。前排和小兵会挡导弹，追加命中衰减，不能按第一颗的伤害乘整轮数量。回归基本功封住升级。",
+      "pivot": "敌方多人贴脸时优先补中娅，换回炮台阵地。空间太窄时用升级 E 的大范围控制替代导弹齐射。",
+      "sources": [
+        {
+          "title": "16.24.1 黑默丁格 · 微型导弹与升级",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Heimerdinger.json",
+          "checked": "2026-12-29",
+          "note": "W 同目标额外命中伤害降低。R 升级下一次非终极技能，导弹集群发射四波。E 只有中心晕眩。"
+        },
+        {
+          "title": "16.24 客户端 · 黑默丁格 导弹衰减",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/heimerdinger/heimerdinger.bin.json",
+          "checked": "2026-12-29",
+          "note": "HeimerdingerW 的 Rockets 为 5，一级 BaseDamage 为 50，ExtraHitBaseDamage 为 10，TotalBaseDamage 为 90。R 的 W 另有独立伤害字段。"
+        },
+        {
+          "title": "16.24.1 装备 · 卢登",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "回声还会分给附近敌人。未把每颗导弹算成一次独立的满额回声。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期黑默丁格常规出装样本中，卢登的回声 93,359 人次、影焰 536,221 人次。另计结算持卡，面包和果酱 49,401 人次。未命中所列三件套。升级导弹命中比例及整套热度未知。"
+    },
+    {
+      "hero": "乌迪尔",
+      "id": "storm-claws",
+      "name": "觉醒雷爪抓单",
+      "aliases": [
+        "双Q乌迪尔",
+        "法强雷爪"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "让前排和兵线分开，保留觉醒给 Q，趁落单时打出雷爪的两次攻击。",
+      "mechanism": "Q 姿态的下两击带最大生命值物理伤害。觉醒 Q 还会放出可弹射的魔法闪电。黄昏与黎明让施法后的普攻附带咒刃，实际能触发哪些效果要分开看。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "虚幻武器"
+      ],
+      "conflicts": [],
+      "gear": [
+        "黄昏与黎明",
+        "影焰"
+      ],
+      "order": [
+        "黄昏与黎明",
+        "影焰",
+        "灭世者的死亡之帽"
+      ],
+      "swap": [
+        "中娅沙漏"
+      ],
+      "slots": [
+        "P",
+        "Q",
+        "E"
+      ],
+      "skill": "先用普通 E 靠近并攻击晕住目标。确认旁边没有兵线或其他敌人再连按 Q 进入觉醒，尽量亲自打出两次普攻。",
+      "play": "绕到侧面抓离队的敌人。若已选虚幻武器，可另观察技能施加特效的结果，仍以能打出两次攻击作为进场前提。",
+      "need": [],
+      "risk": "弹射会分走伤害。咒刃额外施加攻击特效不能直接当成两次实际普攻。尚未确认雪球能代替普攻消耗几次觉醒，也别把录像中的击杀当作保证。",
+      "pivot": "敌方抱团时改用觉醒 R 覆盖人群，近身必被控就把觉醒留给 E 撤出。承受不住反击时提前做中娅。",
+      "sources": [
+        {
+          "title": "r/arammayhem · RedFing 的法强乌迪尔片段",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yqou13/the_geneva_convention_has_been_updated_to_include/",
+          "date": "2026-12-22",
+          "checked": "2026-12-29",
+          "note": "标题提及虚幻武器。评论讨论 QQ、雪球与咒刃，ezorethyk2 提醒孤立条件。发帖时间位于国服本期窗口，服务器、补丁及触发顺序未确认。"
+        },
+        {
+          "title": "r/arammayhem · Able-Service1380 的虚幻武器讨论",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yse114/underrated_ethereal_weapon_buildschamps/",
+          "checked": "2026-12-29",
+          "note": "i-will-eat-you 在回帖中提到 QQ、黄昏与黎明和雪球。仅作复核线索，未据评论时间给原帖补日期，未确定是独立对局。"
+        },
+        {
+          "title": "16.24.1 乌迪尔 · 狂暴爪击与踏火蛮冲",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Udyr.json",
+          "checked": "2026-12-29",
+          "note": "觉醒 Q 的下两次攻击触发闪电。有其他目标时会弹射，E 可以接近并晕眩。"
+        },
+        {
+          "title": "16.24 客户端 · 乌迪尔 弹射范围与收益",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/udyr/udyr.bin.json",
+          "checked": "2026-12-29",
+          "note": "UdyrQ 的 Bounces 为 6，BounceRange 为 450。LightningAPRatio 与 MaxHPADRatio 是不同字段，不把六次弹射当六次普攻。"
+        },
+        {
+          "title": "16.24.1 装备 · 黄昏与黎明 2510",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "咒刃说明写的是施法后下一次攻击再施加一次攻击特效。描述存在占位数值，不能推算实际伤害或与雪球的触发次序。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期乌迪尔常规出装样本中，黄昏与黎明 129,784 人次、影焰 1,359,695 人次。另计结算持卡，虚幻武器 404,299 人次。未命中所列三件套。觉醒雷爪落单命中次数及整套热度未知。"
+    },
+    {
+      "hero": "潘森",
+      "id": "aegis-guard",
+      "name": "强化盾阵护卫",
+      "aliases": [
+        "血量潘森",
+        "盾阵潘森"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "把满层被动留给 E，面向主要火力举盾，猛击完再借双抗和移速退回队伍。",
+      "mechanism": "强化 E 的护甲、魔抗和移速在盾击时获得。心之钢需要敌人先在附近停留，再用一次攻击触发。霸王血铠让额外生命能转成攻击力。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和奶酪"
+      ],
+      "conflicts": [],
+      "gear": [
+        "心之钢",
+        "霸王血铠"
+      ],
+      "order": [
+        "心之钢",
+        "霸王血铠",
+        "千变者贾修"
+      ],
+      "swap": [
+        "焚天"
+      ],
+      "slots": [
+        "P",
+        "E",
+        "W",
+        "Q"
+      ],
+      "skill": "用短 Q 和攻击准备被动。满层时先判断正面爆发的方向，再交 E，结束后用普通 W 截住追兵。别提前用强化 W 消耗这一轮被动。",
+      "play": "让对手先进入心之钢的有效距离，看到可以触发再补普攻。贴身目标太多时先挡正面火力，盾击后借移速换位，不为叠层绕到敌阵后方。",
+      "need": [],
+      "risk": "E 只免疫来自指定方向的伤害，防御塔除外。挡伤、盾击后双抗、移速的持续时间不同。买到心之钢并不代表已积累层数。",
+      "pivot": "没有近身叠层机会就换焚天，改用短 Q 施压。队友缺先手时把强化重新留给 W，避免继续投资额外生命。",
+      "sources": [
+        {
+          "title": "16.24.1 潘森 · 神佑枪阵与矢志不退",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Pantheon.json",
+          "checked": "2026-12-29",
+          "note": "E 需指定方向，强化加成发生在盾击时。先交强化 W 就不能直接沿用同一轮满层被动。"
+        },
+        {
+          "title": "16.24 客户端 · 潘森 挡伤和盾击后",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/pantheon/pantheon.bin.json",
+          "checked": "2026-12-29",
+          "note": "PantheonE 的 ShieldDuration 为 1.5，ResistsDuration 为 4，SpeedDuration 为 1.5。三个字段的生效时点分别看技能说明。"
+        },
+        {
+          "title": "16.24.1 装备 · 心之钢与霸王血铠",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "心之钢要满足接近条件后攻击，不能按持有件数换算叠层。霸王血铠的额外生命转攻击力与已损生命效果另计。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期潘森常规出装样本中，心之钢 628,615 人次、霸王血铠 316,414 人次。另计结算持卡，面包和奶酪 70,194 人次。未命中所列三件套。保留满层给 E 的比例及整套热度未知。"
+    }
+  ]
+}

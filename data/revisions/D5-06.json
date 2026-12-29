@@ -1,0 +1,607 @@
+{
+  "changes": {},
+  "additions": [
+    {
+      "hero": "梅尔",
+      "id": "mirror-guard",
+      "name": "折镜护队",
+      "aliases": [
+        "护盾梅尔",
+        "辅助梅尔"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "靠近容易被集火的队友，先用折镜拦投射物，再用 E 球心禁锢追兵。",
+      "mechanism": "W 摧毁碰到的敌方投射物，还能给自己和队友护盾、移速。E 球心禁锢可为帝国指令提供定身条件，队友集火后有机会接蜕生的治疗。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和果酱"
+      ],
+      "conflicts": [],
+      "gear": [
+        "帝国指令",
+        "蜕生"
+      ],
+      "order": [
+        "黯炎火炬",
+        "帝国指令",
+        "蜕生"
+      ],
+      "swap": [
+        "中娅沙漏"
+      ],
+      "slots": [
+        "W",
+        "E",
+        "Q"
+      ],
+      "skill": "看到关键弹体进入保护范围时再交 W。先给队友留撤退路线，再用 E 的球心对准追兵，Q 补在受控位置。面包和果酱用于缩短 W 等待。",
+      "play": "在需要保护的队友旁边偏前站，分辨弹体和地面伤害。追兵还在身边时尽量配合队友集中打一个目标，让治疗新星出现在队友够得到的位置。",
+      "need": [],
+      "risk": "W 的保护增益持续 2 秒，不能把它当成两秒内一直拦截所有伤害。E 外圈只有减速。蜕生还要求伤过的敌方英雄及时阵亡。",
+      "pivot": "对方以地面技能为主就留 W 提供护盾和移速，E 防突进。队友不能跟进时换回弹幕消耗，自身容易被切先补中娅。",
+      "sources": [
+        {
+          "title": "国服 26.23 公告 · 灵魂折镜",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "国服公告调整 W 护盾和反击。基础护盾为 50、90、130、170、210，首次反击与后续反击不能等同。"
+        },
+        {
+          "title": "16.24.1 梅尔 · 灵魂折镜与阳炎涡旋",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Mel.json",
+          "checked": "2026-12-29",
+          "note": "W 同时保护自身和队友。E 球心禁锢，外围减速。未把所有范围伤害都归为可摧毁的弹体。"
+        },
+        {
+          "title": "16.24 客户端 · 梅尔 拦截与增益",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/mel/mel.bin.json",
+          "checked": "2026-12-29",
+          "note": "MelW 的 Duration 为 0.75，BuffDuration 为 2，BaseShield 与国服 26.23 一致。两项时长分别记录。"
+        },
+        {
+          "title": "16.24 国服文本 · 增益时长",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_melw_tooltip 明确护盾与移速读取 BuffDuration，未用它计算可拦截弹体的数目。"
+        },
+        {
+          "title": "16.24.1 装备 · 指令和蜕生",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "帝国指令要求定身敌方英雄。蜕生需要自己伤害过的敌人在 3 秒内阵亡，治疗位置取该敌人所在处。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期梅尔常规出装样本中，帝国指令 5,401 人次、蜕生 115,653 人次。另计结算持卡，面包和果酱 54,655 人次。未命中所列三件套。成功拦截关键弹体的次数及整套热度未知。"
+    },
+    {
+      "hero": "芸阿娜",
+      "id": "transcendent-ray",
+      "name": "法强寂灭掌",
+      "aliases": [
+        "法强芸阿娜",
+        "超凡射线"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "普通形态先丢念珠限制走位，在队友控制出手时进入超凡，用寂灭掌打穿一条直线。",
+      "mechanism": "普通 W 的念珠与超凡 W 的射线使用不同的伤害参数。纳什兼顾法强和攻速，能在两次技能之间用 Q 的攻击特效补伤害。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "物法皆修"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "纳什之牙",
+        "影焰"
+      ],
+      "order": [
+        "纳什之牙",
+        "影焰",
+        "灭世者的死亡之帽"
+      ],
+      "swap": [
+        "中娅沙漏"
+      ],
+      "slots": [
+        "W",
+        "R",
+        "Q",
+        "E"
+      ],
+      "skill": "普通 W 的法强系数为 0.5，超凡 W 的射线读取 R 的 0.75。超凡形态基础持续 15 秒，先和队友对齐射线角度，强化 E 留着调整位置。",
+      "play": "先用普通技能让对手横移，确认他们进入窄口再开 R。物法皆修有利于同时利用普攻和施法机会。要追第二轮时先看变身后的技能栏。",
+      "need": [],
+      "risk": "两种 W 的伤害和冷却不能照搬。回归基本功会失去超凡射线。旧讨论中的狙神返还、蜜蜂叠层和变身刷新均未当作保证。",
+      "pivot": "站不住就先补中娅。若更适合持续打前排，改回暴击扩散。没有大招时保留普通 W 牵制。",
+      "sources": [
+        {
+          "title": "r/ARAM · Doc-Linguini 的法强芸阿娜",
+          "url": "https://www.reddit.com/r/ARAM/comments/1r24ddk",
+          "date": "2026-02-11",
+          "checked": "2026-12-29",
+          "note": "原帖是海斗法强片段，作者回复点名纳什、影焰和无尽。此处换帽子属于推演，没有复用旧卡或给出固定伤害。"
+        },
+        {
+          "title": "r/arammayhem · Wooden-Reporter7703 的蜜蜂讨论",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xl1wlc",
+          "date": "2026-11-01",
+          "checked": "2026-12-29",
+          "note": "作者谈攻击特效，回帖对能否带来 Q 资源有疑问。原帖日期按作者首段可见日期，未当成相同装备顺序的第二例。"
+        },
+        {
+          "title": "16.24 国服文本 · 善恶轮与寂灭掌",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_yunaraw_tooltip 的强化分支转读 Spell.YunaraR:Calc_RW_Damage。普通念珠的停留伤害独立。"
+        },
+        {
+          "title": "16.24 客户端 · 芸阿娜 双形态 W",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/yunara/yunara.bin.json",
+          "checked": "2026-12-29",
+          "note": "YunaraW 的 APRatio 为 0.5。YunaraR 的 RW_APRatio 为 0.75，RW_Damage_Base 为 160、320、480，Buff_Duration 为 15。"
+        },
+        {
+          "title": "16.24.1 装备 · 纳什与影焰",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "纳什普攻有附加魔法伤害。未据此认定每次额外攻击特效都会增加灵蕴或触发 Q 范围扩散。"
+        }
+      ],
+      "status": "single",
+      "popularity": "本期芸阿娜常规出装样本中，纳什之牙 43,055 人次、影焰 28,254 人次。另计结算持卡，物法皆修 220,644 人次。未命中所列三件套。强化射线实际命中频率及整套热度未知。"
+    },
+    {
+      "hero": "洛克",
+      "id": "soul-tempo",
+      "name": "灵焰普攻续战",
+      "aliases": [
+        "攻速洛克",
+        "纳什洛克"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "等敌人已被队友留住再开 W，以持续普攻补伤害，敌人脱离时提前结束灵焰。",
+      "mechanism": "被动让普攻附加魔法伤害，对面已损生命越多，伤害越高。W 提供攻速与移速，每秒消耗当前生命，结束时才结算治疗。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "物法皆修"
+      ],
+      "conflicts": [],
+      "gear": [
+        "纳什之牙",
+        "裂隙制造者"
+      ],
+      "order": [
+        "纳什之牙",
+        "裂隙制造者",
+        "中娅沙漏"
+      ],
+      "swap": [
+        "海克斯科技枪刃"
+      ],
+      "slots": [
+        "P",
+        "W",
+        "E"
+      ],
+      "skill": "接近目标后再开 W，基础持续 5 秒，每秒承受当前生命值 2% 的真实伤害。留 E 换位置。目标要走或下一轮爆发将至时可再次施放 W 提前结束。",
+      "play": "先跟着队友处理近敌，借纳什的普攻特效连续输出。观察自身血线和治疗上限，不为多打一下耗到最后。参与击杀后再检查 E 是否已恢复。",
+      "need": [],
+      "risk": "W 的治疗有条件和上限，开启期间不能当成持续回血。每秒按当前生命结算，也不能直接扣掉固定的最大生命百分比。没有卡时同样可以提前结束。",
+      "pivot": "对手不给普攻窗口时就保留 E，以 Q 标记消耗为主。频繁被打断输出时先做中娅，不强等裂隙叠满。",
+      "sources": [
+        {
+          "title": "16.24.1 洛克 · 灵焰与被动",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Locke.json",
+          "checked": "2026-12-29",
+          "note": "普攻附伤随目标已损生命提高。W 可以再次施放提前结束，E 在参与击杀后重置。"
+        },
+        {
+          "title": "16.24 国服文本 · 生命成本",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_lockew_tooltip 按当前生命扣除，治疗上限另由 MaxHealingThreshold 表达。不能把每秒扣血自动转为全额退还。"
+        },
+        {
+          "title": "16.24 客户端 · 洛克 灵焰仪式",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/locke/locke.bin.json",
+          "checked": "2026-12-29",
+          "note": "LockeW 的 BaseDuration 为 5，HealthCost 为 0.02，DecayTime 为 1。移速衰减与整个技能持续时间不同。"
+        },
+        {
+          "title": "国服 26.21 公告 · 灵焰生命储存",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "国服公告调整 W 法力消耗和生命储存，旧版治疗上限不可直接沿用。"
+        },
+        {
+          "title": "16.24.1 装备 · 纳什与裂隙",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "纳什补攻速与普攻附伤。裂隙在与英雄持续作战后才能达到最高收益，未计入 W 的保证治疗。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期洛克常规出装样本中，纳什之牙 18,393 人次、裂隙制造者 22,385 人次。另计结算持卡，物法皆修 15,369 人次。未命中所列三件套。灵焰主动提前结束比例及整套热度未知。"
+    },
+    {
+      "hero": "莉莉娅",
+      "id": "dream-center",
+      "name": "睡眠中心重击",
+      "aliases": [
+        "爆发莉莉娅",
+        "小鹿中心砸"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "用滚动种子给侧翼目标挂梦尘，等昏睡真正生效再把 W 中心对准落点。",
+      "mechanism": "R 只作用于带梦尘的敌人，先困倦再昏睡。被伤害惊醒时另有伤害。W 中心的伤害比外缘高，适合处理已被队友隔开的目标。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和果酱"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "卢登的回声",
+        "影焰"
+      ],
+      "order": [
+        "卢登的回声",
+        "影焰",
+        "中娅沙漏"
+      ],
+      "swap": [
+        "灭世者的死亡之帽"
+      ],
+      "slots": [
+        "E",
+        "R",
+        "W"
+      ],
+      "skill": "E 没有撞到墙或敌人时能继续滚。确认命中后看目标位置再放 R。困倦基础 1.5 秒，昏睡基础 2.5 至 3 秒。只在能安全接近时砸中心。",
+      "play": "先让队友看清要集火的人。敌人睡着后才靠近，W 对准脚下，命中就退。面包和果酱只能帮助等下一次 W。",
+      "need": [],
+      "risk": "困倦期间仍可能走出范围，其他伤害也可能提前惊醒目标。W 的中心很小，不能把全圈都算中心伤害。回归基本功会失去睡眠。",
+      "pivot": "如果队友很快打醒目标，等到敌人的位移交掉再接 W。硬控多时别近身，换回梦尘灼烧打法。",
+      "sources": [
+        {
+          "title": "16.24.1 莉莉娅 · 流涡种、夜阑谣与惊惶木",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Lillia.json",
+          "checked": "2026-12-29",
+          "note": "E 会继续滚到遇敌或撞墙。R 先困倦再昏睡，W 分中心与外围。"
+        },
+        {
+          "title": "16.24 客户端 · 莉莉娅 命中区域与时长",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/lillia/lillia.bin.json",
+          "checked": "2026-12-29",
+          "note": "LilliaW 的 MinimumRadius 为 250，SweetSpotRadius 为 65。LilliaR 的 DrowsyDuration 为 1.5，SleepDuration 为 2.5、2.75、3。"
+        },
+        {
+          "title": "16.24 国服文本 · 睡眠被打断",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_lilliar_tooltip 将困倦、昏睡和惊醒伤害分开。不能把两段时长相加作为不会移动的时间。"
+        },
+        {
+          "title": "16.24.1 装备 · 卢登和中娅",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "卢登的回声可能已由前一次技能消耗，不能默认在 W 上全部触发。中娅仅用于进场后的自身保护。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期莉莉娅常规出装样本中，卢登的回声 49,898 人次、影焰 802,512 人次。另计结算持卡，面包和果酱 24,173 人次。未命中所列三件套。睡眠后 W 中心命中率及整套热度未知。"
+    },
+    {
+      "hero": "尼菈",
+      "id": "apotheosis-guard",
+      "name": "神恩护阵",
+      "aliases": [
+        "援护尼菈",
+        "治疗尼菈"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "让敌人先进入己方阵地，W 贴到身边队友，R 同时覆盖近敌和需要治疗的友军。",
+      "mechanism": "R 按对敌方英雄造成的伤害为自己和附近队友提供治疗，过量治疗能转为护盾。饮血剑与盾弓主要保护自己，不能把这两件的数值直接分给全队。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "会心治疗"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "不朽盾弓",
+        "饮血剑"
+      ],
+      "order": [
+        "不朽盾弓",
+        "纳沃利烁刃",
+        "饮血剑"
+      ],
+      "swap": [
+        "死亡之舞"
+      ],
+      "slots": [
+        "R",
+        "P",
+        "W",
+        "Q"
+      ],
+      "skill": "先确认队友和敌人都在身边，再开 R 挥鞭聚人。挥舞约 1 秒，过量治疗形成的盾另有 6 秒持续字段。用 W 接触要保护的友军。",
+      "play": "选择在己方核心附近接团，Q 命中后保持安全普攻。会心治疗提供额外机会，不用它估算必得回复。敌人退走时先保护队友，别用完位移追人。",
+      "need": [],
+      "risk": "只打到小兵不能替代对英雄伤害。W 分享时限与本人不同。R 挥舞期间不保证队友都留在范围内。回归基本功封住 R。",
+      "pivot": "对手不突进就回到常规暴击线。近身后先被集火时提前补死亡之舞，W 用来撤回队友身边。",
+      "sources": [
+        {
+          "title": "16.24.1 尼菈 · 神恩激荡与轻纱",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Nilah.json",
+          "checked": "2026-12-29",
+          "note": "R 按对敌方英雄的伤害治疗附近友军，溢出转盾。W 只有接触到的友军才获得分享。"
+        },
+        {
+          "title": "16.24 国服文本 · 挥舞和过量盾",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_nilahr_tooltip 将 1 秒写在持续挥舞部分，Duration 关联过量治疗的护盾。kiwi_criticalhealing_summary 写的是治疗和护盾可以暴击。"
+        },
+        {
+          "title": "16.24 客户端 · 尼菈 护盾与轻纱",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/nilah/nilah.bin.json",
+          "checked": "2026-12-29",
+          "note": "NilahR 的 Duration 为 6，用于过量盾。NilahW 的 BaseDuration 和 ShareBaseDuration 分别为 2.25 和 1.5。"
+        },
+        {
+          "title": "16.24.1 装备 · 盾弓和饮血",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "盾弓为低血量自保护盾。饮血转化的是来自生命偷取的溢出治疗，不能当成 R 团队治疗的第二份。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期尼菈常规出装样本中，不朽盾弓 56,671 人次、饮血剑 99,959 人次。另计结算持卡，会心治疗 19,491 人次。未命中所列三件套。大招实际治疗队友数及整套热度未知。"
+    },
+    {
+      "hero": "奎桑提",
+      "id": "all-out-isolate",
+      "name": "全盛隔离单挑",
+      "aliases": [
+        "全盛奎桑提",
+        "过墙单挑"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "先挡住一轮正面伤害，再从侧面把一名关键敌人带离战场，用刷新后的 W 补伤害。",
+      "mechanism": "常态 W 可以击退和晕眩，R 进入全盛姿态会刷新 W。全盛 W 改为蓄力追加真实伤害，失去击退和晕眩。基克的风暴随开大出现。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "最终形态"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "千变者贾修",
+        "基克的聚合"
+      ],
+      "order": [
+        "千变者贾修",
+        "基克的聚合",
+        "兰顿之兆"
+      ],
+      "swap": [
+        "自然之力"
+      ],
+      "slots": [
+        "W",
+        "R",
+        "E"
+      ],
+      "skill": "先在常态蓄 W 调整位置，R 的方向要把人带离援军。到另一侧再看是否能蓄满第二个 W，E 用于调整距离。别把第二次 W 当作硬控。",
+      "play": "先评估队友在你离场后能否自保。方向合适才切姿态，靠基克减速争取贴身时间。选最终形态时仍要留意姿态切换后自己的血条和抗性。",
+      "need": [],
+      "risk": "全盛会失去部分最大生命和额外双抗。常态、全盛 W 的减伤参数分别读取，不能相加。回归基本功封住 R，撞不到墙也不会有过墙追加伤害。",
+      "pivot": "后排需要照顾时先别变身，常态 W 拦人、E 给队友盾。法术伤害高时优先补自然之力，回到冰脉护卫。",
+      "sources": [
+        {
+          "title": "国服 26.23 公告 · 辟路先锋",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "公告调整 W 基础伤害和全盛姿态蓄力伤害上限。没有把额外伤害百分比当作减伤百分比。"
+        },
+        {
+          "title": "16.24.1 奎桑提 · 姿态切换",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/KSante.json",
+          "checked": "2026-12-29",
+          "note": "R 过墙会额外造成伤害，进入全盛姿态要付出防御属性。W 刷新后失去击退和晕眩。"
+        },
+        {
+          "title": "16.24 客户端 · 奎桑提 两种减伤",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/ksante/ksante.bin.json",
+          "checked": "2026-12-29",
+          "note": "KSanteW 的普通 DamageReduction 为 0.25，Kiwi 覆盖为 0.45。全盛另有 RDamageReduction 为 0.7。KSanteR 的 AllOutDuration 为 15。"
+        },
+        {
+          "title": "16.24 国服文本 · 辟路先锋分支",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_ksantew_tooltip 先引用 DamageReduction，全盛分支切换至 RDamageReduction。不能把两个值叠加。"
+        },
+        {
+          "title": "16.24.1 装备 · 基克和贾修",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "基克风暴在开大时出现，贾修还需与英雄交战达到条件。未测变身与双抗提升的结算次序。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期奎桑提常规出装样本中，千变者贾修 395,639 人次、基克的聚合 15,279 人次。另计结算持卡，最终形态 56,464 人次。未命中所列三件套。过墙后获胜比例及整套热度未知。"
+    },
+    {
+      "hero": "斯莫德",
+      "id": "double-flyby",
+      "name": "双次龙焰救场",
+      "aliases": [
+        "双大斯莫德",
+        "双大火龙"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "有终极刷新时把两次龙焰分开用。第一轮拦住冲锋，等敌人换方向后再瞄准第二轮。",
+      "mechanism": "R 中心对敌人造成更高物理伤害和减速。妈妈的吐息经过斯莫德本人时还能治疗他。终极刷新有独立冷却，朔极的基础技能急速给 W 等小技能。",
+      "core": [
+        "终极刷新"
+      ],
+      "alt": [],
+      "side": [],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "朔极之矛"
+      ],
+      "order": [
+        "朔极之矛",
+        "夺萃之镰",
+        "疾射火炮"
+      ],
+      "swap": [
+        "兰德里的折磨"
+      ],
+      "slots": [
+        "R",
+        "W",
+        "E"
+      ],
+      "skill": "先用 W 减速正在靠近的人，R 中心沿队友撤退路线覆盖敌人。需要治疗时让自己留在吐息路径里。E 用来调整位置，第二轮只在确认已刷新时再规划。",
+      "play": "面对两轮突进，先借第一轮龙焰拉开距离。看对方下一步方向，等前一轮减速将要结束再放第二轮。没有威胁时可以保留下一次施放。",
+      "need": [],
+      "risk": "喷到敌人不代表自己也吃到了治疗。终极刷新有冷却，不能每次开大都当作有第二次。回归基本功直接封住 R。",
+      "pivot": "没拿到终极刷新时只安排一次龙焰，回到 Q 补兵叠层。敌人前排很厚时可用兰德里补持续消耗。",
+      "sources": [
+        {
+          "title": "16.24.1 斯莫德 · 妈妈吐息与喷嚏",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Smolder.json",
+          "checked": "2026-12-29",
+          "note": "R 中心有更高伤害和减速，只有命中斯莫德本人才能给他治疗。W 碰到英雄时引发爆炸。"
+        },
+        {
+          "title": "16.24 客户端 · 斯莫德 减速与治疗",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/smolder/smolder.bin.json",
+          "checked": "2026-12-29",
+          "note": "SmolderR 的 SlowDuration 为 2，SlowAmount 为 0.4，MomHeal 为 100、175、250。SmolderW 的 SlowDuration 为 1.5。不能把减速时长直接相加。"
+        },
+        {
+          "title": "16.24 国服文本 · 终极刷新与治疗",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_ultimaterevolution_summary 有独立冷却和阵亡重置条件。spell_smolderr_tooltip 单独说明对本人的治疗判定。未核到同一目标多轮命中结果。"
+        },
+        {
+          "title": "16.24.1 装备 · 朔极之矛",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "基础技能急速用于小技能，不能靠这件装备重置大招或卡的内置冷却。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期斯莫德常规出装样本中，朔极之矛 1,808,256 人次。另计结算持卡，终极刷新 54,789 人次。未命中所列三件套。两轮龙焰实际覆盖率及整套热度未知。"
+    },
+    {
+      "hero": "亚恒",
+      "id": "edge-rescue",
+      "name": "外沿横扫反开",
+      "aliases": [
+        "反打亚恒",
+        "外圈亚恒"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "W 把冲进来的敌人拉到一起，用 E 拉开半步打外沿，再借大赦躲过集火。",
+      "mechanism": "W 戳刺和拉回会造成物理伤害，能为黑切提供削甲机会。E 外沿另有最大生命值相关的魔法伤害。R 施放时减伤，落地命中英雄才有对应回复。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和奶酪"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "朔极之矛",
+        "黑色切割者"
+      ],
+      "order": [
+        "朔极之矛",
+        "黑色切割者",
+        "振奋盔甲"
+      ],
+      "swap": [
+        "死亡之舞"
+      ],
+      "slots": [
+        "W",
+        "E",
+        "R"
+      ],
+      "skill": "W 对准想切后排的敌人。等拉回后再调整 E 的落点，让敌人在外沿。预判第二轮伤害时开 R，尽量让落地点覆盖真实的敌方英雄。",
+      "play": "先帮队友压低前排护甲，再沿队伍横向移动。面包和奶酪方便再次调整 E 的位置。追击前检查队友能否跟进，不把满层复活当作前提。",
+      "need": [],
+      "risk": "黑切的削甲不能直接放大 E 外沿的魔法部分。R 的减伤只覆盖施放阶段，打空没有对英雄伤害产生的治疗。回归基本功会封锁这一轮反打。",
+      "pivot": "敌人站得很散时改用短促的强化攻击，转回果决成长。物理爆发太高可以先补死亡之舞，保留 W 保护队友。",
+      "sources": [
+        {
+          "title": "16.24.1 亚恒 · 回锋、突袭与大赦",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Zaahen.json",
+          "checked": "2026-12-29",
+          "note": "W 戳刺后拉人。E 外沿伤害由物理与额外魔法组成。R 施放时减伤，回复基于对敌方英雄的伤害。"
+        },
+        {
+          "title": "16.24 客户端 · 亚恒 外圈与大招",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/zaahen/zaahen.bin.json",
+          "checked": "2026-12-29",
+          "note": "ZaahenE 的 MinimumRadius 为 200，MaximumRadius 为 375。ZaahenR 的 DamageReduction 为 0.5，HealPercent 为 0.33。未把范围参数当作自动命中判定。"
+        },
+        {
+          "title": "16.24 国服文本 · 伤害类型",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_zaahene_tooltip 区分内外区域。spell_zaahenr_tooltip 明确 HealPercent 对应敌方英雄的受伤结果，和被动复活不同。"
+        },
+        {
+          "title": "16.24.1 装备 · 朔极与黑切",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "前者提供基础技能急速，后者由对英雄的物理伤害叠减甲。不能由连招名称推断一次叠满。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期亚恒常规出装样本中，朔极之矛 305,230 人次、黑色切割者 19,529 人次。另计结算持卡，面包和奶酪 39,605 人次。未命中所列三件套。外沿命中与反打结果及整套热度未知。"
+    }
+  ]
+}
