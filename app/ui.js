@@ -607,9 +607,12 @@ function paintAnalysis(done){
   }
 }
 function render(reset=false,skip=false){
-  const page=$('page'),pos=reset?0:page.scrollTop
   res=analyze()
   updateAnalysis(skip)
+  drawPage(reset)
+}
+function drawPage(reset=false){
+  const page=$('page'),pos=reset?0:page.scrollTop
   chrome();heroStrip();hud()
   // 轮询重绘时只强调同名强化的实际评级变化，不能每 5 秒重复播放。
   const previous=new Map([...page.querySelectorAll('.augment')].map(el=>[el.querySelector('.face').dataset.v,el.dataset.grade]))
@@ -1022,9 +1025,11 @@ function hints(notice=''){
   return {ticket,row:offerRow,brief,...overlay,notice,receipt:notice?HexHUD.receipt(s,paths,notice):undefined}
 }
 function paintWatch(notice='',reset=false){
-  if(tab!=='ai')render(reset)
-  else {res=analyze();updateAnalysis();heroStrip();hud();status();paintAnalysis()}
+  res=analyze();updateAnalysis()
+  // 同一份局面先交给局内提示，再刷新主窗的详情，避免卡面等待后台 DOM 布局。
   if(autoOn&&online)host.update(hints(notice)).catch(fail)
+  if(tab!=='ai')drawPage(reset)
+  else {heroStrip();hud();status();paintAnalysis()}
 }
 function observed(v){
   if(v.kind==='disabled'){
@@ -1186,9 +1191,8 @@ async function sync(){
     s=updated
     connected=true
     if(changed)cleanState=matchKey()
-    if(autoOn||tab==='ai')res=analyze()
+    res=analyze();updateAnalysis()
     if(autoOn){
-      updateAnalysis()
       try{
         const started=await host.watch({...hints(),...version(),labels:pool()})
         if(epoch!==mark||!autoOn||modal.open)return
@@ -1202,11 +1206,13 @@ async function sync(){
         lastError='对局已连接，自动识别暂不可用。'+e.message
         host.pause().catch(fail)
       }
-      if(!watching)dropCandidates()
+      if(!watching&&(autoCandidates||partialSlots)){
+        dropCandidates();res=analyze();updateAnalysis()
+      }
     }
-    // 输入框与滚动位置不被后台轮询打断。
-    if(tab!=='ai'||changed)render()
-    else {updateAnalysis();heroStrip();hud();status();paintAnalysis()}
+    // 轮询与局内提示复用这次分析。等待期间若收到了换牌，paintWatch 已同步替换 res。
+    if(tab!=='ai'||changed)drawPage()
+    else {heroStrip();hud();status();paintAnalysis()}
   }catch(e){
     if(epoch!==mark)return
     online=connected;watching=false;watchNote=''

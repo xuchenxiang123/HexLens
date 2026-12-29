@@ -282,7 +282,7 @@ function assistant(t, { platform = process.platform, failNative = false, control
     setAlwaysOnTop(value) { this.top = value }
     isAlwaysOnTop() { return this.top }
     moveTop() { if (this.isVisible() && this.top) this.raised++ }
-    setBounds(box) { this.box=box }
+    setBounds(box) { this.box=box;this.placements=(this.placements||0)+1 }
     getBounds() { return this.box }
     async loadFile() { this.webContents.emit('did-finish-load') }
     isVisible() { return !!this.visible }
@@ -932,4 +932,48 @@ test('比对结果只留在当前前台会话，失焦、重建、停止时清�
   assert.equal(clears,before+1)
   stop()
   assert.equal(clears,before+2)
+})
+
+test('重复评分不重排不重绘，位置漂移和意外隐藏在续约后恢复，换分只更新内容',t=>{
+  const {session,windows,read,start,children,painted}=assistant(t)
+  session.permit(true);read();start()
+  const layer=windows[1],child=children[0]
+  const info={ticket:1,labels,status:'已接入',cards:labels.map(name=>({name,value:'A'}))}
+  session.update(info)
+  child.push(frame(1),frame(2))
+  const n=painted.length,p=layer.placements,box={...layer.box}
+  for(let i=0;i<200;i++)session.update(info)
+  assert.equal(painted.length,n)
+  assert.equal(layer.placements,p)
+  const changed={...info,cards:info.cards.map(c=>({...c,value:'B'}))}
+  session.update(changed)
+  assert.equal(painted.length,n+1)
+  assert.equal(layer.placements,p)
+  assert.ok(painted.at(-1).cards.every(c=>c.value==='B'))
+  layer.box={...layer.box,x:layer.box.x+12}
+  read();session.start(changed)
+  assert.deepEqual(layer.box,box)
+  assert.equal(painted.length,n+1)
+  layer.hide()
+  read();session.start(changed)
+  assert.equal(layer.isVisible(),true)
+  assert.equal(painted.length,n+2)
+})
+
+test('原生保活与内容去重独立，相同更新不会阻碍新分数提交或出错回退',t=>{
+  const {push,session,cards,native,tick,ribbon,painted}=fullscreen(t)
+  push(1);push(2)
+  const handle=native[0]
+  handle.status('dcomp')
+  const n=handle.frames.length
+  for(let i=0;i<200;i++)session.update({ticket:1,status:'已连接',cards})
+  assert.equal(handle.frames.length,n)
+  tick(800)
+  assert.equal(handle.frames.length,n+1)
+  session.update({ticket:1,status:'已连接',cards:cards.map(c=>({...c,value:'D'}))})
+  assert.equal(handle.frames.length,n+2)
+  assert.equal(ribbon.isVisible(),false)
+  handle.status('electron')
+  assert.equal(ribbon.isVisible(),true)
+  assert.ok(painted.at(-1).cards.every(c=>c.value==='D'))
 })

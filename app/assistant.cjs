@@ -74,9 +74,10 @@ function attach(owner,send,matcher,relay=null,controls=null){
   let pid,full=false,native=null,renderer='',gpu=false,blank=false,visibility=''
   let nativeView=null,relayView=null
   let row=0,revision=0,layout='',submitted='',lastEvidence='',nativeError='',restarted=false
+  let sentRevision=-1,lastBox=null
   let known=true,dxError='',captured=false,recognized=0,graded=0
   function invalidateLayout(){
-    revision++;layout=submitted=lastEvidence=''
+    revision++;layout=submitted=lastEvidence='';sentRevision=-1;lastBox=null
   }
   // 几何覆盖、系统通知、采集、识别、评分和绘制分别记账。只给主窗计数和技术状态。
   function evidence(){
@@ -159,7 +160,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
   }
   function endNative(){
     const old=native
-    native=null;nativeView=null;renderer='';visibility='';submitted=''
+    native=null;nativeView=null;renderer='';visibility='';submitted='';sentRevision=-1
     old?.stop()
   }
   function diagnostics(){
@@ -191,7 +192,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
         }
         visibility='';renderer=mode
         submitted=mode==='electron'?'':mode
-        if(mode==='electron'){native=null;nativeView=null;nativeError=reason==='timeout'?'timeout':'process'}
+        if(mode==='electron'){native=null;nativeView=null;sentRevision=-1;nativeError=reason==='timeout'?'timeout':'process'}
         diagnostics()
         paint(true)
       })
@@ -304,28 +305,40 @@ function attach(owner,send,matcher,relay=null,controls=null){
     if(key!==layout){
       revision++;layout=key;submitted=''
       if(native)visibility=''
+      // 变化时立即推送，未变化时仍由 maintainOverlay 给原生进程和固定面板续期。
+      share(cards.length?view:null)
     }
-    // Game Assist 只同步当前牌面。失焦或收牌马上清空，避免把旧评级带到下一轮。
-    share(cards.length?view:null)
     if(!cards.length&&!notice&&!gear&&!status&&!supplement){
       if(native)endNative()
       ribbon.hide();evidence();return
     }
     syncNative()
     if(native){
-      nativeView={...view,exclusive,revision}
-      native.show(pid,bounds,nativeView)
+      if(nativeView?.revision!==revision){
+        nativeView={...view,exclusive,revision}
+        native.show(pid,bounds,nativeView)
+      }
       if(renderer==='dcomp'||renderer==='layered'){
         if(ribbon.isVisible())ribbon.hide()
         evidence();return
       }
     }
-    const r={x:bounds.x,y:bounds.y,width:bounds.w,height:bounds.h}
-    const area=process.platform==='win32'?screen.screenToDipRect(null,r):r
-    ribbon.setBounds(ribbonBox(bounds,area,cards.length,display))
-    ribbon.webContents.send('ribbon',view,revision)
-    evidence()
     const opening=!ribbon.isVisible()
+    // 内容与位置分开失效。相同续约仍核对实际窗口位置和置顶，避免系统挪动窗口后永久偏移。
+    if(opening||raise||sentRevision!==revision){
+      const r={x:bounds.x,y:bounds.y,width:bounds.w,height:bounds.h}
+      const area=process.platform==='win32'?screen.screenToDipRect(null,r):r
+      const box=ribbonBox(bounds,area,cards.length,display)
+      const before=raise&&ribbon.getBounds?ribbon.getBounds():lastBox
+      if(opening||!before||box.x!==before.x||box.y!==before.y||box.width!==before.width||box.height!==before.height)
+        ribbon.setBounds(box)
+      lastBox=box
+      if(opening||sentRevision!==revision){
+        ribbon.webContents.send('ribbon',view,revision)
+        sentRevision=revision
+      }
+    }
+    evidence()
     if(opening)ribbon.showInactive()
     restoreTop(opening||raise)
   }

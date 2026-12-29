@@ -33,3 +33,9 @@
 ## 2026-12-29 · M4a · P01
 
 基线 `4f0229b`（M3c 提交）。app/icons.cjs 原来重复计算相同四列，现仅缓存最近一排比对摘要与结果，三份模板共用采样读取。app/watcher.cjs 和 game.cjs 在会话结束时释放。新增 tests/bench-vision.cjs，扩展 icons 和 watcher 测试。运行 `node --test` 273 项通过，1800 组差分逐字段一致。四列全变 P50 1.154 → 0.722 ms，稳定 1.147 → 0.021 ms，详见 [性能实测](PERFORMANCE.md)。真实帧噪声、采集和 OCR 未验。下一步测桌面同步、绘制和长期资源。
+
+## 2026-12-29 · M4b · P02
+
+基线 `d2524bd`（M4a 提交）。app/assistant.cjs 按画面编号分离内容、位置和置顶恢复，保留原生与固定面板续期。app/ui.js 复用同一次分析，优先把评分发往局内。tests/watcher.test.cjs 验证同分、换分、位置漂移、异常隐藏、原生回退，新增 tests/bench-desktop.cjs。按 [实测记录](PERFORMANCE.md) 对照五轮，200 次相同更新从 200 次重绘到 0 次，布局中位时间 1.555 → 0.995 ms。
+
+`node --test` 通过（含下一轮矩阵 276 项），桌面、HUD 与固定面板联调通过。新矩阵尝试在普通隐藏窗口连续截图后等待动画帧，60 秒超时。改用 Chromium 离屏绘制后 200 项通过，将在下一轮独立提交。Windows GPU、OCR 与显示器实测待验。下一步交叉验证原生几何及长时间资源。
