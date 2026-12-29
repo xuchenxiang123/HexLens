@@ -21,7 +21,7 @@
 | 蒙多、瑞兹、雷恩加尔 | 蒙多 E 按最大生命与等级系数，瑞兹被动按每点法强 0.1% 试算最大法力加成，普通 W 以 1.5 秒可回复受伤量的一半试算 | 不把额外生命和最大生命互换。无残暴双重回血保证 |
 | 星之灌注、坚毅咏叹调、渐入佳音、治疗护盾 | 先按等级、法强与比例相加，再乘面板增幅。海斗索拉卡 W 耗血为最大生命的 5%，活力焕发另减。娑娜 W 按 13 秒，渐入佳音每层 0.5 基础技能急速，封顶 30，之后有效触发缩短大招 1 秒 | 模式总体减疗、重伤、治疗溢出、护盾连锁与同一目标重复触发另计 |
 
-上述计算对应 17 种已注册的计算器。数值出处可以直接查看 [艾希](https://raw.communitydragon.org/16.24/game/data/characters/ashe/ashe.bin.json)、[娑娜](https://raw.communitydragon.org/16.24/game/data/characters/sona/sona.bin.json)、[索拉卡](https://raw.communitydragon.org/16.24/game/data/characters/soraka/soraka.bin.json)、[雷恩加尔](https://raw.communitydragon.org/16.24/game/data/characters/rengar/rengar.bin.json)和[装备表](https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json)。巴德 W 两处海斗数值分别为 8 与 10 秒，现保留冲突说明并关闭该槽充能计算。
+上述计算对应 17 种已注册的计算器。数值出处可以直接查看 [艾希](https://raw.communitydragon.org/16.24/game/data/characters/ashe/ashe.bin.json)、[娑娜](https://raw.communitydragon.org/16.24/game/data/characters/sona/sona.bin.json)、[索拉卡](https://raw.communitydragon.org/16.24/game/data/characters/soraka/soraka.bin.json)、[雷恩加尔](https://raw.communitydragon.org/16.24/game/data/characters/rengar/rengar.bin.json)和[装备表](https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json)。[巴德 W 复核](data-research/D4-02.md)区分预存、场上数量、圣坛成长和回层。8 秒有 [26.9 常规海斗改动](https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-9-notes/)支持，16.24 的另一字段仍为 10 秒。实际服如何取值待验，该槽充能计算继续停用。
 
 ## 概率
 
