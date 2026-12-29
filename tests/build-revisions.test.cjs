@@ -208,3 +208,45 @@ test('第三次增量只给原来单路线的英雄新增独立思路，按实�
   assert.equal(C.stats(pack).withTrio,244)
   assert.equal(C.stats(pack).evidence.verified,0)
 })
+
+test('补发文日只变更原始依据，凯南新增独立普攻路线，所有英雄各有至少两条可选',()=>{
+  const before=C.compile({at:2026122904}),pack=C.compile({at:2026122905})
+  const prior=new Map(before.builds.map(r=>[r.id,r]))
+  assert.equal(P.digest(P.encode(before)),'49cd50b79727ee420d8dd5b15f38681023fde84e9409a17a80d135be1cffb076')
+  const diff=P.upgrade(before,pack)
+  assert.deepEqual(diff.added,['h85-spark-weave'])
+  assert.deepEqual(diff.modified.sort(),['h8-pool','h13-mana-tank','h16-renewal','h16-wish','h36-steel','h37-butterfly','h41-barrel','h48-pillar','h59-cataclysm','h222-missile'].sort())
+  const strip=({sources,history,revision,...r})=>r
+  let newCitations=0,filled=0
+  for(const r of pack.builds){
+    const old=prior.get(r.id)
+    if(!old)continue
+    if(!diff.modified.includes(r.id)){assert.deepEqual(r,old,r.id);continue}
+    assert.deepEqual(strip(r),strip(old),r.id)
+    assert.deepEqual(r.history.slice(0,-1),old.history)
+    assert.equal(r.history.at(-1).version,pack.version)
+    assert.equal(r.revision,pack.version)
+    const added=r.sources.slice(old.sources.length)
+    assert.ok(added.every(s=>s.date&&s.date<=s.checked))
+    newCitations+=added.length
+    for(const [i,src] of old.sources.entries()){
+      const updated=r.sources[i]
+      if(!src.date&&updated.date){
+        filled++
+        assert.deepEqual(updated,{...src,date:updated.date})
+        assert.ok(updated.date<=src.checked)
+      }else assert.deepEqual(updated,src)
+    }
+  }
+  assert.deepEqual([newCitations,filled],[7,3])
+  const ids=new Set(pack.base.heroes.map(h=>h.id))
+  assert.equal(ids.size,173)
+  for(const id of ids)assert.ok(pack.builds.filter(r=>r.heroId===id&&!['review','invalid'].includes(r.status)).length>=2,String(id))
+  const row=pack.builds.find(r=>r.id==='h85-spark-weave')
+  assert.equal(row.status,'single')
+  assert.deepEqual(row.gear,['纳什之牙','鬼索的狂暴之刃'])
+  assert.deepEqual(row.core,[])
+  assert.ok(!row.sample)
+  assert.ok(!row.sources.some(s=>s.date))
+  assert.equal(pack.builds.find(r=>r.id==='h85-medic').status,'review')
+})

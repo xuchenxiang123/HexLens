@@ -1,5 +1,5 @@
 'use strict'
-// 仅在内存里将 D2 建议叠到已冻结的 D1 研究稿。包校验与版本升降级由主控负责。
+// 仅在内存中叠加研究修订。D2 分组从冻结原稿读取，编译时由构建工具传入每版的原条目。
 const fs=require('node:fs'),path=require('node:path')
 const {readInputs,audit,origin}=require('./data-audit-coverage.cjs')
 const schema=require('../app/build-schema.js')
@@ -7,14 +7,26 @@ const root=path.resolve(__dirname,'..')
 const check=(v,msg)=>{if(!v)throw Error(msg)}
 const unique=a=>new Set(a).size===a.length
 const allowed=(o,names)=>o&&Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).every(k=>names.includes(k))
-const changes='addSources removeTags addTags popularity risk pivot status reason checked'.split(' ')
+const changes='addSources sourceDates removeTags addTags popularity risk pivot status reason checked'.split(' ')
 const levels=['theory','community','single','review','invalid']
 const content=s=>typeof s==='string'&&s.trim()&&!/[<>\x00-\x1f]/.test(s)
 function project(row,edits){
   check(allowed(edits,changes)&&schema.day(edits.checked)&&content(edits.reason),'缺少修订理由、日期或字段不符')
-  const {reason,checked,addSources=[],removeTags=[],addTags=[],...props}=edits
+  const {reason,checked,addSources=[],sourceDates=[],removeTags=[],addTags=[],...props}=edits
   check([addSources,removeTags,addTags].every(Array.isArray)&&removeTags.every(t=>row.tags.includes(t)),'来源或标签变更不符')
-  return {...row,...props,tags:row.tags.filter(t=>!removeTags.includes(t)).concat(addTags),sources:row.sources.concat(addSources)}
+  // 只给已有且缺少发布日期的原始链接补证。不能从新加来源、重定向、同源转载或数组下标猜对应关系。
+  check(Array.isArray(sourceDates)&&sourceDates.length<=row.sources.length,'补证来源数量不符')
+  const sources=[...row.sources]
+  for(const entry of sourceDates){
+    check(allowed(entry,['url','date'])&&content(entry.url)&&schema.day(entry.date)&&entry.date<=checked,'补证链接或发布日期不符')
+    const i=sources.findIndex(s=>s.url===entry.url)
+    check(i>=0&&sources.filter(s=>s.url===entry.url).length===1,'补证须唯一对应原有来源链接')
+    const prev=sources[i]
+    check(!Object.hasOwn(prev,'date'),'已有发布日期，不能重复补证或改写')
+    check(!prev.checked||prev.checked<=checked&&entry.date<=prev.checked,'补证不得使原核对日期早于发布或晚于本次核对')
+    sources[i]={...prev,date:entry.date,checked}
+  }
+  return {...row,...props,tags:row.tags.filter(t=>!removeTags.includes(t)).concat(addTags),sources:sources.concat(addSources)}
 }
 function review(input,delta,limit){
   const d=audit(input)
