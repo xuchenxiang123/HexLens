@@ -479,4 +479,5 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
   .journeyView .cardTitle{flex:0 1 auto}
   .journeyView .face{padding-block:4px;gap:2px}
   .journeyView .faceReason{margin-top:auto}
+  .journeyView .pendingFace .faceReason{text-align:center;word-break:keep-all}
 }

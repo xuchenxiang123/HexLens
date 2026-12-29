@@ -136,8 +136,13 @@ function attach(owner,send,matcher,relay=null,controls=null){
     const changed=identity&&identity!==seenOpening
     if(identity)seenOpening=identity
     if(pendingOpening&&(pendingOpening.identity!==identity||frame-pendingOpening.frame>10))pendingOpening=null
-    if(hidden||data.dead||data.confirm||data.chooseEdition||data.minimal||slots.length||notice||
+    if(hidden||data.dead||data.confirm||data.chooseEdition||data.minimal||slots.length||
         inspection||recovery||controls?.display?.()?.quiet)return interruptSignal()
+    // 新发生的相关换装可以接替旧回执。重复读取、改选或仅开场文字变化都不能抢占。
+    if(notice){
+      if(!fresh||!equipment)return interruptSignal()
+      clearReceipt()
+    }
     if(signal&&(signal.owner!==owner||(signal.tag==='装备'?
         signal.at!==at||signal.status!==equipment:signal.status!==intro)))clearSignal()
     if(fresh&&equipment){
@@ -179,9 +184,12 @@ function attach(owner,send,matcher,relay=null,controls=null){
       return true
     }catch{return false}
   }
+  function clearReceipt(){
+    clearTimeout(expire);notice='';receipt={}
+  }
   function resetMoment(){
     interruptSignal()
-    clearTimeout(expire);notice='';receipt={}
+    clearReceipt()
     clearTimeout(inspection);inspection=null
   }
   function inspect(){
@@ -359,7 +367,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
       scene='supplement';tag='补记'
     }else if(notice){
       scene='pick';tag=notice.startsWith('推断')?'待核对':'本局'
-      gear=hint(receipt.detail);counter=hint(receipt.tip)
+      gear=hint(receipt.detail);counter=hint(receipt.change?.status||receipt.tip)
     }else if(gearReady&&(automaticGear||inspection&&check)){
       scene=automaticGear?'gear':'check';tag=automaticGear?'复活前':data.tracking?'流派':'出装'
       status=hint(data.title)||status
@@ -592,12 +600,21 @@ function attach(owner,send,matcher,relay=null,controls=null){
       journey:openingAllowed&&opts.journey===true,next:hint(opts.next),nextId:hint(opts.nextId),chooseEdition:opts.chooseEdition===true,
       tracking:opts.tracking===true,minimal:opts.minimal===true,canFollow:Array.isArray(opts.options)&&opts.options.length>0}
     if(!data.showGear||data.dead&&!data.minimal){clearTimeout(inspection);inspection=null}
+    // 短阵亡可能比回执还短。仅当全程跟局有真正可展示的详情时收起旧回执，复活不重播。
+    const deathDetail=data.journey&&data.dead&&!data.minimal&&!slots.length&&data.showGear&&!!hint(data.gear)
+    if(deathDetail&&notice)clearReceipt()
+    const change=receipt.change
+    if(change&&(!data.journey||!data.showGear||data.minimal||controls?.display?.()?.quiet||
+        opts.signal?.frame!==change.at||opts.signal?.at!==change.at||opts.signal?.owner!==change.owner||
+        opts.signal?.gear?.status!==change.status))receipt.change=null
     acceptSignal(opts.signal)
-    if(!hidden&&opts.notice&&!slots.length){
+    if(!hidden&&opts.notice&&!slots.length&&!deathDetail){
+      // 同一读数新到的回执仍保留确认或推断及角色，末行优先交代本次装备，不另外排队。
+      const current=signal?.tag==='装备'&&signal.at===previousTime?signal:null
       resetMoment()
       notice=hint(opts.notice)
-      receipt={detail:hint(opts.receipt?.detail),tip:hint(opts.receipt?.tip)}
-      expire=setTimeout(()=>{notice='';receipt={};paint()},4500)
+      receipt={detail:hint(opts.receipt?.detail),tip:hint(opts.receipt?.tip),change:current}
+      expire=setTimeout(()=>{clearReceipt();paint()},4500)
     }
     paint(raise)
   }

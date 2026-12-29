@@ -173,3 +173,97 @@ for(const action of ['静音','失焦','已选','断线','选卡','改选','超�
     h.read(later,info(later));h.focus();ordinary(h)
   })
 }
+
+for(const notice of ['推断已选 · 大法师','计分板识别 · 大法师']){
+  test(notice+' 后短阵亡当帧给出装备，复活不回放旧回执',t=>{
+    const s=first(ashe,135),h=scene(t,s,{full:true})
+    h.update({...hints(s),notice})
+    assert.equal(h.desktop().notice,notice)
+    h.tick(80)
+    const dead=next(s,['残疫'],140,true)
+    h.read(dead)
+    for(const view of [h.desktop(),h.packet()]){
+      assert.equal(view.scene,'gear')
+      assert.match(view.gear,/残疫/)
+      assert.equal(view.notice,'')
+    }
+    h.update({...hints(dead),notice})
+    assert.equal(h.desktop().scene,'gear')
+    assert.equal(h.desktop().notice,'')
+    const live=next(dead,['残疫'])
+    h.read(live)
+    assert.equal(h.desktop().scene,'idle')
+    assert.equal(h.desktop().notice,'')
+    h.tick(4500)
+    ordinary(h)
+  })
+}
+test('本次相关购入接替旧回执，旧计时器不打断装备，重复读数不重播',t=>{
+  const s=first(ashe,135),h=scene(t,s,{full:true}),notice='推断已选 · 大法师'
+  h.update({...hints(s),notice})
+  h.tick(3500)
+  const a=next(s,['残疫'])
+  h.read(a)
+  check(h,'装备','新增 残疫')
+  h.tick(1100)
+  check(h,'装备','新增 残疫')
+  h.tick(2900)
+  ordinary(h)
+  h.read(a)
+  ordinary(h)
+  assert.equal(h.desktop().notice,'')
+})
+test('新回执与装备同次到达，在回执内显示本次装备并保留推断标记',t=>{
+  const s=first(ashe,135),h=scene(t,s,{full:true}),a=next(s,['残疫'])
+  const notice='推断已选 · 大法师'
+  h.read(a,{...hints(a),notice,receipt:{detail:'核心待核对',tip:'等待本人已选记录'}})
+  for(const view of [h.desktop(),h.packet()]){
+    assert.equal(view.scene,'pick')
+    assert.equal(view.notice,notice)
+    assert.match(view.gear,/核心待核对/)
+    assert.match(view.counter,/新增 残疫/)
+  }
+  h.tick(4500)
+  h.update(hints(a))
+  ordinary(h)
+})
+test('普通手动、极简、关闭出装仍保留原回执',t=>{
+  const s=first(ashe,135),h=scene(t,s)
+  const a=next(s,['残疫'],140,true),notice='计分板识别 · 大法师'
+  for(const info of [{...hints(a),journey:false},hints(a,[],'minimal'),hints(a,[],'smart',{showGear:false})]){
+    h.read(a,{...info,notice})
+    assert.equal(h.desktop().notice,notice)
+    assert.equal(h.desktop().scene,'pick')
+  }
+})
+
+test('只读候选遇到旧推断时仅该列待核，其他三四列保留原位评级，不把推断计入已选',()=>{
+  const s={...first(ashe,135),picked:['大法师'],rounds:[{name:'大法师',inferred:true}]}
+  const before=JSON.stringify(s)
+  for(const names of [['大法师','巨人杀手','灵巧'],['灵巧','大法师','巨人杀手','装甲冲击']]){
+    const mixed=hints(s,names,'smart',{partial:true})
+    const noCollision=hints(s,names.map(n=>n==='大法师'?'':n))
+    assert.deepEqual(mixed.cards.map(c=>c.name),names)
+    assert.match(mixed.show,/推断待核.*大法师/)
+    assert.doesNotMatch(mixed.show,/已选 1/)
+    assert.deepEqual(mixed.options,[])
+    for(const [i,name] of names.entries()){
+      const v=mixed.cards[i]
+      if(name==='大法师'){
+        assert.equal(v.value,'')
+        assert.match(v.note,/推断.*待核/)
+        assert.ok(!v.focus)
+      }else{
+        assert.ok(v.value)
+        assert.deepEqual(v,noCollision.cards[i])
+      }
+    }
+  }
+  const both={...s,picked:['灵巧','大法师']}
+  const view=hints(both,['大法师','灵巧','巨人杀手'],'smart',{partial:true})
+  assert.match(view.show,/已选 1 · 灵巧.*推断待核.*大法师/)
+  assert.doesNotMatch(view.show,/已选 2/)
+  assert.equal(view.cards[1].value,'')
+  assert.match(view.cards[1].note,/已选/)
+  assert.equal(JSON.stringify(s),before)
+})
