@@ -75,3 +75,14 @@
   #blResults .xpCatalogHead{padding-bottom:4px}
   #blResults .xpCatalogEntry{padding-block:6px 9px;row-gap:2px}
 }
+
+/* 局后才有的只读对照。实际记录在前，假设与各品质的独立概率留在展开区。 */
+.blReviewOdds{font-size:13px;line-height:1.55;overflow-wrap:anywhere;user-select:text}
+.blReviewOdds[open]{padding-bottom:12px}
+.blReviewOdds p{margin:5px 0;color:#deebf2}
+.blReviewOdds b{color:var(--muted);font-weight:500;margin-right:10px}
+.blReviewOdds h4{font-size:14px;margin:14px 0 4px}
+.blReviewOdds small{display:block;color:#a8bbca;line-height:1.6;font-size:12px}
+.blOddsByRarity{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 8px;padding:9px 0;border-top:1px solid var(--rule)}
+.blOddsByRarity strong{font-size:17px;color:var(--mint);font-variant-numeric:tabular-nums}
+.blOddsByRarity small{grid-column:1/-1;color:#f0dab0}
