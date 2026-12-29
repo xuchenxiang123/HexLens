@@ -1,6 +1,6 @@
 # 海斗镜 · HexLens
 
-当前开发分支为 **0.8.0-rc.3 本地候选**。请使用本次候选对应的文件，公开 main 分支可能仍是其他版本。参阅[版本变化](CHANGELOG.md)、[玩家操作](docs/PLAYER_FLOW.md)和 [RC3 选人及 Windows 复测](docs/DRAFT_FOLLOW.md)。[RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
+当前源码为 **0.9.0-dev.1 开发版**，尚未发布。参阅[一局上手](docs/v0.9/PLAYER_GUIDE.md)、[版本变化](CHANGELOG.md)和[验证范围](docs/v0.9/TEST_MATRIX.md)。[0.8 入口说明](docs/PLAYER_FLOW.md)、[RC3 选人复测](docs/DRAFT_FOLLOW.md)和 [RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
 
 海斗镜是一款面向《英雄联盟》海克斯大乱斗的本地复盘工具。输入英雄、候选强化和双方阵容，就能比较选卡、查看出装依据、回顾每轮选择。浏览器可以直接运行离线版，无需登录或配置 API Key。
 
@@ -13,7 +13,7 @@
 
 ### 第一次使用，先用浏览器试一局
 
-1. 本地候选直接打开 `HexLens-0.8.0-rc.3-Preview.html`，或完整解压同版源码包 `HexLens-0.8.0-rc.3-Source.zip`。[公开 main 分支源码](https://github.com/xuchenxiang123/HexLens/archive/refs/heads/main.zip) 仅对应公开版本。
+1. 解压[公开 main 分支源码](https://github.com/xuchenxiang123/HexLens/archive/refs/heads/main.zip)，或使用自己从源码生成的同版离线预览。
 2. 使用源码时，在解压目录进入 `app`，双击 **`index.html`**。看到亚索示例局就启动成功了。无需安装 Node.js 或 Python，也不用启动游戏。
 3. 在「选卡」页点击「换成单前排」，再换回双前排。随附的 16.24 示例使用全体分段，对面有蒙多医生和蕾欧娜两名前排时，第三张「巨人杀手」从 B 升至 A，历史胜率仍为 59.3%。点击牌面可查价值分和样本量，点「评级说明」可查分档依据。
 4. 想试试识别流程，可以点「识别演练 → 刷新中间一张 → 直接收起面板」，确认没有记录选择。点「重来一次」后直接点一张卡，就能看到「推断已选」。演练不截屏，也不改动当前对局。
@@ -26,7 +26,7 @@
 
 ### 从选卡页选择流派
 
-点「选卡 → 选流派」，展开任意一条查看核心强化、搭配、装备示例和使用条件。点「关注」后会跟随本局，切回「自动匹配」可根据已确认的核心重新判断。也可从「出装」或候选详情进入。当前有 11 个通用流派和 9 个英雄专属玩法，按英雄过滤。示例局从「灵巧」识别出普攻特效，第二张「秘术冲拳」会标出搭配关系。换成锤石可查看「叠甲重击」，换成卡莎可查看「技能挂特效」。
+点「选卡 → 选流派」，查看必需强化、任选组、必需装备和缺口。点「关注」后跟随本局，也可切回「自动匹配」。试试锤石的「叠甲重击」或无需特定强化的「灯笼接应」。图鉴可按英雄、装备或强化反查，流派数据中心可切换显示偏好和管理本地包。内置库覆盖 173 位英雄，资料证据逐条标明，旧路线和旧档继续保留。
 
 本库只对应巨星之路赛季国服 **26.24 常规海克斯大乱斗**，数据版本为 16.24。网页和手动对局按随包模式展示。桌面版在「对局来源 → 本局规则与流派」勾选「本局是国服 26.24 常规海斗，开启流派」，或连接后点选卡页「确认版本」。也可在自动跟随选人时点当前英雄的「确认预选」，同时确认这局的版本。每局确认一次。对局接口不一定提供补丁和队列，词库更新也不等于客户端版本核验。经典模式版、巅峰赛、活动规则和其他补丁请保持关闭。
 
@@ -179,7 +179,7 @@ npx.cmd electron@45.8.2 ./app
 ```sh
 python3 tools/pack.py --runtime electron-v45.8.2-win32-x64.zip --output dist
 python3 -B tests/package-check.py --runtime electron-v45.8.2-win32-x64.zip --output dist
-electron tests/preview-smoke.cjs dist/HexLens-0.8.0-rc.3-Preview.html
+electron tests/preview-smoke.cjs dist/HexLens-0.9.0-dev.1-Preview.html
 ```
 
 更新统计前请阅读[数据说明](NOTICE-data.md)。`python3 tools/update_data.py` 会联网获取并替换数据。可先用 `--output` 指定另存路径。新版统计包带有符文编号。更新后请重启 MCP 服务，并重新构建单文件预览。

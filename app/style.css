@@ -40,7 +40,7 @@ h2{font-size:18px;letter-spacing:.2px}h3{font-size:14px;letter-spacing:.5px;font
 #tabs button{position:relative;flex:1;height:43px;color:var(--muted);font-size:13px;white-space:nowrap;border-radius:0}
 #tabs button:last-child{flex:1.1}
 #tabs button.selected{color:var(--mint);font-weight:700}
-#tabs button.selected:after{position:absolute;content:"";height:2px;left:9%;right:9%;bottom:-2px;background:var(--mint);box-shadow:0 -2px 8px #66e4c13b}
+#tabs button.selected:after{position:absolute;content:"";height:2px;left:9%;right:9%;bottom:0;background:var(--mint);box-shadow:0 -2px 8px #66e4c13b}
 #page{flex:1;overflow:auto;min-height:0;padding:0 16px 16px;scrollbar-width:thin;scrollbar-color:#3a4954 transparent}
 .block{margin:17px 0 10px;min-height:23px}
 .block:first-child{margin-top:14px}

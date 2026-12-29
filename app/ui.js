@@ -78,7 +78,13 @@ const draft=HexDraftUI.create({$,btn,esc,rate,icon,bands,notify,choice:()=>draft
   manual:(hero,band)=>{
     const next=M.blank(band)
     M.choose(next,'blue',0,hero)
-    if(draftChoice?.hero===hero)next.pathId=draftChoice.pathId
+    if(draftChoice?.hero===hero){
+      const view=HexDraft.paths(D,hero)
+      const current=view.rows.find(r=>r.id===draftChoice.pathId)
+      if(current&&(!draftChoice.uid||current.uid===draftChoice.uid&&current.revision===draftChoice.revision&&view.version===draftChoice.version))
+        next.pathId=draftChoice.pathId
+      else notify('流派已变更，请重新选择')
+    }
     return replace(next)
   },connect:connection,fail,request:()=>{
     openDialog('本次框选识别',
@@ -87,6 +93,14 @@ const draft=HexDraftUI.create({$,btn,esc,rate,icon,bands,notify,choice:()=>draft
       note('仅在前台 LeagueClientUx 用系统中文 OCR 读取所框区域，不保存、不上传。切出暂停，退出助手选人页、收起主窗或满 10 分钟停止。')+
       '<div class="usageRisk">无法判断客户端是否已换页，离开选人请点停止。不会锁定英雄。海斗镜未获官方批准。</div>'+
       btn('draftAccept','允许本次识别并框选','primary wide')+btn('dismiss','仅手动查询','minor wide'))
+  }})
+const flowUI=HexBuildUI.create({$,btn,esc,note,block,openDialog,dismiss,notify,fail,
+  get:()=>({s,paths,entries:history}),paint:()=>paintWatch(),save:()=>saveAuto(),openPaths:pathDialog,
+  start:(hero,pathId)=>{
+    const next=M.blank(s.band)
+    M.choose(next,'blue',0,hero)
+    next.pathId=pathId
+    return replace(next)
   }})
 function setDraft(choice){
   clearTimeout(draftExpiry)
@@ -229,6 +243,7 @@ try{
   else if(entry)notify('最近的自动快照无法读取。')
 }catch{notify('无法读取自动快照，请检查本地存储。')}
 function analyze(){
+  HexBuilds.pin(s)
   const filter=prefs.heroes[M.getHero(s.hero)?.id]
   s.preferences=E.preferences({...filter,style:prefs.style,counters:prefs.counters})
   paths=HexPaths.evaluate(D,s)
@@ -247,9 +262,13 @@ function openDialog(name,html){
   }
   modal.innerHTML=`<div class="modalTitle"><h2>${name}</h2>${ib('dismiss','close','关闭')}</div><div id="inside">${html}<div id="err" role="alert"></div></div>`
   if(!modal.open)modal.showModal()
+  // 弹窗内切页会替换旧焦点。先落在固定标题栏，搜索页再交给输入框。
+  const start=$('blSearch')||modal.querySelector('[data-a="dismiss"]')
+  start?.focus({preventScroll:true})
   $('inside').scrollTop=0
 }
 function dismiss(){
+  flowUI.close()
   if($('hintPreview'))host.previewHints(null).catch(fail)
   const resume=modal.open&&(autoOn||live&&client.state==='playing'&&!online)
   if(modal.open)modal.close()
@@ -262,11 +281,11 @@ modal.addEventListener('click',e=>{if(e.target===modal && !e.target.closest('but
 function persist(k,v){try{localStorage.setItem('lens.'+k,JSON.stringify(v))}catch{throw new Error('本地存储写入失败，请检查可用空间。')}}
 // 只比较会被换局覆盖的输入。分段筛选和出装偏好独立于手动录入，不触发丢失提醒。
 function matchKey(){
-  const {band,preferences,source,captureId,...inputs}=s
+  const {band,preferences,source,captureId,buildBook,legacyBuilds,buildWarning,panel,...inputs}=s
   if(source==='本机对局'){
     // 轮询更新的时间、装备、战绩和未确认的自动候选不属于手动修改。
     const recent=[...s.blue,...s.red].filter(p=>p.recent?.length).map(p=>[p.name,p.recent]).sort()
-    return JSON.stringify([s.picked,s.rounds,s.bench,recent,autoCandidates?[]:s.candidates,s.pathId])
+    return JSON.stringify([s.picked,s.rounds,s.bench,recent,autoCandidates?[]:s.candidates,s.pathId,s.buildInputs])
   }
   return JSON.stringify(inputs)
 }
@@ -312,7 +331,7 @@ function scanLabel(){
   return pausedByUser?'自动已暂停 · 本机读取中':shortcut('R')+'　单次识别'
 }
 function chrome(){
-  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.8 RC3</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
+  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.9 DEV1</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
     ${flags.compact||flags.locked||online?'':btn('draftToggle',icon(draft.visible()?'undo':'avatar')+(draft.visible()?'返回':client.state==='off'?'选人':client.state==='unavailable'?'待重连':'跟随中'),'draftLink'+(draftChoice||client.state!=='off'?' hasPlan':''),'',draft.visible()?'返回助手':draftChoice?'已预选 · '+draftChoice.name:'海斗选人 · 比胜率与预选流派')}
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}
@@ -389,10 +408,12 @@ function pathStrip(gear=false){
   if(paths.reason&&!paths.confirm)return note(esc(paths.reason))
   const row=paths.active
   const title=paths.confirm?(draftBound?'待确认 · '+draftChoice.name:'流派未开启'):row?(paths.manual?'关注 · ':'自动 · ')+row.name:'自动匹配流派'
-  const tip=paths.confirm?paths.reason:!row?'选中核心强化后自动跟随，也可手动关注':
+  const brief=row?.flow&&HexExperience.brief(row,{scene:'main'})
+  const tip=paths.confirm?paths.reason:s.buildWarning||(!row?(paths.selectionMissing?'关注的条件暂不可用，请重新核对':'可手动关注，确认核心后自动匹配'):
+    row.flow?[brief.status,gear&&row.order.length?'参考 '+row.order.slice(0,2).join('、'):brief.detail].filter(Boolean).join(' · '):
     row.conflict||(gear&&row.gear.length?'装备示例 · '+row.gear.join('、'):'')||
     [row.hits.length?'核心 '+row.hits.join('、'):row.status,row.hits.length&&row.status!=='已有核心'?row.status:'',
-      row.owned.length?'已购 '+row.owned.join('、'):'',row.inferred.length&&row.status!=='核心待核对'?'有推断待核对':''].filter(Boolean).join(' · ')
+      row.owned.length?'已购 '+row.owned.join('、'):'',row.inferred.length&&row.status!=='核心待核对'?'有推断待核对':''].filter(Boolean).join(' · '))
   return btn('paths',icon(row?.icon||'team')+'<span class="flex"><strong>'+esc(title)+'</strong>'+
     '<small>'+esc(tip)+'</small></span><span class="pathAction">'+(paths.confirm?'确认版本':'选流派')+icon('right')+'</span>','pathStrip')
 }
@@ -413,21 +434,23 @@ function pathDialog(focus){
     const group=(type,list)=>list.length?'<div class="pathGroup"><b>'+type+'</b><div>'+renderNames(list,type)+'</div></div>':''
     const chosen=paths.active===row
     const open=focus?focus===row.id:chosen||!paths.active&&paths.rows[0]===row
+    if(row.flow)return HexExperience.detail(row,{active:chosen,manual:paths.manual,open,favorite:row.favorite})
     const flag=row.offered.length&&!row.hits.length&&!row.inferred.length&&!row.conflict?'本轮相关':row.status
-    return '<details class="pathItem'+(chosen?' tracking':'')+'" name="paths" '+(open?'open':'')+'>'+
+    return '<details class="pathItem legacyPath'+(chosen?' tracking':'')+'" name="paths" '+(open?'open':'')+'>'+
       '<summary>'+icon(row.icon)+'<strong class="flex">'+esc(row.name)+(row.hero?'<em>'+esc(row.hero)+'</em>':'')+
       '</strong><small class="'+(row.conflict?'warn':row.hits.length?'mint':'')+'">'+esc(flag)+'</small>'+icon('down')+'</summary>'+
-      '<div class="pathBody"><p>'+esc(row.tip)+'</p>'+group('核心',row.core)+group('搭配',row.side)+group('装备',row.gear)+
+      '<div class="pathBody"><p>旧版参考 · '+esc(row.tip)+'</p>'+group('核心任选',row.core)+group('搭配',row.side)+group('装备示例',row.gear)+
       '<p class="pathRisk">'+esc(row.conflict||row.risk)+'</p>'+
       btn('setPath',chosen&&paths.manual?'正在关注':'关注'+esc(row.name),'smallBtn accent',row.id,'',chosen&&paths.manual)+'</div></details>'
   }
   const list=[...paths.rows].sort((a,b)=>Number(b.id===focus)-Number(a.id===focus)||Number(paths.active===b)-Number(paths.active===a))
-  openDialog('选择流派','<div class="pathVersion">'+esc(HexPaths.title)+' · 数据 '+HexPaths.patch+'</div>'+
+  openDialog('选择流派','<div class="pathVersion">'+esc(HexPaths.title)+' · '+esc(paths.version?'本局库 '+paths.version:'旧版路线')+'</div>'+
+    flowUI.toolbar()+
     '<div class="pathAuto">'+btn('setPath',icon(paths.manual?'team':'check')+' 自动匹配','smallBtn '+(paths.manual?'':'accent'),'')+
     '<span class="flex">'+esc(paths.manual?'关注中 · '+paths.active.name:paths.auto?'当前 · '+paths.auto.name:'等待核心强化')+'</span></div>'+
     (list.map(detail).join('')||message('当前英雄和词库没有可用路线。'))+
-    note('查看核心、搭配及装备示例。核心任选，✓ 表示已记录。自动匹配只认已确认的核心，候选和推断不算已选。关注仅对本局有效，不改变评分和卡位。')+
-    note('资料来自虎扑、Reddit 海斗社区和本版卡面。英雄专属玩法来自玩家讨论，完整出处见随包《流派资料》。')+
+    note('关注只对本局有效，不改变历史评分和卡位。候选与推断不计为已选。流派条件按各条说明核对。')+
+    (list.some(r=>!r.flow)?note('兼容的旧版路线沿用核心任选与装备示例。新版的必需强化、装备和试算均逐项列明。'):'')+
     (s.mode?btn('pausePaths','本局关闭流派','secondary wide'):''))
 }
 function pathBadge(info){
@@ -564,6 +587,9 @@ function buildDialog(){
     `<div class="toggles"><label class="check"><input type="checkbox" id="counters" ${d.counters?'checked':''}>对策装备</label><label class="check"><input type="checkbox" id="showGear" ${d.showGear?'checked':''}>局内装备提示</label></div>`+
     block(esc(s.hero)+' · 专属偏好',btn('resetBuild','清空本英雄','minor'))+
     note('依次点优先可调整顺序。排除会同时作用于常规和对策建议。已购、互斥或样本不足时会说明原因。')+
+    '<details class="blFold"><summary>用一句话填写偏好 · 仅本地</summary>'+
+    '<input id="prefIdea" aria-label="填写偏好" maxlength="400" placeholder="例如 偏好生存，优先凛冬之临，关闭对策">'+
+    btn('prefFill','填入草稿','smallBtn accent')+'<p id="prefResult" role="status"></p></details>'+
     '<div id="tags"></div><input id="queryItem" placeholder="搜索装备名称" autocomplete="off"><div id="gearPool"></div>'+
     btn('saveBuild','保存推荐设置','primary wide'))
   d.draw=()=>{
@@ -657,7 +683,7 @@ function tenView(){
 const coachLink=(focus,label)=>btn('insight',icon('ai')+' '+label,'minor mint',focus)
 function updateAnalysis(skip=false){
   const p=cfg[provider]||fallback[provider]
-  analysis.update(s,res,{provider,model:models[provider]||p.model,mode,limit,ready:!!p.ready,
+  analysis.update(s,res,{paths,provider,model:models[provider]||p.model,mode,limit,ready:!!p.ready,
     review:tab==='review'||tab==='ai'&&topic==='review',partial:!!partialSlots||s.candidates.length>0&&s.candidates.length<3,
     capture:autoCandidates,paused:modal.open||live&&!online,skip})
   if(unread){
@@ -741,7 +767,7 @@ function drawPage(reset=false){
   const previous=new Map([...page.querySelectorAll('.augment')].map(el=>[el.querySelector('.face').dataset.v,el.dataset.grade]))
   page.dataset.tab=tab
   page.innerHTML=!s.hero && ['cards','gear'].includes(tab)?
-   `<div class="start">${icon('logo')}<h2>选择这局的英雄</h2>${note('输入名字、外号或拼音，即可离线比较符文与装备。')}${btn('hero',icon('plus')+' 选择英雄','primary','blue:0')}${resumeButton()}${btn('demo','体验示例局','minor')}</div>`:
+   `<div class="start">${icon('logo')}<h2>选择这局的英雄</h2>${note('输入名字、外号或拼音，即可离线比较符文与装备。')}${btn('hero',icon('plus')+' 选择英雄','primary','blue:0')}${btn('buildBrowse','浏览流派图鉴','minor')}${resumeButton()}${btn('demo','体验示例局','minor')}</div>`:
     ({cards:cardView,gear:gearView,team:teamView,ten:tenView,review:reviewView,ai:aiView})[tab]()
   for(const el of page.querySelectorAll('.augment')){
     const before=previous.get(el.querySelector('.face').dataset.v)
@@ -764,7 +790,7 @@ function reviewView(){
   return block('选卡复盘',btn('history',icon('history')+' 本机复盘','smallBtn'))+
     (key?.ready?btn('insight',icon('ai')+'<span class="flex"><strong>'+esc(key.title)+'</strong><small>'+esc(key.summary)+'</small></span>'+icon('right'),'insight reviewInsight','review'):'')+
     (s.picked.length?note('当前已选　'+s.picked.map(esc).join('、')):'')+
-    roundList()+undoButton()+
+    flowUI.review()+roundList()+undoButton()+
     (s.hero?btn('tab','返回选卡 '+icon('right'),'secondary wide','cards'):resumeButton())+
     btn('demo','体验示例局','minor wide')
 }
@@ -1072,13 +1098,13 @@ async function saveControls(){
   finally{switching=false}
 }
 function settings(){
-  openDialog('悬浮窗设置',host?
+  openDialog('悬浮窗设置',flowUI.toolbar()+(host?
     `<label>不透明度 <b id="opacity">${Math.round(flags.alpha*100)}%</b><input id="alpha" type="range" min="55" max="100" value="${Math.round(flags.alpha*100)}"></label>`+
     btn('lock',icon('lock')+' 鼠标穿透 · '+shortcut('P')+' 解除','wide secondary','','',flags.failed.includes('P'))+
     note(shortcut('H')+'　停止自动识别或显隐主窗<br>'+shortcut('R')+'　单次识别三张强化<br>按住顶部拖动，拉动边缘调整大小。')+
     controlWarning()+btn('controls',icon('settings')+' 局内设置与快捷键','primary wide')+
     btn('connection','对局来源与读取','secondary wide')+btn('dictionary','海克斯词库与更新','secondary wide')+btn('config','AI 分析设置 · '+modes[mode],'secondary wide')+btn('about','数据与算法','secondary wide'):
-    btn('dictionary','海克斯词库与更新','secondary wide')+note('这是离线网页预览。桌面置顶、快捷键、对局读取、识别和模型服务需要 Windows 便携版。')+btn('about','数据与算法','secondary wide'))
+    btn('dictionary','海克斯词库与更新','secondary wide')+note('这是离线网页预览。桌面置顶、快捷键、对局读取、识别和模型服务需要 Windows 便携版。')+btn('about','数据与算法','secondary wide')))
   if($('alpha'))$('alpha').oninput=async e=>{
     try {const value=Number(e.target.value);$('opacity').textContent=value+'%';flags=await host.control('alpha',value/100)} catch(e){fail(e)}
   }
@@ -1153,7 +1179,7 @@ function saveAuto(create=false){
 function hints(notice=''){
   const overlay=HexHUD.build(s,res,paths,{
     names:partialSlots||(autoCandidates?s.candidates:[]),partial:!!partialSlots,showGear:prefs.showGear,
-    show:showNow(),recent:missedOffer()?.candidates,unresolved:M.sharedChoices(s,boardSlots).length
+    buildMode:HexBuilds.profile.state().mode,show:showNow(),recent:missedOffer()?.candidates,unresolved:M.sharedChoices(s,boardSlots).length
   })
   // 悬浮层只取自动解读的第一句。不展示自由提问、复盘、过期牌面或残缺识别。
   let brief=''
@@ -1323,11 +1349,12 @@ function replace(next,entry=null){
     // 保存并继续可能恰好挤掉作为目标的第 12 份记录，已加载的副本仍需允许另存。
     cleanState=entry&&!retained(entry)?null:matchKey()
     render(true,true)
+    $('tabs').querySelector('.selected')?.focus({preventScroll:true})
   })
 }
 function loadEntry(entry){
   if(!entry?.state)throw new Error('没有找到这份复盘。')
-  return replace(structuredClone(entry.state),entry)
+  return replace(HexBuildClient.restore(entry.state),entry)
 }
 async function sync(){
   if(!live||readBusy||scanBusy||modal.open)return
@@ -1347,6 +1374,7 @@ async function sync(){
     if(changed){resetWatch();invalidate();recent=false;savedEntry=null}
     online=true;lastError='';lastRead=Date.now()
     M.bindPool(updated,lexicon)
+    HexBuilds.pin(updated)
     if(changed){
       updated.showId=HexShows.get(updated.cardPatch||D.version,nextShow)?.id||''
       if(nextPathEdition)updated.pathEdition=nextPathEdition
@@ -1419,6 +1447,7 @@ async function scan(){
   }finally{scanBusy=false;render(true)}
 }
 async function action(a,v){
+  if(flowUI.handles(a))return flowUI.action(a,v)
   if(a==='draftToggle'){
     if(draft.visible())return closeDraft()
     if(!online&&!flags.compact){draft.open(s.band);chrome()}
@@ -1489,6 +1518,19 @@ async function action(a,v){
       if(!selected)active[a].push(v)
       return active.draw()
     }
+    case 'prefFill':{
+      const text=$('prefIdea').value.trim()
+      if(!text)throw Error('请先写下偏好')
+      const {after,changes,unknown}=HexAgentPersonal.suggest(text,s.hero,{...active,counters:$('counters').checked})
+      Object.assign(active,after)
+      $('counters').checked=after.counters
+      active.draw()
+      const keys={style:'通用倾向',counters:'通用对策',priority:'本英雄优先',exclude:'本英雄排除'}
+      $('prefResult').textContent=(changes.length?'已填入 '+changes.map(c=>keys[c.field]).join('、')+'。保存推荐设置后生效。':'没有识别到变更。')+
+        (unknown.length?'未识别 '+unknown.join('、'):'')
+      $('err').textContent=''
+      return
+    }
     case 'resetBuild':active.priority=[];active.exclude=[];return active.draw()
     case 'saveBuild':{
       const {style,priority,exclude,hero}=active
@@ -1534,7 +1576,8 @@ async function action(a,v){
         topic=unread&&unread!==analysis.describe().focus?unread:tab==='review'&&s.rounds.length?'review':'auto'
         unread=''
       }
-      tab=v;return render(true)
+      tab=v;render(true)
+      return $('tabs').querySelector('.selected')?.focus({preventScroll:true})
     case 'saveSwitch':case 'discard':{
       if(!active?.proceed||switching)return
       const proceed=active.proceed
@@ -1763,12 +1806,15 @@ if(host){
     if(kind==='draftFollow')clientChanged(v)
     if(kind==='ocr'&&!modal.open&&!draft.visible())scan().catch(fail)
   })
-  host.info().then(data=>{
+  Promise.all([host.info(),HexBuilds.init()]).then(([data,warning])=>{
+    if(warning)notify(warning)
+    if(s.source==='示例局'&&!dirty()&&!savedEntry&&!modal.open)delete s.buildBook
     cfg=data.providers;flags=data.window;lexicon=data.lexicon;loaded=true;render()
     if($('dictionaryView'))dictionaryDialog()
     return checkDictionary(false)
   }).catch(fail)
   setInterval(()=>checkDictionary(false).catch(fail),60*60*1000)
 }
+if(!host)HexBuilds.init().then(warning=>{if(warning)notify(warning)})
 render(true)
 })()

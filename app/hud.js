@@ -3,6 +3,16 @@
 ;((root)=>{
   const {HexPaths,HexInsights,Engine,HEX_DATA:D}=root
   const join=(...parts)=>parts.filter(Boolean).join(' · ')
+  // 原生提示、三四列悬浮和窄游戏栏共用。给“核心”“搭配”等关系留足宽度，主窗保留全称。
+  function nameBudget(name,limit){
+    let prefix='',units=0
+    for(const ch of name){
+      units+=/[a-z0-9 .-]/.test(ch) ? .6 : 1
+      if(units>limit)return prefix+'…'
+      prefix+=ch
+    }
+    return name
+  }
   function cue(paths,name){
     if(paths.reason||D.version!==HexPaths.patch)return ''
     return HexPaths.cues[name]||root.HexCardTips?.[name]||''
@@ -17,7 +27,7 @@
     const result={name,value:grade||'—',why:guide.why,note:guide.sample,low,rarity}
     if(!grade||low||row.versionMismatch||paths.reason)return result
     const info=HexPaths.card(paths,name)
-    const mechanism=cue(paths,name)
+    const mechanism=info?.cue||cue(paths,name)
     const fit=guide.rule?.split('、')[0]
     // 局面中的明确冲突优先，不能把命中流派的颜色画成正向信号。
     if(info?.conflict)return {...result,why:mechanism,note:info.conflict,caution:true}
@@ -28,8 +38,8 @@
       if(name==='双发快射')why='暴击多触发一次攻击特效'
       if(name==='珠光手镯'&&info.row.id==='lucian')why='需核对指定技能是否为大招'
       const link=fit?.startsWith('配合已选「')?fit.slice(5,-1):''
-      const badge=join(info.row.name,info.role)
-      const note=link&&badge.length+link.length<=14?join(badge,link):badge
+      const badge=join(info.row.flow?nameBudget(info.row.name,5):info.row.name,info.role)
+      const note=!info.row.flow&&link&&badge.length+link.length<=14?join(badge,link):badge
       return {...result,why:why||fit||guide.why,note,focus:info.focus,
         caution:info.row.id==='lucian'&&name==='珠光手镯'}
     }
@@ -88,22 +98,34 @@
     }
     return [...options]
   }
-  function build(s,res,paths,{names=[],partial=false,showGear=true,show,recent,unresolved=0}={}){
+  function tracking(row,mode,dead){
+    const scene=dead&&mode!=='minimal'?'dead':'inspect'
+    const view=root.HexExperience.brief(row,{scene,mode})
+    const item=row.checks.find(c=>c.kind==='item'&&c.state!=='met')
+    const gear=item?'缺 '+item.name:row.gear.length?'必需装备已齐':row.order.length?'参考 '+row.order.slice(0,2).join('、'):''
+    return {title:join(view.title,view.status),gear:gear||view.detail||row.summary,
+      counter:gear&&view.detail!==gear?view.detail:'',tracking:true,minimal:mode==='minimal'}
+  }
+  function build(s,res,paths,{names=[],partial=false,showGear=true,show,recent,unresolved=0,buildMode='smart'}={}){
     const cards=names.map(name=>card(s,paths,name&&(partial?Engine.card(D,s,name):res.cards.find(r=>r.name===name))))
     const last=s.picked.at(-1)
     const inferred=last&&s.rounds.some(r=>r.name===last&&r.inferred)
     const selected=last?'已选 '+s.picked.length+' · '+last+(inferred?'（推断）':''):''
     const equipped=showGear&&s.items.length?'已购 '+s.items.length+' · '+s.items.slice(-3).join('、'):''
     const active=paths.active
-    const path=active?join(paths.manual?'关注':'匹配',active.name,active.status):''
+    const flow=!!(active?.flow&&paths.manual&&root.HexExperience)
+    const short=flow&&root.HexExperience.brief(active,{scene:'battle',mode:buildMode})
+    const path=flow?(short.title?join('关注',nameBudget(short.title,7),short.status):''):
+      active?join(paths.manual?'关注':'匹配',active.name,active.status):''
     const rule=show?.columns&&cards.length&&cards.length!==show.columns?'本轮应有四列，留意被遮挡的候选。':show?.tip
     const blocked=paths.reason&&!paths.confirm?'常规 26.24 不适用':''
     const pending=unresolved?'共用图标待确认':recent?'漏记可按住 Tab 核对':inferred?last+'待核对 · 按住 Tab':''
     const status=pending||path||blocked||selected||s.hero
     const options=partial?[]:choices(paths,cards)
-    const footer=[blocked||path||(options.length?'自动匹配':''),show&&join(show.name,rule),selected,equipped].filter(Boolean).join('　')
+    const header=flow&&short.title?join('关注',nameBudget(short.title,4),short.status):path
+    const footer=[blocked||header||(options.length?'自动匹配':''),show&&join(show.name,rule),selected,equipped].filter(Boolean).join('　')
     return {cards,status,attention:!!pending,show:footer,showGear,recent,options,confirm:!!paths.confirm,dead:s.isDead===true,
-      ...(showGear?equipment(s,res,paths):{})}
+      ...(showGear?(flow?tracking(active,buildMode,s.isDead===true):equipment(s,res,paths)):{})}
   }
   const api=Object.freeze({card,receipt,equipment,build})
   root.HexHUD=api

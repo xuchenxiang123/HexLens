@@ -201,3 +201,15 @@ test('按列校验 OCR，忽略空格、标点、非卡名行和冲突列', () =
 test('环境或参数不满足时不会启动截图', async () => {
   await assert.rejects(scanCards([]), process.platform === 'win32' ? /加载/ : /Windows/);
 });
+
+test('试算引用只保留本人当前帧的有效面板，通用急速不能直接满足技能目标',()=>{
+  const f=frame()
+  f.allPlayers[1].championStats={maxHealth:5000}
+  assert.equal(decodeLive(f).panel,undefined)
+  f.activePlayer.abilities={Q:{abilityLevel:6},W:{abilityLevel:0},E:{abilityLevel:'4'},R:{abilityLevel:3}}
+  f.activePlayer.championStats={maxHealth:3200.5,abilityPower:0,abilityHaste:234,attackDamage:78}
+  assert.deepEqual(decodeLive(f).panel,{rankQ:6,rankR:3,health:3200.5,ap:0,haste:234})
+  f.activePlayer.abilities=null
+  f.activePlayer.championStats={maxHealth:-1,abilityPower:NaN,abilityHaste:'234'}
+  assert.equal(decodeLive(f).panel,undefined)
+})

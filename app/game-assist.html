@@ -94,6 +94,20 @@ function add(parent,tag,text){
   parent.append(node)
   return node
 }
+// 宽度不够时整段撤下末尾的次要信息，避免把半截快捷键或条件当成完整提示。
+let header=''
+function fitHeader(){
+  const line=get('#line')
+  const parts=header.split('　')
+  line.textContent=header
+  if(!line.clientWidth)return
+  const tooWide=()=>line.scrollWidth>line.clientWidth
+  while(parts.length>1&&tooWide()){parts.pop();line.textContent=parts.join('　')}
+  const title=line.textContent.split(' · ')
+  while(title.length>2&&tooWide()){title.pop();line.textContent=title.join(' · ')}
+  if(tooWide())line.textContent='按游戏卡位排列'
+}
+window.addEventListener('resize',fitHeader)
 function draw(data,online){
   const key=JSON.stringify([online,data])
   if(last===key)return
@@ -101,7 +115,8 @@ function draw(data,online){
   const cards=data.cards||[]
   document.body.classList.toggle('offline',!online)
   get('#state').textContent=online?(cards.length?'本轮评级':'已连接'):'已断开'
-  get('#line').textContent=cards.length?data.show||'按游戏卡位排列':'全屏评级'
+  header=cards.length?data.show||'按游戏卡位排列':'全屏评级'
+  fitHeader()
   get('footer').textContent=cards.length?data.brief||'':''
   main.replaceChildren()
   empty.hidden=cards.length>0

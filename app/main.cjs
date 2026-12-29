@@ -1,5 +1,5 @@
 'use strict'
-const {app, BrowserWindow, ipcMain, globalShortcut, screen, safeStorage, session, net, clipboard, shell}=require('electron')
+const {app, BrowserWindow, ipcMain, globalShortcut, screen, safeStorage, session, net, clipboard, shell, dialog}=require('electron')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const fs=require('node:fs')
@@ -184,6 +184,11 @@ function start() {
     return flags()
   },true)
   route('info',()=>({providers:vault.status(),window:flags(),lexicon:lexicon?.read()}))
+  let builds
+  route('builds',(...args)=>{
+    builds??=require('./build-host.cjs').handler(dir,win,dialog)
+    return builds(...args)
+  },true)
   route('lexicon',force=>{
     if(!lexicon)throw new Error('离线数据缺少匹配的符文编号，请用新版数据工具更新。')
     if(captureAllowed||scanning)throw new Error('本机读取期间词库已锁定，请在局外检查。')

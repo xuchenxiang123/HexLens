@@ -1,0 +1,50 @@
+'use strict'
+const {test}=require('node:test'),assert=require('node:assert/strict')
+const {pack,view,ashe,runtime}=require('./agent-fixture.cjs')
+const lib=require('../app/agent-library.js')
+const agent=require('../app/agent-context.js')
+test('使用随包别名、强化、装备、标签、版本与证据检索，找不到不回退全库',()=>{
+  assert.equal(lib,globalThis.HexAgentLibrary)
+  const filter={hero:'寒冰',text:'居家办公',card:'大法师',item:'残疫',tag:'英雄特色',evidence:'community',patch:pack.patch}
+  assert.deepEqual(lib.find(pack,filter).rows.map(r=>r.uid),['h22-ashe'])
+  for(const override of [{hero:'未知英雄'},{card:'未收录'},{patch:'15.24'},{evidence:'verified'}])
+    assert.equal(lib.find(pack,{...filter,...override}).total,0)
+  assert.equal(lib.find(pack,{limit:1}).rows.length,1)
+  assert.equal(lib.find(pack,{limit:1}).total,pack.builds.length)
+  for(const bad of [{account:'禁用'},{limit:21},{limit:0},{text:'a'.repeat(97)},{card:['大法师']}])
+    assert.throws(()=>lib.find(pack,bad),/本地检索/)
+})
+test('任选组来自主控，争议案例保留等级，返回对象不共享可修改的引用',()=>{
+  const q={hero:'索拉卡',card:'尤里卡'}
+  const row=lib.find(pack,q).rows.find(r=>r.uid==='h16-crown-wish')
+  assert.deepEqual(row.groups,[['王冠之重'],['纯粹主义者 - 术师','尤里卡']])
+  assert.equal(row.evidence,'single')
+  row.groups[1].pop()
+  assert.equal(lib.find(pack,q).rows.find(r=>r.uid===row.uid).groups[1].length,2)
+  assert.equal(lib.find(pack,{evidence:'review'}).rows.find(r=>r.uid==='h8-steel-ap').evidence,'review')
+})
+test('锁版来源区分专项与公共基线，未知日期不填入，兼容 ID 不冒充稳定 ID',()=>{
+  const book=runtime.current('艾希')
+  assert.equal(lib.sources(book,'ashe'),null)
+  const result=lib.sources(book,'h22-ashe')
+  const original=book.builds.find(r=>r.id===result.uid).sources
+  assert.deepEqual(result.sources.map(s=>s.url),original.map(s=>s.url))
+  assert.equal(result.sources[0].date,original[0].date||null)
+  assert.deepEqual(result.baseline.map(s=>s.title),pack.sources.map(s=>s.title))
+  result.sources[0].title='本地改动'
+  assert.notEqual(original[0].title,'本地改动')
+  assert.equal(lib.sources(runtime.current('锤石'),'h22-ashe'),null)
+})
+test('本地解释逐项使用原计算器输出和限制，数值检查与缓存同步',()=>{
+  const s=ashe(),v=view(s)
+  const info=lib.explain(v)
+  assert.deepEqual(info.metrics.map(m=>m.text),v.active.metrics.map(m=>m.text))
+  assert.deepEqual(info.metrics[0].missing,v.active.metrics[0].missing)
+  assert.match(info.boundary,/不保证/)
+  assert.equal(lib.explain(view({...s,pathId:''})),null)
+  const row=pack.builds.find(r=>r.id==='h36-steel')
+  const scope=steel=>agent.advance(null,view({...Match.blank(),hero:row.hero,pathId:row.id,buildInputs:{[row.id]:{steel}}}))
+  assert.equal(scope(299).facts.checks.find(c=>c.kind==='value').value,299)
+  assert.notEqual(scope(1).key,scope(299).key)
+  assert.equal(scope(-1).facts.checks.find(c=>c.kind==='value').value,undefined)
+})

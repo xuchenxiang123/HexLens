@@ -134,6 +134,17 @@ function decodeLive(frame) {
   const result = { blue: ally.map(playerRow), red: enemy.map(playerRow), time: Math.floor(clock), mode };
   // 只取自己的当帧状态。缺失、数字或字符串都视为未知。
   if (typeof me.isDead === 'boolean') result.isDead = me.isDead;
+  // 同一份已获准的响应只摘本人的可见面板。通用急速不等同于每个技能的总有效急速。
+  const panel = {};
+  for (const slot of ['Q', 'W', 'E', 'R']) {
+    const rank = activePlayer.abilities?.[slot]?.abilityLevel;
+    if (Number.isInteger(rank) && rank >= 1 && rank <= 6) panel['rank' + slot] = rank;
+  }
+  for (const [key, field] of [['health', 'maxHealth'], ['ap', 'abilityPower'], ['haste', 'abilityHaste']]) {
+    const value = activePlayer.championStats?.[field];
+    if (Number.isFinite(value) && value >= (key === 'health' ? 1 : 0) && value <= 1000000) panel[key] = value;
+  }
+  if (Object.keys(panel).length) result.panel = panel;
   // 部分客户端不提供版本。词库版本不能当作客户端回报的补丁。
   const version = typeof gameData.gameVersion === 'string' && /^(\d{1,2}\.\d{1,2})(?:\.\d+){0,3}$/.exec(gameData.gameVersion);
   if (version) result.gamePatch = version[1];

@@ -49,6 +49,8 @@
     }
     const next={...(same?old:blank(old.band)),blue,red,hero:blue[0].name,items:[...blue[0].items],
       time:frame.time,source:'本机对局',mode:frame.mode}
+    if(frame.panel)next.panel={...frame.panel}
+    else delete next.panel
     if(typeof frame.isDead==='boolean')next.isDead=frame.isDead
     else delete next.isDead
     if(frame.gamePatch)next.gamePatch=frame.gamePatch
@@ -66,6 +68,11 @@
     if(side==='blue'&&index===0){
       state.hero=name
       delete state.pathId
+      delete state.buildBook
+      delete state.buildInputs
+      delete state.legacyBuilds
+      delete state.buildWarning
+      delete state.panel
       ignoredOwned.delete(state)
       for(const k of ['candidates','picked','items','rounds'])state[k]=[]
     }
@@ -222,6 +229,24 @@
       分段:bandName(r.band),数据版本:brief(r.version),当轮候选:rows,
       说明:!rows.length?'未记录候选，无法比较':!hasSlots?'旧记录，原卡位未知':undefined}
   }
+  // 请求只携带有界投影。若摘要截断，本地仍需区分后续所有目标与试算，不能复用旧回复。
+  const scopes=new WeakSet()
+  function buildScope(s,view,previous){
+    const agent=globalThis.HexAgent
+    const current=s.pathId&&agent?(view||globalThis.HexPaths?.evaluate(db,s)):null
+    const project=agent?.advance(previous?.project,current)
+    const facts=project?.facts||null
+    const r=current?.active
+    const tail=facts?.limited?[r.checks.map(c=>[c.kind,c.state,c.value]),r.metrics.map(m=>[m.values,m.missing,m.goal?.state])]:null
+    const key=facts?JSON.stringify([project.key,tail]):''
+    if(previous&&scopes.has(previous)&&key===previous.key)return previous
+    const scope={project,facts,key}
+    scopes.add(scope)
+    return scope
+  }
+  function projected(s,scope){
+    return scopes.has(scope)?scope:buildScope(s)
+  }
   function snapshot(s,res,context={}){
     const hero=n=>getHero(n)?.name||null
     const gear=names=>list(names).filter(n=>items.includes(n)).slice(0,24)
@@ -243,6 +268,8 @@
       对策:res.counters.slice(0,3).filter(g=>items.includes(g.name)).map(g=>({name:g.name,reason:brief(g.reason)})),
       阵容规则估计:{rate:number(rate),blue:notes(blue),red:notes(red),reasons:notes(reasons),band:brief(band)},
       本局表现参考:res.players.slice(0,10).map(p=>[hero(p.name),number(p.score)])}
+    const facts=projected(s,context.scope).facts
+    if(facts)payload.关注流派=facts
     // 旧的无主题预览允许查看手工输入的单张卡；教练模式只比较完整的三张或四张。
     const partial=context.partial||!!(context.focus&&s.candidates.length&&!completeOffer(s,s.candidates,res.cards))
     if(!partial&&s.candidates.length){
@@ -266,6 +293,6 @@
     const reduced=JSON.stringify(payload)
     return reduced.length<=16000?reduced:JSON.stringify({当前英雄:payload.当前英雄,说明:'快照过长，暂无可用分析数据。'})
   }
-  globalThis.Match={bindPool,getHero,items,cards,blank,demo,live,choose,pick,canUndoPick,undoPick,removePick,mergeOwned,sharedChoices,captureOffer,snapshot,norm,recentData,recentScore}
+  globalThis.Match={bindPool,getHero,items,cards,blank,demo,live,choose,pick,canUndoPick,undoPick,removePick,mergeOwned,sharedChoices,captureOffer,snapshot,buildScope,projected,norm,recentData,recentScore}
 })()
 

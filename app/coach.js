@@ -46,7 +46,7 @@
   }
 
   // 缓存按决策条件区分。时间、KDA 和补刀会持续变化，不用于判定再次请求。
-  function key(s,res,{focus,provider,model,question='',recent,partial}={}) {
+  function key(s,res,{focus,provider,model,question='',recent,partial,scope}={}) {
     const preferences=s.preferences||{}
     const candidates=partial?[]:list(s.candidates)
     const rounds=list(s.rounds).map(r=>[r.name,r.inferred,r.band,r.version,r.candidates,scores(r.options)])
@@ -56,7 +56,7 @@
       sorted(s.items),roster(s.blue),roster(s.red),s.picked,rounds,
       !!partial,candidates,candidates.length?scores(res.cards):null,earlier,
       preferences.style||'balanced',preferences.counters!==false,list(preferences.priority),sorted(preferences.exclude),
-      recommendations(res.gear),recommendations(res.counters)
+      recommendations(res.gear),recommendations(res.counters),globalThis.Match?.projected?.(s,scope).key||''
     ])
   }
 

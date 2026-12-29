@@ -20,7 +20,7 @@
       // 切出游戏后只复用同一组牌在屏幕上时的回答，保留原时间并标明为回看。
       const cached=coach.get(key)||(!extra&&info.recent&&coach.get(lastOfferKey))
       const answer=cached?JSON.parse(cached):null
-      const pending=active&&(active.key===key||!extra&&!!info.recent&&active.key===lastOfferKey)
+      const pending=active&&active.scope===context.scope&&(active.key===key||!extra&&!!info.recent&&active.key===lastOfferKey)
       return {...view,info,key,query,answer,pending,waiting:!!active,used:coach.used(),
         error:error&&(error.key===key||!extra&&info.recent&&error.key===lastOfferKey)?error.message:'',custom:!!extra}
     }
@@ -49,24 +49,24 @@
         s.hero&&s.source!=='示例局'&&!context.partial&&coach.used()<options.limit
     }
     async function send(view,automatic=false){
-      if(!host||active||!s.hero||!options.ready||options.mode==='local'||!view.ready&&!view.custom)return
+      if(view.info.scope!==context.scope||!host||active||!s.hero||!options.ready||options.mode==='local'||!view.ready&&!view.custom)return
       if(!automatic)clearQueue()
       if(automatic&&(!canAuto()||view.answer||!coach.reserve(view.key,options.limit)))return
       const payload=preview(view)
-      const request={key:view.key,focus:view.focus,at:s.time}
+      const request={key:view.key,focus:view.focus,at:s.time,scope:context.scope}
       active=request;error=null
       paint()
       try{
         const text=await host.ask(payload)
-        if(active===request)coach.set(view.key,JSON.stringify({text,at:request.at,automatic}))
+        if(active===request&&request.scope===context.scope)coach.set(view.key,JSON.stringify({text,at:request.at,automatic}))
       }catch(e){
-        if(active===request)error={key:view.key,message:e.message||'请求失败，请稍后重试。'}
+        if(active===request&&request.scope===context.scope)error={key:view.key,message:e.message||'请求失败，请稍后重试。'}
       }finally{
         if(active===request){
           active=null
           // 过期回复留在对应快照的缓存里，不覆盖后来一轮的解读。
           const current=describe(request.focus,view.custom?view.query:'')
-          paint(current.key===request.key||current.info.recent&&request.key===lastOfferKey?
+          paint(request.scope===context.scope&&(current.key===request.key||current.info.recent&&request.key===lastOfferKey)?
             {focus:view.focus,failed:!!error,automatic}:null)
           if(queued?.due)flush()
         }
@@ -95,7 +95,12 @@
         const recent=root.Match.captureOffer(s,res)
         capture=recent&&{...recent,band:s.band,round:s.picked.join('|'),show:s.showId}
       }
-      context={review:!!next.review,partial:!!next.partial,recent:!s.candidates.length&&capture||null}
+      const scope=root.Match.buildScope(s,next.paths,context.scope)
+      if(scope!==context.scope){
+        // 仅清除旧流派的待发与回看引用。保留本局配额，切换与修改目标本身不构成发起事件。
+        lastOfferKey='';error=null;clearQueue()
+      }
+      context={scope,review:!!next.review,partial:!!next.partial,recent:!s.candidates.length&&capture||null}
       if(next.capture&&capture)lastOfferKey=describe('cards').key
       const {focus,event,change:delta}=coach.observe(s,res,context)
       if(event&&event!=='review')scene=focus
