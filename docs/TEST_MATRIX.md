@@ -35,3 +35,9 @@ M2 的同景像素对比见 [设计规范](DESIGN_SYSTEM.md)。M3 的操作步�
 - `pwsh -NoProfile -File tests/draft-check.ps1` 运行真实 C# 匹配和框选约束。173 个称号、165 个多字名、8 个单字名拒绝、合并文本、歧义、越界与脚本语法通过。加上选人探针后共五组 .NET Framework 4.8 C# 5 编译通过。
 - `electron tests/draft-smoke.cjs <输出目录> [app目录]` 主窗和真实预载使用临时资料目录。注入模拟进程和本机局面。检查主窗 454 × 756 和 396 × 480、三人比较、同英雄确认、取消、换英雄、安全停止和再次开局。首次小窗三人对比时首个流派按钮下缘被裁，收紧间距，加入主按钮和授权按钮完整可见断言后通过。
 - `powershell.exe -NoProfile -File tests/draft-ocr-check.ps1` 从生产脚本提取真实系统 OCR 函数，输入中文英雄名、称号和空白合成图。macOS 缺 Windows 运行环境，脚本前置条件失败，待 Windows。即使通过也需用客户端核实框选交互、真实字体、焦点、[窗口 DC 局部拷贝](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-bitblt)和 [OCR 语言支持](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr.ocrengine)。
+
+## 便携包离线自检
+
+在 Windows x64 解压目录运行 `powershell.exe -NoProfile -File .\resources\tests\windows-check.ps1`。使用源码时将路径换成 `.\tests\windows-check.ps1`。各子项使用独立进程，默认只测合成样本。输出位置默认为系统临时目录，可用 `-ReportDirectory` 指定。返回 0 代表六个离线项通过，1 代表失败，2 代表环境缺少项目。无论返回值如何，真实客户端、游戏画面可见性、独占全屏字段都为 null。
+
+`pwsh -NoProfile -File tests/windows-report-check.ps1` 使用临时子脚本校验缺文件、空输出、抛错、路径冲突和脱敏。macOS 运行报告检查通过，真正的入口返回 2，watch、press、board 通过，dxgi、native-draw 和 draft-ocr 明确不可用。Windows 的六项真实运行仍待验。

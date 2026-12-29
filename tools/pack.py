@@ -19,6 +19,8 @@ REQUIRED = ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1
             'assistant.cjs','controls.cjs','game-assist.cjs','game-assist.html','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','shows.js','tracking.js','watcher.cjs','watch.ps1','board.cs','dxgi.cs',
             'native.cjs','native.cs','composition.cs','overlay.html','overlay.js','overlay-preload.cjs']
 MCP = ['server.cjs','tools.cjs','catalog.json']
+CHECKS = ['windows-check.ps1','watch-check.ps1','press-check.ps1','board-check.ps1','dxgi-check.ps1',
+          'native-draw-check.ps1','fullscreen-readback.ps1','draft-ocr-check.ps1']
 DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','流派资料.md','NOTICE-data.md','MCP说明.md']
 def digest(file):
     h=hashlib.sha256()
@@ -42,6 +44,8 @@ def portable(runtime, target):
             new.write(APP/name,BUNDLE+'/resources/app/'+name)
         for name in MCP:
             new.write(SOURCE/'mcp'/name,BUNDLE+'/resources/mcp/'+name)
+        for name in CHECKS:
+            new.write(SOURCE/'tests'/name,BUNDLE+'/resources/tests/'+name)
         for name in DOCS:
             new.write(SOURCE/name,BUNDLE+'/'+name)
         new.write(SOURCE/'tools/update_data.py',BUNDLE+'/tools/update_data.py')
@@ -50,6 +54,9 @@ def portable(runtime, target):
             raise ValueError('便携包中存在重名文件')
         if archive.testzip() is not None:
             raise ValueError('便携包校验未通过')
+        for name in CHECKS:
+            if archive.read(BUNDLE+'/resources/tests/'+name)!=(SOURCE/'tests'/name).read_bytes():
+                raise ValueError(f'{name} 与离线检查脚本不一致')
         for name in MCP:
             if archive.read(BUNDLE+'/resources/mcp/'+name)!=(SOURCE/'mcp'/name).read_bytes():
                 raise ValueError(f'{name} 与 MCP 源码不一致')
