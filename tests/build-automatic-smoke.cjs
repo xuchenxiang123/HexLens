@@ -148,6 +148,20 @@ async function exercise(win,w){
   await tick('ChampSelect',22)
   assert.equal(await text('.draftSummary h2'),'艾希')
   await shot('ashe-select')
+  // 先测首屏本身，不能让下方 click 的自动滚动掩盖被挤出窗口的操作。
+  assert.doesNotMatch(await text('#draft.xpPick .pkRoutes'),/灯笼接应|叠甲重击/)
+  assert.match(await text('.pkRoutes'),/无必需强化/)
+  assert.match(await text('.pkRoutes .pkPath:has([data-v=ashe]) .pkNeeds'),/必需强化\s*大法师\s*必需装备\s*残疫\s*试算目标\s*大法师互刷/)
+  assert.equal(await js('document.querySelector(".pkLegacy").open'),false)
+  assert.equal(await js('document.querySelectorAll(".pkLegacy [data-a=draftChoose]").length'),8)
+  win.setSize(396,480);await wait(100)
+  await shot('ashe-compact')
+  const available=await js('[...document.querySelectorAll("#draft.xpPick .pkRoutes [data-a=draftChoose]")].filter(b=>{'+
+    'const r=b.getBoundingClientRect();return !b.disabled&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("button")===b}).map(b=>b.dataset.v)')
+  assert.equal(available.length,3)
+  assert.ok(available.includes('ashe'))
+  assert.equal(await js('document.querySelector("#draftList").scrollTop'),0)
+  win.setSize(454,756);await wait(100)
   const first=clicks.length
   await click('draftChoose','ashe')
   assert.match(await text('#draftPlan'),/大法师居家办公/)
