@@ -1,4 +1,4 @@
-# 九位试点英雄的来源补证与凯南的普攻选择
+# 试点英雄补证、凯南的普攻选择与蛮王的装备窗口
 
 2026-12-29 查阅，适用国服常规 26.24。变动见 [D7-01 原始增量](../../data/revisions/D7-01.json)。新增一条玩法，另有十条只改来源和复核记录。沿用原有机制、出装和证据分级。时间取自作品本身，回帖按具体回复的时间核对。短视频仅核对公开作品页描述和时间，未下载素材，未逐帧验证。
 
@@ -38,3 +38,15 @@
 | [已有出装次序](https://github.com/czgreat/aramhex-data/blob/data-v29/patches/16.24/normal/core_builds.json) | 三条分别为 4646、4645、3089 和 3118、4645、3089 及 4645、3089、3135 | 均未命中这条路线。没有记录不能推为零人使用 |
 
 整套热度、对局胜率和雷印触发证据仍缺。下一步分别寻找同人同局出装与强化记录，以及可辨认印记与技能次序的实战材料。
+
+## 凯南退出雷铠后的攻速
+
+[第二次修订](../../data/revisions/D7-02.json)把[此前核对过的基础数值](data-research/D4-01.md)也补进雷印连击。重新核对[国服 26.24 公告](https://lol.qq.com/gicp/news/410/37104441.html)、[Riot 补丁说明](https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/)与[16.24 技能参数](https://raw.communitydragon.org/16.24/game/data/characters/kennen/kennen.bin.json)。国服公告发表于 12 月 9 日，更新在 12 月 10 日。E 结束以后攻速基础持续 5 秒，五个等级的加成为 50%、65%、80%、95%、110%。面对强开仍应留 E 自保。没有用暴击字段预估覆盖时间，也没有把公告日期算给攻略。两个地区的同一份平衡调整只算一次机制依据。凯南的另外两条玩法和证据等级未改。
+
+## 蛮王的大招窗口与三斧任务
+
+[D6 第一组](data-research/D6-01.md)没有找到这两条完整出装的带日期实战。本次补查只解决其中部分问题。
+
+- [弩箭推出时的机制](https://www.leagueoflegends.com/en-us/news/game-updates/patch-26-1-notes/)发表于 2026-01-07（UTC）。[16.24.1 装备表](https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json) 2512 仍给 30 终极技能急速。开大后 8 秒内，最多 3 次攻击得到强化。这个时间不能用来计算无尽怒火能保命多久，也不能保证玩家打完三次。
+- [12 月 8 日的蛮王回帖](https://www.reddit.com/r/ARAM/comments/1yfu1ap/comment/19ttojf8a1pfk/)提到屹立不倒与另一张强化让蛮王更有机会在大招结束后脱身。[上层回复](https://www.reddit.com/r/ARAM/comments/1yfu1ap/comment/19tt835qqpmo1/)也喜欢这种打法。同一串只记一次，均未给出弩箭出装。[26.21 公告](https://lol.qq.com/gicp/news/410/37099805.html)与[16.24 国服文本](https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json)对屹立不倒的属性描述不同。按当期 tooltip 保留攻速与生命偷取，不叠加旧说明里的攻击力或法强。
+- [国服 26.24 公告](https://lol.qq.com/gicp/news/410/37104441.html)和[Riot 同版说明](https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/)都下调了终极九头蛇的伤害，并记录提亚马特移除问题的修复。强化 2141、成品 226668 和三件材料的角色不同。只有强化或只有材料时仍欠成品，完成后不重复加算材料。这两条路线都维持机制推演。

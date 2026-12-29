@@ -175,3 +175,22 @@ test('含补证和单例的第五版由前四份完整包分别装入，重启�
     assert.deepEqual(item(restored,'h48-pillar'),item(C.compile({at:base.version}),'h48-pillar'))
   }
 })
+
+test('第六版从五个真实基线直接更新，重启与回退保留相应版本的原始来源',async t=>{
+  const next=C.compile({at:2026122906})
+  for(const [version,added,modified] of [[2026122901,68,154],[2026122902,59,141],
+    [2026122903,54,118],[2026122904,1,118],[2026122905,0,109]]){
+    const base=C.compile({at:version}),diff=P.upgrade(base,next)
+    assert.deepEqual([diff.added.length,diff.modified.length],[added,modified])
+    for(const k of ['removed','changed','invalidated','restored'])assert.deepEqual(diff[k],[])
+    const {open}=await local(t)
+    await install(open(base),next)
+    const after=open(base),active=await after.run('read')
+    assert.deepEqual([active.version,active.previousVersion],[next.version,version])
+    assert.deepEqual(active.pack,next)
+    assert.equal((await after.run('rollback')).version,version)
+    const prior=await open(base).run('read')
+    assert.deepEqual([prior.version,prior.previousVersion,prior.pack],[version,null,null])
+    assert.deepEqual(base,C.compile({at:version}))
+  }
+})

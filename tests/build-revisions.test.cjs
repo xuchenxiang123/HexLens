@@ -250,3 +250,41 @@ test('补发文日只变更原始依据，凯南新增独立普攻路线，所�
   assert.ok(!row.sources.some(s=>s.date))
   assert.equal(pack.builds.find(r=>r.id==='h85-medic').status,'review')
 })
+
+test('第六版只补出处和风险，不改成型规则、推荐等级、原始日期或旧局',()=>{
+  const base=C.compile({at:2026122905}),p=C.compile({at:2026122906}),diff=P.upgrade(base,p)
+  assert.equal(P.digest(P.encode(base)),'fa966a49cfe45f2c991e7dcbea8c0a4b6d10b3b8522d832a63c6a0c7d293fdcd')
+  assert.equal(P.digest(P.encode(p)),'19f70405ff695ddef19522a61200a7de4533b2c7b4dd0afc41036080c2e60fdc')
+  assert.equal(diff.modified.length,109)
+  for(const k of ['added','removed','changed','invalidated','restored'])assert.deepEqual(diff[k],[])
+  assert.deepEqual(base.base,p.base)
+  const stable=({risk,sources,history,revision,...r})=>r,ids=new Set()
+  let risks=0,added=0,dated=0,filled=0
+  for(const [index,r] of p.builds.entries()){
+    const old=base.builds[index]
+    if(!diff.modified.includes(r.id)){assert.deepEqual(r,old);continue}
+    ids.add(r.heroId)
+    assert.deepEqual(stable(r),stable(old),r.id)
+    assert.equal(r.revision,p.version)
+    assert.equal(r.history.at(-1).version,p.version)
+    assert.deepEqual(r.history.slice(0,-1),old.history)
+    if(r.risk!==old.risk)risks++
+    const extra=r.sources.slice(old.sources.length)
+    for(const [i,src] of old.sources.entries()){
+      const now=r.sources[i]
+      if(!src.date&&now.date){
+        assert.deepEqual(now,{...src,date:now.date})
+        assert.ok(now.date<=src.checked)
+        filled++
+      }else assert.deepEqual(now,src)
+    }
+    assert.ok(extra.every(x=>x.checked===p.updated&&(!x.date||x.date<=x.checked)))
+    added+=extra.length
+    dated+=extra.filter(x=>x.date).length
+  }
+  assert.deepEqual([ids.size,risks,added,dated,filled],[69,20,144,105,60])
+  const risk=id=>p.builds.find(r=>r.id===id).risk
+  assert.match(risk('h85-spark-weave'),/退出 E.*5 秒/)
+  assert.match(risk('h23-rage-bolts'),/8 秒.*3 次/)
+  assert.match(risk('h23-hydra-quest'),/仅有强化不算完成/)
+})

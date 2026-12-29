@@ -1,0 +1,175 @@
+{
+  "changes": {
+    "h25-torment": {
+      "checked": "2026-12-29",
+      "reason": "补莫甘娜专题中对炼狱导管的独立意见，只支持灼烧与基础技能周转。",
+      "addSources": [
+        {
+          "title": "Reddit · Impressive-Diver3131 的莫甘娜回帖",
+          "url": "https://www.reddit.com/r/MorganaMains/comments/1q4zdlp",
+          "date": "2026-01-05",
+          "checked": "2026-12-29",
+          "note": "海克斯大乱斗强化讨论中推荐炼狱导管，理由为灼烧和缩冷却。旧例未给同场池子数量、叠伤、区服或补丁。"
+        }
+      ]
+    },
+    "h26-archmage-bombs": {
+      "checked": "2026-12-29",
+      "reason": "补两个时期的原帖日，保留法力消耗限制，不移植旧赛季 R 返还。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yph8vt/archmage_slap_around_zilean_is_broken_af/",
+          "date": "2026-12-20"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1qxhuqy",
+          "date": "2026-02-06"
+        }
+      ]
+    },
+    "h28-encore": {
+      "checked": "2026-12-29",
+      "reason": "确认同一视频的发布日期与上传频道，只采说明中 R 完成击杀的前提。",
+      "sourceDates": [
+        {
+          "url": "https://www.youtube.com/watch?v=aimggSQyoWI",
+          "date": "2026-11-11"
+        }
+      ]
+    },
+    "h29-venom-ap": {
+      "checked": "2026-12-29",
+      "reason": "补两帖日期并区分发帖人和回复人。三件顺序与厚血限制来自同一用户名。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xgcpcz/had_a_really_good_ap_twitch_game/",
+          "date": "2026-10-26"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1wkoszu",
+          "date": "2026-09-19"
+        }
+      ]
+    },
+    "h30-crown-requiem": {
+      "checked": "2026-12-29",
+      "reason": "把两个仅提王冠和尤里卡的同期案例与三强化原帖分开。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1ys1ry0/neat_combo_on_karthus_with_heavy_is_the_crown/",
+          "date": "2026-12-23"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · CoverterNinja 的安魂曲主题",
+          "url": "https://www.reddit.com/r/ARAM/comments/1yqxpqy/average_karthus_gameplay_in_mayhem/",
+          "date": "2026-12-22",
+          "checked": "2026-12-29",
+          "note": "主楼只点名王冠之重与尤里卡，未列物理转魔法。自述面板和冷却不作国服参数，未核实与其他帖子是否为同一局。"
+        },
+        {
+          "title": "Reddit · qhfreddy 的卡尔萨斯回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1yo9udk/no_toxicity_what_is_your_personal_favorite/",
+          "date": "2026-12-19",
+          "checked": "2026-12-29",
+          "note": "自述王冠之重配尤里卡在基地持续发育。未点名物理转魔法或公理圆弧，未确认完整出装、区服与补丁。"
+        }
+      ]
+    },
+    "h32-curse-burst": {
+      "checked": "2026-12-29",
+      "reason": "区分提高 R 急速与直接刷新，避免把旧帖的两张强化冲突套用到另一张卡。",
+      "risk": "法强装难以长期扛伤。R 落空会失去控场和残疫的主要触发机会。终极循环往复提高大招急速，不保证立刻再放一次。另拿终极刷新和杀戮时间到了时，不预设能连放两次。",
+      "addSources": [
+        {
+          "title": "Reddit · fuuthat 的法强阿木木回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1t39ppd",
+          "date": "2026-05-04",
+          "checked": "2026-12-29",
+          "note": "自述杀戮时间到了与终极刷新同局，没能按预期连放 R。旧例没有验证当前补丁，也没有涉及终极循环往复。保留观察项，不据此设置硬冲突。"
+        }
+      ]
+    },
+    "h34-ice-wall": {
+      "checked": "2026-12-29",
+      "reason": "补两条明确提到冰鸟地形专家的回帖，分开回响施放与基础墙体。",
+      "addSources": [
+        {
+          "title": "Reddit · CMD_CVLT 的冰墙回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1wy030f/chain_reaction_on_ultimates_is_busted_gragas_one/",
+          "date": "2026-10-06",
+          "checked": "2026-12-29",
+          "note": "主楼讨论古拉加斯，回复者自述在同队用艾尼维亚，W 同时有地形专家与回响施放。不能据此断定单墙间隔或两面墙独立叠伤。"
+        },
+        {
+          "title": "Reddit · Remote_Addendum_2245 的冰鸟回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xtgbbl/is_terraind_still_in_the_game/",
+          "date": "2026-11-11",
+          "checked": "2026-12-29",
+          "note": "在地形专家是否仍可获得的主题下，自述当天在艾尼维亚拿到该强化。未给出技能次数、触发距离、区服或游戏版本。"
+        }
+      ]
+    },
+    "h35-jack-box": {
+      "checked": "2026-12-29",
+      "reason": "核对当前魔盒单目标和多目标的不同分支，并将常规海斗陷阱数量字段与 R 留下的小盒分开。",
+      "risk": "盒子被提前发现或由兵线触发，会失去拦人作用。只攻击一人和同时攻击多人用不同伤害，不能把单体收益套给每个目标。W 有布置数量限制，分身小盒是否共用上限及仆从大师的收益待测。",
+      "addSources": [
+        {
+          "title": "国服 26.24 公告 · 惊吓魔盒",
+          "url": "https://lol.qq.com/gicp/news/410/37104441.html",
+          "date": "2026-12-09",
+          "checked": "2026-12-29",
+          "note": "英雄调整段分别修改 W 多目标与单目标法强收益。这里核对伤害分支，未把召唤师峡谷打法或平衡评语转作常规海斗强度。"
+        },
+        {
+          "title": "16.24 客户端 · 萨科 惊吓魔盒",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/shaco/shaco.bin.json",
+          "checked": "2026-12-29",
+          "note": "JackInTheBox 分别给出 WAoEAPRatio 与 WSingleTargetAPRatio，Kiwi 另列 MaxTraps 为 6。该字段只定位 W 配置，不确认 R 的小盒是否共用数量或何时替换。"
+        }
+      ]
+    },
+    "h35-backstab": {
+      "checked": "2026-12-29",
+      "reason": "补一次背刺未能击杀后输出乏力的反例。",
+      "addSources": [
+        {
+          "title": "Reddit · JealousAssistant6659 的物理萨科回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xfm55f/shaco_fun/",
+          "date": "2026-10-27",
+          "checked": "2026-12-29",
+          "note": "指出物理出装急速有限，若一轮无法解决后排，后续贡献可能下降。未核实具体装备、补丁与区服，不采用其主观比例。"
+        }
+      ]
+    },
+    "h38-rift-mana": {
+      "checked": "2026-12-29",
+      "reason": "补卡萨丁与蓝色屏障的直接玩家描述，不用体验反推护盾数值。",
+      "addSources": [
+        {
+          "title": "Reddit · iAmAutolockerr 的卡萨丁回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xbu1xm/dear_rioter_who_designed_double_time/",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "回帖自述拿到蓝色屏障。将感受比作最终形态，未称实际拿到两张卡，也未给每跳耗蓝或护盾数值。区服、补丁未明。"
+        }
+      ]
+    },
+    "h38-dual-tear": {
+      "checked": "2026-12-29",
+      "reason": "补明确讨论双泪与魔宗转法强的旧帖，保留短局成型风险。",
+      "addSources": [
+        {
+          "title": "Reddit · truthordairs 的卡萨丁回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1sti9s7",
+          "date": "2026-04-23",
+          "checked": "2026-12-29",
+          "note": "在转化强化主题中明确把双泪和魔宗的攻击力转法强联系起来。只支持构筑思路，未提供当前模式能否同时堆叠、转化顺序或完成时间。"
+        }
+      ]
+    }
+  },
+  "additions": []
+}

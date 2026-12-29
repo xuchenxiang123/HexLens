@@ -1,0 +1,270 @@
+{
+  "changes": {
+    "h163-worked-ground": {
+      "checked": "2026-12-29",
+      "reason": "补回归基本功与 Q 的近期案例，区分墙幔路线。",
+      "addSources": [
+        {
+          "title": "Reddit · Progenitor_Of_Milk 的塔莉垭回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yngf9f/what_is_the_best_build_you_played_in_the_last_week/",
+          "date": "2026-12-18",
+          "checked": "2026-12-29",
+          "note": "提到回归基本功、指定 Q 的单曲红人和高急速。只支持放弃 R 后反复输出的想法，未提供控制连招全命中或击杀数据。"
+        }
+      ]
+    },
+    "h163-terrain": {
+      "checked": "2026-12-29",
+      "reason": "补夹墙的早期自述，未见新版本内可复核的墙体命中数。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/TaliyahMains/comments/1u72knl",
+          "date": "2026-06-16"
+        }
+      ]
+    },
+    "h200-wildarrows": {
+      "checked": "2026-12-29",
+      "reason": "补引导取消与目标选择条件，避免把短引导都归因于强化。",
+      "addSources": [
+        {
+          "title": "16.24.1 卑尔维斯 · E 目标与引导结束",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Belveth.json",
+          "checked": "2026-12-29",
+          "note": "E 优先攻击低生命单位，再次施放或改用其他技能会提前结束。注意目标范围内的小兵与主动取消。"
+        }
+      ]
+    },
+    "h200-onhit-flurry": {
+      "checked": "2026-12-29",
+      "reason": "两次不同月份的反馈提示提前取消风险，不能确定当前触发顺序。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1vb7bco/",
+          "date": "2026-07-30"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · Consistent-Bread7206 的卑尔维斯回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xnk4mr/tierlist_who_are_the_best_champs_with_mystic/",
+          "date": "2026-11-04",
+          "checked": "2026-12-29",
+          "note": "在秘术冲拳讨论中也报告 E 很快结束。可核到抱怨本身，冷却刷新是否为主因、能否稳定复现仍未知。"
+        }
+      ]
+    },
+    "h221-lightning": {
+      "checked": "2026-12-29",
+      "reason": "区分一次攻击、射程指示和弹道距离。玩家说法有分歧。",
+      "addSources": [
+        {
+          "title": "16.24.1 泽丽 · Q 与 E",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Zeri.json",
+          "checked": "2026-12-29",
+          "note": "Q 的一串子弹视作一次攻击。E 后的穿刺分首个与后续目标。两段说明未给出强化对射程的修正。"
+        },
+        {
+          "title": "Reddit · Pepekpepkow 的泽丽瞄准镜帖子",
+          "url": "https://www.reddit.com/r/ZeriMains/comments/1qfpxwx",
+          "date": "2026-01-17",
+          "checked": "2026-12-29",
+          "note": "玩家观察到范围圈扩大，却觉得 Q 和普攻没有变远。同人同日跨版面发帖只计一例，未核落点。"
+        },
+        {
+          "title": "Reddit · qhfreddy 的泽丽射程回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1x133ix/does_the_scoped_weapons_family_of_augments/",
+          "date": "2026-10-09",
+          "checked": "2026-12-29",
+          "note": "该回帖称实际射程增加，但弹道速度似乎没有随之提升。与早期主帖有分歧，不能由此量化瞄准镜的增量。"
+        }
+      ]
+    },
+    "h221-ap-nova": {
+      "checked": "2026-12-29",
+      "reason": "补两位作者不同时期的法强泽丽记录，区分回响与风暴狂涌。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yhublr/ap_zeri_she_really_is_lightning/",
+          "date": "2026-12-10"
+        },
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1wn5kpx/ap_zeri_one_button_penta_echo_cast_on_r/",
+          "date": "2026-09-22"
+        }
+      ]
+    },
+    "h223-tahm": {
+      "checked": "2026-12-29",
+      "reason": "补询问原帖日期，狂徒与裂隙的先后仍有争论。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yh9ya4/how_do_you_build_tahm_full_dmg_while_being_tanky/",
+          "date": "2026-12-10"
+        }
+      ]
+    },
+    "h223-taste": {
+      "checked": "2026-12-29",
+      "reason": "分开既有三层、Q 命中后新增层数和远距吞噬决定时点。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1ys8xag/tahm_kench_feels_like_a_boring_insta_win/",
+          "date": "2026-12-24"
+        }
+      ],
+      "risk": "单 Q 的额外层数有分歧，还受咒刃就绪和同目标间隔影响。命中已三层目标可能晕眩并消耗层数。远距吞噬看在途提示，别预支尚未结算的层数。",
+      "addSources": [
+        {
+          "title": "16.24.1 塔姆 · Q 既有层数与 R 吞噬",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/TahmKench.json",
+          "checked": "2026-12-29",
+          "note": "Q 命中已三层目标可晕眩并消耗层数。远距吞噬提示涉及舌头在途和已有三层，R 吞敌要求三层。没有说明咒刃与虚幻武器的落层顺序。"
+        }
+      ]
+    },
+    "h235-blossom": {
+      "checked": "2026-12-29",
+      "reason": "区分花晓电刀思路与另两张强化的治疗截图，未证明同局。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ycg2of/enchanting_butterflies_tech/",
+          "date": "2026-12-04"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1yupfqx/protein_shake_stackosaurus_senna/",
+          "date": "2026-12-27"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · Afraid-Major1021 的花晓讨论",
+          "url": "https://www.reddit.com/r/ARAM/comments/1ytveye/sword_of_blossoming_dawn_is_the_most_fun_item_in/",
+          "date": "2026-12-26",
+          "checked": "2026-12-29",
+          "note": "作者建议赛娜面对刺客时可从安全位置攻击小兵以维持治疗。次日帖子提及前一天的讨论，未明示链接，不能将两个帖子视作两场独立复验。"
+        }
+      ]
+    },
+    "h235-mist": {
+      "checked": "2026-12-29",
+      "reason": "补收魂、射程和暴击的独立说明，并保留黑切分支。",
+      "addSources": [
+        {
+          "title": "Reddit · warrgle 的赛娜回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ycp0hv/what_to_build_on_senna/",
+          "date": "2026-12-04",
+          "checked": "2026-12-29",
+          "note": "建议收魂以延伸射程并考虑攻击力和暴击，也提到黑切。没有确认必须走收集者路线。"
+        },
+        {
+          "title": "16.24 客户端 · 赛娜 黑雾成长",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/senna/senna.bin.json",
+          "checked": "2026-12-29",
+          "note": "SennaPassive 在成长奖励下分别列出层数门槛 20、射程奖励 20 和暴击奖励字段 10。字段不能反推一局可拿多少魂或放弃捡魂的代价。"
+        }
+      ]
+    },
+    "h236-silver-bolts": {
+      "checked": "2026-12-29",
+      "reason": "区分被动命中返还、强化和被多人集火时的操作限制。",
+      "addSources": [
+        {
+          "title": "16.24 客户端 · 卢锡安 冷酷追击",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/lucian/lucian.bin.json",
+          "checked": "2026-12-29",
+          "note": "LucianE 的 CDRefundBase 为 1，CDRefundChampion 为 2。对应圣光银弹命中后的不同目标条件，不含秘术冲拳，不按按键次数直接扣减。"
+        },
+        {
+          "title": "Reddit · blitcrankzx 的双枪位移回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1ri2x6f",
+          "date": "2026-03-01",
+          "checked": "2026-12-29",
+          "note": "发帖人对比竞技场与海斗，指出多人集火时难以频繁突进。仅取其海斗风险反馈，不外推竞技场位移次数。"
+        }
+      ]
+    },
+    "h236-lucian": {
+      "checked": "2026-12-29",
+      "reason": "核实两帖日期及另一位玩家的替代选择。继续排除抽取和多重暴击推论。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1ygpxu7/lucian_currently_has_a_25_pickrate_on_both/",
+          "date": "2026-12-09"
+        },
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1xjnetc/jb_jg_vulnerability_lucian/",
+          "date": "2026-10-30"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · R0xasXIII 的卢锡安回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yqqwda/augments_on_certain_champs_when_you_know_this/",
+          "date": "2026-12-22",
+          "checked": "2026-12-29",
+          "note": "玩家将手镯或护手并列为可选强化。只是选择偏好，不证明两件珠光与易损能同时结算。"
+        }
+      ]
+    },
+    "h238-death-mark": {
+      "checked": "2026-12-29",
+      "reason": "补能量条件，明确印记与回影窗口不同。",
+      "addSources": [
+        {
+          "title": "16.24 客户端 · 劫 W 回能与 R 窗口",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/zed/zed.bin.json",
+          "checked": "2026-12-29",
+          "note": "EnergyRestoreDoubleHit 由 30 到 50。RDeathMarkDuration 为 3，RCanSwapBuffDuration 为 7.5。印记结算与允许回影的时长用途不同。"
+        },
+        {
+          "title": "Reddit · JupiterRome 的劫能量回帖",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1uolmzl",
+          "date": "2026-07-06",
+          "checked": "2026-12-29",
+          "note": "在另一套强化下，玩家反映急速高仍会耗尽能量。只取资源限制的反例，不将该帖视作公理流派记录。"
+        }
+      ]
+    },
+    "h238-second-mark": {
+      "checked": "2026-12-29",
+      "reason": "核清原帖与对应回帖同为 12 月 11 日，实际对局日期及版本仍未知。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1yi8g1z/the_funniestunusual_augment_combo_youve_seen_so/",
+          "date": "2026-12-11"
+        }
+      ]
+    },
+    "h240-remount": {
+      "checked": "2026-12-29",
+      "reason": "早期第四击自述与阵亡前来不及回骑的反例一起保留。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/ARAM/comments/1qsdvr0/tank_engine_kled_is_wild/",
+          "date": "2026-01-31"
+        }
+      ],
+      "addSources": [
+        {
+          "title": "Reddit · Phoenixness 的克烈回帖",
+          "url": "https://www.reddit.com/r/ARAM/comments/1xk7vbe/have_you_seen_someome_pick_kled_in_your_last_30/",
+          "date": "2026-11-01",
+          "checked": "2026-12-29",
+          "note": "玩家抱怨下马后很容易在回骑前阵亡。讨论同时涉及普通大乱斗和海斗，适用哪条队列未知，不能折算成功率。"
+        }
+      ]
+    },
+    "h240-cannon-return": {
+      "checked": "2026-12-29",
+      "reason": "补作者本人回城尝试，坐骑血量和其他地图仍未知。",
+      "sourceDates": [
+        {
+          "url": "https://www.reddit.com/r/arammayhem/comments/1yi5vt9/overextender_on_kled_might_be_one_of_the_greatest/",
+          "date": "2026-12-11"
+        }
+      ]
+    }
+  },
+  "additions": []
+}
