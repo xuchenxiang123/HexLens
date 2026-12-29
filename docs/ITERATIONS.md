@@ -75,3 +75,9 @@
 基线 `6d4613a`（M4e 提交）。宽窗查榜时英雄和胜率过远，想换人对比还需返回榜单。app/draft-ui.js、style.css 改为 730 以上左查右读，底部预选可跳回英雄，窄窗保留单栏。tests/draft-smoke.cjs 和新增 preview-smoke.cjs 验证三人比较、改变查阅英雄后预选不变、返回和窗口收缩。首轮截图中预选后选中行被裁切，新断言可复现，调整到页脚布局完成后再定位。
 
 独立暂存快照执行 `node --test` 290 项，`python3 tools/pack.py --output <目录>` 与 Electron 的 desktop-smoke、draft-smoke、preview-smoke 通过。手动查看桌面和单文件预览实绘。系统 OCR 未参与本轮。下一步核验候选版本与便携包。
+
+## 2026-12-29 · M1 复核 · D04
+
+基线 `dae711f`（S3 提交）。选卡后收牌、切模式再切回主程序，最后一次空闲回读会覆盖真正关心的选卡记录。tests/desktop-smoke.cjs 用 GDI 三张评级转 DXGI 空闲，改前断言缺少历史诊断。app/ui.js 和 style.css 保留同一观察会话最近一次有卡位的技术状态，时间仅在展开来源时格式化，无卡名、截图或新持久化。最新记录仍是选卡时不重复显示。
+
+独立暂存快照的 `node --test` 290 项和 `electron ./tests/desktop-smoke.cjs` 通过，检查 396 宽展开截图、待机与上一排分离，暂停恢复后两条记录清空。Windows 全屏真实回读和玩家可见性待验。下一步补充分段耗时，便于实机区分识别慢和提交慢。

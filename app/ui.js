@@ -54,7 +54,7 @@ const analysis=HexAnalysis.create(host,paintAnalysis)
 const fallback={deepseek:{name:'DeepSeek',model:'deepseek-flash'},openai:{name:'OpenAI · GPT',model:'gpt-5.4-mini'},gemini:{name:'Google · Gemini',model:'gemini-3.5-flash-lite'},ollama:{name:'Ollama · 本机',model:'qwen3:8b',local:true}}
 let pausedByUser=false,enabling=false
 let history=[],autoOn=false,ticket=0,watching=false,autoCandidates=false,watchNote='',inferredSave=null
-let fullSignal=false,graphics=null,evidence=null
+let fullSignal=false,graphics=null,evidence=null,cardReport=null
 let assistOn=false,assistBusy=false,assistError=''
 let boardSlots=[]
 const fullscreenTip='若看不到评级，可在「对局来源」复制全屏链接，切换无边框，或在选卡页查看本轮评级。'
@@ -821,7 +821,10 @@ function config(which=provider,choice=mode,budget=limit){
 }
 function displayReport(){
   if(!autoOn)return ''
-  const v=evidence
+  const previous=cardReport&&cardReport.value!==evidence?reportEntry(cardReport.value,cardReport.time):''
+  return reportEntry(evidence)+previous
+}
+function reportEntry(v,time=''){
   if(!v)return note(graphics?'最近一次前台显示　'+esc(videoStatus()):'等待前台游戏画面。切回游戏一次后，可在这里查看显示诊断。')
   if(!v.source)return note('已检测到 '+v.width+' × '+v.height+' 游戏窗口，尚未收到采集帧。')
   const signal=v.signal===null?'系统信号未知':v.signal?'有 D3D 全屏信号':'无 D3D 全屏信号'
@@ -836,7 +839,8 @@ function displayReport(){
     ['画面回读',check||'未核实'],
     ['显示器','需本人在游戏画面中确认']
   ]
-  return '<details class="displayReport"><summary>最近一次前台显示 · '+esc(v.source)+' · '+esc(check||'未核实')+'</summary><dl>'+
+  const title=time?'上次选卡 · '+new Date(time).toLocaleTimeString('zh-CN',{hour12:false}):'最近一次前台显示'
+  return '<details class="displayReport'+(time?' history':'')+'"><summary>'+esc(title)+' · '+esc(v.source)+' · '+esc(check||'未核实')+'</summary><dl>'+
     lines.map(([k,value])=>'<dt>'+k+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl></details>'
 }
 function assistPanel(){
@@ -1039,7 +1043,7 @@ function dropCandidates(){
 }
 function resetWatch(){
   boardSlots=[]
-  dropCandidates();watching=false;watchNote='';fullSignal=false;graphics=evidence=null;ticket++
+  dropCandidates();watching=false;watchNote='';fullSignal=false;graphics=evidence=cardReport=null;ticket++
 }
 function saveAuto(create=false){
   if(!create&&(!s.captureId||s.captureId!==inferredSave?.state.captureId))return
@@ -1139,6 +1143,8 @@ function observed(v){
   }
   if(v.kind==='evidence'){
     evidence=v
+    // 收牌或重建窗口后仍可查上一排的技术状态。只留一条，不进入候选、复盘或后续评分。
+    if(v.columns)cardReport={value:v,time:Date.now()}
     graphics={...v,full:v.covers,gpu:v.source==='DXGI'}
     fullSignal=v.signal===true
     status()
