@@ -81,3 +81,9 @@
 基线 `dae711f`（S3 提交）。选卡后收牌、切模式再切回主程序，最后一次空闲回读会覆盖真正关心的选卡记录。tests/desktop-smoke.cjs 用 GDI 三张评级转 DXGI 空闲，改前断言缺少历史诊断。app/ui.js 和 style.css 保留同一观察会话最近一次有卡位的技术状态，时间仅在展开来源时格式化，无卡名、截图或新持久化。最新记录仍是选卡时不重复显示。
 
 独立暂存快照的 `node --test` 290 项和 `electron ./tests/desktop-smoke.cjs` 通过，检查 396 宽展开截图、待机与上一排分离，暂停恢复后两条记录清空。Windows 全屏真实回读和玩家可见性待验。下一步补充分段耗时，便于实机区分识别慢和提交慢。
+
+## 2026-12-29 · M4f · P05
+
+基线 `302280f`（D04 提交）。观察到提示晚时，原诊断不足以区分采样和提交。app/watch.ps1、watcher.cjs 只附带当前确认帧和文字读取用时。assistant.cjs、ui.js 单独关联当前排评分和首个带评级的布局或提交。tests/fullscreen-e2e.cjs 对齐排号，保留 timing，继续将玩家可见性留空。无新的采集、上传或落盘。
+
+tests/watcher.test.cjs 先复现缺少计时。初测刷新样本使用不带视觉列的旧报文，无法触发刷新，改用生产视觉协议后原断言通过。独立快照运行 `node --test` 292 项、watch-check、五组 native-compile、12 小时虚拟 soak 和 desktop-smoke 通过。检查 396 宽桌面截图。测试中的 OCR 数字为注入值，真实 Windows 侧时延尚未测量。下一步核验 0.8.0-rc.1 本地构建。

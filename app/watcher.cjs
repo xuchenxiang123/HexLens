@@ -130,6 +130,10 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
     arm(tracker.armed)
     if(!ended&&event){
       if(event.kind==='clear'&&msg.panel!==undefined&&msg.panel!=='closed')event.obscured=true
+      // 只转发确认这一排的实采帧耗时。旧协议或异常计时不影响原有识别。
+      const {sampleMs,ocrMs}=msg
+      if(event.kind==='offer'&&msg.panel==='open'&&Number.isSafeInteger(sampleMs)&&Number.isSafeInteger(ocrMs)&&
+        ocrMs>=0&&ocrMs<=sampleMs&&sampleMs<=18000)event.timing={sampleMs,ocrMs}
       onEvent(event)
     }
     if(!ended)confirmOwned(msg,t)

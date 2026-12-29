@@ -326,8 +326,8 @@ function assistant(t, { platform = process.platform, failNative = false, control
   }
   const file = require.resolve('../app/assistant.cjs')
   const mod = { exports: {} }
-  vm.compileFunction(fs.readFileSync(file, 'utf8'), ['module', 'require', '__dirname', 'process'])(
-    mod, id => { assert.ok(Object.hasOwn(mockModules, id)); return mockModules[id] }, path.dirname(file), { platform })
+  vm.compileFunction(fs.readFileSync(file, 'utf8'), ['module', 'require', '__dirname', 'process', 'performance'])(
+    mod, id => { assert.ok(Object.hasOwn(mockModules, id)); return mockModules[id] }, path.dirname(file), { platform }, {now:Date.now})
   const owner = new Window()
   owner.show()
   const session = mod.exports.attach(owner, (kind, value) => notices.push({ kind, ...value }),null,null,controls)
@@ -1002,4 +1002,55 @@ test('桌面层无响应或初次加载超时只重建一次，停止后定时�
   tick(10000)
   assert.equal(windows.length,4)
   assert.equal(session.watching(),false)
+})
+
+test('识别耗时只来自当前确认帧，首个有评级的回执与识别和玩家可见性分别记账',t=>{
+  const {session,notices,cards,native,push,tick}=fullscreen(t)
+  const timing=()=>notices.findLast(n=>n.kind==='evidence').timing
+  session.update({ticket:1,row:0,status:'已连接',cards:[]})
+  const open={panel:'open',columns:3,centers:[.3,.5,.7],changed:[]}
+  push(1,{...open,sampleMs:120,ocrMs:110})
+  assert.equal(timing(),undefined)
+  native[0].status('dcomp')
+  push(2,{...open,sampleMs:70,ocrMs:51})
+  const offer=notices.findLast(n=>n.kind==='offer')
+  assert.deepEqual(timing(),{sampleMs:70,ocrMs:51})
+  tick(7)
+  native[0].status('drawn')
+  session.update({ticket:1,row:offer.row-1,cards})
+  assert.deepEqual(timing(),{sampleMs:70,ocrMs:51})
+  tick(4)
+  session.update({ticket:1,row:offer.row,cards})
+  assert.deepEqual(timing(),{sampleMs:70,ocrMs:51,scoreMs:11})
+  tick(18)
+  native[0].status('drawn')
+  const first={sampleMs:70,ocrMs:51,scoreMs:11,firstMs:29,first:'dcomp'}
+  assert.deepEqual(timing(),first)
+  tick(200)
+  native[0].status('readback')
+  assert.deepEqual(timing(),first)
+  session.toggleHidden()
+  assert.equal(timing(),undefined)
+  session.toggleHidden()
+  assert.equal(timing(),undefined)
+})
+
+test('非法耗时不传播也不阻止卡面识别，局部刷新不能沿用原排耗时',t=>{
+  const {session,notices,push,children}=fullscreen(t)
+  const last=()=>notices.findLast(n=>n.kind==='evidence')
+  const open={panel:'open',columns:3,centers:[.3,.5,.7],changed:[]}
+  push(1,open);push(2,{...open,sampleMs:40,ocrMs:45})
+  assert.equal(last().recognized,3)
+  assert.equal(last().timing,undefined)
+  children[0].push({type:'blur'})
+  push(3,open);push(4,{...open,sampleMs:42,ocrMs:'private-ocr'})
+  assert.equal(last().timing,undefined)
+  children[0].push({type:'blur'})
+  push(5,open);push(6,{...open,sampleMs:0,ocrMs:0})
+  assert.equal(last().timing.ocrMs,0)
+  children[0].push({type:'refresh',changed:[1]})
+  assert.equal(last().timing,undefined)
+  assert.equal(last().recognized,2)
+  assert.equal(session.active(),true)
+  assert.doesNotMatch(JSON.stringify(notices),/private-ocr/)
 })

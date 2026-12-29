@@ -158,8 +158,9 @@ function prepare(){
     return child
   })
   const owner={isVisible:()=>false,isDestroyed:()=>false,webContents:{setBackgroundThrottling(){},isDestroyed:()=>false}}
+  let row=0
   function hints(){
-    return {ticket,status:'海斗镜 0.7 · 内瑟斯 · 全屏验证',show:'内瑟斯　已购 '+state.items.join('、'),cards:latestCards}
+    return {ticket,row,status:'海斗镜 0.7 · 内瑟斯 · 全屏验证',show:'内瑟斯　已购 '+state.items.join('、'),cards:latestCards}
   }
   function send(channel,event){
     if(stopped||channel!=='watch'||event.ticket!==ticket)return
@@ -169,6 +170,7 @@ function prepare(){
     if(event.kind==='offer'){
       // Never send expected names or grades to the renderer before their actual OCR event.
       if(!same(event.names,expected)){latestCards=[];return}
+      row=event.row
       latestCards=grade(event.names)
       record('ratings',{cards:latestCards})
       session.update(hints())
@@ -268,6 +270,7 @@ function summarize(){
   const passed=!skipped&&!errors.length&&Object.values(checks).every(Boolean)
   // 即使全部通过，机器只验证了坐标、回读和穿透，不能报告玩家实际看见。
   const result={mode,passed,skipped,checks,playerVisible:null,fixtureCode,readbackCode,recovery,
+    timing:all('assistant').find(x=>x.kind==='evidence'&&x.timing?.first)?.timing||null,
     quns3DuringReadback:quns3,
     assessment:skipped?'game-active':!passed?'incomplete':challenge?'DXGI borderless, topmost recovery verified':
       quns3?'DXGI fullscreen, QUNS=3':'DXGI fullscreen, no simultaneous QUNS=3',

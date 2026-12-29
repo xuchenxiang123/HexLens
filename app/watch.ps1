@@ -531,7 +531,9 @@ function Read-LensWindow {
           [Console]::WriteLine((@{type='refresh';all=$probe.Shift;changed=$probe.Changes} | ConvertTo-Json -Compress))
         }
         $ocr=$image.Clone($crop,$fmt)
+        $readAt=$probe.Now
         try { $lines=@(Read-LensBand $ocr $layout) } finally { $ocr.Dispose() }
+        $ocrMs=$probe.Now-$readAt
         $probe.CommitFingerprint()
         $confirm=($probe.Shift -or $probe.Changes.Length -gt 0)
         $last=$start
@@ -547,6 +549,8 @@ function Read-LensWindow {
         }
         if ($seen) { $msg.board=@{row=$board.Row; icons=$board.Icons} }
         if ($open) {
+          $msg.ocrMs=$ocrMs
+          $msg.sampleMs=$probe.Now-$start
           $msg.columns=$probe.Centers.Length
           $msg.centers=$probe.Centers
           $msg.changed=$probe.Changes

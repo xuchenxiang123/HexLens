@@ -74,7 +74,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
   let pid,full=false,native=null,renderer='',gpu=false,blank=false,visibility=''
   let nativeView=null,relayView=null
   let row=0,revision=0,layout='',submitted='',lastEvidence='',nativeError='',restarted=false
-  let sentRevision=-1,lastBox=null,loadTimer
+  let sentRevision=-1,lastBox=null,loadTimer,measurement=null
   let known=true,dxError='',captured=false,recognized=0,graded=0
   function invalidateLayout(){
     revision++;layout=submitted=lastEvidence='';sentRevision=-1;lastBox=null
@@ -85,6 +85,15 @@ function attach(owner,send,matcher,relay=null,controls=null){
     const snapshot={hidden,width:bounds.w,height:bounds.h,covers:full,signal:known?exclusive:null,
       source:gpu?'DXGI':'GDI',dxError,blank,columns:slots.length,recognized,graded,submitted,
       renderer:renderer||'electron',nativeError,visibility,restarted}
+    if(measurement){
+      const {timing,at,before}=measurement
+      // 主进程单调时钟只覆盖完整认卡后的部分。无评级、旧布局和回读均不能充当首次绘制回执。
+      if(timing.scoreMs!==undefined&&graded&&submitted&&revision>before&&timing.firstMs===undefined){
+        timing.firstMs=Math.round(performance.now()-at)
+        timing.first=submitted
+      }
+      snapshot.timing={...timing}
+    }
     const key=JSON.stringify(snapshot)
     if(lastEvidence===key)return
     lastEvidence=key
@@ -216,7 +225,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
   function clearOverlay(){
     share(null)
     endNative();pid=undefined;full=gpu=blank=captured=false
-    invalidateLayout();recognized=graded=0;dxError=nativeError='';known=true
+    invalidateLayout();measurement=null;recognized=graded=0;dxError=nativeError='';known=true
     cancelRecovery()
     clearInterval(topCheck);topCheck=null
     shortcut('G',false);shortcut('K',false);shortcut('F',false)
@@ -249,7 +258,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
     if(!enabled)return
     hidden=!hidden
     if(hidden){
-      share(null);endNative();invalidateLayout();cancelRecovery();resetMoment()
+      measurement=null;share(null);endNative();invalidateLayout();cancelRecovery();resetMoment()
       shortcut('G',false);shortcut('K',false);shortcut('F',false)
       if(ribbon&&!ribbon.isDestroyed())ribbon.hide()
     }
@@ -271,6 +280,8 @@ function attach(owner,send,matcher,relay=null,controls=null){
     })
     recognized=slots.filter(c=>c.name).length
     graded=cards.filter(c=>/^[SABCD]$/.test(c.value)).length
+    if(measurement&&data.row===row&&graded&&measurement.timing.scoreMs===undefined)
+      measurement.timing.scoreMs=Math.round(performance.now()-measurement.at)
     if(hidden){evidence();return}
     const paired=cards.length===data.cards?.length&&cards.every((c,i)=>c.value&&c.name===data.cards[i].name)
     const brief=paired&&cards.length?hint(data.brief):''
@@ -421,6 +432,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
       }
       // 同一局也会连续换牌。未变化列保持，空位或重新展开的整排必须等新评分。
       row++
+      measurement=e.timing&&!hidden?{timing:{...e.timing},at:performance.now(),before:revision}:null
       if(data.row!==undefined){
         data.cards=e.slots.map((s,i)=>s.name&&slots[i]?.name===s.name?data.cards?.[i]:undefined)
         data.brief='';data.canFollow=false
@@ -431,7 +443,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
       if(e.kind==='guess'||e.kind==='clear')roundOpen=false
       if(e.kind==='guess'||e.obscured)cancelRecovery()
       else if(slots.length)offerRecovery(slots.map(s=>s.name))
-      slots=[]
+      slots=[];measurement=null
       if(e.kind==='guess')publish({kind:'guess',name:e.name,names:e.slots.map(s=>s.name)})
       else publish({kind:'clear'})
     }

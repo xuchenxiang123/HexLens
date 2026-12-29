@@ -839,6 +839,13 @@ function reportEntry(v,time=''){
     ['画面回读',check||'未核实'],
     ['显示器','需本人在游戏画面中确认']
   ]
+  if(v.timing){
+    const {sampleMs,ocrMs,scoreMs,firstMs,first}=v.timing
+    const ms=n=>n?n+' ms':'<1 ms'
+    const phase={layout:'布局',dcomp:'DComp 提交',layered:'分层提交'}[first]
+    lines.splice(2,0,['确认帧',ms(sampleMs)+'，含 OCR '+ms(ocrMs)])
+    if(scoreMs!==undefined)lines.splice(4,0,['认卡后','至评分 '+ms(scoreMs)+(phase?' · 至'+phase+' '+ms(firstMs):'')])
+  }
   const title=time?'上次选卡 · '+new Date(time).toLocaleTimeString('zh-CN',{hour12:false}):'最近一次前台显示'
   return '<details class="displayReport'+(time?' history':'')+'"><summary>'+esc(title)+' · '+esc(v.source)+' · '+esc(check||'未核实')+'</summary><dl>'+
     lines.map(([k,value])=>'<dt>'+k+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl></details>'
