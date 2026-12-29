@@ -31,7 +31,7 @@ function create(dir,reference,data,io=fs){
   const index=path.join(dir,'state.json')
   let previousVersion=null,comparison=null
   // 主进程只提供两版公开机制的差异。个人行保留在渲染进程，既不参与包校验也不写入索引。
-  const changes=({from,to,changed})=>({from,to,changed})
+  const changes=({from,to,changed,upgradeLinks})=>({from,to,changed,...(upgradeLinks?{upgradeLinks}:{})})
   let state=initial(),pack=reference,staged=null,loaded=false,notice='',chain=Promise.resolve()
   function serial(work){
     const next=chain.then(work,work)

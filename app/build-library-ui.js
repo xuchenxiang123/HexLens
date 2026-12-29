@@ -102,9 +102,15 @@
       }
       const affected=[]
       for(const row of available){
-        const hits=row.dependencies.filter(key=>changed.has(key))
-        if(hits.length)affected.push('<p><b>'+esc(join(row.hero,row.name,'修订 '+row.revision))+
-          '</b><br>'+esc(hits.map(label).join('、'))+'</p>')
+        const hits=B.relatedKeys(row.dependencies,diff.upgradeLinks).filter(key=>changed.has(key))
+        if(!hits.length)continue
+        const reasons=hits.map(key=>{
+          if(row.dependencies.includes(key))return label(key)
+          const parts=row.dependencies.filter(k=>diff.upgradeLinks?.[k]?.includes(key))
+          return parts.map(label).join('、')+' 的升级装备 '+label(key)
+        })
+        affected.push('<p><b>'+esc(join(row.hero,row.name,'修订 '+row.revision))+
+          '</b><br>'+esc(reasons.join('、'))+'</p>')
       }
       return '<details class="blSources" id="blPersonalImpact"'+(affected.length&&affected.length<=5?' open':'')+
         '><summary>个人玩法建议复核 · '+affected.length+'</summary>'+
@@ -172,7 +178,7 @@
       const target=Number.isSafeInteger(previousVersion)?'从 '+version+' 恢复到 '+previousVersion+'。':''
       wrap('恢复上一版',note(esc(target+'当前对局和个人记录不变。将取消待用包，下局使用上一版数据。'))+
         (comparison?.from===previousVersion&&comparison?.to===version?
-          personalImpact({from:version,to:previousVersion,changed:comparison.changed}):'')+
+          personalImpact({...comparison,from:version,to:previousVersion}):'')+
         '<div id="blRollback">'+btn('buildRollback','确认恢复','primary wide')+btn('buildCenter','保留当前版本','secondary wide')+'</div>')
     }
     const odds=root.HexBuildOddsUI.create(ui)

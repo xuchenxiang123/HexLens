@@ -1,7 +1,7 @@
 'use strict'
 const {test}=require('node:test'),assert=require('node:assert/strict')
 const {pack,ashe}=require('./agent-fixture.cjs')
-const {personal}=require('../app/build-schema.js')
+const {personal,validateBase}=require('../app/build-schema.js')
 const {suggest,review}=require('../app/agent-personal.js')
 test('偏好只预览，区分全局与当前英雄，转换装备与排除沿用原设置',()=>{
   const curr={style:'balanced',priority:['魔宗'],exclude:['残疫'],counters:true}
@@ -50,4 +50,73 @@ test('缺卡、升级关系、平衡说明与补丁切换逐项提示，不能�
   assert.ok(results.some(c=>c.key==='hero:22:R'&&c.reason.includes('平衡')))
   assert.throws(()=>review(record,next,pack),/原版本/)
   assert.throws(()=>review(pack.builds[0],pack,next),/个人行/)
+})
+
+const equipment=fields=>personal({hero:'锤石',name:'合成升级复核',...fields},pack,
+  {id:'u-equipment',revision:9,patch:pack.patch}).row
+function updateBase(edit){
+  const next=structuredClone(pack)
+  next.version++
+  edit(next.base)
+  validateBase(next.base,pack.base,HEX_DATA)
+  return next
+}
+function checkBoth(record,next,expected){
+  const original=structuredClone(record)
+  for(const [from,to] of [[pack,next],[next,pack]]){
+    const answer=review(record,from,to)
+    assert.deepEqual([answer.uid,answer.revision,answer.from,answer.to],[original.id,original.revision,from.version,to.version])
+    assert.deepEqual(answer.reasons,expected)
+    assert.deepEqual(record,original)
+  }
+}
+
+test('四种原件都能追到仅成品内容或平衡说明的变化，更新和回退只列真实变化键',()=>{
+  const covered=new Set()
+  for(const [base,upgrade] of Object.entries(pack.base.upgrades)){
+    const record=equipment({gear:[base]})
+    const id=pack.base.items.find(i=>i.name===upgrade).id,key='item:'+id
+    covered.add(id)
+    assert.ok(!record.dependencies.includes(key))
+    const changed=updateBase(b=>b.items.find(i=>i.id===id).passives.push('合成被动说明'))
+    checkBoth(record,changed,[{key,reason:'引用内容或规则有变化'}])
+    const noted=updateBase(b=>b.balance.push({key,note:'合成平衡备注'}))
+    checkBoth(record,noted,[{key,reason:'平衡说明有变化'}])
+  }
+  for(const id of [3121,3042,3040,2530])assert.ok(covered.has(id),'未核对成品 '+id)
+})
+
+test('更换升级关系同时核对旧、新成品，不反推原件，也不牵连无关装备',()=>{
+  const original=equipment({gear:['凛冬之临']})
+  const removed=updateBase(b=>{delete b.upgrades['凛冬之临']})
+  checkBoth(original,removed,[{key:'item:3119',reason:'引用内容或规则有变化'}])
+  checkBoth(equipment({gear:['末日寒冬']}),removed,[])
+  const switched=updateBase(b=>{
+    b.upgrades['凛冬之临']='魔切'
+    b.items.find(i=>i.id===3121).passives.push('合成旧成品说明')
+    b.balance.push({key:'item:3042',note:'合成新成品备注'})
+  })
+  checkBoth(original,switched,[{key:'item:3119',reason:'引用内容或规则有变化'},
+    {key:'item:3042',reason:'平衡说明有变化'},{key:'item:3121',reason:'引用内容或规则有变化'}])
+  checkBoth(equipment({gear:['残疫']}),switched,[])
+})
+
+test('备件、顺序和替换候选使用校验后的依赖。成品同时直接与间接引用时只提示一次',()=>{
+  const key='item:3121',next=updateBase(b=>b.balance.push({key,note:'合成升级备注'}))
+  for(const fields of [{swap:['凛冬之临']},{order:['凛冬之临']},
+    {gear:['残疫'],gearChoices:[{item:'残疫',any:['凛冬之临']}]},
+    {gear:['凛冬之临'],order:['末日寒冬']}]){
+    checkBoth(equipment(fields),next,[{key,reason:'平衡说明有变化'}])
+  }
+})
+
+test('带演出引用的内置玩法经个人校验另存后，同包复核不误报缺失',()=>{
+  const source=require('../app/build-data.js')
+  const examples=source.builds.filter(r=>r.showRefs?.length)
+  assert.ok(examples.length)
+  for(const raw of examples){
+    const {row}=personal(raw,source,{id:'u-show',patch:source.patch})
+    assert.equal(row.status,'custom')
+    assert.deepEqual(review(row,source,source).reasons,[],raw.id)
+  }
 })

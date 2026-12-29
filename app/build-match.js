@@ -24,6 +24,34 @@
   const groupsOf=r=>declared(effective(r))
   const allItems=r=>[...r.gear,...r.swap,...r.order,...(r.gearChoices||[]).flatMap(g=>g.any)]
   const idOf=r=>r.legacyId||r.id
+  // 原装可以被升级成品满足，反向不成立。变更前后各取一次，避免换映射或回退时漏掉某一侧。
+  // 仅在比对时展开，不改旧库已验证的行依赖和历史摘要。基础规则禁止链式升级。
+  function upgradeLinks(before,after){
+    const links={}
+    for(const base of [before,after]){
+      // 玩法只允许直接引用唯一名称。成品来自名称映射，若有同名编号则保留所有可能命中。
+      const items=new Map()
+      for(const i of base.items){
+        if(!items.has(i.name))items.set(i.name,[])
+        items.get(i.name).push('item:'+i.id)
+      }
+      for(const [from,to] of Object.entries(base.upgrades)){
+        const targets=items.get(to)
+        if(!targets)continue
+        for(const id of items.get(from)||[]){
+          const list=links[id]??=[]
+          for(const target of targets)if(!list.includes(target))list.push(target)
+        }
+      }
+    }
+    for(const values of Object.values(links))values.sort()
+    return links
+  }
+  function relatedKeys(dependencies,links={}){
+    const keys=new Set(dependencies)
+    for(const key of dependencies)if(Object.hasOwn(links,key))for(const target of links[key])keys.add(target)
+    return [...keys]
+  }
   const via=(items,upgrades,n)=>items.has(n)||(Object.hasOwn(upgrades,n)&&items.has(upgrades[n]))
   // 记录只取本人已确认卡。猜测、候选、同名换编号与已移除条目不能形成进度。
   function evidence(data,s){
@@ -193,7 +221,7 @@
       (!tag||(tag==='我的收藏'?stars.has(r.uid||r.id):tag==='本局适配'?r.fit:r.tags.includes(tag)))&&
       (!needle||[r.hero,r.name,...r.aliases,...allCards(effective(r)),...allItems(r)].some(n=>n.normalize('NFKC').toLowerCase().includes(needle))))
   }
-  const api=Object.freeze({combine,evaluate,evidence,card,selectable,query,allCards,allItems,groupsOf,effective,labels,states,tags,idOf,displayNames})
+  const api=Object.freeze({combine,evaluate,evidence,card,selectable,query,allCards,allItems,groupsOf,effective,labels,states,tags,idOf,displayNames,upgradeLinks,relatedKeys})
   root.HexBuildMatch=api
   if(typeof module!=='undefined')module.exports=api
 })(globalThis)

@@ -1,7 +1,7 @@
 'use strict'
 // 本地工具和主进程共享同一封装。摘要只检查字节完整性，不能代替玩家对提供者的确认。
 const {createHash}=require('node:crypto')
-const schema=require('./build-schema.js')
+const schema=require('./build-schema.js'),B=require('./build-match.js')
 const digest=value=>createHash('sha256').update(value).digest('hex')
 const fingerprint=value=>digest(JSON.stringify(value))
 const index=(list,key='id')=>new Map(list.map(x=>[x[key],x]))
@@ -35,7 +35,14 @@ function compare(before,after){
   const previous=index(before.builds),current=index(after.builds)
   const a=dependencyIndex(before.base),b=dependencyIndex(after.base)
   const changed=[...new Set([...a.keys(),...b.keys()])].filter(k=>a.get(k)!==b.get(k)).sort()
-  const keys=new Set(changed)
+  const keys=new Set(changed),upgradeLinks={}
+  // 升级成品可满足原装需求。只附带实际有变化的成品，不把原装误列为已改动。
+  if(changed.some(key=>key.startsWith('item:'))){
+    for(const [id,targets] of Object.entries(B.upgradeLinks(before.base,after.base))){
+      const hits=targets.filter(k=>keys.has(k))
+      if(hits.length)upgradeLinks[id]=hits
+    }
+  }
   const affected={},added=[],modified=[],invalidated=[],restored=[],removed=[]
   const blocked=new Set(['review','invalid'])
   const review=before.patch!==after.patch||before.mode!==after.mode||before.rulesVersion!==after.rulesVersion
@@ -45,12 +52,13 @@ function compare(before,after){
     if(!blocked.has(p.status)&&blocked.has(r.status))invalidated.push(id)
     else if(blocked.has(p.status)&&!blocked.has(r.status))restored.push(id)
     else if(fingerprint(r)!==fingerprint(p))modified.push(id)
-    const changes=[...new Set([...p.dependencies,...r.dependencies])].filter(k=>keys.has(k))
+    const changes=B.relatedKeys([...p.dependencies,...r.dependencies],upgradeLinks).filter(k=>keys.has(k))
     if(review)changes.unshift('version')
     if(changes.length)affected[id]=changes
   }
   for(const id of previous.keys())if(!current.has(id))removed.push(id)
-  return {from:before.version,to:after.version,added,modified,invalidated,restored,removed,changed,affected}
+  return {from:before.version,to:after.version,added,modified,invalidated,restored,removed,changed,affected,
+    ...(Object.keys(upgradeLinks).length?{upgradeLinks}:{})}
 }
 // 仅接收可追溯的增量。需要移出推荐的条目在新包保留原 ID 和失效记录，回退不用猜旧身份。
 function upgrade(before,after){
@@ -67,7 +75,7 @@ function upgrade(before,after){
     const extra=r.history.slice(prior.length)
     const intact=fingerprint(r.history.slice(0,prior.length))===fingerprint(prior)
     const last=extra.at(-1)
-    const currentReview=affected.has(id)||!p&&r.dependencies.some(key=>changed.has(key))
+    const currentReview=affected.has(id)||!p&&B.relatedKeys(r.dependencies,diff.upgradeLinks).some(key=>changed.has(key))
     const sequence=extra.every((entry,i)=>{
       const start=i?extra[i-1]:{version:before.version,date:before.updated}
       return entry.version>start.version&&entry.version<=after.version&&entry.date>=start.date&&entry.date<=after.updated
