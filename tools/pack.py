@@ -15,7 +15,7 @@ BUNDLE = 'HexLens-' + '.'.join(json.loads((APP/'package.json').read_text('utf-8'
 VERSION = "45.8.2"
 CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
 REQUIRED = ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
-            'index.html','style.css','engine.js','session.js','insights.js','hud.js','card-tips.js','coach.js','analysis.js','draft.js','draft-ui.js','ui.js','data.js','paths.js',
+            'index.html','style.css','engine.js','session.js','insights.js','hud.js','card-tips.js','coach.js','analysis.js','draft.js','draft-ui.js','draft-watch.cjs','draft-watch.ps1','draft-probe.cs','ui.js','data.js','paths.js',
             'assistant.cjs','controls.cjs','game-assist.cjs','game-assist.html','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','shows.js','tracking.js','watcher.cjs','watch.ps1','board.cs','dxgi.cs',
             'native.cjs','native.cs','composition.cs','overlay.html','overlay.js','overlay-preload.cjs']
 MCP = ['server.cjs','tools.cjs','catalog.json']

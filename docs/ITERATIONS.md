@@ -49,3 +49,9 @@
 基线 `a5bac40`（M4c 提交）。用户反馈选择和交换英雄时缺少对比，原选择器会直接修改当前阵容。新增 app/draft.js 与 draft-ui.js，用主窗独立视图查榜、同档对比、预选和手动演练。ui.js 沿用原有保存、模式和版本确认，接入首个本机对局后撤销不匹配预选。index.html、style.css 和 tools/pack.py 同步，未修改 engine.js 和原始统计。
 
 `node --test` 280 项，`electron tests/desktop-smoke.cjs`、`electron tests/draft-smoke.cjs <输出目录>` 与离线预览打包通过。检查 454 × 756 和 396 × 480 两种实绘，模拟英雄变化、版本确认、再次开局、手动开局。未触发网络或系统快捷键。随包历史统计不能说明当前补丁或个人胜算，Win32 客户端与真实局间切换未验。下一步单独授权局部名称识别。
+
+## 2026-12-29 · S2 选人 · I06
+
+基线 `46be43e`（S1 提交）。用户选择自动识别。对局接口尚无响应时，在 app/draft-watch.cjs、draft-watch.ps1、draft-probe.cs 中实现前台手框名称和双帧确认。main、preload、ui、draft-ui 和 style 负责单次授权、结果与撤回，tools/pack.py 补齐文件。不保存截图或修改客户端。
+
+按 [选人矩阵](TEST_MATRIX.md#选人和交接) 运行，Node 287 项、桌面及选人联调、173 人匹配规则与 5 组编译通过。macOS 的匹配测试初次缺 System.Collections 编译引用，补齐测试环境引用后通过。小窗按钮裁切已修正。真实 Windows OCR 自检在当前系统报缺运行环境，不能推定识别率。客户端同窗换页无法自动辨别，界面明确提示停止。下一步回到 M4 长期资源检查和候选构建。

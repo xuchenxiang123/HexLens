@@ -22,6 +22,7 @@ function harness(){
       })
     }
     setMenu(){} restore(){} show(){}
+    isVisible(){return true} isMinimized(){return false} isFocused(){return true}
     isDestroyed(){return false}
     getNormalBounds(){return {}}
     loadURL(url){this.webContents.mainFrame.url=url}
@@ -41,7 +42,11 @@ function harness(){
     contextBridge:{exposeInMainWorld:(_,value)=>{api=value}},
     ipcRenderer:{invoke:(name,...args)=>routes[name]({sender:win.webContents,senderFrame:win.webContents.mainFrame},...args)}
   }
+  const draft={
+    enabled:false,active(){return this.enabled},start(){this.enabled=true},stop(){this.enabled=false}
+  }
   const modules={
+    './draft-watch.cjs':{createDraftWatch:()=>draft},
     electron,'node:path':path,'node:url':require('node:url'),'node:fs':{readFileSync(){throw Error()},writeFileSync(){}},
     './data.js':{},'../mcp/catalog.json':{},'./game.cjs':{},'./ai.cjs':{vault(){},UserError:Error},
     './controls.cjs':require('../app/controls.cjs'),'./watcher.cjs':{},'./game-assist.cjs':{createGameAssist:()=>relay}
@@ -55,7 +60,7 @@ function harness(){
     })
     modules['./'+source+'.cjs']=mod.exports
   }
-  return {routes,keys,api,win,relay,writes,launches,electron}
+  return {routes,keys,api,win,relay,writes,launches,electron,draft}
 }
 
 test('自动识别待命即可复制，IPC 只返回布尔值，启动游戏栏只使用固定协议',async()=>{
@@ -114,4 +119,27 @@ test('关闭前未完成的链接不能复活或覆盖新链接，剪贴板失�
   electron.clipboard.writeText=link=>{throw Error(link)}
   await assert.rejects(api.gameAssist('copy'),e=>/未能创建或复制/.test(e.message)&&!e.message.includes('test-only'))
   assert.equal(relay.running,false)
+})
+
+test('选人单独授权，只接受前台主框架，收起、切页、崩溃与停止都撤销',async()=>{
+  for(const stop of [
+    f=>f.api.draft('stop'),f=>f.api.permit(true,true),f=>f.api.permit(false),
+    f=>f.win.emit('minimize'),f=>f.win.emit('hide'),f=>f.win.emit('close'),
+    f=>f.win.webContents.emit('render-process-gone'),f=>f.win.webContents.emit('did-start-navigation'),
+    f=>f.keys['Control+Alt+H']()
+  ]){
+    const f=harness(),{win,draft,api,routes}=f
+    await api.permit(true,true)
+    assert.equal(draft.active(),false)
+    const forged={sender:win.webContents,senderFrame:{url:win.webContents.mainFrame.url}}
+    assert.match((await routes.draft(forged,'start')).error,/来源不受信任/)
+    await assert.rejects(api.draft({x:0,y:0,width:1920,height:1080}),/操作无效/)
+    win.isFocused=()=>false
+    await assert.rejects(api.draft('start'),/前台/)
+    win.isFocused=()=>true
+    assert.equal(await api.draft('start'),true)
+    assert.equal(draft.active(),true)
+    await stop(f)
+    assert.equal(draft.active(),false)
+  }
 })

@@ -78,7 +78,14 @@ const draft=HexDraftUI.create({$,btn,esc,rate,icon,bands,notify,choice:()=>draft
     M.choose(next,'blue',0,hero)
     if(draftChoice?.hero===hero)next.pathId=draftChoice.pathId
     return replace(next)
-  },connect:connection})
+  },connect:connection,fail,request:()=>{
+    openDialog('本次选人识别',
+      note('Windows 实验功能。把海斗镜移到一旁，允许后 30 秒内切回联盟选人页。')+
+      note('只框一位英雄的完整中文名或称号。单字名请框称号。避开昵称和聊天，Esc 或右键取消。')+
+      note('仅在前台 LeagueClientUx 用系统中文 OCR 读取所框区域，不保存、不上传。切出暂停，退出助手选人页、收起主窗或满 10 分钟停止。')+
+      '<div class="usageRisk">无法判断客户端是否已换页，离开选人请点停止。不会锁定英雄。海斗镜未获官方批准。</div>'+
+      btn('draftAccept','允许本次识别并框选','primary wide')+btn('dismiss','仅手动查询','minor wide'))
+  }})
 function setDraft(choice){
   clearTimeout(draftExpiry)
   draftChoice=choice;draftBound=false
@@ -151,6 +158,7 @@ function notify(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').
 function tell(t){if(modal.open && $('err'))$('err').textContent=t;else notify(t)}
 function fail(e){tell(e?.message||'操作失败，请重试。')}
 function openDialog(name,html){
+  draft.stop()
   analysis.clearQueue()
   if(autoOn&&!modal.open){
     // 编辑时不允许后台候选改变正在核对的卡片。关闭后由下一次完整本机对局读取重新启动。
@@ -1301,6 +1309,11 @@ async function action(a,v){
     if(!online&&!flags.compact){draft.open(s.band);chrome()}
     return
   }
+  if(a==='draftAccept'){
+    if(!modal.open||!draft.visible()||!host?.draft)return
+    dismiss()
+    return draft.start()
+  }
   if(a==='draftForget'){
     setDraft(null);draft.refresh();drawPage()
     return v==='source'?connection():pathDialog()
@@ -1615,7 +1628,8 @@ if(host){
       try{observed(v)}catch(e){fail(e)}
     }
     if(kind==='window'){flags=v;chrome()}
-    if(kind==='ocr'&&!modal.open)scan().catch(fail)
+    if(kind==='draft')draft.observe(v)
+    if(kind==='ocr'&&!modal.open&&!draft.visible())scan().catch(fail)
   })
   host.info().then(data=>{
     cfg=data.providers;flags=data.window;lexicon=data.lexicon;loaded=true;render()

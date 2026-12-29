@@ -31,3 +31,5 @@ Test-LensSources @('app/native.cs','app/dxgi.cs','app/composition.cs')
 Test-LensSources @('app/watch.ps1','app/board.cs','app/dxgi.cs')
 Test-LensSources @('tests/fullscreen-fixture.cs')
 Test-LensSources @('tests/fullscreen-readback.ps1')
+
+Test-LensSources @('app/draft-probe.cs')

@@ -8,7 +8,7 @@ const ai=require('./ai.cjs')
 const ui=pathToFileURL(path.join(__dirname,'index.html')).href
 let win, vault, locked=false, activeRequest, saving=false, scanning=false, captureAllowed=false
 let compact=false, normalHeight, top=true, alpha=1, assistant
-let controls
+let controls,draftWatch
 app.setName('HexLens')
 app.setAppUserModelId?.('HexLens.Overlay')
 const dir=app.getPath('userData')
@@ -75,12 +75,16 @@ function send(kind,value) {
 }
 function lock(value){
   locked=!!value
+  if(locked)draftWatch?.stop()
   win.setIgnoreMouseEvents(locked,{forward:true})
   send('window',flags())
 }
 function toggle() {
   if(scanning)return
+  const selecting=draftWatch?.active()
+  draftWatch?.stop()
   if(assistant.toggle()){if(locked)lock(false);return}
+  if(selecting)return
   if(locked) {lock(false); win.show(); return}
   if(win.isVisible() && !win.isMinimized()) win.hide()
   else {win.restore();win.showInactive()}
@@ -93,6 +97,7 @@ function action(type,arg) {
   else if(type==='lock' && !controls.failed().includes('P')) lock(!locked)
   else if(type==='hideHints') assistant.toggleHidden()
   else if(type==='compact') {
+    draftWatch?.stop()
     compact=!compact
     const b=win.getBounds()
     if(compact)normalHeight=b.height
@@ -128,13 +133,15 @@ function start() {
   function stopLink(){linkGeneration++;relay.stop()}
   const {createControls,display}=require('./controls.cjs')
   controls=createControls(fs,path.join(dir,'overlay-controls.json'),globalShortcut,{
-    H:toggle,P:()=>lock(!locked),R:()=>{if(!scanning&&win.isVisible())send('ocr')},
+    H:toggle,P:()=>lock(!locked),R:()=>{if(!scanning&&!draftWatch?.active()&&win.isVisible())send('ocr')},
     J:()=>assistant.toggleHidden()
   })
   const stateChanged=()=>send('window',flags())
   assistant=require('./assistant.cjs').attach(win,send,lexicon?.matcher,{publish:view=>relay.publish(view),stop:stopLink},
     {key:controls.key,display:controls.display,active:on=>{controls.active(on);stateChanged()},stateChanged})
-  function revoke(){captureAllowed=false;assistant.disable()}
+  function revoke(){draftWatch?.stop();captureAllowed=false;assistant.disable()}
+  win.on('hide',()=>draftWatch?.stop())
+  win.on('minimize',()=>draftWatch?.stop())
   win.webContents.on('render-process-gone',revoke)
   win.webContents.on('did-start-navigation',revoke)
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
@@ -166,8 +173,19 @@ function start() {
     return lexicon.check(force===true)
   },true)
   route('window',action)
+  // 校准由本机控件在客户区内完成。渲染器不能传入窗口、坐标、任意脚本或识别词典。
+  route('draft',command=>{
+    if(command==='stop'){draftWatch?.stop();return false}
+    if(command!=='start')throw Error('选人识别操作无效。')
+    if(compact||locked||scanning||assistant.watching()||!win.isVisible()||win.isMinimized()||!win.isFocused())
+      throw Error('请展开海斗镜，在选人页前台开启。')
+    draftWatch??=require('./draft-watch.cjs').createDraftWatch(globalThis.HEX_DATA.champions,value=>send('draft',value))
+    draftWatch.start()
+    return true
+  },true)
   route('permit',(v,automatic)=>{
     if(v&&scanning)throw new Error('请等待单次识别结束。')
+    draftWatch?.stop()
     captureAllowed=v===true
     assistant.permit(captureAllowed&&automatic===true)
     return captureAllowed
@@ -210,6 +228,7 @@ function start() {
     const id=assistant.readStart()
     try{
       const frame=await game.readLive()
+      draftWatch?.stop()
       assistant.readResult(id,frame)
       return frame
     }catch(e){assistant.readResult(id,null);throw e}
@@ -219,6 +238,7 @@ function start() {
     if(assistant.active())throw new Error('自动识别已打开，无需再次扫描。')
     if(scanning)throw new Error('正在识别中。')
     if(!Array.isArray(names)||names.length>800||names.some(n=>typeof n!=='string'||n.length>80))throw new Error('本机词库无效。')
+    draftWatch?.stop()
     scanning=true
     try {
       win.hide()

@@ -28,3 +28,10 @@ M2 的同景像素对比见 [设计规范](DESIGN_SYSTEM.md)。M3 的操作步�
 - `node --test tests/diagnostics.test.cjs` 使用模拟前台、屏幕与后端。以上五个分辨率 × 五档 DPI × 两个屏幕原点（含负坐标和混合缩放）× 三种信号（窗口、铺满、铺满并有全屏信号）× 三或四列 × 四种校准值，共 1200 组。核对卡位、物理客户区、DIP、原生交接与 Electron 回退。全屏信号只是测试输入。
 - `electron tests/hud-matrix.cjs <输出目录>` 使用实际预加载和透明页，五档尺寸、五档模拟 DPI、两种列数及四种校准值（80% 上移 4%、100%、125%、125% 上移 4%）。每组等对应 IPC 帧确认，校验完整卡名、文字溢出、卡片相交、徽章与脚注净空。200 组通过，中心最大偏差 0.549 物理像素以内，最小水平间隔 12.89 物理像素以上。抽样输出十张图。这里使用四个长标题和设定列距，未覆盖实机所有裁剪和字体。
 - `pwsh -NoProfile -File tests/native-geometry-check.ps1 <输出目录>/matrix.json` 执行 native.cs 中的 Bottom 与 Scale，无需显示驱动。8 个尺寸 × 3 种状态 × 5 个位置 × 10 档大小共 1200 组通过。与上述 200 组文档布局比较，提示高度与下沿最大偏差各为 1.75 个物理像素。实际显示、文字抗锯齿和鼠标穿透不在此测试范围。
+
+## 选人和交接
+
+- `node --test tests/draft.test.cjs tests/draft-watch.test.cjs tests/game-assist-ipc.test.cjs` 核对分段、低样本、改选、声明版本、前台权限、释放、旧消息、重复、断流及空读。未运行游戏。
+- `pwsh -NoProfile -File tests/draft-check.ps1` 运行真实 C# 匹配和框选约束。173 个称号、165 个多字名、8 个单字名拒绝、合并文本、歧义、越界与脚本语法通过。加上选人探针后共五组 .NET Framework 4.8 C# 5 编译通过。
+- `electron tests/draft-smoke.cjs <输出目录> [app目录]` 主窗和真实预载使用临时资料目录。注入模拟进程和本机局面。检查主窗 454 × 756 和 396 × 480、三人比较、同英雄确认、取消、换英雄、安全停止和再次开局。首次小窗三人对比时首个流派按钮下缘被裁，收紧间距，加入主按钮和授权按钮完整可见断言后通过。
+- `powershell.exe -NoProfile -File tests/draft-ocr-check.ps1` 从生产脚本提取真实系统 OCR 函数，输入中文英雄名、称号和空白合成图。macOS 缺 Windows 运行环境，脚本前置条件失败，待 Windows。即使通过也需用客户端核实框选交互、真实字体、焦点、[窗口 DC 局部拷贝](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-bitblt)和 [OCR 语言支持](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr.ocrengine)。

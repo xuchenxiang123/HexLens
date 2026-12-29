@@ -1,12 +1,57 @@
 'use strict'
 // 选人页有独立的查询和分段。浏览、对比和预选均不改正在编辑的局面。
 ;((root)=>{
-  function create({$,btn,esc,rate,icon,bands,notify,choice,plan,manual,connect}){
+  function create({$,btn,esc,rate,icon,bands,notify,choice,plan,manual,connect,request,fail}){
     const D=root.HEX_DATA, draft=root.HexDraft, panel=$('draft')
     let band,board,rows,hero='',pins=[]
+    let watching=false,automatic=false,signal={},lastHero=''
     const lookup=name=>board.rows.find(r=>r.hero.name===name)
     const sample=row=>row.games?row.games.toLocaleString('zh')+(row.eligible?' 局':' · 样本少'):'无样本'
     const label=row=>row.rank?'#'+row.rank:'—'
+    function drawSignal(){
+      const el=$('draftSignal')
+      if(!el)return
+      const {state,message}=signal
+      const info={
+        boot:'启动系统文字识别…',waiting:'请在 30 秒内切回联盟选人页',selecting:'拖框选英雄名 · Esc 取消',
+        paused:'已暂停 · 切回客户端继续',covered:'名称被遮挡 · 请移开窗口',
+        unknown:'未认出完整名称 · 可停止后重框',checking:'核对英雄名…',hero:'识别到 '+(signal.name||'')+' · 请核对'
+      }
+      const review=state==='paused'&&lastHero&&hero!==lastHero?
+        btn('draftHero','查看 '+esc(lastHero),'minor',lastHero):''
+      const label=state==='paused'&&hero?'识别暂停 · 手动查阅':info[state]
+      el.innerHTML=watching?'<span class="flex">'+esc(label)+'</span>'+review+btn('draftStop','停止','smallBtn'):
+        '<span class="flex">'+esc(message||'在客户端旁查英雄、比胜率')+'</span>'+btn('draftRequest',icon('scan')+' 自动识别','smallBtn accent')
+    }
+    function observe(v){
+      if(!watching||panel.hidden)return
+      signal=v
+      if(v.state==='off')watching=false
+      if(v.state==='hero'&&lookup(v.name)){
+        automatic=true
+        lastHero=v.name
+        show(v.name)
+      }else{
+        // 用户转回海斗镜时可以继续查阅刚才的英雄，必须标作手动；其他切出撤回识别结论。
+        if(v.state!=='paused')lastHero=''
+        if(automatic&&!(v.state==='paused'&&document.hasFocus()))show('')
+        automatic=false
+      }
+      drawSignal()
+    }
+    async function start(){
+      if(watching||panel.hidden||!root.lens?.draft)return
+      watching=true
+      show('')
+      observe({state:'boot'})
+      try{await root.lens.draft('start')}
+      catch(e){observe({state:'off',message:e.message||'无法启动识别。'})}
+    }
+    function stop(){
+      if(!watching)return
+      observe({state:'off'})
+      root.lens.draft('stop').catch(fail)
+    }
     function compare(name){
       const pinned=pins.includes(name)
       return btn('draftPin',icon(pinned?'check':'plus'),'pinHero'+(pinned?' pinned':''),name,(pinned?'移除对比 · ':'加入对比 · ')+name)
@@ -70,17 +115,25 @@
       band=current
       board=draft.standings(D,band)
       panel.hidden=false
+      automatic=false;lastHero='';signal={}
       document.body.classList.add('drafting')
       panel.innerHTML='<div class="draftHeader"><div class="spread"><h2>海斗选人 <em>'+esc(D.version)+'</em></h2><div class="bands" role="group" aria-label="选人统计分段" id="draftBands"></div></div>'+
+        (root.lens?.draft?'<div id="draftSignal" class="row" role="status"></div>':'')+
         '<div class="searchHero">'+icon('lens')+'<input id="draftQuery" type="search" maxlength="40" placeholder="英雄、称号、外号或拼音" aria-label="查询英雄" autocomplete="off"></div>'+
         '<div id="draftPins"></div></div><div id="draftList"></div><div id="draftPlan"></div>'
-      $('draftQuery').oninput=()=>{hero='';draw()}
+      drawSignal()
+      $('draftQuery').oninput=()=>{automatic=false;hero='';drawSignal();draw()}
+      panel.onpointerdown=e=>{
+        if(automatic&&!e.target.closest('#draftSignal')){automatic=false;signal={state:'paused'};drawSignal()}
+      }
       $('draftQuery').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!hero&&rows.length)show(rows[0].hero.name)}
       show(choice()?.hero||'')
       if(!hero)$('draftQuery').focus()
     }
     function close(){
       if(panel.hidden)return
+      stop()
+      panel.onpointerdown=null
       panel.hidden=true
       panel.replaceChildren()
       document.body.classList.remove('drafting')
@@ -89,11 +142,13 @@
     function action(a,v){
       if(panel.hidden)return
       switch(a){
-        case 'draftList':return show('')
+        case 'draftRequest':if(!watching&&root.lens?.draft)return request();return
+        case 'draftStop':return stop()
+        case 'draftList':automatic=false;show('');return drawSignal()
         case 'draftBand':
           if(!Object.hasOwn(bands,v))return
           band=v;board=draft.standings(D,band);return draw()
-        case 'draftHero':if(lookup(v))return show(v);return
+        case 'draftHero':if(lookup(v)){automatic=false;show(v);drawSignal()}return
         case 'draftPin':
           if(!lookup(v))return
           if(pins.includes(v))pins=pins.filter(n=>n!==v)
@@ -112,7 +167,7 @@
         case 'draftConnect':return connect()
       }
     }
-    return {open,close,action,visible:()=>!panel.hidden,refresh:()=>{if(!panel.hidden)draw(false)}}
+    return {open,close,action,start,stop,observe,visible:()=>!panel.hidden,refresh:()=>{if(!panel.hidden)draw(false)}}
   }
   root.HexDraftUI={create}
 })(globalThis)

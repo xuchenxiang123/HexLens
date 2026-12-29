@@ -422,3 +422,17 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
 #draftPlan .row span{overflow-wrap:anywhere}
 @media(max-height:570px){.draftHeader,#draftPlan{padding-block:7px}.searchHero{margin-top:5px}.draftSummary{margin-top:7px}.draftSummary .spread{gap:9px}}
 @media(max-width:379px){.draftColumns{grid-template-columns:32px minmax(0,1fr) 64px 53px}#draftList>div.draftColumns{grid-template-columns:32px minmax(0,1fr) 64px 53px 32px}.draftRow strong{font-size:14px}.draftHeader>.spread,.draftSummary .spread{flex-wrap:wrap;gap:7px}.draftHeader h2 em{display:none}.draftSummary strong{font-size:17px}}
+#draftSignal{margin-top:9px;font-size:12px;color:#b5cbd5}
+#draftSignal .minor{color:var(--mint);max-width:40%;overflow-wrap:anywhere}
+#draftSignal .smallBtn{padding:4px 8px;border-radius:2px}
+@media(max-height:570px){
+  #draftSignal,.searchHero{margin-top:5px}
+  .searchHero input{padding-block:6px}
+  #draftPins>div{margin-top:5px}
+  #draftPins button:first-child{padding-block:3px}
+  .draftSummary{padding:6px 8px}
+  .draftSummary .spread:last-child{padding-top:4px;margin-top:4px}
+  .routeLabel{padding:4px 0}
+  .draftPath{padding-block:6px}
+  #draftPlan .row{margin-bottom:1px}
+}
