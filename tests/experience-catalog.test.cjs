@@ -271,3 +271,14 @@ test('已持有组在四轮浮点求和时的小幅越界只处理显示，合�
   const v=odds.model({...raw,perGroup:[1+Number.EPSILON,-Number.EPSILON,Number.EPSILON,1-Number.EPSILON,1.001]})
   assert.deepEqual(v.groups.map(g=>g.text),['100%','0%','<0.1%','>99.9%','待核对'])
 })
+
+test('原池耗尽时升阶单刷与普通整排分别解释，不将升阶余池误称原池',()=>{
+  const cards=small.slice(0,5).map((c,i)=>({...c,rarity:i<3?'gold':'prismatic'}))
+  const result=simulate({...input,cards,groups:[['d']],show:'command-line',seen:['a','b','c'],
+    rounds:[{rarity:'gold',refresh:1,upgrade:true}]})
+  const m=odds.model(result)
+  assert.match(m.condition,/黄金余池 0 张/)
+  assert.deepEqual(m.refresh.map(r=>r[1]),['50%','不适用','50%'])
+  assert.match(m.explanation,/棱彩池 2 张.*目标 1 张.*整排仍按原品质.*不足/)
+  assert.deepEqual(result.first.upgrade,{rarity:'prismatic',size:2,targets:1})
+})

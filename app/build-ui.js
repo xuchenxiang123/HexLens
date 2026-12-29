@@ -36,7 +36,7 @@
         const summary=X.brief(r,{scene:'review'})
         content+=block('流派复盘',small('paths','本局条件',r.id))+
           note(esc(join(paths.manual?'本局关注':'自动匹配',summary.detail,'库 '+paths.version,'规则 '+paths.book.rulesVersion)))+
-          X.detail(r,{readOnly:true,open:true})+sourceList(r.sources)
+          root.HexBuildOddsUI.review(ui)+X.detail(r,{readOnly:true,open:true})+sourceList(r.sources)
       }else if(s.legacyBuilds)content+=note('本条沿用旧流派规则，不按新版重新判定。')
       if(entries.length)content+=btn('buildHistory','选择快照对比条件','minor wide')
       return content

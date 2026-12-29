@@ -98,3 +98,27 @@ test('已持有的任意组严格等于一，跨品质与多轮叠加不产生�
     }
   }
 })
+
+test('命令行升阶单刷独立于原品质余池，原池耗尽时保留更高品质的条件概率',()=>{
+  const cards=pool.map((c,i)=>({...c,rarity:i<3?'gold':'prismatic'}))
+  const rounds=[{rarity:'gold',refresh:1,upgrade:true}]
+  for(const seen of [[],['a','b','c']]){
+    for(const extra of [{exclude:['g','h']},{owned:['g','h']},{}]){
+      const args={cards,show:'command-line',seen,...extra}
+      const v=run([['d','e']],rounds,args),target=extra.exclude||extra.owned?2/3:2/5
+      assert.equal(v.first.remaining,0)
+      assert.equal(v.first.row,0)
+      assert.equal(v.first.fullRow,null)
+      for(const x of [v.first.single,v.first.afterMiss,v.any,v.complete])near(x,target)
+      const plain=run([['d','e']],[{rarity:'gold'}],args)
+      assert.equal(plain.first.single,null)
+      assert.equal(plain.first.afterMiss,0)
+    }
+  }
+  const opts={cards,show:'command-line'}
+  const impossible=run([['a'],['d']],rounds,opts)
+  assert.equal(impossible.first.row,1)
+  for(const x of ['single','fullRow','afterMiss'])assert.equal(impossible.first[x],null)
+  assert.throws(()=>run([['d']],rounds,{...opts,exclude:['d','e','f','g','h']}),/可用池/)
+  assert.throws(()=>run([['d']],[{...rounds[0],refresh:2}],opts),/可用池/)
+})

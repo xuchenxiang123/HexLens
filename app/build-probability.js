@@ -76,9 +76,14 @@
         const upgradeMiss=upgrade?miss(sizes[next[rarity]],total(next[rarity]),1):1
         const afterMiss=n-passed<k?null:1-miss(n-passed,k,ordinary)*upgradeMiss
         const left=n-passed
-        const single=left<k||!left?null:upgrade?1-upgradeMiss:k/left
+        // 原品质有目标却无处容纳时，“首排未中”不成立。仅耗尽原池时仍可按约定从高一档单刷。
+        const single=left<k?null:upgrade?1-upgradeMiss:left?k/left:null
         const fullRow=left<Math.max(k,columns)?null:1-miss(left,k,columns)
         first={row,afterMiss,single,fullRow,observed,remaining:left,targets:k,rarity}
+        if(upgrade){
+          const higher=next[rarity]
+          first.upgrade={rarity:higher,size:sizes[higher],targets:total(higher)}
+        }
       }
       const after=dp.map(()=>0)
       // 约定同轮命中多组时只记排在最前的未完成组。两个前缀的未命中概率之差是转移概率。
@@ -105,7 +110,22 @@
       perGroup:groups.map((_,i)=>initial&(1<<i)?1:unit(dp.reduce((sum,p,mask)=>sum+((mask&(1<<i))?p:0),0))),
       assumptions:'同品质等权不放回，排除已持有和手动排除的卡。按组内任选、组间全部需要计算。每轮最多取一组，多组同时出现只记最靠前的未完成组。单刷加一格，假设整排重抽增加一整排不同候选，已见未中只扣首轮，跨轮恢复原池。未计真实权重、保底、英雄限制及动态移除。'}
   }
-  const api=Object.freeze({simulate,miss,rarities})
+  // 局后仅比较各品质独立的一排。历史候选不是下次抽取的排除列表，品质之间也不做加权。
+  function oneRow({cards,groups,owned,shows,show}){
+    const held=new Set(owned)
+    const left=groups.filter(g=>!g.some(n=>held.has(n)))
+    if(!left.length)return []
+    const names=new Set(left.flat())
+    const rows=[]
+    for(const rarity of rarities){
+      const targets=cards.filter(c=>c.rarity===rarity&&names.has(c.name)).map(c=>c.name)
+      if(!targets.length)continue
+      const result=simulate({cards,groups,owned,shows,show,rounds:[{rarity}]})
+      rows.push({rarity,targets,columns:result.columns,size:result.sizes[rarity],chance:result.first.row})
+    }
+    return rows
+  }
+  const api=Object.freeze({simulate,miss,oneRow,rarities})
   root.HexBuildProbability=api
   if(typeof module!=='undefined')module.exports=api
 })(globalThis)

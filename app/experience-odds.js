@@ -40,6 +40,9 @@
     const firstDraws=steps[0]?.draws||{}
     const extra=Object.entries(firstDraws).some(([key,count])=>key!==f.rarity&&count>0)
     const noRefresh=!extra&&firstDraws[f.rarity]===(observed?0:columns)
+    const up=f.upgrade
+    const upgrade=extra&&f.afterMiss!==null&&up&&Object.hasOwn(names,up.rarity)&&known(up.size)&&
+      known(up.targets)&&up.targets<=up.size?'单刷升阶从'+names[up.rarity]+'池 '+up.size+' 张中抽 1 张，目标 '+up.targets+' 张。整排仍按原品质。':''
     return {
       title:columns+' 列 · '+steps.length+' 轮 · '+perGroup.length+' 组',
       basis:observed?condition+'，从剩余候选起算':'从首排起算',
@@ -48,8 +51,8 @@
       condition:f.afterMiss===null?'首排必有目标，落空条件不成立':condition+' · '+names[f.rarity]+'余池 '+f.remaining+' 张',
       refresh:[[extra?'单刷一格 · 升阶':'单刷一格',percent(f.single)],['整排重抽',percent(f.fullRow)],
         [noRefresh?'未设续刷':'按设定续刷',percent(f.afterMiss)]],
-      explanation:f.afterMiss===null?'':f.fullRow===null?'余池不足一整排，无法估算整排重抽。':
-        noRefresh?'本轮未设续刷。单刷与整排只用于比较。':'单刷与整排分别比较，续刷按本轮的全部设置计算。',
+      explanation:upgrade+(f.afterMiss===null?'':f.fullRow===null?'余池不足一整排，无法估算整排重抽。':
+        noRefresh?'本轮未设续刷。单刷与整排只用于比较。':'单刷与整排分别比较，续刷按本轮的全部设置计算。'),
       steps:steps.map((r,i)=>[String(i+1),draws(r?.draws),percent(r?.any),percent(r?.complete)]),
       groups:perGroup.map(displayValue).map((v,i)=>({label:'第 '+(i+1)+' 组',value:valid(v)?v:null,text:percent(v)})),
       assumptions:typeof result.assumptions==='string'?result.assumptions:'缺少模型假设，请核对计算版本。'
@@ -132,7 +135,7 @@
     if(restore)control.focus()
     return panel
   }
-  const api=Object.freeze({render,model})
+  const api=Object.freeze({render,model,percent})
   root.HexExperienceOdds=api
   if(typeof module!=='undefined')module.exports=api
 })(globalThis)
