@@ -2,6 +2,7 @@
 // 局外编辑建议。只读当前英雄的有效偏好及已经校验的版本包，不接收存储句柄。
 ;((root)=>{
   const intent=typeof module==='undefined'?root.HexAgentIntent:require('./agent-intent.js')
+  const match=typeof module==='undefined'?root.HexBuildMatch:require('./build-match.js')
   const styleNames={均衡:'balanced',生存:'defense',输出:'damage'}
   function suggest(text,hero,current){
     const {Match,Engine}=root
@@ -60,8 +61,9 @@
     for(const field of ['mode','season','patch','rulesVersion']){
       if(from[field]!==to[field])reasons.push({key:field,reason:'版本或适用范围变化'})
     }
-    // 依赖由主控按真实引用派生。只指出差异，不推定旧记录已经失效或新版本一定适用。
-    for(const key of row.dependencies){
+    // 只在本次比较中展开两端的升级成品。保留原行依赖，按真正发生变化的机制键提示。
+    const links=match.upgradeLinks(from.base,to.base)
+    for(const key of match.relatedKeys(row.dependencies,links)){
       const a=dependency(from,key),b=dependency(to,key)
       if(!a||!b)reasons.push({key,reason:'缺少对应资料'})
       else if(!same(a,b))reasons.push({key,reason:'引用内容或规则有变化'})
