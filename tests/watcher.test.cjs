@@ -282,7 +282,8 @@ function assistant(t, { platform = process.platform, failNative = false, control
     setAlwaysOnTop(value) { this.top = value }
     isAlwaysOnTop() { return this.top }
     moveTop() { if (this.isVisible() && this.top) this.raised++ }
-    setBounds() {}
+    setBounds(box) { this.box=box }
+    getBounds() { return this.box }
     async loadFile() { this.webContents.emit('did-finish-load') }
     isVisible() { return !!this.visible }
     isMinimized() { return false }
@@ -314,7 +315,8 @@ function assistant(t, { platform = process.platform, failNative = false, control
     },
     'node:path': path,
     './game.cjs': require('../app/game.cjs'),
-    electron: { BrowserWindow: Window, screen: { screenToDipRect: (_, r) => r }, globalShortcut },
+    electron: { BrowserWindow: Window, screen: { screenToDipRect: (_, r) => r,
+      getDisplayMatching:()=>({bounds:{x:-1920,y:-20,width:1920,height:1080},scaleFactor:1.5}) }, globalShortcut },
     './watcher.cjs': { run: (names, event, fail) => run(names, event, fail, () => {
       const child = processPipe()
       children.push(child)
@@ -858,4 +860,59 @@ test('自定义场景键同步提示，隐藏暂停键位并撤销查看计时�
   assert.equal(painted.at(-1).scene,'idle')
   assert.match(painted.at(-1).status,/Ctrl\+Shift\+G/)
   assert.equal(painted.at(-1).gear,'')
+})
+
+test('只隐藏待机时仍可看装备和待核对提示，死亡被选卡打断，复活与未知状态收回装备',t=>{
+  const controls={key:id=>'Control+Alt+'+id,active(){},display:()=>({quiet:true,left:true,scale:125,lift:3})}
+  const {session,read,start,children,keys,painted,windows}=assistant(t,{controls})
+  session.permit(true);read();start()
+  const send=opts=>session.update({ticket:1,showGear:true,gear:'装备建议',status:'本局',...opts})
+  const layer=windows[1],push=(seq,row=[])=>children[0].push({...frame(seq,row),exclusive:false})
+  send();push(1)
+  assert.equal(layer.isVisible(),false)
+  keys.get('Control+Alt+G')()
+  assert.equal(painted.at(-1).scene,'check')
+  assert.equal(painted.at(-1).left,true)
+  keys.get('Control+Alt+G')()
+  assert.equal(layer.isVisible(),false)
+  send({confirm:true})
+  assert.equal(layer.isVisible(),true)
+  send({attention:true,status:'待确认'})
+  assert.match(painted.at(-1).status,/待确认/)
+  send({dead:true})
+  assert.equal(painted.at(-1).scene,'gear')
+  send()
+  assert.equal(layer.isVisible(),false)
+  send({dead:true})
+  push(2,lines);push(3,lines)
+  assert.equal(painted.at(-1).cards.length,3)
+  assert.equal(painted.at(-1).gear,'')
+  send({dead:false})
+  push(4)
+  assert.equal(layer.isVisible(),false)
+})
+
+test('校准预览只在所在屏显示示例，加载途中切换、到时和停用都销毁，无观察或对局消息',async t=>{
+  const {session,windows,children,notices,painted,tick}=assistant(t)
+  const first=session.preview(3,{scale:100,lift:0})
+  const next=session.preview(4,{scale:125,lift:4})
+  assert.equal(await first,false)
+  assert.equal(windows[1].isDestroyed(),true)
+  assert.deepEqual(await next,{w:2880,h:1620})
+  assert.equal(painted.length,1)
+  assert.equal(painted[0].cards.length,4)
+  assert.ok(painted[0].cards.every(c=>c.name.startsWith('示例')))
+  const w=windows[2]
+  assert.equal(w.getBounds().x,-1920)
+  assert.ok(w.getBounds().y>=-20)
+  tick(4999)
+  assert.equal(w.isDestroyed(),false)
+  tick(1)
+  assert.equal(w.isDestroyed(),true)
+  await session.preview(0,{left:true})
+  assert.equal(painted.at(-1).left,true)
+  session.disable()
+  assert.equal(windows[3].isDestroyed(),true)
+  assert.equal(children.length,0)
+  assert.equal(notices.length,0)
 })

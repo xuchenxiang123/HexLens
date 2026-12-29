@@ -6,7 +6,7 @@ const make=(parent,tag,label)=>{
   parent.append(n)
   return n
 }
-function draw({cards,status,tag,scene,gear,counter,notice,show,brief,supplement}){
+function draw({cards,status,tag,scene,left,gear,counter,notice,show,brief,supplement}){
   const view=document.createDocumentFragment()
   // 提示层高随游戏分辨率和系统缩放变化。逻辑像素与原生绘制保持一致。
   const height=cards.length?106:84
@@ -41,6 +41,7 @@ function draw({cards,status,tag,scene,gear,counter,notice,show,brief,supplement}
   }else{
     const node=make(view,'section')
     node.className=scene||''
+    node.classList.toggle('left',left===true)
     make(node,'em',tag||'海斗镜')
     if(supplement){
       make(node,'b','未确认选择 · Ctrl + Alt + 数字补记')

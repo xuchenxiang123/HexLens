@@ -4,11 +4,71 @@ const {BrowserWindow,screen,globalShortcut}=require('electron')
 const watcher=require('./watcher.cjs')
 const {isHexMode}=require('./game.cjs')
 const hint=x=>typeof x==='string'?x.slice(0,80):''
+// 先限定物理像素下沿，再换算为整个窗口所在屏幕的 DIP。上移时优先留出卡框。
+function ribbonBox(bounds,area,cards,{scale=100,lift=0}={}){
+  const ratio=area.height/bounds.h
+  const edge=Math.floor(bounds.h*((cards?.158:.17)-lift/100))-2
+  const bottom=Math.max(1,Math.floor(edge*ratio))
+  const size=Math.max(.72,Math.min(2.5,bounds.h/1000,bounds.w/1330))*scale/100
+  const height=Math.min(bottom,Math.ceil((cards?106:84)*size*ratio))
+  return {x:area.x,y:area.y+bottom-height,width:area.width,height}
+}
+function newRibbon(){
+  const w=new BrowserWindow({show:false,width:500,height:72,frame:false,transparent:true,
+    focusable:false,acceptFirstMouse:false,skipTaskbar:true,alwaysOnTop:true,resizable:false,hasShadow:false,
+    backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'overlay-preload.cjs'),contextIsolation:true,
+    sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+  try{
+    w.setIgnoreMouseEvents(true)
+    w.setAlwaysOnTop(true,'pop-up-menu')
+    w.webContents.setWindowOpenHandler(()=>({action:'deny'}))
+    w.webContents.on('will-navigate',e=>e.preventDefault())
+    return w
+  }catch(e){if(!w.isDestroyed())w.destroy();throw e}
+}
 // 自动识别只在通过本机对局检查、用户本次开启、读取器有新鲜心跳时运行。
 // 独立透明提示窗不提供 Node 能力或控制接口，也不会把 OCR 文本回传到用户界面。
 function attach(owner,send,matcher,relay=null,controls=null){
   let enabled=false,hidden=false,child=null,ribbon=null,ready=false,lease=null,ticket=0,token=0
   let bounds=null,slots=[],visible=false,wasOpen=false,data={},notice='',expire=null,signature='',previousTime=0
+  let sample=null,sampleTimer=null
+  function closePreview(){
+    clearTimeout(sampleTimer);sampleTimer=null
+    const w=sample
+    sample=null
+    if(w&&!w.isDestroyed())w.destroy()
+  }
+  // 预览只使用内置样本与主窗口所在显示器尺寸。不会启动采集、创建全屏链接或记录对局。
+  async function preview(count,display){
+    closePreview()
+    let w
+    try{
+      const {bounds:area,scaleFactor:dpi}=screen.getDisplayMatching(owner.getBounds())
+      const bounds={w:Math.round(area.width*dpi),h:Math.round(area.height*dpi)}
+      const cards=['示例 · 连击','示例 · 护盾','示例 · 急速','示例 · 蓄力'].slice(0,count).map((name,i)=>({
+        name,x:.5+(i-(count-1)/2)*(count===3?.2:.16),value:'SABC'[i],
+        rarity:['prismatic','gold','silver','gold'][i],focus:i===0,caution:i===2,
+        why:['连续攻击追加伤害','获得护盾','缩短技能间隔','蓄力强化攻击'][i],
+        note:['普攻流 · 核心','前排 · 适配','留意技能消耗','需要蓄力'][i]
+      }))
+      w=sample=newRibbon()
+      sampleTimer=setTimeout(()=>{if(sample===w)closePreview()},5000)
+      w.webContents.once('render-process-gone',()=>{if(w===sample)closePreview()})
+      w.setBounds(ribbonBox(bounds,area,count,display))
+      await w.loadFile(path.join(__dirname,'overlay.html'))
+      if(w!==sample||w.isDestroyed())return false
+      w.webContents.send('ribbon',{cards,scene:'check',tag:'模拟预览',left:display.left,
+        status:'出装建议 · 仅用于位置校准',gear:'常规 · 示例装备',show:'模拟预览 · 未读取游戏画面'},0)
+      w.showInactive()
+      clearTimeout(sampleTimer)
+      sampleTimer=setTimeout(()=>{if(sample===w)closePreview()},5000)
+      return bounds
+    }catch{
+      if(w&&w!==sample)return false
+      closePreview()
+      throw Error('无法显示模拟预览，请检查显示器连接后重试。')
+    }
+  }
   // 旧消息中的 exclusive 仅指 Windows 的全屏通知状态，无法确定逐帧呈现方式。
   let lastGame,sequence=0,exclusive=false,topCheck=null,roundOpen=false
   let pid,full=false,native=null,renderer='',gpu=false,blank=false,visibility=''
@@ -165,7 +225,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
     wasOpen=false;visible=false;exclusive=false
   }
   function shutdown(){
-    clearTimeout(lease);token++
+    closePreview();clearTimeout(lease);token++
     const prev=child
     child=null;prev?.stop()
     clearOverlay()
@@ -214,8 +274,9 @@ function attach(owner,send,matcher,relay=null,controls=null){
     const paired=cards.length===data.cards?.length&&cards.every((c,i)=>c.value&&c.name===data.cards[i].name)
     const brief=paired&&cards.length?hint(data.brief):''
     const supplement=recovery?.keys.length?recovery.names:null
-    const gearReady=data.showGear&&!!hint(data.gear)
-    const check=shortcut('G',gearReady&&!cards.length&&!supplement&&!data.dead,inspect)
+    // 即使上一轮读取还处于阵亡状态，展开选卡时也不携带旧出装文案。
+    const gearReady=!cards.length&&data.showGear&&!!hint(data.gear)
+    const check=shortcut('G',gearReady&&!supplement&&!data.dead,inspect)
     const confirm=shortcut('K',data.confirm&&!supplement,()=>publish({kind:'confirmEdition'}))
     const follow=shortcut('F',data.canFollow&&paired&&cards.length>=3&&!data.confirm,()=>{
       publish({kind:'follow',names:slots.map(c=>c.name)})
@@ -235,7 +296,10 @@ function attach(owner,send,matcher,relay=null,controls=null){
     }else{
       status=[status,prompt||check&&caption('G')+' 出装'].filter(Boolean).join('　')
     }
-    const view={cards,status,tag,scene,gear,counter,notice,brief,show,supplement}
+    const display=controls?.display?.()||{}
+    if(display.quiet&&!cards.length&&scene==='idle'&&!data.confirm&&!data.attention)status=''
+    const view={cards,status,tag,scene,gear,counter,notice,brief,show,supplement,left:!!display.left,
+      scale:display.scale||100,lift:display.lift||0}
     const key=JSON.stringify([view,exclusive,full])
     if(key!==layout){
       revision++;layout=key;submitted=''
@@ -258,13 +322,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
     }
     const r={x:bounds.x,y:bounds.y,width:bounds.w,height:bounds.h}
     const area=process.platform==='win32'?screen.screenToDipRect(null,r):r
-    // 在物理坐标定稿再转 DIP。卡框可能早于图标识别区出现，整组避开其上缘。
-    const ratio=area.height/bounds.h
-    const bottom=Math.max(1,Math.floor((Math.floor(bounds.h*(cards.length?.158:.17))-2)*ratio))
-    const scale=Math.max(.72,Math.min(2.5,bounds.h/1000,bounds.w/1330))
-    const height=Math.min(bottom,Math.ceil((cards.length?106:84)*scale*ratio))
-    const box={x:area.x,y:area.y+Math.max(0,bottom-height),width:area.width,height}
-    ribbon.setBounds(box)
+    ribbon.setBounds(ribbonBox(bounds,area,cards.length,display))
     ribbon.webContents.send('ribbon',view,revision)
     evidence()
     const opening=!ribbon.isVisible()
@@ -280,14 +338,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
   }
   function createRibbon(){
     if(ribbon&&!ribbon.isDestroyed())return
-    const w=ribbon=new BrowserWindow({show:false,width:500,height:72,frame:false,transparent:true,
-      focusable:false,acceptFirstMouse:false,skipTaskbar:true,alwaysOnTop:true,resizable:false,hasShadow:false,
-      backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'overlay-preload.cjs'),contextIsolation:true,
-      sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
-    w.setIgnoreMouseEvents(true)
-    w.setAlwaysOnTop(true,'pop-up-menu')
-    w.webContents.setWindowOpenHandler(()=>({action:'deny'}))
-    w.webContents.on('will-navigate',e=>e.preventDefault())
+    const w=ribbon=newRibbon()
     w.webContents.ipc?.on('ribbon-layout',(event,id)=>{
       if(w!==ribbon||!visible||id!==revision||event.senderFrame!==w.webContents.mainFrame||
          !layout||renderer==='dcomp'||renderer==='layered')return
@@ -395,6 +446,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
     if(child&&ticket!==opts.ticket)shutdown()
     ticket=opts.ticket
     if(!child){
+      closePreview()
       if(!Array.isArray(opts.labels)||opts.labels.length>800||!opts.labels.length||
         opts.labels.some(n=>typeof n!=='string'||!n||n.length>80))throw new Error('符文词库无效。')
       const current=++token
@@ -416,7 +468,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
     if(!child||!enabled||opts.ticket!==ticket)return
     if(slots.length&&opts.row!==undefined&&opts.row!==row)return
     if(recovery?.keys.length&&!matches(opts.recent))cancelRecovery()
-    data={row:opts.row,cards:opts.cards,status:opts.status,show:opts.show,brief:opts.brief,title:opts.title,gear:opts.gear,
+    data={row:opts.row,attention:opts.attention===true,cards:opts.cards,status:opts.status,show:opts.show,brief:opts.brief,title:opts.title,gear:opts.gear,
       counter:opts.counter,showGear:!!opts.showGear,recent:opts.recent,dead:opts.dead===true,confirm:opts.confirm===true,
       canFollow:Array.isArray(opts.options)&&opts.options.length>0}
     if(!data.showGear||data.dead){clearTimeout(inspection);inspection=null}
@@ -440,8 +492,8 @@ function attach(owner,send,matcher,relay=null,controls=null){
     }
     return false
   }
-  return {disable,permit,pause,start,update,toggle,toggleHidden,readStart,readResult,
+  return {disable,permit,pause,start,update,toggle,toggleHidden,preview,closePreview,readStart,readResult,
     active:()=>enabled,hidden:()=>hidden,watching:()=>!!child}
 }
-module.exports={attach}
+module.exports={attach,ribbonBox}
 

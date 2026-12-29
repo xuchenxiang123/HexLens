@@ -23,3 +23,9 @@
 基线 `07f3347`（M3a 提交）。首次连接仍需明确开启，396 × 480 小窗从长文末尾滚动改为首屏审阅与选择。仅在本次读取期间经用户按键暂停后给出单击恢复。原有手动局覆盖提醒、自动 AI 授权、版本确认及独立 Game Assist 链接保留。新增临时收起与改键，在主进程先试注册，通过后原子替换独立设置文件，失败保留原设置。涉及 app 下 controls.cjs、main.cjs、preload.cjs、assistant.cjs、ui.js、style.css 和 tools/pack.py。
 
 `node --test` 267 项通过，含 controls、game-assist-ipc、diagnostics、watcher。用隔离资料目录执行 `electron tests/desktop-smoke.cjs` 通过，检查最小窗截图、重复按键、恢复与停止。快捷键、对局、OCR 和网络均模拟。真实 Windows 全局键占用可能在保存后变化，临时隐藏不停止读取和已授权分析。下一步做本机预览与位置、缩放校准。
+
+## 2026-12-29 · M3c · I04
+
+基线 `e4ed100`（M3b 提交）。原来局内比例和位置固定，出装文本也可能在阵亡后选卡时留在消息里。新增当前屏 5 秒虚拟样本校准、上移和缩放、左右侧、待机隐藏。出装与选卡互斥，待核对信息优先。原生绘图、穿透检测和独立标记采样跟随设置，Game Assist 仍由玩家通过游戏栏摆放。详见 [操作清单](PLAYER_FLOW.md)。涉及 app 的 controls、assistant、main、preload、hud、overlay、native.cs、ui 与 style，tests 下 desktop-smoke、hud-preview、controls、watcher、native-draw-check 和 fullscreen-readback。
+
+按 [测试矩阵](TEST_MATRIX.md) 执行 `node --test` 270 项全过，watch、press、board、四组 C# 编译、33 张 HUD、Game Assist 与桌面联调通过。新增用例首次发现阵亡时选卡仍携带装备文案，修正生成层后通过。原生像素、真实快捷键和游戏焦点仍需 Windows。下一步同条件测量识别、同步和渲染开销，扩展分辨率及缩放矩阵。

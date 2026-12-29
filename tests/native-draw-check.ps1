@@ -10,7 +10,7 @@ $reader=Join-Path $root 'tests/fullscreen-readback.ps1'
 
 function Test-LensReadback([LensRibbon+View]$view,[Drawing.Bitmap]$image,[int]$y) {
     # 复用全屏检测算法，仅把合成位图叠到测试底色，绝不读取窗口。
-    $test=[LensReadback]::new(0,0,0,0,$view.w,$view.h)
+    $test=[LensReadback]::new(0,0,0,0,$view.w,$view.h,$view.scale,$view.lift)
     $bitmap=[Drawing.Bitmap]::new($view.w,[int][Math]::Floor(.24*$view.h),[Drawing.Imaging.PixelFormat]::Format32bppRgb)
     try {
         $g=[Drawing.Graphics]::FromImage($bitmap)
@@ -23,7 +23,7 @@ function Test-LensReadback([LensRibbon+View]$view,[Drawing.Bitmap]$image,[int]$y
         if(!$test.Clean -or !$test.Visible -or ($test.Grades -join '') -ne $expected){
             throw "Unexpected grade pixels at $($view.w): $($test.Grades) / $($test.Pixels), expected $expected"
         }
-        if($view.w -eq 3840){
+        if($view.w -eq 3840 -and !$view.scale){
             # 在标称 2.16 倍下抽取上缘实色，检查高亮不抹掉内层的棱彩色带。
             $prism=$image.GetPixel(1043,4)
             $gold=$image.GetPixel(1811,4)
@@ -44,7 +44,8 @@ function Test-LensBitmap([LensRibbon+View]$view) {
     try {
         $bottom=$drawArgs[1]+$image.Height-$view.y
         $max=if($view.cards.Length){.158}else{.17}
-        if($bottom -gt [Math]::Floor($view.h*$max)){throw 'Beyond reserved overlay area'}
+        if($bottom -ne [Math]::Floor($view.h*($max-$view.lift/100.0))-2 -or $drawArgs[1] -lt $view.y){throw 'Beyond reserved overlay area'}
+        if(!$view.cards.Length -and $view.left -and $drawArgs[2].X -ge $view.w/2){throw 'Left marker did not move'}
         $check=[object[]]@($image,$view,$drawArgs[1],$drawArgs[2],$null,$null)
         $null=$plan.Invoke($null,$check)
         $pixels=0
@@ -69,6 +70,12 @@ function Test-LensBitmap([LensRibbon+View]$view) {
 foreach($size in @(@(640,360),@(1024,768),@(1280,720),@(1366,768),@(1920,1080),@(2560,1440),@(3440,1440),@(3840,2160))){
     $view=[LensRibbon+View]@{x=-1920;y=95;w=$size[0];h=$size[1];cards=@();tag='海斗镜';scene='idle';status='已连接';gear='出装变化';counter='对策'}
     $one=Test-LensBitmap $view
+    $view.left=$true
+    $view.lift=4
+    $view.scale=125
+    $null=Test-LensBitmap $view
+    $view.left=$false
+    $view.lift=$view.scale=0
     $view.scene='gear'
     $view.tag='装备'
     $three=Test-LensBitmap $view
@@ -92,6 +99,14 @@ foreach($size in @(@(640,360),@(1024,768),@(1280,720),@(1366,768),@(1920,1080),@
         $step=if($n -eq 3){.2}else{.16}
         for($i=0;$i -lt $n;$i++){$view.cards[$i].x=.5+($i-($n-1)/2)*$step}
         $null=Test-LensBitmap $view
+        if($view.h -ge 720){
+            foreach($pair in @(@(80,0),@(125,0),@(125,4))){
+                $view.scale=$pair[0]
+                $view.lift=$pair[1]
+                $null=Test-LensBitmap $view
+            }
+            $view.lift=$view.scale=0
+        }
         if($n -eq 3){
             # 改评级不改品质，检查识别器没有把金属边框认成评级。
             $view.cards[0].value='D';$view.cards[0].focus=$false

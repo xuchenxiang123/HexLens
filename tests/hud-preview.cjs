@@ -25,9 +25,11 @@ app.on('browser-window-created',(_,w)=>{
 })
 for(const m of ['data','engine','session','paths','insights','card-tips','hud'])require(path.join(root,m+'.js'))
 const D=globalThis.HEX_DATA,M=globalThis.Match,P=globalThis.HexPaths
+let display={}
+const controls={display:()=>display,key:id=>'Control+Alt+'+id,active(){},stateChanged(){}}
 const session=require(path.join(root,'assistant.cjs')).attach({
   isVisible:()=>false,isDestroyed:()=>false,webContents:{setBackgroundThrottling(){},isDestroyed:()=>false}
-},()=>{})
+},()=>{},null,null,controls)
 const labels=['回归基本功','你摸不到','双发快射']
 const frame={mode:'KIWI',time:150,blue:[{name:'普朗克'}],red:[]}
 const refresh=()=>{session.readResult(session.readStart(),frame);session.start({labels,ticket:1})}
@@ -113,11 +115,23 @@ async function run(){
     s.candidates=['无限循环往复','你摸不到','双发快射','巨人杀手']
     offer()
     await picture('four-'+w,s.candidates)
+    for(const scale of [80,125]){
+      display={scale,lift:scale===80?4:0,left:true}
+      update(s)
+      await picture('four-'+scale+'-'+w,s.candidates)
+      assert.ok(win.testBox.y+win.testBox.height<=Math.floor(w*9/16*(.158-display.lift/100)))
+    }
+    display={}
     emit({kind:'blur'})
     const y=M.demo();y.candidates=[];y.blue[2].items=['莫雷洛秘典'];y.isDead=true
     update(y)
     emit({kind:'focus',rect:{x:0,y:0,w,h:w*9/16}})
     await picture('gear-'+w,/阿狸已有重伤装/)
+    display={scale:125,lift:4,left:true}
+    update(y)
+    await picture('left-'+w,/阿狸已有重伤装/)
+    assert.ok(await win.webContents.executeJavaScript("document.querySelector('section').getBoundingClientRect().left<innerWidth*.1"))
+    display={}
     y.isDead=false;update(y)
     await picture('idle-'+w,/Ctrl\+Alt\+G/)
     emit({kind:'blur'})

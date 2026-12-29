@@ -1,7 +1,13 @@
 'use strict'
 // H/P/R 常驻。J 只在本次授权的自动识别期间注册，K/F/G 仍由局内场景短时申请。
 const letters=['H','P','R','J','K','F','G']
-const defaults=()=>({keys:Object.fromEntries(letters.map(k=>[k,'Control+Alt+'+k]))})
+function display({scale=100,lift=0,left=false,quiet=false}={}){
+  if(!Number.isInteger(scale)||scale<80||scale>125||scale%5||
+    !Number.isInteger(lift)||lift<0||lift>4||typeof left!=='boolean'||typeof quiet!=='boolean')
+    throw Error('请选择有效的缩放与位置。')
+  return {scale,lift,left,quiet}
+}
+const defaults=()=>({...display(),keys:Object.fromEntries(letters.map(k=>[k,'Control+Alt+'+k]))})
 function validate(value){
   const keys={},used=new Set()
   for(const id of letters){
@@ -11,7 +17,7 @@ function validate(value){
     used.add(key)
     keys[id]=key
   }
-  return {keys}
+  return {...display(value),keys}
 }
 function createControls(fs,file,shortcuts,actions){
   let current=defaults(),warning='',automatic=false
@@ -54,7 +60,8 @@ function createControls(fs,file,shortcuts,actions){
     let created=false
     try{
       // 编辑对话框已暂停观察，临时键也逐一实测。旧常驻键在写入完成前一直有效。
-      for(const key of Object.values(next.keys)){
+      const changed=letters.some(id=>next.keys[id]!==current.keys[id])
+      for(const key of changed?Object.values(next.keys):[]){
         if(!reserve(key))throw Error(key.replace('Control','Ctrl')+' 已被占用或系统不允许注册，请换一个。')
       }
       try{
@@ -73,6 +80,6 @@ function createControls(fs,file,shortcuts,actions){
     }
   }
   const failed=()=>held().filter(id=>!bindings.has(current.keys[id]))
-  return {active,save,key:id=>current.keys[id],failed,snapshot:()=>({controls:current,warning,failed:failed()})}
+  return {active,save,display:()=>display(current),key:id=>current.keys[id],failed,snapshot:()=>({controls:current,warning,failed:failed()})}
 }
-module.exports={createControls,defaults,validate}
+module.exports={createControls,defaults,validate,display}

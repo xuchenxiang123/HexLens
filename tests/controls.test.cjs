@@ -79,3 +79,19 @@ test('损坏的设置保留原文件，启动和开启观察时的按键冲突�
   assert.equal(fs.readFileSync(file,'utf8'),'bad data')
   assert.equal(bound.get('Control+Alt+J'),'occupied')
 })
+
+test('旧按键文件补齐显示默认值，缩放与位置限界，原有冲突不阻止单独校准',t=>{
+  const {open,file,bound}=setup(t)
+  fs.writeFileSync(file,JSON.stringify({keys:defaults().keys}))
+  bound.set('Control+Alt+P','other')
+  const api=open()
+  assert.deepEqual(api.display(),{scale:100,lift:0,left:false,quiet:false})
+  const selected={scale:125,lift:4,left:true,quiet:true}
+  api.save({...defaults(),...selected})
+  assert.equal(bound.get('Control+Alt+P'),'other')
+  assert.deepEqual(api.failed(),['P'])
+  assert.deepEqual(api.display(),selected)
+  for(const extra of [{scale:79},{scale:101},{scale:130},{scale:'100'},{lift:-1},{lift:1.5},{lift:5},{left:1},{quiet:'true'}])
+    assert.throws(()=>api.save({...defaults(),...extra}),/位置/)
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)),{...defaults(),...selected})
+})

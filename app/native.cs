@@ -27,6 +27,9 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
     public sealed class View {
         public int pid {get;set;}
         public int revision {get;set;}
+        public int scale {get;set;}
+        public int lift {get;set;}
+        public bool left {get;set;}
         public bool exclusive {get;set;}
         public int x {get;set;}
         public int y {get;set;}
@@ -96,7 +99,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
     }
     static bool Changed(View a,View b) {
         if(a==null||a.pid!=b.pid||a.x!=b.x||a.y!=b.y||a.w!=b.w||a.h!=b.h||
-           a.exclusive!=b.exclusive||a.cards.Length!=b.cards.Length)return true;
+           a.exclusive!=b.exclusive||a.cards.Length!=b.cards.Length||a.scale!=b.scale||a.lift!=b.lift||a.left!=b.left)return true;
         if(a.cards.Length==0)return Tag(a)!=Tag(b);
         for(int i=0;i<a.cards.Length;i++){
             Card c=a.cards[i],d=b.cards[i];
@@ -112,11 +115,15 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
     Rectangle patch;
     Point sampledAt;
     Color[] expected;
+    static int Bottom(View v) {
+        double anchor=v.cards.Length>0?.158:.17;
+        return (int)Math.Floor(v.h*(anchor-Math.Min(4,Math.Max(0,v.lift))/100.0))-2;
+    }
     static float Scale(View v) {
-        // 最小窗口也保留识别区域上方的安全边距。
-        bool cards=v.cards.Length>0;
-        float available=(float)Math.Floor(v.h*(cards?.158:.17))-2;
-        return Math.Min(available/(cards?106f:84f),Math.Min(2.5f,Math.Max(.72f,Math.Min(v.h/1000f,v.w/1330f))));
+        // 旧消息缺省为 100%。归一化缩放后仍要给卡框留边，采样与绘制共用这个值。
+        int percent=v.scale==0?100:Math.Min(125,Math.Max(80,v.scale));
+        float size=Math.Min(2.5f,Math.Max(.72f,Math.Min(v.h/1000f,v.w/1330f)));
+        return Math.Min(Bottom(v)/(v.cards.Length>0?106f:84f),size*(percent/100f));
     }
     static void PlanCheck(Bitmap bm,View v,int y,Point marker,out Rectangle region,out Color[] samples) {
         // 核对自己绘制的编号或品牌文字，不检查用户输入或读取其他窗口文本。
@@ -335,8 +342,8 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
         if(String.IsNullOrEmpty(detail)){detail=counter;counter=null;}
         int lines=String.IsNullOrEmpty(detail)?1:String.IsNullOrEmpty(counter)?2:3;
         float logicalHeight=cards?106:38+(lines-1)*23;
-        int height=(int)Math.Ceiling(logicalHeight*scale);
-        top=v.y+Math.Max(0,(int)Math.Floor(v.h*(cards?.158:.17))-height-2);
+        int height=Math.Min(Bottom(v),(int)Math.Ceiling(logicalHeight*scale));
+        top=v.y+Bottom(v)-height;
         var bm=new Bitmap(v.w,height,PixelFormat.Format32bppPArgb);
         using(Graphics g=Graphics.FromImage(bm)){
             g.Clear(Color.Transparent);
@@ -382,7 +389,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
                 float offset=Measure(g,tag,14,true)+30;
                 float content=Math.Max(Measure(g,title,size,true),Math.Max(Measure(g,detail,15),Measure(g,counter,14)));
                 float w=Math.Min(width-18,Math.Min(idle?520:820,offset+Math.Max(48,content)+16));
-                float x=width-w-8;
+                float x=v.left?8:width-w-8;
                 Panel(g,x,2,w,logicalHeight-4,8);
                 marker=new Point((int)((x+10)*scale),(int)(6*scale));
                 Label(g,tag,14,Mint,x+10,6,offset-26,25,true);
@@ -449,7 +456,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
                     if(!SameGame(v)){CloseView();return;}
                     if(!SetWindowPos(Handle,new IntPtr(-1),v.x,y,v.w,bm.Height,0x250))
                         throw new InvalidOperationException("position");
-                    int x=v.cards.Length==0?v.w-60:(int)(v.w*v.cards[0].x);
+                    int x=v.cards.Length==0?(v.left?60:v.w-60):(int)(v.w*v.cards[0].x);
                     if(WindowFromPoint(new Point(v.x+x,y+bm.Height/3))==Handle)
                         throw new InvalidOperationException("hit test");
                     Raise();

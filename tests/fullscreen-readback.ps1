@@ -47,13 +47,16 @@ public sealed class LensReadback {
     public readonly string[] Grades=new string[3];
     public readonly int[] Pixels=new int[3];
     public bool Background,Visible,Clean,Uncovered;
-    public LensReadback(int id,long handle,int left,int up,int width,int height) {
+    public LensReadback(int id,long handle,int left,int up,int width,int height)
+        :this(id,handle,left,up,width,height,100,0) {}
+    public LensReadback(int id,long handle,int left,int up,int width,int height,int percent,int lift) {
         pid=id; hwnd=new IntPtr(handle); x=left; y=up; w=width; h=height;
         rows=(int)Math.Floor(h*.24);
-        scale=Math.Min(2.5f,Math.Max(.72f,Math.Min(h/1000f,w/1330f)));
-        scale=Math.Min(scale,((float)Math.Floor(h*.158)-2)/106f);
-        band=(int)Math.Ceiling(106*scale);
-        top=Math.Max(0,(int)Math.Floor(h*.158)-band-2);
+        int edge=(int)Math.Floor(h*(.158-lift/100.0))-2;
+        scale=Math.Min(2.5f,Math.Max(.72f,Math.Min(h/1000f,w/1330f)))*((percent==0?100:percent)/100f);
+        scale=Math.Min(scale,edge/106f);
+        band=Math.Min(edge,(int)Math.Ceiling(106*scale));
+        top=edge-band;
         rgb=new int[w*rows];
         // Same logical coordinates as LensRibbon.Draw. Allow a small OCR centre shift.
         float widthDip=w/scale;

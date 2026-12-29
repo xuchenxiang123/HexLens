@@ -130,6 +130,7 @@ function openDialog(name,html){
   $('inside').scrollTop=0
 }
 function dismiss(){
+  if($('hintPreview'))host.previewHints(null).catch(fail)
   const resume=modal.open&&autoOn
   if(modal.open)modal.close()
   modal.innerHTML='';active=null
@@ -888,17 +889,39 @@ function controlsDialog(reset=false){
       select(['Alt','Shift'],modifier,'mod'+id,label+'组合键')+'<span>+</span>'+
       select([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],letter,'letter'+id,label+'字母')+'</div>'
   }).join('')
-  openDialog('局内设置',controlWarning()+block('快捷键',btn('resetControls','恢复默认','minor'))+
-    '<div id="keyRows">'+keys+'</div>'+
+  const {scale=100,lift=0,left=false,quiet=false}=reset?{}:flags.controls||{}
+  if(reset)host.previewHints(null).catch(fail)
+  const slider=(id,name,value,min,max,step)=>'<label for="'+id+'">'+name+' <b class="mint" id="'+id+'Value">'+value+'%</b></label>'+
+    '<input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">'
+  openDialog('局内设置',controlWarning()+block('提示位置与大小',btn('resetControls','全部恢复默认','minor'))+
+    '<div class="hintTuning"><div>'+slider('hintScale','提示缩放',scale,80,125,5)+'</div>'+
+    '<div>'+slider('hintLift','向上移动',lift,0,4,1)+'</div></div>'+
+    '<label class="spread hintSide">状态与出装位置'+select(['右上','左上'],left?'左上':'右上','hintSide','状态与出装位置')+'</label>'+
+    '<label class="check"><input type="checkbox" id="hintQuiet" '+(quiet?'checked':'')+'>平时隐藏状态条，保留待确认和出装提示</label>'+
+    note('选卡提示始终对齐卡位。上移按画面高度计算，空间不足时自动缩小。Game Assist 面板请在游戏栏里调整。')+
+    '<div class="previewActions">'+[3,4,0].map((count,i)=>btn('previewHints',['三列预览','四列预览','出装预览'][i],'smallBtn',count)).join('')+'</div>'+
+    '<p id="hintPreview" class="note" role="status">当前屏幕模拟显示 5 秒，不读取游戏或保存设置。</p>'+
+    '<details class="sourceMore" id="keyEditor"><summary>自定义快捷键</summary><div id="keyRows">'+keys+'</div>'+
     note('前三项全局生效，其他按键只在对应场景注册。按卡位补记固定为 Ctrl + Alt + 1–4。保存前会检查占用，请避开常用系统和游戏快捷键。')+
-    btn('saveControls','保存局内设置','primary wide'))
+    '</details>'+btn('saveControls','保存局内设置','primary wide'))
+  for(const id of ['hintScale','hintLift'])$(id).oninput=()=>$(id+'Value').textContent=$(id).value+'%'
+}
+function readDisplay(){
+  return {scale:Number($('hintScale').value),lift:Number($('hintLift').value),
+    left:$('hintSide').value==='左上',quiet:$('hintQuiet').checked}
+}
+async function previewHints(count){
+  const label=$('hintPreview')
+  if(!label)return
+  const size=await host.previewHints(count,readDisplay())
+  if(size)label.textContent='模拟预览 · '+size.w+' × '+size.h+' · 5 秒后收起，未保存'
 }
 async function saveControls(){
   if(!host||!$('keyRows'))return
   const keys=Object.fromEntries(Object.keys(keyLabels).map(id=>[id,'Control+'+$('mod'+id).value+'+'+$('letter'+id).value]))
   switching=true
   try{
-    flags=await host.saveControls({keys})
+    flags=await host.saveControls({...readDisplay(),keys})
     dismiss();render();notify('局内设置已保存')
   }catch(e){fail(e);$('err')?.scrollIntoView({block:'nearest'})}
   finally{switching=false}
@@ -1235,6 +1258,7 @@ async function action(a,v){
     case 'dismiss':return dismiss()
     case 'settings':return settings()
     case 'controls':return controlsDialog()
+    case 'previewHints':return previewHints(Number(v))
     case 'resetControls':return controlsDialog(true)
     case 'saveControls':return saveControls()
     case 'hideHints':flags=await host.control('hideHints');chrome();return

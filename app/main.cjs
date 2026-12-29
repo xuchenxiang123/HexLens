@@ -71,7 +71,7 @@ function geometry() {
 }
 function flags(){ return {locked,compact,top,alpha,hidden:assistant?.hidden()||false,...controls.snapshot()} }
 function send(kind,value) {
-  if(win && !win.isDestroyed()) win.webContents.send('event',{kind,value})
+  if(win && !win.isDestroyed()&&!win.webContents.isDestroyed()) win.webContents.send('event',{kind,value})
 }
 function lock(value){
   locked=!!value
@@ -126,13 +126,14 @@ function start() {
   const relay=require('./game-assist.cjs').createGameAssist()
   let linkGeneration=0
   function stopLink(){linkGeneration++;relay.stop()}
-  controls=require('./controls.cjs').createControls(fs,path.join(dir,'overlay-controls.json'),globalShortcut,{
+  const {createControls,display}=require('./controls.cjs')
+  controls=createControls(fs,path.join(dir,'overlay-controls.json'),globalShortcut,{
     H:toggle,P:()=>lock(!locked),R:()=>{if(!scanning&&win.isVisible())send('ocr')},
     J:()=>assistant.toggleHidden()
   })
   const stateChanged=()=>send('window',flags())
   assistant=require('./assistant.cjs').attach(win,send,lexicon?.matcher,{publish:view=>relay.publish(view),stop:stopLink},
-    {key:controls.key,active:on=>{controls.active(on);stateChanged()},stateChanged})
+    {key:controls.key,display:controls.display,active:on=>{controls.active(on);stateChanged()},stateChanged})
   function revoke(){captureAllowed=false;assistant.disable()}
   win.webContents.on('render-process-gone',revoke)
   win.webContents.on('did-start-navigation',revoke)
@@ -148,6 +149,11 @@ function start() {
   })
   win.on('closed',()=>app.quit())
   win.on('restore',()=>{if(locked)lock(false)})
+  route('previewHints',(count,prefs)=>{
+    if(count===null)return assistant.closePreview()
+    if(![0,3,4].includes(count)||!prefs||scanning||assistant.watching())throw Error('请在识别暂停后选择预览场景。')
+    return assistant.preview(count,display(prefs))
+  },true)
   route('saveControls',prefs=>{
     if(assistant.watching()||scanning)throw Error('请在识别暂停后修改局内设置。')
     controls.save(prefs)
