@@ -1,0 +1,58 @@
+/* 复用原主窗的滚动容器。行边界与当前关注由文字和左边线共同标示。 */
+.xpCatalog{
+  --xc-line:#314652;--xc-dim:#b0c3d0;--xc-warm:#f4d295;--xc-accent:var(--mint,#69e8c6);
+  container-type:inline-size;line-height:1.55;color:var(--text,#f0f5f6);
+  font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+.xpCatalog .xpCatalogHead{
+  display:flex;gap:4px 12px;justify-content:space-between;align-items:baseline;
+  padding-bottom:9px;color:var(--xc-dim);font-size:11.5px
+}
+.xpCatalog .xpCatalogHead strong{flex:none;font-size:12px;color:var(--xc-accent)}
+.xpCatalog .xpCatalogEmpty{padding:15px 0;border-top:1px solid var(--xc-line);color:var(--xc-dim)}
+.xpCatalog .xpCatalogEntry{
+  border-top:1px solid var(--xc-line);padding:10px 9px 11px 12px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px 9px
+}
+.xpCatalog .xpCatalogEntry>*{grid-column:1/-1;min-width:0}
+.xpCatalog .xpCatalogActive{
+  background:linear-gradient(105deg,#143437,#132731 90%);box-shadow:inset 2px 0 var(--xc-accent)
+}
+.xpCatalog .xpCatalogEntry h3,.xpCatalog .xpCatalogMeta{display:flex;align-items:baseline;gap:2px 8px;flex-wrap:wrap}
+.xpCatalog .xpCatalogEntry h3{color:#faefda;font-size:14px;letter-spacing:.25px}
+.xpCatalog .xpCatalogEntry h3 span{color:#b6d7f6;font-size:12.5px;font-weight:500}
+.xpCatalog .xpCatalogMeta{font-size:11.5px;color:var(--xc-dim)}
+.xpCatalog .xpCatalogMeta b{color:var(--xc-accent);font-weight:500}
+.xpCatalog .xpCatalogReview{color:var(--xc-warm)}
+.xpCatalog .xpCatalogEntry p{margin:0;text-wrap:pretty;user-select:text}
+.xpCatalog .xpCatalogGear{display:grid;grid-template-columns:4.25em 1fr;gap:7px;color:#e3ebf2}
+.xpCatalog .xpCatalogGear span{color:var(--xc-dim)}
+.xpCatalog .xpCatalogEntry summary{
+  cursor:pointer;display:flex;gap:7px;align-items:center;color:#b0cde0;min-height:27px;font-size:11.5px
+}
+.xpCatalog .xpCatalogEntry summary::before{content:"+";width:1em;text-align:center;color:var(--xc-accent)}
+.xpCatalog .xpCatalogEntry details[open] summary::before{content:"−"}
+.xpCatalog .xpCatalogEntry details p{padding:2px 0 6px 18px;color:var(--xc-dim)}
+.xpCatalog .xpCatalogEntry details .xpCatalogOrder{color:#d6e4f2}
+.xpCatalog .xpCatalogActions{display:flex;gap:6px;flex-wrap:wrap}
+.xpCatalog .xpCatalogActions button{
+  flex:1 0 auto;min-height:31px;padding:5px 7px;font-size:12px;
+  border:1px solid #38505e;color:#dfe9f0;background:#172631;white-space:nowrap
+}
+.xpCatalog .xpCatalogActions button:first-child{background:#193c3d;color:var(--xc-accent);border-color:#376260}
+.xpCatalog .xpCatalogActions [aria-pressed="true"]{background:#332f25;color:var(--xc-warm);border-color:#69583b}
+.xpCatalog .xpCatalogActions button:hover{filter:brightness(1.18)}
+.xpCatalog .xpCatalogEntry summary:hover{color:var(--xc-accent)}
+.xpCatalog :is(summary,button,[tabindex]):focus-visible{outline:2px solid var(--xc-accent);outline-offset:-2px}
+@container (min-width:425px){
+  .xpCatalog .xpCatalogEntry h3{grid-column:1}
+  .xpCatalog .xpCatalogMeta{grid-column:2;justify-content:flex-end}
+}
+@container (max-width:355px){
+  .xpCatalog .xpCatalogHead{gap:8px}
+  .xpCatalog .xpCatalogEntry{padding-inline:9px 6px}
+}
+@media (forced-colors:active){
+  .xpCatalog .xpCatalogActive{border-left:2px solid Highlight}
+  .xpCatalog :is(summary,button,[tabindex]):focus-visible{outline-color:Highlight}
+}

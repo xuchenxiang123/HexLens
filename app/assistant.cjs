@@ -288,7 +288,8 @@ function attach(owner,send,matcher,relay=null,controls=null){
     const supplement=recovery?.keys.length?recovery.names:null
     // 即使上一轮读取还处于阵亡状态，展开选卡时也不携带旧出装文案。
     const gearReady=!cards.length&&data.showGear&&!!hint(data.gear)
-    const check=shortcut('G',gearReady&&!supplement&&!data.dead,inspect)
+    const automaticGear=data.dead&&!data.minimal
+    const check=shortcut('G',gearReady&&!supplement&&!automaticGear,inspect)
     const confirm=shortcut('K',data.confirm&&!supplement,()=>publish({kind:'confirmEdition'}))
     const follow=shortcut('F',data.canFollow&&paired&&cards.length>=3&&!data.confirm,()=>{
       publish({kind:'follow',names:slots.map(c=>c.name)})
@@ -301,12 +302,17 @@ function attach(owner,send,matcher,relay=null,controls=null){
     }else if(notice){
       scene='pick';tag=notice.startsWith('推断')?'待核对':'本局'
       gear=hint(receipt.detail);counter=hint(receipt.tip)
-    }else if(gearReady&&(data.dead||inspection&&check)){
-      scene=data.dead?'gear':'check';tag=data.dead?'复活前':'出装'
+    }else if(gearReady&&(automaticGear||inspection&&check)){
+      scene=automaticGear?'gear':'check';tag=automaticGear?'复活前':data.tracking?'流派':'出装'
       status=hint(data.title)||status
       gear=hint(data.gear);counter=hint(data.counter)
     }else{
-      status=[status,prompt||check&&caption('G')+' 出装'].filter(Boolean).join('　')
+      // 已有独立标签时把关注标记移出标题，让双向冷却缺口和查看键都能完整显示。
+      if(!cards.length&&data.tracking&&!data.attention&&status.startsWith('关注 · ')){
+        tag='关注'
+        status=status.slice('关注 · '.length)
+      }
+      status=[status,prompt||check&&caption('G')+(data.tracking?' 流派':' 出装')].filter(Boolean).join('　')
     }
     const display=controls?.display?.()||{}
     if(display.quiet&&!cards.length&&scene==='idle'&&!data.confirm&&!data.attention)status=''
@@ -499,8 +505,8 @@ function attach(owner,send,matcher,relay=null,controls=null){
     if(recovery?.keys.length&&!matches(opts.recent))cancelRecovery()
     data={row:opts.row,attention:opts.attention===true,cards:opts.cards,status:opts.status,show:opts.show,brief:opts.brief,title:opts.title,gear:opts.gear,
       counter:opts.counter,showGear:!!opts.showGear,recent:opts.recent,dead:opts.dead===true,confirm:opts.confirm===true,
-      canFollow:Array.isArray(opts.options)&&opts.options.length>0}
-    if(!data.showGear||data.dead){clearTimeout(inspection);inspection=null}
+      tracking:opts.tracking===true,minimal:opts.minimal===true,canFollow:Array.isArray(opts.options)&&opts.options.length>0}
+    if(!data.showGear||data.dead&&!data.minimal){clearTimeout(inspection);inspection=null}
     if(!hidden&&opts.notice&&!slots.length){
       resetMoment()
       notice=hint(opts.notice)

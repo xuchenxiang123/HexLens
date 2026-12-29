@@ -16,16 +16,27 @@ APP_VERSION = json.loads((APP/'package.json').read_text('utf-8'))['version']
 BUNDLE = 'HexLens-' + (APP_VERSION if '-' in APP_VERSION else '.'.join(APP_VERSION.split('.')[:2]))
 VERSION = "45.8.2"
 CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
-REQUIRED = ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
-            'index.html','style.css','engine.js','session.js','insights.js','hud.js','card-tips.js','coach.js','analysis.js','draft.js','draft-ui.js','draft-client.cjs','draft-follow.cjs','draft-watch.cjs','draft-watch.ps1','draft-probe.cs','ui.js','data.js','paths.js',
-            'assistant.cjs','controls.cjs','game-assist.cjs','game-assist.html','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','shows.js','tracking.js','watcher.cjs','watch.ps1','board.cs','dxgi.cs',
+STYLES = ['style.css', 'experience-paths.css', 'experience-draft.css', 'experience-catalog.css', 'experience-odds.css',
+          'build-ui.css']
+SCRIPTS = ['data.js', 'engine.js', 'session.js', 'shows.js', 'paths.js',
+           'tracking.js', 'insights.js', 'card-tips.js', 'build-data.js', 'build-calculations.js',
+           'build-match.js', 'build-schema.js', 'build-runtime.js', 'build-probability.js', 'build-profile.js',
+           'build-client.js', 'agent-context.js', 'agent-library.js', 'agent-intent.js', 'agent-draft.js',
+           'agent-research.js', 'agent-personal.js', 'agent-review.js', 'experience-paths.js', 'experience-draft.js',
+           'experience-catalog.js', 'experience-odds.js', 'hud.js', 'coach.js', 'analysis.js',
+           'draft.js', 'draft-ui.js', 'build-editor.js', 'build-odds-ui.js', 'build-library-ui.js',
+           'build-ui.js', 'ui.js']
+REQUIRED = STYLES + SCRIPTS + ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
+            'index.html','draft-client.cjs','draft-follow.cjs','draft-watch.cjs','draft-watch.ps1','draft-probe.cs',
+            'build-host.cjs','build-store.cjs','build-package.cjs',
+            'assistant.cjs','controls.cjs','game-assist.cjs','game-assist.html','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','watcher.cjs','watch.ps1','board.cs','dxgi.cs',
             'native.cjs','native.cs','composition.cs','overlay.html','overlay.js','overlay-preload.cjs']
 MCP = ['server.cjs','tools.cjs','catalog.json']
 CHECKS = ['windows-check.ps1','watch-check.ps1','press-check.ps1','board-check.ps1','dxgi-check.ps1',
           'native-draw-check.ps1','fullscreen-readback.ps1','draft-ocr-check.ps1']
 DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','流派资料.md','NOTICE-data.md','MCP说明.md',
         'CHANGELOG.md','docs/FULLSCREEN.md','docs/TEST_MATRIX.md','docs/PERFORMANCE.md',
-        'docs/PLAYER_FLOW.md','docs/DRAFT_FOLLOW.md','docs/DESIGN_SYSTEM.md','docs/WINDOWS_ACCEPTANCE.md']
+        'docs/v0.9/PLAYER_GUIDE.md','docs/v0.9/TEST_MATRIX.md','docs/PLAYER_FLOW.md','docs/DRAFT_FOLLOW.md','docs/DESIGN_SYSTEM.md','docs/WINDOWS_ACCEPTANCE.md']
 def digest(file):
     h=hashlib.sha256()
     with file.open('rb') as stream:
@@ -73,8 +84,16 @@ def portable(runtime, target):
 
 def preview(target):
     page=(APP/'index.html').read_text('utf-8')
-    css=(APP/'style.css').read_text('utf-8')
-    page=page.replace('<link rel="stylesheet" href="./style.css">','<style>'+css+'</style>')
+    style_tag=r'<link rel="stylesheet" href="\./([\w.-]+\.css)">'
+    script_tag=r'<script src="\./([\w.-]+\.js)"></script>'
+    if re.findall(style_tag,page)!=STYLES or re.findall(script_tag,page)!=SCRIPTS:
+        raise ValueError('页面资源或脚本加载顺序与清单不符')
+    def stylesheet(match):
+        css=(APP/match.group(1)).read_text('utf-8')
+        if '</style' in css.lower():
+            raise ValueError('内联样式中含结束标签')
+        return '<style>'+css+'</style>'
+    page=re.sub(style_tag,stylesheet,page)
     hashes=[]
     # 按单个脚本计算摘要，不为离线预览放开外部或任意内联脚本。
     def embed(m):
@@ -84,9 +103,9 @@ def preview(target):
         h=base64.b64encode(hashlib.sha256(code.encode('utf-8')).digest()).decode('ascii')
         hashes.append("'sha256-"+h+"'")
         return '<script>'+code+'</script>'
-    page=re.sub(r'<script src="\./([\w.-]+\.js)"></script>',embed,page)
+    page=re.sub(script_tag,embed,page)
     page=page.replace("script-src 'self'",'script-src '+' '.join(hashes))
-    if len(hashes)!=14:
+    if len(hashes)!=len(SCRIPTS):
         raise ValueError('页面资源未完整打包')
     target.write_bytes(page.encode('utf-8'))
 

@@ -4,6 +4,12 @@
   const rarities=['silver','gold','prismatic']
   const next={silver:'gold',gold:'prismatic'}
   function requireThat(value,message){if(!value)throw Error(message)}
+  // 已持有组直接返回 1。其余概率仅消除求和越过端点的舍入误差，保留内侧的微小概率。
+  function unit(n){
+    const tolerance=32*Number.EPSILON
+    requireThat(n>=-tolerance&&n<=1+tolerance,'概率累计异常，请核对卡池和目标')
+    return Math.max(0,Math.min(1,n))
+  }
   function miss(size,count,draws){
     requireThat([size,count,draws].every(Number.isSafeInteger)&&count>=0&&draws>=0&&size>=count&&size>=draws,'候选数超过当前品质可用池')
     if(draws>size-count)return 0
@@ -93,10 +99,10 @@
         after[mask]+=mass*prior
       }
       dp=after
-      return {draws,any:1-dp[initial],complete:dp[full]}
+      return {draws,any:unit(1-dp[initial]),complete:unit(dp[full])}
     })
     return {sizes,columns,first,steps,any:steps.at(-1).any,complete:steps.at(-1).complete,
-      perGroup:groups.map((_,i)=>dp.reduce((sum,p,mask)=>sum+((mask&(1<<i))?p:0),0)),
+      perGroup:groups.map((_,i)=>initial&(1<<i)?1:unit(dp.reduce((sum,p,mask)=>sum+((mask&(1<<i))?p:0),0))),
       assumptions:'同品质等权不放回，排除已持有和手动排除的卡。按组内任选、组间全部需要计算。每轮最多取一组，多组同时出现只记最靠前的未完成组。单刷加一格，假设整排重抽增加一整排不同候选，已见未中只扣首轮，跨轮恢复原池。未计真实权重、保底、英雄限制及动态移除。'}
   }
   const api=Object.freeze({simulate,miss,rarities})

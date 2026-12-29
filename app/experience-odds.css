@@ -1,0 +1,54 @@
+/* 只在主窗的局外试算槽位使用。保留 0、不适用和待核对的原文。 */
+.xpOdds{
+  --xo-line:#304451;--xo-dim:#b0c4d2;--xo-accent:var(--mint,#69e8c6);
+  container-type:inline-size;font-size:12px;line-height:1.55;color:var(--text,#f0f5f6);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:text
+}
+.xpOdds .xpOddsEmpty{padding:13px 0;color:var(--xo-dim)}
+.xpOdds header,.xpOdds .xpOddsRow{display:flex;align-items:baseline;gap:4px 9px;flex-wrap:wrap;justify-content:space-between}
+.xpOdds header{padding:10px 12px 7px;background:linear-gradient(100deg,#1a3841,#152c36);border-top:1px solid #39605f}
+.xpOdds header b{font-size:14px;color:#faefda;letter-spacing:.45px}
+.xpOdds header span{color:#c1d8e3}
+.xpOdds header p{width:100%;color:var(--xo-accent)}
+.xpOdds dl,.xpOdds p,.xpOdds dd{margin:0}
+.xpOdds dl{display:grid;align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+.xpOdds dl>div{display:flex;flex-direction:column;justify-content:space-between;gap:1px;padding:8px 4px}
+.xpOdds dl>div+div{border-left:1px solid var(--xo-line)}
+.xpOdds dt{color:#c7d7e3;font-size:11.5px;text-wrap:balance}
+.xpOdds dd,.xpOdds strong{font-weight:600}
+.xpOdds .xpOddsSummary{background:#10222d;border-bottom:1px solid var(--xo-line)}
+.xpOdds .xpOddsSummary dd{font-size:23px;line-height:1.35;color:#c7e1ff}
+.xpOdds .xpOddsSummary div+div dd{color:var(--xo-accent)}
+.xpOdds .xpOddsNote{margin-top:5px;font-size:11.5px;color:var(--xo-dim);text-wrap:pretty}
+.xpOdds>section,.xpOdds details{margin-top:10px;border-top:1px solid var(--xo-line);padding-top:9px}
+.xpOdds h3{margin:0 0 4px;font-size:13px;font-weight:600;color:#faefda}
+.xpOdds .xpOddsRow{color:#b7ccdd}
+.xpOdds .xpOddsRow strong{color:#e7f1fb;font-size:14px}
+.xpOdds .xpOddsCondition{margin:6px 0 5px;color:#f1cf94}
+.xpOdds .xpOddsRefresh{grid-template-columns:repeat(3,minmax(0,1fr));background:#101d28}
+.xpOdds .xpOddsRefresh dd{font-size:14px}
+.xpOdds table{border-collapse:collapse;width:100%;line-height:1.5}
+.xpOdds td,.xpOdds th{text-align:right;padding:5px 2px 4px;vertical-align:middle}
+.xpOdds thead th{font-weight:500;font-size:11.5px;color:var(--xo-dim);white-space:nowrap}
+.xpOdds tbody tr{border-top:1px solid #263b48}
+.xpOdds tr>:nth-child(-n+2){text-align:left;font-weight:400}
+.xpOdds tr>:not(:nth-child(2)){white-space:nowrap}
+.xpOdds tbody tr:last-child td:last-child{color:var(--xo-accent)}
+.xpOdds .xpOddsGroup{display:grid;grid-template-columns:4em 1fr 5.5em;gap:8px;align-items:center;margin-top:6px}
+.xpOdds .xpOddsGroup strong{text-align:right}
+.xpOdds meter{width:100%;height:10px;min-width:0}
+.xpOdds meter::-webkit-meter-bar{background:#314652;border:none;border-radius:3px}
+.xpOdds meter::-webkit-meter-optimum-value{background:var(--xo-accent);border-radius:3px}
+.xpOdds details{padding-top:1px}
+.xpOdds summary{display:flex;cursor:pointer;gap:7px;color:var(--xo-accent);padding:7px 0}
+.xpOdds summary::before{content:"+";width:1em;text-align:center}
+.xpOdds details[open] summary::before{content:"−"}
+.xpOdds details p{color:var(--xo-dim);padding-bottom:4px}
+.xpOdds summary:focus-visible,.xpOdds:focus-visible{outline:2px solid var(--xo-accent);outline-offset:-2px}
+@container (max-width:335px){
+  .xpOdds .xpOddsSummary dd{font-size:21px}
+  .xpOdds tr>:nth-child(2){max-width:7em}
+}
+@media (forced-colors:active){
+  .xpOdds summary:focus-visible,.xpOdds:focus-visible{outline-color:Highlight}
+}

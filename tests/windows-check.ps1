@@ -7,7 +7,7 @@ $exe=if ($win) { Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powe
 $prefix=if ($win) { '-NoLogo -NoProfile -NonInteractive -STA -File ' } else { '-NoLogo -NoProfile -NonInteractive -File ' }
 $appDir=Join-Path (Split-Path -Parent $PSScriptRoot) 'app'
 $version=([IO.File]::ReadAllText((Join-Path $appDir 'package.json')) | ConvertFrom-Json).version
-if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?$') { throw 'Invalid local version' }
+if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:-(?:rc|dev)\.[0-9]+)?$') { throw 'Invalid local version' }
 
 function Test-LensComponent([string]$name) {
     $result=[ordered]@{component=$name; status='failed'; cause=''; ms=0}

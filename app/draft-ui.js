@@ -96,10 +96,14 @@
           (current?'确认本局为国服 26.24 常规海斗':'国服 26.24 常规')+'</span></div>'+
         (view.rows.map(path=>{
           const picked=saved?.hero===hero&&saved.pathId===path.id
+          const intro=path.flow&&root.HexExperience.brief(path,{scene:'start'})
+          const summary=intro?intro.status:'核心 · '+path.core.slice(0,3).join('、')
+          const guide=intro?'<p>'+esc(intro.status)+'</p>'+(intro.detail!==path.tip?'<p>'+esc(intro.detail)+'</p>':'')+
+            '<p>'+esc(root.HexBuildMatch.labels[path.evidence])+(path.order.length?' · 参考 '+esc(path.order.join(' → ')):'')+'</p>':
+            '<p>核心 · '+esc(path.core.join('、'))+'</p>'+(path.gear.length?'<p>装备 · '+esc(path.gear.join('、'))+'</p>':'')
           return '<div class="draftPath'+(picked?' picked':'')+'"><details name="draftPaths"><summary>'+
-            '<b>'+icon(path.icon)+esc(path.name)+icon('down')+'</b><small>核心 · '+esc(path.core.slice(0,3).join('、'))+'</small></summary>'+
-            '<p>'+esc(path.tip)+'</p><p>核心 · '+esc(path.core.join('、'))+'</p>'+
-            (path.gear.length?'<p>装备 · '+esc(path.gear.join('、'))+'</p>':'')+'<p class="goldText">'+esc(path.risk)+'</p></details>'+
+            '<b>'+icon(path.icon)+esc(path.name)+icon('down')+'</b><small'+(intro?' class="xpRequirement"':'')+'>'+esc(summary)+'</small></summary>'+
+            '<p>'+esc(path.tip)+'</p>'+guide+'<p class="goldText">'+esc(path.risk)+'</p></details>'+
             btn('draftChoose',picked?icon('check')+'已选':current?'确认预选':'预选','smallBtn '+(picked?'accent':''),path.id,
               (picked?'取消预选':current?'确认本局为国服 26.24 常规海斗并预选':'预选')+' · '+path.name)+'</div>'
         }).join('')||'<p class="empty">'+esc(view.reason||'该英雄暂无可用流派。')+'</p>')
@@ -193,13 +197,18 @@
           else pins.push(v)
           return draw(false)
         case 'draftChoose':{
-          const path=draft.paths(D,hero).rows.find(r=>r.id===v)
+          const view=draft.paths(D,hero),path=view.rows.find(r=>r.id===v)
           if(!path||!lookup(hero))return
           const same=choice()?.hero===hero&&choice().pathId===v
           const link=follow().state==='select'?{round:follow().round}:{}
           if(linked())link.edition=root.HexPaths.edition
-          plan(same?null:{hero,pathId:v,name:path.name,...link})
-          return draw(false,true)
+          const stamp=path.flow?{uid:path.uid,revision:path.revision,version:view.version}:{}
+          plan(same?null:{hero,pathId:v,name:path.name,...stamp,...link})
+          draw(false,true)
+          const target=[...$('draftList').querySelectorAll('[data-a="draftChoose"]')].find(el=>el.dataset.v===v)
+          target?.focus({preventScroll:true})
+          target?.scrollIntoView({block:'nearest'})
+          return
         }
         case 'draftClear':plan(null);return draw(false)
         case 'draftManual':if(lookup(hero))return manual(hero,band);return

@@ -47,7 +47,7 @@ async function run(){
   assert.equal(await js('typeof lens'), 'undefined')
   assert.equal(await js('typeof require'), 'undefined')
   assert.equal(await js('document.querySelectorAll("script[src],link[rel=stylesheet]").length'),0)
-  const version=require('../app/package.json').version.replace(/\.0(?:-rc\.(\d+))?$/,(_,rc)=>rc?' RC'+rc:'')
+  const version=require('../app/package.json').version.replace(/\.0(?:-(rc|dev)\.(\d+))?$/,(_,kind,n)=>kind?' '+kind.toUpperCase()+n:'')
   assert.equal(await js('document.title'),'海斗镜 '+version+' · HexLens')
   assert.match(await text('#page'),/秘术冲拳/)
   await snap('home')

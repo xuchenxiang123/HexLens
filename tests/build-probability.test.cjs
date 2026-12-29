@@ -85,3 +85,16 @@ test('一格刷新和整排重抽独立，整排不足不假设补回',()=>{
   near(run([['a']],[{rarity:'silver',redraw:1}],{cards,seen:['b','c','d']}).complete,3/5)
   assert.throws(()=>run([['a']],[{rarity:'silver',redraw:1.5}]),/整排/)
 })
+
+test('已持有的任意组严格等于一，跨品质与多轮叠加不产生越界概率',()=>{
+  for(const rarity of ['prismatic','gold','silver']){
+    for(let count=1;count<=5;count++){
+      const groups=cards.slice(0,count).map(c=>[c.name])
+      for(let i=0;i<count;i++){
+        const result=simulate({cards,groups,owned:groups[i],rounds:Array.from({length:4},()=>({rarity,refresh:2}))})
+        assert.equal(result.perGroup[i],1)
+        for(const n of [...result.perGroup,...result.steps.flatMap(s=>[s.any,s.complete])])assert.ok(n>=0&&n<=1)
+      }
+    }
+  }
+})
