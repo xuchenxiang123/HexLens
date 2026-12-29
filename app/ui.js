@@ -152,6 +152,16 @@ function openFollowing(){
   draft.open(s.band,true)
   chrome()
 }
+// 客户端可能直接进入下一局，第一帧还无法定位本人。提前撤下上一局的视图和分析，
+// 已结束的自动记录保留到第一份新局快照写入。短暂断开仍保留同局状态。
+function beginJourney(){
+  resetWatch();invalidate()
+  s=M.blank(s.band)
+  tab='cards';savedEntry=null;recent=false
+  autoSignature=archiveIssue=lastError='';lastRead=0
+  cleanState=matchKey()
+  res=analyze();updateAnalysis(true)
+}
 function clientChanged(next){
   const previous=client
   client=next
@@ -190,6 +200,7 @@ function clientChanged(next){
     if(live)stop().then(()=>{render();draft.refresh()}).catch(fail)
   }
   if(next.state==='playing'&&live&&!online){
+    if(journey&&!awaitLobby&&s.observation?.ended&&!editing())beginJourney()
     // 开局立即读取后重新计时，避免与大厅期间的旧定时器在同一秒重叠。
     restartReadTimer()
     queueMicrotask(sync)
@@ -353,7 +364,9 @@ function chrome(){
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}
     ${host?ib('min','min','最小化')+ib('close','close','退出','redhover'):''}`
+  const compactChanged=document.body.classList.contains('compact')!==!!flags.compact
   document.body.classList.toggle('compact',!!flags.compact)
+  if(compactChanged&&journey)hud()
   $('tabs').innerHTML=Object.entries(pages).map(([k,n])=>btn('tab',icon(k)+n+(k==='ai'?'<i id="aiUnread" aria-label="有新解读" '+(unread?'':'hidden')+'></i>':''),k===(tab==='ten'?'team':tab)?'selected':'',k)).join('')
   status()
 }
@@ -384,7 +397,40 @@ function heroStrip(){
     ${tag?'<span class="demoTag">'+tag+'</span>':''}<span class="flex"></span>
     <div class="bands" role="group" aria-label="统计分段">${Object.entries(bands).map(([k,n])=>btn('band',n,s.band===k?'chosen':'',k)).join('')}</div></div>`
 }
+function journeyModel(){
+  return HexObservation.model(s,paths,client,{online,automatic:autoOn,watching,error:archiveIssue||lastError,draftChoice})
+}
+function compactJourney(){
+  // 精简窗和主窗用同一组有效读数。没有可靠的当前局面时不回退到普通模式的英雄与出装推荐。
+  const {phase,hero,show,path,summary,facts,warning,canChoose}=HexExperienceAuto.model(journeyModel())
+  const status={idle:'等待读取',select:'选人',start:'开局',battle:'战斗',dead:'阵亡',ended:'本局结束',stale:'读取中断'}[phase]
+  const playing=['start','battle','dead'].includes(phase)
+  const ended=phase==='ended'
+  const gear=facts.find(f=>f.label==='已购')
+  const partial=facts.some(f=>f.label==='其他装备')
+  const title=phase==='stale'?'正在重新连接':hero||(ended?'本局复盘':'全程跟局')
+  const note=playing?(warning||[gear?'已购 '+gear.value:'',partial?'装备缺读':''].filter(Boolean).join(' · ')):
+    ended?warning||'已停止更新 · 等待下一局':phase==='stale'?'恢复后自动跟随，无需补录':'本人英雄与开局状态自动更新'
+  const action=ended?btn('hudtab','查看复盘','minor mint','review'):
+    canChoose?btn('compactPaths',path?'改选流派':'选择流派','minor mint'):
+    btn('hudtab','展开主窗','minor mint','cards')
+  const fact=phase==='stale'?warning||'暂时无法核对本局信息':ended&&gear?'最后已购 '+gear.value:summary
+  const stage=[status,playing&&clock(s.time),playing&&show].filter(Boolean).join(' · ')
+  const head=[title,path].filter(Boolean).join(' · ')
+  return '<section class="miniFollow" data-phase="'+phase+'"><div class="row"><span class="flex mint">'+esc(stage)+'</span>'+
+    action+btn('autoStop','停止','minor','','停止全程跟局')+'</div>'+
+    '<strong title="'+esc(head)+'">'+esc(head)+'</strong><div title="'+esc(fact)+'">'+esc(fact||summary)+'</div>'+
+    '<small title="'+esc(note)+'">'+esc(note)+'</small></section>'
+}
 function hud(){
+  if(journey){
+    const el=$('hud')
+    if(!flags.compact){el.replaceChildren();return}
+    const focused=el.contains(document.activeElement)?document.activeElement.dataset.a:''
+    el.innerHTML=compactJourney()
+    if(focused)el.querySelector('[data-a="'+focused+'"]')?.focus({preventScroll:true})
+    return
+  }
   const top=res.cards[0]
   $('hud').innerHTML=`<div class="row"><strong>${esc(s.hero||'待选英雄')}</strong><span class="flex">${bands[s.band]} · ${esc(s.source)}</span><b class="mint">我方 ${rate(res.team.rate)}</b></div>
    ${btn('hudtab',`<span>${s.candidates.length?'选卡':'参考'}</span><b>${esc(top?.name||'—')}</b>${badge(top?.grade)}`,'hudRow','cards')}
@@ -798,9 +844,10 @@ function aiMain(){
     .map(([key,label])=>btn('topic',label,key===topic?'chosen':'',key)).join('')
   const heading=focus==='cards'?info.recent?'历史候选':info.partial?'候选未齐':s.candidates.length?'本轮 '+s.candidates.length+' 张候选':'候选对比':
     focus==='gear'?'出装取舍':focus==='review'?'选卡复盘':'阵容分析'
-  const sub=focus==='review'?s.rounds.length+' 次记录':[s.picked.length?'已选 '+s.picked.join('、'):'',s.items.length?'已购 '+s.items.join('、'):''].filter(Boolean).join(' · ')
+  const signal=M.reading(s)
+  const sub=focus==='review'?s.rounds.length+' 次记录':signal==='stale'?'读取中断':signal==='partial'?'装备栏缺读':[s.picked.length?'已选 '+s.picked.join('、'):'',s.items.length?'已购 '+s.items.join('、'):''].filter(Boolean).join(' · ')
   const body=rows.map(r=>`<div class="coachRow${r.highlight?' emphasis':''}"><strong>${esc(r.name)}</strong><span>${esc(r.detail)}</span><b>${esc(r.value)}</b></div>`).join('')
-  const help=!view.ready?focus==='cards'&&!rows.length&&!partialSlots?btn('more',icon('plus')+' 填写候选','smallBtn accent','candidates'):
+  const help=!view.ready?focus==='cards'&&!journey&&!rows.length&&!partialSlots?btn('more',icon('plus')+' 填写候选','smallBtn accent','candidates'):
     btn('tab','查看'+pages[focus]+icon('right'),'minor mint',focus):''
   return `<div class="bands coachTopics" role="group" aria-label="解读主题">${tabs}</div>
     <section class="coachReport">
@@ -860,20 +907,35 @@ function render(reset=false,skip=false){
   updateAnalysis(skip)
   drawPage(reset)
 }
+function fitJourneyChoices(){
+  const list=$('journeyInline'),page=$('page')
+  if(!list?.firstElementChild||!list.getClientRects().length)return
+  // 使用首屏余量。滚动不改变密度，也不因轮询把玩家拉回顶部。
+  const top=list.getBoundingClientRect().top+page.scrollTop
+  const space=page.getBoundingClientRect().bottom-top-2
+  delete list.dataset.fit
+  for(const layout of ['tight','tip','brief']){
+    if(list.getBoundingClientRect().height<=space)break
+    list.dataset.fit=layout
+  }
+}
+new ResizeObserver(fitJourneyChoices).observe($('page'))
 function journeyPanel(){
   refreshChoice()
   if(!journey||!$('autoPanel'))return
-  const model=HexObservation.model(s,paths,client,{online,automatic:autoOn,watching,error:archiveIssue||lastError,draftChoice})
+  const model=journeyModel()
   const source=$('autoPanel'),before=source.querySelector('.xpAuto')?.dataset.phase
   const reading=source.querySelector('details[open]')?.contains(document.activeElement)
   // 复盘由单独的快照摘要呈现，跟随栏只保留停止、警告和明细入口。
   const compact=tab==='review'&&model.phase==='ended'&&s.buildBook&&!s.legacyBuilds
-  const panel=HexExperienceAuto.render(source,compact?{...model,recap:true,hero:'',path:'',summary:'',show:''}:model)
   const row=tab==='cards'&&paths.manual&&paths.active?.flow?paths.active:null
   const hasOffer=!!(partialSlots||autoCandidates&&s.candidates.length)
   // 错过预选时直接比较并点选。出牌后优先保留原卡位，已指定后只显示本局构筑。
   const inline=tab==='cards'&&!paths.manual&&!hasOffer&&['start','battle','dead'].includes(model.phase)?journeyChoices():null
+  const panel=HexExperienceAuto.render(source,compact?{...model,recap:true,hero:'',path:'',summary:'',show:''}:
+    inline?.rows.length?{...model,compare:true}:model)
   HexExperienceChoice.render($('journeyInline'),inline)
+  if(inline?.rows.length)queueMicrotask(fitJourneyChoices)
   const picked=s.picked.filter(n=>!s.rounds.some(r=>r.inferred&&r.name===n))
   const fold=HexExperienceJourney.render($('journeySteps'),{row,items:s.items,picked,
     inferred:s.picked.filter(n=>!picked.includes(n)),itemsKnown:s.observation?.itemsKnown,
@@ -1529,9 +1591,11 @@ async function enable(automatic,fromFollow=false){
   }finally{enabling=false}
   pausedByUser=false
   if(automatic&&!fromFollow)linkedRead=false
+  const starting=journey&&fromFollow&&!live
   epoch++;live=true;assistOn=false;assistError='';resetWatch();dismiss();autoOn=automatic
   restartReadTimer()
-  if(s.source==='示例局'){invalidate();s=M.blank(s.band);savedEntry=null;cleanState=matchKey()}
+  if(starting)beginJourney()
+  else if(s.source==='示例局'){invalidate();s=M.blank(s.band);savedEntry=null;cleanState=matchKey()}
   render();draft.refresh()
   return sync()
 }
@@ -1569,6 +1633,10 @@ async function sync(){
   if(!live||readBusy||scanBusy||editing())return
   if(['starting','idle','select'].includes(client.state))return
   if(linkedRead&&!online&&client.state!=='playing'||journey&&awaitLobby)return
+  if(journey&&client.state==='playing'&&s.observation?.ended){
+    // 上一局的编辑框可能刚关闭，客户端通知时还不宜替换视图。
+    beginJourney();drawPage(true)
+  }
   const mark=epoch
   let connected=false
   readBusy=true
@@ -1702,6 +1770,15 @@ async function action(a,v){
   }
   if(a==='fullAsk'&&!live&&host?.draft&&client.state==='off')return followDialog()
   if(a==='autoInspect'&&journey)return journeyInspect()
+  if(a==='compactPaths'&&journey&&flags.compact){
+    const round=client.round,stage=client.state,book=s.buildBook
+    flags=await host.control('compact')
+    render(true,true)
+    if(!journey||flags.compact||client.round!==round||client.state!==stage||s.buildBook!==book)return
+    // 精简窗按钮已隐藏。让原生对话框在关闭时回到本局主窗的流派入口。
+    document.querySelector('.xpAuto [data-a=paths]')?.focus({preventScroll:true})
+    return action('paths')
+  }
   if(a==='paths'&&journey&&client.state==='select'){
     if(!draft.visible()){draft.open(s.band,true);chrome()}
     return
@@ -1816,7 +1893,13 @@ async function action(a,v){
       if(modal.open)dismiss()
       if(a==='compact'&&draft.visible())closeDraft()
       flags=await host.control(a);chrome();return
-    case 'hudtab':flags=await host.control('compact');tab=v;return render(true)
+    case 'hudtab':{
+      const round=client.round,book=s.buildBook
+      flags=await host.control('compact')
+      if(flags.compact||round!==client.round||book!==s.buildBook)return chrome()
+      tab=v;render(true)
+      return $('tabs').querySelector('.selected')?.focus({preventScroll:true})
+    }
     case 'insight':case 'topic':
       topic=v;asked='';unread='';tab='ai';return render(true)
     case 'tab':

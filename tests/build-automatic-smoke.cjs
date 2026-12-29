@@ -327,6 +327,31 @@ async function exercise(win,w){
   assert.match(await text('#journeyInline'),/仅适用于 26\.24 常规海斗/)
   assert.match(await text('#journeyInline'),/必需强化.*大法师/)
   assert.equal(await js('document.querySelectorAll("#journeyInline button.xcEntry").length'),3)
+  // 缺版本时保留适用范围。在样式分界的两侧验证实际命中，不能先滚动再判可见。
+  for(const [width,height] of [[396,480],[396,560],[396,561],[396,610],[396,611],[396,665],[396,666],[454,756]]){
+    win.setSize(width,height)
+    await until('innerWidth==='+width+'&&innerHeight==='+height)
+    // 隐藏的原生窗口可能合并帧。等浏览器完成布局和 ResizeObserver 回调，再测第一帧可见区域。
+    await w.capturePage(undefined,{stayHidden:true,stayAwake:true})
+    const reached=await js(`(()=>{
+      const page=document.getElementById('page'),p=page.getBoundingClientRect()
+      return [...document.querySelectorAll('#journeyInline button.xcEntry')].filter(b=>{
+        const r=b.getBoundingClientRect(),a=b.querySelector('.xcSelect').getBoundingClientRect()
+        const hit=o=>document.elementFromPoint(o.x+o.width/2,o.y+o.height/2)?.closest('button')===b
+        return !page.scrollTop&&r.top>=p.top&&r.bottom<=p.bottom&&a.bottom<=p.bottom&&hit(r)&&hit(a)
+      }).length
+    })()`)
+    if(reached!==3){
+      await shot('unreachable-'+height)
+      console.error(await js(`(()=>{
+        const page=document.querySelector('#page'),list=document.querySelector('#journeyInline')
+        return {height:innerHeight,scroll:page.scrollTop,limit:page.getBoundingClientRect().bottom,
+          fit:list.dataset.fit,rows:[...list.querySelectorAll('button.xcEntry')].map(b=>b.getBoundingClientRect().bottom)}
+      })()`))
+    }
+    assert.equal(reached,3,'三条玩法应在首屏可选 '+width+' × '+height)
+    assert.match(await text('#journeyInline'),/仅适用于 26\.24 常规海斗/)
+  }
   await shot('inline')
   assert.ok(observers.at(-1).openingMs>0,'晚进局可以接收已授权的开场证据')
   observers.at(-1).event({kind:'focus',rect:{x:0,y:0,w:1600,h:900}})

@@ -76,3 +76,13 @@
   .xpChoice .xcTip,.xpChoice .xcTrade,.xpChoice .xcTerms{margin-top:1px}
   .xpChoice .xcMeta{padding-bottom:5px}
 }
+
+/* 未预选时按实际余量先省重复标题，再收起可从「玩法详情」查阅的说明。
+   版本限制、证据、已购、推断和缺口均保留。完整对话框不受影响。 */
+#journeyInline[data-fit] .xcBar:not(:has(.xcScope,.xcUnavailable)){display:none}
+#journeyInline[data-fit] .xcBar:not(:has(.xcUnavailable)) .xcMeta{display:none}
+#journeyInline[data-fit] .xcEntry{padding-block:6px}
+#journeyInline[data-fit=brief] .xcEntry{padding-block:5px}
+#journeyInline[data-fit] .xcTerms{margin-top:1px;gap:1px 9px}
+#journeyInline:is([data-fit=tip],[data-fit=brief]):has(.xcRoutes>li:nth-child(2)) .xcTrade,
+#journeyInline[data-fit=brief]:has(.xcRoutes>li:nth-child(2)) .xcTip{display:none}

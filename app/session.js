@@ -240,6 +240,14 @@
       说明:!rows.length?'未记录候选，无法比较':!hasSlots?'旧记录，原卡位未知':undefined}
   }
   // 请求只携带有界投影。若摘要截断，本地仍需区分后续所有目标与试算，不能复用旧回复。
+  // 失联、缺槽、结算分开。手动和旧存档没有观测字段，沿用原有语义。
+  function reading(s){
+    const o=s.observation
+    if(!o)return ''
+    if(!o.fresh)return 'stale'
+    if(o.ended)return o.interrupted?'interrupted':'ended'
+    return o.itemsKnown?'fresh':'partial'
+  }
   const scopes=new WeakSet()
   function buildScope(s,view,previous){
     const agent=globalThis.HexAgent
@@ -248,9 +256,13 @@
     const facts=project?.facts||null
     const r=current?.active
     const tail=facts?.limited?[r.checks.map(c=>[c.kind,c.state,c.value]),r.metrics.map(m=>[m.values,m.missing,m.goal?.state])]:null
-    const key=facts?JSON.stringify([project.key,tail]):''
+    // 本机有效性与是否关注无关。仅在本机比较状态和已知物品，时间推进与背包重排不使答复过期。
+    const signal=reading(s)
+    const local=signal?[signal,s.observation.itemsKnown===true,s.showId||'',!!s.showManual,
+      list(s.items).filter(n=>items.includes(n)).sort()]:null
+    const key=facts||local?JSON.stringify([project?.key,tail,local]):''
     if(previous&&scopes.has(previous)&&key===previous.key)return previous
-    const scope={project,facts,key}
+    const scope={project,facts,key,signal}
     scopes.add(scope)
     return scope
   }
@@ -259,7 +271,8 @@
   }
   function snapshot(s,res,context={}){
     const hero=n=>getHero(n)?.name||null
-    const gear=names=>list(names).filter(n=>items.includes(n)).slice(0,24)
+    const signal=reading(s),stale=signal==='stale'
+    const gear=names=>stale?undefined:list(names).filter(n=>items.includes(n)).slice(0,24)
     const team=rows=>rows.slice(0,5).map(p=>({英雄:hero(p.name),击杀:number(p.k),死亡:number(p.d),
       助攻:number(p.a),补刀:number(p.cs),装备:Array.isArray(p.items)?gear(p.items):undefined,
       伤害:number(p.damage),承伤:number(p.taken),金币:number(p.gold)}))
@@ -270,7 +283,9 @@
       本局演出:globalThis.HexShows?.get(s.cardPatch||db.version,s.showId)?.name,
       来源:['示例局','手动局','本机对局','本机快照','自动快照'].includes(s.source)?s.source:undefined,分段:bandName(s.band),
       分析主题:({cards:'选卡',gear:'出装',team:'阵容',review:'复盘'})[context.focus],对局秒数:number(s.time),
-      装备变动:context.focus==='gear'&&typeof context.change==='string'?context.change.trim().slice(0,150)||undefined:undefined,
+      读取范围:({stale:'本机读取中断，仅保留上次可核对的信息，当前装备未知',partial:'本人装备栏不完整，只列出已读到的物品',
+        ended:'已结束的对局快照',interrupted:'结束前中断，仅保留最后一次可靠快照'})[signal],
+      装备变动:(!signal||signal==='fresh')&&context.focus==='gear'&&typeof context.change==='string'?context.change.trim().slice(0,150)||undefined:undefined,
       当前英雄:hero(s.hero),我的装备:gear(s.items),已选强化:s.picked.filter(n=>knownCard(s,n)).slice(0,5),
       其中仅根据点击推断待核对:records.filter(r=>r.inferred&&knownCard(s,r.name)).map(r=>r.name),
       我方:team(s.blue),对手:team(s.red),选卡复盘:rounds,
@@ -278,6 +293,9 @@
       对策:res.counters.slice(0,3).filter(g=>items.includes(g.name)).map(g=>({name:g.name,reason:brief(g.reason)})),
       阵容规则估计:{rate:number(rate),blue:notes(blue),red:notes(red),reasons:notes(reasons),band:brief(band)},
       本局表现参考:res.players.slice(0,10).map(p=>[hero(p.name),number(p.score)])}
+    if(stale){delete payload.备选装备;delete payload.对策}
+    if((signal==='ended'||signal==='interrupted')&&!s.observation.itemsKnown)
+      payload.读取范围+='，本人装备栏不完整，只列出已读到的物品'
     const facts=projected(s,context.scope).facts
     if(facts)payload.关注流派=facts
     // 旧的无主题预览允许查看手工输入的单张卡；教练模式只比较完整的三张或四张。
@@ -303,6 +321,6 @@
     const reduced=JSON.stringify(payload)
     return reduced.length<=16000?reduced:JSON.stringify({当前英雄:payload.当前英雄,说明:'快照过长，暂无可用分析数据。'})
   }
-  globalThis.Match={bindPool,getHero,items,cards,blank,demo,live,choose,pick,canUndoPick,undoPick,removePick,mergeOwned,sharedChoices,captureOffer,snapshot,buildScope,projected,norm,recentData,recentScore}
+  globalThis.Match={bindPool,getHero,items,cards,blank,demo,live,choose,pick,canUndoPick,undoPick,removePick,mergeOwned,sharedChoices,captureOffer,snapshot,buildScope,projected,reading,norm,recentData,recentScore}
 })()
 

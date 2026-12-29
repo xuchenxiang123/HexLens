@@ -24,6 +24,8 @@
 
   // 仅比较同一批英雄，前后按英雄名排序。描述与触发依据共用同一份差异，避免错配到上次轮询。
   function equipmentChange(before,next) {
+    // 只从连续完整读数推导变化，恢复后首帧重新建基准，不能把缺槽当作移除。
+    if(!before.reliable||!next.reliable)return ''
     const changes=[]
     function compare(owner,old,now) {
       const added=now.filter(i=>!old.includes(i)),removed=old.filter(i=>!now.includes(i))
@@ -69,7 +71,9 @@
       const blue=roster(s.blue),red=roster(s.red)
       const picked=[...list(s.picked)],candidates=list(s.candidates)
       const ready=s.source==='本机对局'||(blue.length===5&&red.length===5&&new Set([...names(blue),...names(red)]).size===10)
+      const signal=globalThis.Match?.reading?.(s)
       const next={
+        reliable:!signal||signal==='fresh',
         ready,hero:s.hero,team:JSON.stringify([names(blue),names(red)]),picked,
         offer:!partial&&complete(candidates,picked)?JSON.stringify(candidates):'',
         review:!!review&&(picked.length>0||list(s.rounds).length>0),

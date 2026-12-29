@@ -67,6 +67,23 @@ test('未知编号、同名编号矛盾、空槽对象均不可声称卖掉。�
   assert.equal(view(mixed).active.complete,true)
   assert.ok(model(mixed).facts.some(f=>f.label==='其他装备'&&f.state==='unknown'))
 })
+test('饰品名与装备编号双向核对。矛盾不能买入残疫，也不能证明出售，保留同帧其他可信物品',()=>{
+  const base=selected(live(frame('艾希',9,[3119])))
+  for(const [itemID,displayName] of [[3118,'魄罗佳肴'],[3118,'草间人'],[3118,'远见改造'],[2052,'草间人'],[3363,'残疫']]){
+    const mixed=live(frame('艾希',13,[3119,{itemID,displayName}]),base)
+    assert.equal(mixed.observation.itemsKnown,false,displayName)
+    assert.equal(mixed.observation.change,undefined)
+    assert.deepEqual(mixed.items,['凛冬之临'])
+    assert.deepEqual(mixed.blue[0].items,mixed.items)
+    assert.equal(view(mixed).active.checks.find(c=>c.kind==='item').state,'unknown')
+    assert.equal(live(frame('艾希',18,[3118]),mixed).observation.change,undefined)
+  }
+  for(const [itemID,displayName] of [[2052,'魄罗佳肴'],[3330,'草间人'],[3363,'远见改造']]){
+    const seen=live(frame('艾希',19,[{itemID,displayName},{itemID:3118,displayName:'残疫'}]),base)
+    assert.equal(seen.observation.itemsKnown,true)
+    assert.deepEqual(seen.items,['残疫'])
+  }
+})
 test('手动核对不需要重复抄技能等级。零、门槛两侧、缺读数及仅有通用急速分开',()=>{
   const s=selected(live(frame('艾希',9,[3118])))
   s.picked=['大法师']
