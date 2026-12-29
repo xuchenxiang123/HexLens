@@ -110,8 +110,16 @@
     }
     return [...options]
   }
-  function tracking(row,mode,dead){
-    const scene=dead&&mode!=='minimal'?'dead':'inspect'
+  function tracking(row,mode,s){
+    const scene=s.isDead===true&&mode!=='minimal'?'dead':'inspect'
+    const observation=s.observation
+    if(observation){
+      const live=root.HexExperienceLive?.detail(row,{scene,mode,items:s.items,showGear:true,
+        itemsKnown:observation.itemsKnown,change:observation.change})
+      if(live)return {...live,tracking:true,minimal:mode==='minimal'}
+      if(root.HexExperienceLive)return {}
+    }
+    // 手动局和只加载旧模块的离线入口保留原有摘要，不推断装备变化。
     const view=root.HexExperience.brief(row,{scene,mode})
     const item=row.checks.find(c=>c.kind==='item'&&c.state!=='met')
     const gear=item?(item.state==='unknown'?'装备待核 · ':'缺 ')+item.name:row.gear.length?'必需装备已齐':row.order.length?'参考 '+row.order.slice(0,2).join('、'):''
@@ -119,6 +127,9 @@
       counter:gear&&view.detail!==gear?view.detail:'',tracking:true,minimal:mode==='minimal'}
   }
   function build(s,res,paths,{names=[],partial=false,showGear=true,show,recent,unresolved=0,buildMode='smart'}={}){
+    // 断线和结束时的存档只供复盘，不把上一次的候选、已购或改选动作再交给实时通道。
+    if(s.observation&&(!s.observation.fresh||s.observation.ended))return {
+      cards:[],status:'',attention:false,show:'',showGear:false,options:[],confirm:false,dead:false}
     const cards=names.map(name=>card(s,paths,name&&(partial?Engine.card(D,s,name):res.cards.find(r=>r.name===name))))
     const last=s.picked.at(-1)
     const inferred=last&&s.rounds.some(r=>r.name===last&&r.inferred)
@@ -142,11 +153,13 @@
     const nextId=options[options.indexOf(s.pathId)+1]||''
     const next=journey&&options.length?(preview.rows.find(r=>r.id===nextId)?.name||'取消关注'):''
     const header=flow&&short.title?join('关注',nameBudget(short.title,4),short.status):path
-    const footer=[blocked||header||(options.length?'自动匹配':''),show&&join(show.name,rule),selected,equipped].filter(Boolean).join('　')
+    // 达成后智能模式会收起战斗摘要。选卡脚注仍指向玩家本人的选择，极简模式不补常驻文案。
+    const label=flow&&journey&&cards.length&&buildMode!=='minimal'?join('关注',nameBudget(active.name,7)):''
+    const footer=[blocked||header||label||(options.length&&!paths.manual?'自动匹配':''),show&&join(show.name,rule),selected,equipped].filter(Boolean).join('　')
     return {cards,status,attention:!!pending,show:footer,showGear,recent,options,confirm:!!paths.confirm&&!journey,dead:s.isDead===true,
       ...(journey?{journey:true,nextId,next:next?(paths.confirm?'26.24 常规 · ':'')+nameBudget(next,7):'',
         chooseEdition:!!(paths.confirm&&next)}:{}),
-      ...(showGear?(flow?tracking(active,buildMode,s.isDead===true):equipment(s,res,paths)):{})}
+      ...(showGear?(flow?tracking(active,buildMode,s):equipment(s,res,paths)):{})}
   }
   const api=Object.freeze({card,receipt,equipment,build})
   root.HexHUD=api
