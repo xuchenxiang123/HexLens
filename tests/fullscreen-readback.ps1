@@ -92,7 +92,7 @@ public sealed class LensReadback {
     public bool Foreground() {
         Point point=new Point(); Box b;
         return pid>0 && hwnd!=IntPtr.Zero && GetForegroundWindow()==hwnd &&
-            Identity(hwnd,pid,"LensFullscreen","HexLens 0.9 DEV2 DXGI fullscreen test") &&
+            Identity(hwnd,pid,"LensFullscreen","HexLens 0.9 DEV3 DXGI fullscreen test") &&
             GetClientRect(hwnd,out b) && b.l==0 && b.t==0 && b.r==w && b.b==h &&
             ClientToScreen(hwnd,ref point) && point.X==x && point.Y==y && GetForegroundWindow()==hwnd;
     }
@@ -127,7 +127,7 @@ public sealed class LensReadback {
             int cloaked;
             if(DwmGetWindowAttribute(at,14,out cloaked,4)==0 && cloaked!=0)continue;
             if(ribbon!=IntPtr.Zero || b.l!=x || b.t!=y+top || b.r-b.l!=w || b.b-b.t!=band ||
-               !Identity(at,0,"powershell","HexLens 0.9 DEV2"))return IntPtr.Zero;
+               !Identity(at,0,"powershell","HexLens 0.9 DEV3"))return IntPtr.Zero;
             ribbon=at;
         }
         return IntPtr.Zero;
