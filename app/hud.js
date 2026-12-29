@@ -96,9 +96,7 @@
   function choices(paths,cards,journey=false){
     if(journey&&!paths.reason){
       // 全程跟局时 F 是主动改选入口。按本局库顺序轮换，装备和候选变化不重排。
-      const rows=paths.rows.filter(r=>r.flow&&r.eligible&&!r.conflict)
-      const ordered=paths.book?.builds.map(b=>rows.find(r=>r.uid===b.id)?.id).filter(Boolean)||[]
-      return ordered
+      return root.HexBuildMatch.selectable(paths).map(r=>r.id)
     }
     if(paths.reason||![3,4].includes(cards.length)||cards.some(c=>!c.name))return []
     const options=new Set()

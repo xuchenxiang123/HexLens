@@ -157,6 +157,13 @@
     return view.focusedOnly&&view.manual&&r?.flow&&!fallback?.conflict?null:fallback
   }
 
+  // 跟局中的快捷键、首次选择和改选共用本局锁定顺序。购买与候选只影响条件，不改变选项排序。
+  function selectable(view){
+    if(!view?.book||view.reason)return []
+    const allowed=new Map(view.rows.filter(r=>r.flow&&r.eligible&&!r.conflict).map(r=>[r.uid,r]))
+    return view.book.builds.map(b=>allowed.get(b.id)).filter(Boolean)
+  }
+
   function query(builds,{hero='',text='',card='',item='',tag='',favorites=[]}={}){
     const needle=text.trim().normalize('NFKC').toLowerCase()
     const stars=new Set(favorites)
@@ -164,7 +171,7 @@
       (!tag||(tag==='我的收藏'?stars.has(r.uid||r.id):tag==='本局适配'?r.fit:r.tags.includes(tag)))&&
       (!needle||[r.hero,r.name,...r.aliases,...allCards(effective(r)),...allItems(r)].some(n=>n.normalize('NFKC').toLowerCase().includes(needle))))
   }
-  const api=Object.freeze({combine,evaluate,evidence,card,query,allCards,allItems,groupsOf,effective,labels,states,tags,idOf})
+  const api=Object.freeze({combine,evaluate,evidence,card,selectable,query,allCards,allItems,groupsOf,effective,labels,states,tags,idOf})
   root.HexBuildMatch=api
   if(typeof module!=='undefined')module.exports=api
 })(globalThis)

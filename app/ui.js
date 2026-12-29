@@ -73,7 +73,7 @@ let nextShow='',partialSlots=null,offerRow=0
 let nextPathEdition='',paths
 let draftChoice=null,draftBound=false,draftExpiry
 let client={state:'off'},dismissedRound=0,followBusy=false,linkedRead=false,firstLiveRound=0,readTimer
-let journey=false,awaitLobby=false,autoSignature='',archiveIssue=''
+let journey=false,awaitLobby=false,autoSignature='',archiveIssue='',choiceSession=null
 const draft=HexDraftUI.create({$,btn,esc,rate,icon,bands,notify,choice:()=>draftChoice,plan:setDraft,
   follow:()=>client,reading:()=>live,journey:()=>journey,
   manual:(hero,band)=>{
@@ -262,14 +262,20 @@ function analyze(){
 function notify(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3400)}
 function tell(t){if(modal.open && $('err'))$('err').textContent=t;else notify(t)}
 function fail(e){tell(e?.message||'操作失败，请重试。')}
+// 改选只展示同一局的当前事实。只有进入编辑或其他对话框才暂停原有画面观察。
+function editing(){return modal.open&&!choiceSession}
 function openDialog(name,html){
   draft.stop()
   analysis.clearQueue()
-  if(autoOn&&!modal.open){
+  if(autoOn&&!editing()){
     // 编辑时不允许后台候选改变正在核对的卡片。关闭后由下一次完整本机对局读取重新启动。
     watching=false;watchNote='编辑中，已暂停观察'
     host.pause().catch(fail)
   }
+  choiceSession=null
+  mountDialog(name,html)
+}
+function mountDialog(name,html){
   modal.innerHTML=`<div class="modalTitle"><h2>${name}</h2>${ib('dismiss','close','关闭')}</div><div id="inside">${html}<div id="err" role="alert"></div></div>`
   if(!modal.open)modal.showModal()
   // 弹窗内切页会替换旧焦点。先落在固定标题栏，搜索页再交给输入框。
@@ -280,7 +286,8 @@ function openDialog(name,html){
 function dismiss(){
   flowUI.close()
   if($('hintPreview'))host.previewHints(null).catch(fail)
-  const resume=modal.open&&(autoOn||live&&client.state==='playing'&&!online)
+  const resume=editing()&&(autoOn||live&&client.state==='playing'&&!online)
+  choiceSession=null
   if(modal.open)modal.close()
   modal.innerHTML='';active=null
   if(resume)queueMicrotask(sync)
@@ -414,18 +421,52 @@ function seal(name){
       <path fill="currentColor" d="m40 1 3 4-3 4-3-4Z M40 71l3 4-3 4-3-4Z"/>
     </svg>${icon(sigil(name))}</span>`
 }
+function journeyChoices(){
+  if(!journey||!live||!online||s.source!=='本机对局'||!s.hero||!s.observation?.fresh||s.observation.ended)return null
+  const confirm=!!paths.confirm
+  const view=confirm?HexPaths.evaluate(D,{...s,pathEdition:HexPaths.edition}):paths
+  if(view.reason||!view.book)return null
+  return {hero:s.hero,version:view.version,activeId:s.pathId||'',confirm,rows:HexBuildMatch.selectable(view)}
+}
+// 票号覆盖同英雄、同版本的重排。换局、切换适用范围或失联后旧按钮立即失效。
+function currentChoice(model){
+  const key=choiceSession
+  return !!model&&(!key||key.ticket===ticket&&key.hero===model.hero&&key.version===model.version&&key.confirm===model.confirm)
+}
+function refreshChoice(){
+  if(!choiceSession)return
+  const model=journeyChoices()
+  if(!currentChoice(model))return dismiss()
+  HexExperienceChoice.render($('journeyChoice'),model)
+}
+function openJourneyChoice(){
+  const model=journeyChoices()
+  if(!model)return notify(paths.reason||'当前没有可跟踪的本局玩法')
+  choiceSession={ticket,hero:model.hero,version:model.version,confirm:model.confirm}
+  mountDialog(model.activeId?'改选流派':'选流派','<div id="journeyChoice"></div>')
+  HexExperienceChoice.render($('journeyChoice'),model)
+}
+function chooseJourney(action,id){
+  const model=journeyChoices()
+  if(!currentChoice(model)){if(choiceSession)dismiss();return}
+  if(id){
+    if(model.confirm!==(action==='journeyChoose')||!model.rows.some(r=>r.id===id))return
+    if(model.confirm)s.pathEdition=HexPaths.edition
+    s.pathId=id
+  }else if(model.activeId&&action==='setPath')delete s.pathId
+  else return
+  if(draftBound)setDraft(null)
+  if(choiceSession)dismiss()
+  paintWatch('',tab==='cards')
+  rememberJourney()
+}
 function pathStrip(gear=false){
   if(journey){
-    if(paths.manual)return ''
-    if(paths.confirm){
-      const compatible=HexPaths.evaluate(D,{...s,pathEdition:HexPaths.edition})
-      const rows=compatible.rows.filter(r=>r.flow&&r.eligible)
-      return rows.length?note('若本局为 26.24 常规海斗，可直接选择本局流派。')+
-        '<div class="blTools">'+rows.map(r=>btn('journeyChoose',esc(r.name),'smallBtn',r.id)).join('')+'</div>':''
-    }
-    if(paths.reason)return ''
-    const available=paths.rows.filter(r=>r.flow&&r.eligible)
-    return available.length?'<div class="blTools">'+available.map(r=>btn('setPath',esc(r.name),'smallBtn',r.id)).join('')+'</div>':''
+    if(paths.manual||tab==='cards'&&$('journeyInline')?.childElementCount)return ''
+    const model=journeyChoices()
+    if(!model?.rows.length)return ''
+    const scope=model.confirm?note('若本局为 26.24 常规海斗，可直接选择本局流派。'):''
+    return scope+'<div class="blTools">'+model.rows.map(r=>btn(model.confirm?'journeyChoose':'setPath',esc(r.name),'smallBtn',r.id)).join('')+'</div>'
   }
   if(paths.reason&&!paths.confirm)return note(esc(paths.reason))
   const row=paths.active
@@ -820,16 +861,21 @@ function render(reset=false,skip=false){
   drawPage(reset)
 }
 function journeyPanel(){
+  refreshChoice()
   if(!journey||!$('autoPanel'))return
   const model=HexObservation.model(s,paths,client,{online,automatic:autoOn,watching,error:archiveIssue||lastError,draftChoice})
   const source=$('autoPanel'),before=source.querySelector('.xpAuto')?.dataset.phase
   const reading=source.querySelector('details[open]')?.contains(document.activeElement)
   const panel=HexExperienceAuto.render(source,model)
   const row=tab==='cards'&&paths.manual&&paths.active?.flow?paths.active:null
+  const hasOffer=!!(partialSlots||autoCandidates&&s.candidates.length)
+  // 错过预选时直接比较并点选。出牌后优先保留原卡位，已指定后只显示本局构筑。
+  const inline=tab==='cards'&&!paths.manual&&!hasOffer&&['start','battle','dead'].includes(model.phase)?journeyChoices():null
+  HexExperienceChoice.render($('journeyInline'),inline)
   const picked=s.picked.filter(n=>!s.rounds.some(r=>r.inferred&&r.name===n))
   const fold=HexExperienceJourney.render($('journeySteps'),{row,items:s.items,picked,
     inferred:s.picked.filter(n=>!picked.includes(n)),itemsKnown:s.observation?.itemsKnown,
-    phase:model.phase,hasOffer:!!(partialSlots||autoCandidates&&s.candidates.length)})
+    phase:model.phase,hasOffer})
   // 阵亡时优先展示出装和技能。只设置一次默认布局，主动打开的来源不会随轮询被收回。
   if(before!=='dead'&&model.phase==='dead'&&fold&&!reading)panel.querySelector('details').open=false
   return model.phase
@@ -841,7 +887,7 @@ function drawPage(reset=false){
   const previous=new Map([...page.querySelectorAll('.augment')].map(el=>[el.querySelector('.face').dataset.v,el.dataset.grade]))
   page.dataset.tab=tab
   // 跟局摘要固定用同一节点，更新其他页时保留焦点、展开状态和明细滚动位置。
-  if(journey&&!$('autoPanel'))page.innerHTML='<div id="autoPanel"></div><div id="journeySteps"></div><div id="autoBody"></div>'
+  if(journey&&!$('autoPanel'))page.innerHTML='<div id="autoPanel"></div><div id="journeySteps"></div><div id="journeyInline"></div><div id="autoBody"></div>'
   const body=journey?$('autoBody'):page
   const phase=journeyPanel()
   const idle=['stale','idle','select'].includes(phase)
@@ -1334,7 +1380,7 @@ function observed(v){
   }
   if(!autoOn||!online||s.source!=='本机对局'||v.ticket!==ticket)return
   if(v.kind==='opening'||v.kind==='openingIssue'){
-    if(!journey||modal.open||!s.observation||s.observation.ended)return
+    if(!journey||editing()||!s.observation||s.observation.ended)return
     if(v.kind==='openingIssue'){s.observation.issue=true;drawPage();return}
     if(HexObservation.applyShow(s,v.id,s.cardPatch||D.version)){
       analysis.cancel(true)
@@ -1351,12 +1397,14 @@ function observed(v){
     return
   }
   if(v.kind==='follow'){
-    if(modal.open||(!autoCandidates&&!(journey&&!s.candidates.length))||partialSlots||paths.reason&&!(journey&&paths.confirm)||!Array.isArray(v.names)||
+    if(editing()||(!autoCandidates&&!(journey&&!s.candidates.length))||partialSlots||paths.reason&&!(journey&&paths.confirm)||!Array.isArray(v.names)||
       s.candidates.length!==v.names.length||v.names.some((n,i)=>n!==s.candidates[i]))return
     const {options,nextId,chooseEdition}=HexHUD.build(s,res,paths,{names:v.names,showGear:false})
     if(!options.length||journey&&(v.id!==nextId||v.chooseEdition!==chooseEdition))return
     const next=options[options.indexOf(s.pathId)+1]
     if(journey&&chooseEdition&&next)s.pathEdition=HexPaths.edition
+    if(journey&&draftBound)setDraft(null)
+    if(choiceSession)dismiss()
     if(next)s.pathId=next
     else delete s.pathId
     const label=journey&&next?HexPaths.evaluate(D,s).active?.name:''
@@ -1364,7 +1412,7 @@ function observed(v){
     return
   }
   if(v.kind==='shared'){
-    if(modal.open)return
+    if(editing())return
     const groups=M.sharedChoices(s,v.slots,v.manual?null:missedOffer())
     if(!groups.length)return
     const fresh=groups.filter(g=>g.names.join('|')!==boardSlots[g.slot]?.join('|'))
@@ -1375,7 +1423,7 @@ function observed(v){
     return
   }
   if(v.kind==='owned'){
-    if(modal.open)return
+    if(editing())return
     const before=s.candidates.length
     const changed=M.mergeOwned(s,v.names,autoCandidates?M.captureOffer(s,res):missedOffer())
     if(!changed.length)return
@@ -1420,14 +1468,14 @@ function observed(v){
     return
   }
   if((v.kind==='offer'||v.kind==='partial')&&Number.isSafeInteger(v.row))offerRow=v.row
-  if(v.kind==='partial'&&!modal.open){
+  if(v.kind==='partial'&&!editing()){
     // 残缺的一排只在原列显示，不写入候选、复盘或 AI 请求。
     dropCandidates()
     if(Array.isArray(v.names)&&[3,4].includes(v.names.length)&&
        v.names.every(n=>n===''||pool().includes(n)))partialSlots=v.names
     return paintWatch()
   }
-  if(modal.open||!['offer','guess'].includes(v.kind)||!Array.isArray(v.names)||
+  if(editing()||!['offer','guess'].includes(v.kind)||!Array.isArray(v.names)||
      ![3,4].includes(v.names.length)||new Set(v.names).size!==v.names.length||
      v.names.some(n=>!pool().includes(n)||s.picked.includes(n)))return
   if(v.kind==='offer'){
@@ -1468,6 +1516,7 @@ async function enable(automatic,fromFollow=false){
   return sync()
 }
 async function stop(){
+  if(choiceSession)dismiss()
   const pending=dirty()
   clearInterval(readTimer)
   linkedRead=journey=awaitLobby=false;autoSignature=archiveIssue=''
@@ -1497,7 +1546,7 @@ function loadEntry(entry){
   return replace(HexBuildClient.restore(entry.state),entry)
 }
 async function sync(){
-  if(!live||readBusy||scanBusy||modal.open)return
+  if(!live||readBusy||scanBusy||editing())return
   if(['starting','idle','select'].includes(client.state))return
   if(linkedRead&&!online&&client.state!=='playing'||journey&&awaitLobby)return
   const mark=epoch
@@ -1505,7 +1554,7 @@ async function sync(){
   readBusy=true
   try{
     const frame=await host.read()
-    if(!live||epoch!==mark||modal.open||scanBusy)return
+    if(!live||epoch!==mark||editing()||scanBusy)return
     // 同一套英雄、同一模式重排，局内时钟也可能恰好变大。新选人仍须新建本局状态。
     if(frame.ended){
       // 结束帧可能连续返回。等客户端离开这一局后允许直接中途接入，不依赖一定见到新选人。
@@ -1543,16 +1592,17 @@ async function sync(){
     connected=true
     if(changed)cleanState=matchKey()
     res=analyze();updateAnalysis()
+    if(choiceSession&&!currentChoice(journeyChoices()))dismiss()
     if(journey&&E.compatiblePool(D,s))rememberJourney()
     if(autoOn&&(!journey||E.compatiblePool(D,s))){
       try{
         const opening=journey&&!s.showId&&!s.showManual&&s.time<120&&(s.cardPatch||D.version)===D.version&&(!paths.reason||paths.confirm)
         const started=await host.watch({...hints(),...version(),labels:pool(),opening})
-        if(epoch!==mark||!autoOn||modal.open)return
+        if(epoch!==mark||!autoOn||editing())return
         watching=started
         watchNote=started?'游戏前台自动识别 · '+(flags.failed.includes('H')?'切出后可停止':keyName('H')+' 停止'):'观察暂停 · 模式 '+s.mode
       }catch(e){
-        if(epoch!==mark||!autoOn||modal.open)return
+        if(epoch!==mark||!autoOn||editing())return
         // 识别器失败时仍然用刚刚读取的对局更新英雄和推荐。
         watching=false
         watchNote='识别暂停，下次读取时重试'
@@ -1632,6 +1682,8 @@ async function action(a,v){
     if(!draft.visible()){draft.open(s.band,true);chrome()}
     return
   }
+  if(a==='paths'&&journey&&!modal.open&&s.observation&&!s.observation.ended&&!v)return openJourneyChoice()
+  if(a==='journeyChoose'||a==='setPath'&&journey&&!editing()&&!s.observation?.ended)return chooseJourney(a,v)
   if(a==='autoStop'&&journey){await stop();dismiss();return render()}
   if(a==='draftFollowAccept'&&modal.open&&host?.draft){
     if(v!=='full'&&!draft.visible())draft.open(s.band)
@@ -1664,16 +1716,6 @@ async function action(a,v){
     case 'pausePaths':
       delete s.pathId;delete s.pathEdition
       dismiss();paintWatch();saveAuto();return
-    case 'journeyChoose':{
-      if(!journey||!online||!paths.confirm||!s.observation?.fresh||s.observation.ended)return
-      const next=HexPaths.evaluate(D,{...s,pathEdition:HexPaths.edition})
-      if(next.reason||!next.rows.some(r=>r.id===v&&r.flow&&r.eligible))return
-      s.pathEdition=HexPaths.edition
-      s.pathId=v
-      paintWatch()
-      rememberJourney()
-      return
-    }
     case 'setPath':
       if(paths.reason||v&&!paths.rows.some(r=>r.id===v))return
       if(v)s.pathId=v;else delete s.pathId

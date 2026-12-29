@@ -17,13 +17,13 @@ BUNDLE = 'HexLens-' + (APP_VERSION if '-' in APP_VERSION else '.'.join(APP_VERSI
 VERSION = "45.8.2"
 CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
 STYLES = ['style.css', 'experience-paths.css', 'experience-draft.css', 'experience-catalog.css', 'experience-odds.css',
-          'experience-auto.css', 'experience-journey.css', 'build-ui.css']
+          'experience-auto.css', 'experience-journey.css', 'experience-choice.css', 'build-ui.css']
 SCRIPTS = ['data.js', 'engine.js', 'session.js', 'shows.js', 'paths.js',
            'tracking.js', 'insights.js', 'card-tips.js', 'build-data.js', 'build-calculations.js',
            'build-observation.js', 'build-match.js', 'build-schema.js', 'build-runtime.js', 'build-probability.js', 'build-profile.js',
            'build-client.js', 'agent-context.js', 'agent-library.js', 'agent-intent.js', 'agent-draft.js',
            'agent-research.js', 'agent-personal.js', 'agent-review.js', 'experience-paths.js', 'experience-draft.js',
-           'experience-catalog.js', 'experience-odds.js', 'experience-auto.js', 'experience-journey.js', 'experience-live.js', 'hud.js', 'coach.js', 'analysis.js',
+           'experience-catalog.js', 'experience-odds.js', 'experience-auto.js', 'experience-journey.js', 'experience-live.js', 'experience-choice.js', 'hud.js', 'coach.js', 'analysis.js',
            'draft.js', 'draft-ui.js', 'build-editor.js', 'build-odds-ui.js', 'build-library-ui.js',
            'build-ui.js', 'ui.js']
 REQUIRED = STYLES + SCRIPTS + ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
@@ -36,7 +36,7 @@ CHECKS = ['windows-check.ps1','watch-check.ps1','press-check.ps1','board-check.p
           'native-draw-check.ps1','fullscreen-readback.ps1','draft-ocr-check.ps1','watch-opening-check.ps1']
 DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','流派资料.md','NOTICE-data.md','MCP说明.md',
         'CHANGELOG.md','docs/FULLSCREEN.md','docs/TEST_MATRIX.md','docs/PERFORMANCE.md',
-        'docs/v0.9/PLAYER_GUIDE.md','docs/v0.9/AUTO_FOLLOW.md','docs/v0.9/EXPERIENCE_LIVE.md',
+        'docs/v0.9/PLAYER_GUIDE.md','docs/v0.9/AUTO_FOLLOW.md','docs/v0.9/EXPERIENCE_LIVE.md','docs/v0.9/EXPERIENCE_CHOICE.md',
         'docs/v0.9/TEST_MATRIX.md','docs/v0.9/ROSTER_VERIFICATION.md','docs/v0.9/REVISIONS.md',
         'docs/v0.9/BUILD_CATALOG.md','docs/PLAYER_FLOW.md','docs/DRAFT_FOLLOW.md','docs/DESIGN_SYSTEM.md','docs/WINDOWS_ACCEPTANCE.md']
 def digest(file):

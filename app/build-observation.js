@@ -169,7 +169,8 @@
     const summary=paths.confirm?'版本未确定，暂不套用流派':paths.reason||(!path?'未指定流派，继续自动记录':
       [basis,path.status,gear&&!path.status.includes(gear.name)?'缺 '+gear.name:''].filter(Boolean).join(' · '))
     const warning=error||(obs.interrupted?'结束前读取中断，只保留最后一次可靠记录':phase==='ended'?'':(!automatic?'画面观察已暂停，本机读取继续':!watching?'等待可用的前台画面':''))
-    return {phase,hero:s.hero,show,path:path?.name,summary,warning,facts}
+    return {phase,hero:s.hero,show,path:path?.name,summary,warning,facts,
+      canChoose:!paths.reason||paths.confirm===true}
   }
   const api=Object.freeze({observe,gearChange,stale,project,explain,applyShow,basis,corrections,invalidateCorrections,model})
   if(typeof module!=='undefined')module.exports=api

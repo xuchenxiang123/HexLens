@@ -9,7 +9,7 @@ const out=path.resolve(process.argv[2]||temp),root=path.resolve(process.argv[3]|
 fs.mkdirSync(out,{recursive:true})
 app.setPath('userData',temp);app.setPath('sessionData',temp)
 app.disableHardwareAcceleration();app.dock?.hide()
-const errors=[],clicks=[],permits=[],shots=[],timers=new Set(),keys=new Map(),observers=[],overlays=[]
+const errors=[],clicks=[],permits=[],shots=[],actions=[],timers=new Set(),keys=new Map(),observers=[],overlays=[]
 let sample,clock=0,reads=0,active=0,visible=true,requests=0,frame,step='start'
 const game=require(path.join(root,'game.cjs'))
 const mock=()=>{requests++;throw Error('全程跟局不应产生外部请求')}
@@ -63,7 +63,7 @@ app.once('browser-window-created',(_,win)=>{
   w.on('console-message',d=>{if(d.level==='error')errors.push(d.message.slice(0,170))})
   w.once('did-finish-load',()=>exercise(win,w).then(()=>{
     console.log('AUTOMATIC PASS',JSON.stringify({reads,requests,permits,clicks,shots}))
-    fs.writeFileSync(path.join(out,'journey.json'),JSON.stringify({reads,requests,permits,clicks,shots},null,2))
+    fs.writeFileSync(path.join(out,'journey.json'),JSON.stringify({reads,requests,permits,clicks,shots,actions},null,2))
     app.exit(0)
   }).catch(async e=>{
     console.error(step,e,errors)
@@ -84,11 +84,18 @@ async function exercise(win,w){
     const scope=await js('document.getElementById("dialog").open')?'#dialog ':''
     const q=scope+'[data-a="'+a+'"]'+(v===undefined?'':'[data-v="'+v+'"]')
     step=a+' '+(v??'')
+    const fromChoice=scope&&['journeyChoose','setPath'].includes(a)
+    if(a==='paths')await js('document.querySelector(".xpAuto [data-a=paths]")?.focus({preventScroll:true})')
+    if(fromChoice)await js(query(q)+'.focus({preventScroll:true})')
     const valid=await js('(()=>{const b='+query(q)+';if(!b||b.disabled||!b.getClientRects().length)return false;'+
       'b.scrollIntoView({block:"nearest"});const r=b.getBoundingClientRect();if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("button")!==b)return false;b.click();return true})()')
     assert.ok(valid,q)
     clicks.push([a,v].filter(Boolean).join('/'))
     await wait(105)
+    if(fromChoice){
+      assert.ok(!await js('document.getElementById("dialog").open'))
+      assert.equal(await js('document.activeElement.dataset.a'),'paths','改选完成后焦点返回原按钮')
+    }
   }
   async function read(next){
     frame=next;step=next instanceof Error?'disconnect':'read '+next.gameData.gameTime
@@ -117,6 +124,23 @@ async function exercise(win,w){
   assert.equal(active+reads+observers.length,0)
   await click('draftFollowAccept','full')
   assert.deepEqual(permits,[[true,true,true]])
+  // 观察真实 DOM 事件，独立于 click 助手计数。把选择外的键盘、补表、强制弹窗都算入操作。
+  await js(`(()=>{
+    const seen=window.journeyInputs=[]
+    for(const type of ['keydown','input','change','submit','click'])
+      document.addEventListener(type,e=>{
+        const data=e.target.closest('button')?.dataset
+        seen.push(type==='click'&&data?.a?[data.a,data.v].filter(Boolean).join('/'):type)
+      },true)
+    const modal=document.querySelector('#dialog')
+    new MutationObserver(events=>{for(const e of events)if(e.oldValue===null)seen.push('dialog')})
+      .observe(modal,{attributeFilter:['open'],attributeOldValue:true})
+  })()`)
+  async function checkInputs(scene,expected){
+    const actual=await js('window.journeyInputs.splice(0)')
+    actions.push({scene,actual})
+    assert.deepEqual(actual,expected,scene+' 除选流派与自愿改选外，不能要求其他输入')
+  }
   await tick('Lobby')
   assert.equal(reads,0)
   await tick('ChampSelect',412)
@@ -222,6 +246,7 @@ async function exercise(win,w){
   assert.equal(await js('localStorage.getItem("lens.history")'),null)
   await shot('review')
   assert.deepEqual(clicks.slice(first),['draftChoose/ashe'])
+  await checkInputs('换人、预选、城邦、出卡、点击推断、持有、阵亡、断线恢复与复盘',['draftChoose/ashe'])
   await tick('ChampSelect',412)
   const second=clicks.length
   await click('draftChoose','thresh')
@@ -249,6 +274,7 @@ async function exercise(win,w){
   await tick('WaitingForStats')
   assert.ok((await auto()).observation.ended)
   assert.deepEqual(clicks.slice(second),['draftChoose/thresh','draftChoose/h412-lantern'])
+  await checkInputs('无核心、主动改选、自动升级和移除',['draftChoose/thresh','draftChoose/h412-lantern'])
   // 跳过选人预选。客户端没有补丁时，只在明确选取适用范围内的流派后启用，不能自动宣称版本一致。
   await tick('ChampSelect',22)
   frame=session('艾希',6)
@@ -258,6 +284,10 @@ async function exercise(win,w){
   assert.equal((await auto()).pathId,undefined)
   assert.equal(await js('document.querySelector("#dialog").open'),false)
   const late=clicks.length
+  assert.match(await text('#journeyInline'),/仅适用于 26\.24 常规海斗/)
+  assert.match(await text('#journeyInline'),/必需强化.*大法师/)
+  assert.equal(await js('document.querySelectorAll("#journeyInline button.xcEntry").length'),3)
+  await shot('inline')
   assert.ok(observers.at(-1).openingMs>0,'晚进局可以接收已授权的开场证据')
   observers.at(-1).event({kind:'focus',rect:{x:0,y:0,w:1600,h:900}})
   observers.at(-1).event({kind:'opening',id:'maestro'})
@@ -266,6 +296,8 @@ async function exercise(win,w){
   await click('journeyChoose','ashe')
   assert.equal((await auto()).pathId,'ashe')
   assert.deepEqual(clicks.slice(late),['journeyChoose/ashe'])
+  await checkInputs('无预选、缺版本、已读演出、主动选择标注范围的流派',['journeyChoose/ashe'])
+  assert.equal(await js('document.querySelector("#journeyInline").childElementCount'),0)
   observers.at(-1).event({kind:'focus',rect:{x:0,y:0,w:1600,h:900}})
   await wait(400)
   const hotkey=keys.get('Control+Alt+F')
@@ -332,6 +364,89 @@ async function exercise(win,w){
   assert.equal((await auto()).pathId,undefined)
   assert.deepEqual((await auto()).items,['残疫'])
   assert.deepEqual((await auto()).picked,[])
+  // 专门的选择页只读、跟局不中断。主动改选与取消都只改变意向。
+  const watcher=observers.at(-1)
+  const opened=()=>js('document.getElementById("dialog").open')
+  const buttons=()=>js('[...document.querySelectorAll("#journeyChoice button.xcEntry")].map(b=>b.dataset.v)')
+  const direct=clicks.length
+  await click('paths')
+  assert.ok(await opened())
+  assert.equal(watcher.stopped,false)
+  assert.match(await text('#journeyChoice'),/大法师居家办公/)
+  const order=await buttons()
+  assert.deepEqual(order,overlays.at(-1).options)
+  await shot('choose')
+  await click('setPath','ashe')
+  assert.equal(await opened(),false)
+  assert.equal((await auto()).pathId,'ashe')
+  assert.deepEqual(clicks.slice(direct),['paths','setPath/ashe'])
+  const selecting=clicks.length
+  await click('paths')
+  assert.match(await text('#journeyChoice'),/当前.*大法师居家办公/)
+  assert.equal(await js('document.querySelector("#journeyChoice [aria-current=true]").tagName'),'DIV')
+  assert.match(await text('#journeyChoice'),/已购 残疫/)
+  const options=await buttons()
+  await js('document.querySelector("#journeyChoice button.xcEntry").focus()')
+  await read(session('艾希',58,[]))
+  assert.equal(watcher.stopped,false)
+  assert.deepEqual(await buttons(),options)
+  assert.match(await text('#journeyChoice'),/缺 残疫/)
+  assert.equal(await js('document.activeElement.dataset.v'),options[0])
+  watcher.event({kind:'focus',rect:{x:0,y:0,w:1600,h:900}})
+  watcher.event({kind:'opening',id:'maestro'})
+  watcher.event({kind:'offer',slots});await wait(160)
+  assert.equal((await auto()).showId,'maestro')
+  assert.deepEqual(overlays.at(-1).cards.map(x=>x.name),slots.map(x=>x.name))
+  watcher.event({kind:'guess',name:'大法师',slots});await wait(160)
+  assert.match(await text('#journeyChoice'),/推断待核 大法师/)
+  watcher.event({kind:'owned',names:['大法师']});await wait(160)
+  await read(session('艾希',63,[3118]))
+  assert.match(await text('#journeyChoice'),/已选 大法师/)
+  assert.match(await text('#journeyChoice'),/已购 残疫/)
+  await shot('change')
+  await click('setPath','h22-volley')
+  assert.equal(await opened(),false)
+  const updated=await auto()
+  assert.equal(updated.pathId,'h22-volley')
+  assert.deepEqual(updated.picked,['大法师'])
+  assert.deepEqual(updated.items,['残疫'])
+  assert.deepEqual(clicks.slice(selecting),['paths','setPath/h22-volley'])
+  await click('paths')
+  await click('setPath','')
+  assert.ok(!(await auto()).pathId)
+  assert.match(await text('#journeyInline'),/已选 大法师/)
+  assert.deepEqual((await auto()).picked,['大法师'])
+  assert.equal(watcher.stopped,false)
+  await click('paths')
+  await read(new Error('改选时断开'))
+  assert.equal(await opened(),false)
+  assert.ok(watcher.stopped)
+  await read(session('艾希',67,[3118]))
+  await click('paths')
+  await tick('EndOfGame')
+  assert.equal(await opened(),false)
+  assert.ok((await auto()).observation.ended)
+  // 版本未知时先展示明确适用范围。更新读数仍不得自动指定。
+  await tick('ChampSelect',22)
+  frame=session('艾希',7)
+  delete frame.gameData.gameVersion
+  await tick('InProgress')
+  await until('document.querySelector(".xpAutoStatus")?.textContent.includes("版本未确定")')
+  await click('paths')
+  assert.match(await text('#journeyChoice'),/仅适用于 26\.24 常规海斗/)
+  assert.equal((await auto()).pathEdition,undefined)
+  win.setSize(396,480);await wait(100)
+  await shot('choice-scope')
+  await click('journeyChoose','ashe')
+  assert.equal((await auto()).pathId,'ashe')
+  assert.equal(await opened(),false)
+  win.setSize(454,756)
+  await click('paths')
+  const guard=(await auto()).captureId
+  await read(session('艾希',1))
+  assert.equal(await opened(),false)
+  assert.notEqual((await auto()).captureId,guard)
+  assert.equal((await auto()).pathId,undefined)
   await tick('EndOfGame')
   // 新一局已知是另一活动规则，不能启动原授权的观察或覆盖上一份自动记录。
   await tick('ChampSelect',412)
@@ -341,6 +456,7 @@ async function exercise(win,w){
   await tick('GameStart')
   await until('document.querySelector(".xpAutoStatus")?.textContent.includes("队列")')
   assert.equal(observers.length,watchers)
+  assert.equal(await js('document.querySelector(".xpAuto [data-a=paths]").hidden'),true)
   assert.equal((await auto()).hero,'艾希')
   await click('autoStop')
   const count=reads
