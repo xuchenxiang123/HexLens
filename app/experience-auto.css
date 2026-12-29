@@ -1,0 +1,77 @@
+/* 此段放入既有主窗的跟随区域。没有固定定位、弹窗、动画或游戏表面。 */
+.xpAuto{
+  --xa-accent:var(--mint,#69e8c6);--xa-soft:#b6c9d6;--xa-warm:#f5cf93;
+  container-type:inline-size;min-width:0;line-height:1.5;font-size:12px;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--text,#f0f5f6);
+  background:linear-gradient(102deg,#132e35,#12232e 80%);border-left:2px solid #54c8b3;
+  padding:5px 10px 3px;margin:0
+}
+.xpAuto [hidden],.xpAuto :is(p,dl,strong,.xpAutoName>span,.xpAutoCount):empty{display:none!important}
+.xpAuto[data-phase="idle"],.xpAuto[data-phase="ended"]{background:#15232e;border-color:#7093af}
+.xpAuto[data-phase="stale"],.xpAuto:has(.xpAutoWarning:not(:empty)){border-color:var(--xa-warm)}
+.xpAuto .xpAutoHead{display:flex;align-items:center;gap:5px;min-width:0}
+.xpAuto .xpAutoPhase{display:flex;gap:6px;align-items:center;color:var(--xa-accent);flex:none}
+.xpAuto .xpAutoPhase::before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg)}
+.xpAuto[data-phase="stale"] .xpAutoPhase{color:var(--xa-warm)}
+.xpAuto[data-phase="idle"] .xpAutoPhase,.xpAuto[data-phase="ended"] .xpAutoPhase{color:var(--xa-soft)}
+.xpAuto .xpAutoName{flex:1;display:flex;align-items:baseline;gap:7px;margin-inline:3px;min-width:0}
+.xpAuto .xpAutoName strong,.xpAuto .xpAutoName>span,.xpAuto .xpAutoShow{
+  min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
+}
+.xpAuto .xpAutoName strong{flex-shrink:0;max-width:63%;color:#faefda;font-size:13.5px}
+.xpAuto .xpAutoName strong:has(+span:empty){max-width:100%}
+.xpAuto .xpAutoName>span{color:#e2eef3}
+.xpAuto button{min-height:29px;flex:none;padding:4px 8px;line-height:1.4;font-size:12px}
+.xpAuto button[data-a="paths"]{color:var(--xa-accent);border-color:#39605f;background:#173b3e}
+.xpAuto button[data-a="autoStop"]{color:#d2dee6;padding-inline:5px}
+.xpAuto button[data-a="autoStop"]:hover{background:#402d2d;color:#ffd1c7}
+.xpAuto .xpAutoStatus,.xpAuto .xpAutoWarning{margin:2px 0 3px;text-wrap:pretty;user-select:text}
+.xpAuto .xpAutoStatus{font-weight:500;font-size:12.5px}
+.xpAuto .xpAutoWarning{color:var(--xa-warm)}
+/* 展开后在原位置展示全名，无需在窄窗重复占用一行。 */
+.xpAuto:has(details[open]) .xpAutoHead{align-items:flex-start}
+.xpAuto:has(details[open]) :is(.xpAutoName,.xpAutoPhase){padding-top:5px}
+.xpAuto:has(details[open]) .xpAutoName{flex-wrap:wrap;row-gap:0}
+.xpAuto:has(details[open]) :is(.xpAutoName strong,.xpAutoName>span,.xpAutoShow){
+  max-width:100%;white-space:normal;overflow-wrap:anywhere;text-overflow:clip
+}
+.xpAuto summary{
+  display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--xa-soft);
+  min-height:26px;font-size:11.5px;padding:2px 2px 2px 0
+}
+.xpAuto summary::after{
+  content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:5px;height:5px;
+  transform:translateY(-1px) rotate(45deg);flex:none;margin-right:3px
+}
+.xpAuto details[open] summary::after{transform:translateY(1px) rotate(225deg)}
+.xpAuto .xpAutoShow{flex:1}
+.xpAuto .xpAutoCount{flex:none}
+.xpAuto dl{
+  max-height:min(50vh,246px);overflow:auto;scrollbar-gutter:stable;
+  /* 系统浮动滚动条不计入可用宽度，另留空白以免盖住「已知 / 待核」。 */
+  margin:3px 0 0;padding-inline-end:13px;user-select:text;border-top:1px solid #2e4655
+}
+.xpAuto dl::-webkit-scrollbar{width:6px}
+.xpAuto dl::-webkit-scrollbar-thumb{border-radius:3px;background:#6d919a}
+.xpAuto dl>div{display:grid;gap:3px 8px;grid-template-columns:minmax(4em,26%) minmax(0,1fr);padding:5px 0}
+.xpAuto dl>div+div{border-top:1px solid #2a414d}
+.xpAuto dt{color:var(--xa-soft)}
+.xpAuto dd{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:baseline}
+.xpAuto dd>b{grid-column:2;grid-row:1;font-weight:500;font-size:11.5px;color:var(--xa-accent)}
+.xpAuto dd>span{grid-column:1;grid-row:1}
+.xpAuto dd>small{grid-column:1/-1;color:var(--xa-soft);font-size:11.5px;line-height:1.45;margin:0}
+.xpAuto [data-state="pending"] b{color:var(--xa-warm)}
+.xpAuto [data-state="unknown"] b{color:#bdd3ef}
+.xpAuto [data-state="manual"] b{color:#d1c7fa}
+.xpAuto button[data-a="autoInspect"]{width:100%;color:var(--xa-accent);border-top:1px solid #324b56;border-radius:0}
+.xpAuto :is(summary,button,dl):focus-visible{outline:2px solid var(--xa-accent);outline-offset:-2px}
+@container (max-width:310px){
+  .xpAuto .xpAutoHead{gap:2px}
+  .xpAuto .xpAutoName{gap:4px}
+  .xpAuto button{padding-inline:5px}
+  .xpAuto .xpAutoPhase::before{display:none}
+}
+@media (forced-colors:active){
+  .xpAuto :is(summary,button,dl):focus-visible{outline-color:Highlight}
+  .xpAuto .xpAutoPhase::before{border:1px solid CanvasText}
+}

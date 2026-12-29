@@ -29,6 +29,7 @@ function newRibbon(){
 // 自动识别只在通过本机对局检查、用户本次开启、读取器有新鲜心跳时运行。
 // 独立透明提示窗不提供 Node 能力或控制接口，也不会把 OCR 文本回传到用户界面。
 function attach(owner,send,matcher,relay=null,controls=null){
+  let openingAllowed=false
   let enabled=false,hidden=false,child=null,ribbon=null,ready=false,lease=null,ticket=0,token=0
   let bounds=null,slots=[],visible=false,wasOpen=false,data={},notice='',expire=null,signature='',previousTime=0
   let sample=null,sampleTimer=null
@@ -145,7 +146,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
     return recovery&&Array.isArray(names)&&names.length===recovery.names.length&&names.every((n,i)=>n===recovery.names[i])
   }
   function offerRecovery(names){
-    if(!visible||hidden||exclusive||!ready||![3,4].includes(names.length)||names.some(n=>!n))return
+    if(data.journey||!visible||hidden||exclusive||!ready||![3,4].includes(names.length)||names.some(n=>!n))return
     const record=recovery={names,keys:[]}
     // 先等连续关闭的推断结束，避免用户重复记录。
     record.timer=setTimeout(()=>{
@@ -248,7 +249,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
   function disable(reason,paused=false){
     sequence++;lastGame=null
     const active=enabled
-    enabled=hidden=false;shutdown();relay?.stop()
+    enabled=hidden=openingAllowed=false;shutdown();relay?.stop()
     if(active)controls?.active(false)
     if(!owner.isDestroyed()&&!owner.webContents.isDestroyed())owner.webContents.setBackgroundThrottling(true)
     if(reason)publish({kind:'disabled',paused,message:reason})
@@ -291,11 +292,12 @@ function attach(owner,send,matcher,relay=null,controls=null){
     const automaticGear=data.dead&&!data.minimal
     const check=shortcut('G',gearReady&&!supplement&&!automaticGear,inspect)
     const confirm=shortcut('K',data.confirm&&!supplement,()=>publish({kind:'confirmEdition'}))
-    const follow=shortcut('F',data.canFollow&&paired&&cards.length>=3&&!data.confirm,()=>{
-      publish({kind:'follow',names:slots.map(c=>c.name)})
+    const follow=shortcut('F',data.canFollow&&paired&&(cards.length>=3||data.journey&&!cards.length)&&!data.confirm,()=>{
+      publish({kind:'follow',names:slots.map(c=>c.name),...(data.journey?{id:data.nextId,chooseEdition:data.chooseEdition}:{})})
     })
     const prompt=data.confirm?(confirm?caption('K')+' 确认本局为 26.24 常规海斗':'流派待确认 · 选卡页核对 26.24 常规海斗'):''
-    const show=[prompt,hint(data.show),follow&&caption('F')+' 切换流派'].filter(Boolean).join('　')
+    const action=follow&&caption('F')+' '+(data.journey&&data.next||'切换流派')
+    const show=[prompt,data.journey&&action,hint(data.show),!data.journey&&action].filter(Boolean).join('　')
     let status=hint(data.status),tag='海斗镜',scene='idle',gear='',counter=''
     if(supplement){
       scene='supplement';tag='补记'
@@ -312,7 +314,8 @@ function attach(owner,send,matcher,relay=null,controls=null){
         tag='关注'
         status=status.slice('关注 · '.length)
       }
-      status=[status,prompt||check&&caption('G')+(data.tracking?' 流派':' 出装')].filter(Boolean).join('　')
+      const choose=data.journey&&action&&(!data.tracking||data.chooseEdition)
+      status=choose?String(action):[status,prompt||check&&caption('G')+(data.tracking?' 流派':' 出装')].filter(Boolean).join('　')
     }
     const display=controls?.display?.()||{}
     if(display.quiet&&!cards.length&&scene==='idle'&&!data.confirm&&!data.attention)status=''
@@ -425,6 +428,10 @@ function attach(owner,send,matcher,relay=null,controls=null){
     if(e.kind==='blur'){
       clearOverlay();publish({kind:'clear'});return
     }
+    if(e.kind==='opening'||e.kind==='openingIssue'){
+      if(openingAllowed&&(visible||e.kind==='openingIssue'))publish(e.kind==='opening'?{kind:'opening',id:e.id}:{kind:'openingIssue'})
+      return
+    }
     if(e.kind==='owned'||e.kind==='shared'){
       if(visible)publish(e.kind==='owned'?{kind:'owned',names:e.names}:{kind:'shared',slots:e.slots,...(e.manual?{manual:true}:{})})
       return
@@ -455,9 +462,10 @@ function attach(owner,send,matcher,relay=null,controls=null){
     }
     paint(e.kind==='offer'||e.kind==='partial')
   }
-  function permit(auto){
+  function permit(auto,opening=false){
     disable()
     enabled=auto===true
+    openingAllowed=enabled&&opening===true
     lastGame=null
     if(enabled){controls?.active(true);owner.webContents.setBackgroundThrottling(false)}
   }
@@ -472,10 +480,19 @@ function attach(owner,send,matcher,relay=null,controls=null){
     const key=[frame.mode,frame.blue[0].en||frame.blue[0].name,...[frame.blue,frame.red].map(rows=>rows.map(p=>p.en||p.name).sort().join(','))].join('|')
     if(signature!==key||frame.time<previousTime)shutdown()
     previousTime=frame.time;signature=key
-    lastGame={id,ts:Date.now()}
+    const normal=['KIWI','ARAM_MAYHEM'].includes(String(frame.mode).toUpperCase())&&!frame.nonStandard
+    const patch=!frame.gamePatch||['16.24','26.24'].includes(frame.gamePatch)
+    if(openingAllowed&&(!normal||!patch)){
+      if(child){shutdown();publish({kind:'clear'})}
+      return
+    }
+    const openingMs=openingAllowed&&normal&&patch&&Number.isInteger(frame.time)&&frame.time>=0&&frame.time<120?
+      (120-frame.time)*1000:0
+    lastGame={id,ts:Date.now(),openingMs}
   }
   function start(opts){
     if(!enabled||!lastGame||lastGame.id!==sequence||Date.now()-lastGame.ts>3500)return false
+    const openingMs=opts.opening===true?lastGame.openingMs:0
     lastGame=null
     if(!Number.isSafeInteger(opts.ticket))throw new Error('对局标记无效。')
     if(child&&ticket!==opts.ticket)shutdown()
@@ -488,7 +505,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
       try{
         for(const event of screenEvents)screen.on?.(event,metricsChanged)
         createRibbon()
-        child=watcher.run(opts.labels,e=>{if(current===token)event(e)},msg=>{if(current===token)disable(msg)},undefined,undefined,matcher?.(opts))
+        child=watcher.run(opts.labels,e=>{if(current===token)event(e)},msg=>{if(current===token)disable(msg)},undefined,undefined,matcher?.(opts),openingMs)
       }catch{
         disable('自动识别启动失败，请检查 Windows 组件或使用单次识别。')
         return false
@@ -505,6 +522,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
     if(recovery?.keys.length&&!matches(opts.recent))cancelRecovery()
     data={row:opts.row,attention:opts.attention===true,cards:opts.cards,status:opts.status,show:opts.show,brief:opts.brief,title:opts.title,gear:opts.gear,
       counter:opts.counter,showGear:!!opts.showGear,recent:opts.recent,dead:opts.dead===true,confirm:opts.confirm===true,
+      journey:openingAllowed&&opts.journey===true,next:hint(opts.next),nextId:hint(opts.nextId),chooseEdition:opts.chooseEdition===true,
       tracking:opts.tracking===true,minimal:opts.minimal===true,canFollow:Array.isArray(opts.options)&&opts.options.length>0}
     if(!data.showGear||data.dead&&!data.minimal){clearTimeout(inspection);inspection=null}
     if(!hidden&&opts.notice&&!slots.length){

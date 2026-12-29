@@ -17,7 +17,7 @@ function Invoke-LensReport([int]$expected, [string]$name) {
     $text=[IO.File]::ReadAllText($files[0].FullName)
     if ($text.Contains('private-fixture') -or $text.Contains($base)) { throw 'raw error escaped' }
     $report=$text | ConvertFrom-Json
-    if ($report.code -ne $expected -or $report.checks.Count -ne 6 -or $report.version -ne '0.8.0-rc.1') { throw 'incorrect result' }
+    if ($report.code -ne $expected -or $report.checks.Count -ne 7 -or $report.version -ne $expectedVersion) { throw 'incorrect result' }
     foreach ($field in 'realClient','gameVisible','realFullscreen') {
         if (!$report.PSObject.Properties[$field] -or $null -ne $report.$field) { throw 'false real-world result' }
     }
@@ -26,13 +26,20 @@ function Invoke-LensReport([int]$expected, [string]$name) {
 try {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'windows-check.ps1') -Destination $runner
     $package=Join-Path $app 'package.json'
+    $expectedVersion='0.8.0-rc.1'
     [IO.File]::WriteAllText($package,'{"version":"0.8.0-rc.1"}')
-    foreach ($component in 'watch','press','board','dxgi','native-draw','draft-ocr') {
+    foreach ($component in 'watch','press','board','dxgi','native-draw','draft-ocr','watch-opening') {
         [IO.File]::WriteAllText((Join-Path $tests ($component+'-check.ps1')), "'OK: private-fixture'")
     }
     $ok=if($win){0}else{2}
     $result=Invoke-LensReport $ok 'normal'
     if ($result.checks[0].status -ne 'passed' -or (!$win -and $result.checks[5].status -ne 'unavailable')) { throw 'unexpected status' }
+    $expectedVersion='0.9.0-dev.2'
+    [IO.File]::WriteAllText($package,'{"version":"0.9.0-dev.2"}')
+    $dev=Invoke-LensReport $ok 'development'
+    if ($dev.checks[6].component -ne 'watch-opening' -or $dev.checks[6].status -ne 'passed') { throw 'missing opening checks' }
+    $expectedVersion='0.8.0-rc.1'
+    [IO.File]::WriteAllText($package,'{"version":"0.8.0-rc.1"}')
     [IO.File]::WriteAllText((Join-Path $tests 'watch-check.ps1'), "throw 'private-fixture'")
     [IO.File]::WriteAllText((Join-Path $tests 'press-check.ps1'), '')
     [IO.File]::Delete((Join-Path $tests 'board-check.ps1'))

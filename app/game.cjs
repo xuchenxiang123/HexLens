@@ -110,7 +110,7 @@ function decodeLive(frame) {
   if (!Number.isFinite(clock) || clock < 0 || typeof mode !== 'string' || !/^[a-z0-9_]{1,48}$/i.test(mode) ||
       !Array.isArray(allPlayers)) throw new Error(BAD_DATA);
   if (Array.isArray(events?.Events) && events.Events.some(e => e?.EventName === 'GameEnd')) {
-    throw new Error('本局已结束，等待下一局。');
+    throw Object.assign(new Error('本局已结束，等待下一局。'), {code:'GAME_END'});
   }
   // 海克斯自定义局可单人开局。仅返回真实玩家，空位由界面补齐。
   const hex = isHexMode(mode);
@@ -132,6 +132,7 @@ function decodeLive(frame) {
   const enemy = allPlayers.filter(p => p.team !== me.team);
   if (ally.length > 5 || enemy.length > 5) throw new Error(hex ? BAD_DATA : NOT_READY);
   const result = { blue: ally.map(playerRow), red: enemy.map(playerRow), time: Math.floor(clock), mode };
+  if (result.blue[0].items.length !== me.items.length) result.blue[0].partialItems = true;
   // 只取自己的当帧状态。缺失、数字或字符串都视为未知。
   if (typeof me.isDead === 'boolean') result.isDead = me.isDead;
   // 同一份已获准的响应只摘本人的可见面板。通用急速不等同于每个技能的总有效急速。

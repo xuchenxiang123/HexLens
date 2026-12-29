@@ -69,17 +69,24 @@
     let tracking=null
     function track(id){
       const {s,paths}=get(),r=row(id)
-      const fields=C.inputs(r,paths.book),inputs=s.buildInputs?.[r.uid]||{}
-      const panel=s.panel||{},canFill=fields.some(f=>C.valid(panel[f.key],f))
+      const fields=C.inputs(r,paths.book),inputs=r.expired?{}:s.buildInputs?.[r.uid]||{}
+      const panel=s.observation?r.read||{}:s.panel||{},canFill=!s.observation&&fields.some(f=>C.valid(panel[f.key],f))
       tracking={s,r,fields,book:paths.book}
-      const numbers=fields.map(f=>field(f.label,input('blNum-'+f.key,inputs[f.key]??'',f.integer?'整数':'留空待核',
+      const numbers=fields.map(f=>field(f.label,input('blNum-'+f.key,inputs[f.key]??'',
+        s.observation&&C.valid(panel[f.key],f)?'自动 · '+panel[f.key]:f.integer?'整数':'留空待核',
         'type="number" step="'+(f.integer?1:'any')+'" min="'+f.min+'" max="'+f.max+'"'))).join('')
       const operations=r.need.map((name,i)=>field(name,select('blNeed'+i,[['','待核对'],['true','已满足'],['false','未满足']],inputs['check'+i]??''))).join('')
       const editable=fields.length||r.need.length
       wrap('核对条件 · '+r.name,
         '<div class="blLine">'+esc(join(r.hero,'库 '+paths.version,'仅影响本局'))+'</div>'+
+        (r.expired?'<details class="blFold"><summary>查看已停用的修正</summary>'+
+          fields.concat(r.need.map((label,i)=>({label,key:'check'+i}))).map(f=>{
+            const v=s.buildInputs?.[r.uid]?.[f.key]
+            return v===undefined?'':note(esc(f.label+' · '+(v===true?'已满足':v===false?'未满足':v)))
+          }).join('')+small('buildRestoreDraft','带回草稿，再核对')+'</details>':'')+
         (editable?'<div id="blInputs">'+(numbers?block('面板与技能',canFill?small('buildPanel','引用面板'):'')+
-        (Number.isFinite(panel.haste)?note('上次读取的通用急速 '+esc(panel.haste)+'，请按技能另填总有效急速。'):'')+
+        (s.observation?note((r.expired?'面板已变化，旧修正已停用。':'')+'自动值随本局更新。需要纠错时才填，清空修正恢复自动。'):
+        Number.isFinite(panel.haste)?note('上次读取的通用急速 '+esc(panel.haste)+'，请按技能另填总有效急速。'):'')+
         '<div class="blGrid">'+numbers+'</div>':'')+(operations?block('手动核对')+operations:'')+'</div>'+
         tools(small('buildTrackSave','保存本局条件','',true)+small('buildTrackReset','清空输入')+small('paths','返回流派',r.id))+
         note('留空表示未知，零会参与计算。试算时不改变已选卡或已购装备。'):tools(small('paths','返回流派',r.id)))+
@@ -103,7 +110,11 @@
         if(v)next['check'+i]=v==='true'
       })
       const values={...s.buildInputs,[r.uid]:next}
-      const view=B.evaluate(pinned(r.uid),{...s,buildInputs:values},B.evidence(D,s),book)
+      const inputBasis={...s.inputBasis}
+      if(s.observation)inputBasis[r.uid]=root.HexObservation.basis(s)
+      const expiredInputs={...s.expiredInputs}
+      delete expiredInputs[r.uid]
+      const view=B.evaluate(pinned(r.uid),{...s,buildInputs:values,inputBasis,expiredInputs},B.evidence(D,s),book)
       $('blTrackView').innerHTML=(errors.length?alert(errors.join('。')):'')+X.detail(view,{open:true,readOnly:true})
       for(const d of $('blTrackView').querySelectorAll('.xpMore'))if(d.querySelector('.xpMetric'))d.open=true
       $('err').textContent=''
@@ -112,10 +123,22 @@
         $('blInputs').querySelector('[aria-invalid=true]')?.focus()
         return
       }
-      if(!Object.keys(next).length)delete values[r.uid]
+      if(!Object.keys(next).length){delete values[r.uid];delete inputBasis[r.uid]}
+      if(Object.keys(expiredInputs).length)s.expiredInputs=expiredInputs
+      else delete s.expiredInputs
+      if(Object.keys(inputBasis).length)s.inputBasis=inputBasis
+      else delete s.inputBasis
       if(Object.keys(values).length)s.buildInputs=values
       else delete s.buildInputs
       paint();save();openPaths(r.id)
+    }
+    function restoreDraft(){
+      const {s,r,fields}=tracking
+      if(!r.expired||get().s!==s)return
+      const draft=s.buildInputs?.[r.uid]||{}
+      for(const f of fields)$('blNum-'+f.key).value=draft[f.key]??''
+      r.need.forEach((_,i)=>{$('blNeed'+i).value=draft['check'+i]??''})
+      trackPreview(false)
     }
     function fill(reset){
       const {s,r,fields}=tracking
@@ -131,7 +154,7 @@
     const library=root.HexBuildLibraryUI.create(ui),editor=root.HexBuildEditor.create(ui)
     const actions={
       buildHistory:history,buildCompare:compare,buildTrack:track,buildTrackSave:()=>trackPreview(true),
-      buildPanel:()=>fill(false),buildTrackReset:()=>fill(true),...library.actions,...editor.actions
+      buildPanel:()=>fill(false),buildRestoreDraft:restoreDraft,buildTrackReset:()=>fill(true),...library.actions,...editor.actions
     }
     function close(){
       tracking=selection=null

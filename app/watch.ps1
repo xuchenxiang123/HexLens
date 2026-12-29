@@ -1,4 +1,4 @@
-# 由桌面主进程作为固定 -Command 参数启动。标准输入只接收开关信号，不能执行命令。
+# 固定 -Command。stdin 只接收开关信号。
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
@@ -37,6 +37,7 @@ public sealed class LensProbe {
     struct MonitorInfo { public int size; public Rect screen,work; public uint flags; }
     [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr hwnd,uint flags);
     [DllImport("user32.dll")] static extern bool GetMonitorInfoW(IntPtr h,ref MonitorInfo info);
+    public volatile bool IntroDone;
     public int Session { get; private set; }
     public bool SignalKnown { get; private set; }
     public uint Owner { get { return owner; } }
@@ -72,7 +73,7 @@ public sealed class LensProbe {
         return SignalKnown && state == 3;
     }
 
-    // 仅此线程阻塞等待 stdin。父进程关闭管道后，前台循环会停止。
+    // 管道关闭时停止前台循环。
     public void StartPipe() {
         Thread sample = new Thread(Sample);
         sample.IsBackground = true;
@@ -103,6 +104,7 @@ public sealed class LensProbe {
                     } else if (command == "{\"arm\":false}") {
                         lock(inputGate) { Interlocked.Exchange(ref armUntil, 0); sawUp=false; press=null; }
                     }
+                    else if (command=="{\"intro\":false}") IntroDone=true;
                     else break;
                 }
             }
@@ -556,6 +558,7 @@ function Read-LensWindow {
           $msg.changed=$probe.Changes
           $msg.icons=$probe.Tiles
         }
+        if($intro -and !$seen -and !$open){Add-LensOpening $msg $image}
         $probe.Send(($msg | ConvertTo-Json -Compress -Depth 5))
       }
       $delay=if ($seen) { 90 } elseif ($probe.LowContrast) { 380 } elseif ($probe.FollowClick) { 155 } else { 185 }
@@ -596,6 +599,10 @@ try {
     $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($language)
     if (-not $engine) { throw 'language' }
 
+    if($env:HEXLENS_OPENING_MS){
+      try{. (Join-Path $env:HEXLENS_APP 'watch-opening.ps1');$intro=$true}
+      catch{[Console]::WriteLine('{"type":"openingIssue"}')}
+    }
     $lastBlur = -1000
     while (-not $probe.Stopping) {
         $stage = 'game'

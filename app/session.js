@@ -73,6 +73,14 @@
       delete state.legacyBuilds
       delete state.buildWarning
       delete state.panel
+      delete state.inputBasis
+      delete state.expiredInputs
+      if(state.observation){
+        delete state.observation
+        delete state.showId
+        delete state.showSource
+        delete state.showManual
+      }
       ignoredOwned.delete(state)
       for(const k of ['candidates','picked','items','rounds'])state[k]=[]
     }

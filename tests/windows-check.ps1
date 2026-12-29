@@ -53,13 +53,13 @@ function Test-LensComponent([string]$name) {
     return $result
 }
 
-$checks=@(foreach ($name in 'watch','press','board','dxgi','native-draw','draft-ocr') {
+$checks=@(foreach ($name in 'watch','press','board','dxgi','native-draw','draft-ocr','watch-opening') {
     $check=Test-LensComponent $name
     Write-Host ("{0,-14} {1,-13} {2}" -f $name,$check.status,$check.cause)
     $check
 })
 $code=if (@($checks | Where-Object { $_.status -eq 'failed' }).Count) { 1 }
-    elseif ($checks.Count -ne 6 -or @($checks | Where-Object { $_.status -ne 'passed' }).Count) { 2 } else { 0 }
+    elseif ($checks.Count -ne 7 -or @($checks | Where-Object { $_.status -ne 'passed' }).Count) { 2 } else { 0 }
 $report=[ordered]@{scope='synthetic-offline'; version=$version; windows=$win; code=$code
     checks=$checks; realClient=$null; gameVisible=$null; realFullscreen=$null}
 $dir=[IO.Directory]::CreateDirectory($ReportDirectory)

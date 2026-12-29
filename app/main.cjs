@@ -147,13 +147,16 @@ function start() {
     captureAllowed=false
     assistant.disable()
   }
+  function unfold(){
+    folded=''
+    if(!win.isVisible()&&!win.isMinimized())win.showInactive()
+  }
   function onFollow(value){
     send('draftFollow',value)
     // 只恢复跟随逻辑自己收起的窗口。让玩家主动最小化、隐藏和关闭的窗口保持原样。
     if(folded&&!win.isDestroyed()&&(['select','off'].includes(value.state)||
       folded==='playing'&&value.state==='idle'||folded==='waiting'&&value.state==='unavailable')){
-      folded=''
-      if(!win.isVisible()&&!win.isMinimized())win.showInactive()
+      unfold()
     }
   }
   win.on('show',()=>{folded=''})
@@ -221,12 +224,12 @@ function start() {
     draftWatch.start()
     return true
   },true)
-  route('permit',(v,automatic)=>{
+  route('permit',(v,automatic,opening)=>{
     if(v&&scanning)throw new Error('请等待单次识别结束。')
     draftWatch?.stop()
     captureAllowed=v===true
     if(!captureAllowed)draftFollow?.stop()
-    assistant.permit(captureAllowed&&automatic===true)
+    assistant.permit(captureAllowed&&automatic===true,opening===true&&!!draftFollow?.active())
     return captureAllowed
   },true)
   route('watch',opts=>assistant.start(opts),true)
@@ -270,7 +273,15 @@ function start() {
       draftWatch?.stop()
       assistant.readResult(id,frame)
       return frame
-    }catch(e){assistant.readResult(id,null);throw e}
+    }catch(e){
+      assistant.readResult(id,null)
+      if(e?.code==='GAME_END'){
+        // 结束帧可能先于客户端的大厅事件。只恢复自动收起且仍在本次读取中的窗口。
+        if(captureAllowed&&folded==='playing'&&!win.isDestroyed())unfold()
+        return {ended:true}
+      }
+      throw e
+    }
   },true)
   route('scan',async (names,version)=>{
     if(!captureAllowed)throw new Error('请先开启本机读取。')
