@@ -175,3 +175,36 @@ test('第二个增量可由两版真实旧库跨版核对，28 位逐一保留�
   assert.equal(C.stats(pack).withTrio,244)
   assert.equal(P.digest(P.encode(next)),'a2a138b374f3fbe971879deecee21ad1fd5f725b7295dd30dde25f309d0046a2')
 })
+
+test('第三次增量只给原来单路线的英雄新增独立思路，按实际可选数和资料总数分别核对',()=>{
+  const before=C.compile({at:2026122903}),pack=C.compile({at:2026122904})
+  assert.equal(P.digest(P.encode(pack)),'49cd50b79727ee420d8dd5b15f38681023fde84e9409a17a80d135be1cffb076')
+  const prior=new Map(before.builds.map(r=>[r.id,r]))
+  const changed=pack.builds.filter(r=>!prior.has(r.id))
+  assert.equal(changed.length,53)
+  for(const r of pack.builds)if(prior.has(r.id))assert.deepEqual(r,prior.get(r.id))
+  for(const h of pack.base.heroes){
+    const byHero=r=>r.heroId===h.id
+    const old=before.builds.filter(byHero),added=changed.filter(byHero)
+    assert.equal(added.length,old.length===1?1:0,h.name)
+    if(added.length){
+      const [r]=added
+      assert.notEqual(old[0].name,r.name)
+      assert.notEqual(old[0].play,r.play)
+      assert.deepEqual(r.history.map(v=>v.version),[pack.version])
+      assert.equal(r.sample,null)
+      assert.ok(!r.tags.includes('当前热门'))
+    }
+    const eligible=pack.builds.filter(byHero).filter(r=>!['review','invalid'].includes(r.status))
+    assert.ok(eligible.length>=(h.id===85?1:2),h.name)
+  }
+  assert.deepEqual(pack.builds.filter(r=>r.status==='review').map(r=>r.id).sort(),['h8-steel-ap','h85-medic'])
+  assert.equal(changed.filter(r=>r.status==='theory').length,46)
+  assert.equal(changed.filter(r=>r.status==='single').length,7)
+  assert.equal(changed.filter(r=>!r.core.length&&!r.anyOf.length).length,42)
+  assert.equal(changed.filter(r=>r.tags.includes('娱乐整活')).length,22)
+  const refs=changed.flatMap(r=>r.sources)
+  assert.deepEqual([refs.length,new Set(refs.map(s=>s.url)).size,refs.filter(s=>s.date).length],[210,133,24])
+  assert.equal(C.stats(pack).withTrio,244)
+  assert.equal(C.stats(pack).evidence.verified,0)
+})

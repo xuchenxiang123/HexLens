@@ -1,0 +1,647 @@
+{
+  "changes": {},
+  "additions": [
+    {
+      "hero": "维克托",
+      "id": "siphon-blade",
+      "name": "虹吸咒刃",
+      "aliases": [
+        "巫妖维克托",
+        "强化Q维克托"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "等近敌走入攻击距离，Q 接普攻触发咒刃，借强化虹吸的移速退回重力场后方。",
+      "mechanism": "Q 命中会给自身护盾，并强化 4 秒内的下一次攻击。巫妖之祸也需要施法后攻击才能兑现。两项可以瞄准同一次普攻机会，护盾时长要另看。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "升级：耀光"
+      ],
+      "conflicts": [],
+      "gear": [
+        "巫妖之祸"
+      ],
+      "order": [
+        "时光之杖",
+        "巫妖之祸",
+        "中娅沙漏"
+      ],
+      "swap": [
+        "影焰"
+      ],
+      "slots": [
+        "Q",
+        "W"
+      ],
+      "skill": "有升级机会且需要频繁换血时优先考虑 Q。先把 W 铺在撤退路线，Q 后能安全攻击再抬手，利用移速把追兵带进重力场。",
+      "play": "等对方交过先手，再从前排侧后方打一轮。升级：耀光只在有对应咒刃装备时考虑。没有升级卡也能用基础 Q 接普攻。",
+      "need": [],
+      "risk": "攻击机会有 4 秒，不代表护盾能持续 4 秒。护盾时长的公开说明有差异，按实际护盾判断。越过前排找人普攻容易被集火。",
+      "pivot": "射程明显吃亏就保持远程 E 消耗，不急着补巫妖。能安全输出且不缺自保时用影焰替代中娅。",
+      "sources": [
+        {
+          "title": "国服 26.21 公告 · 虹吸能量",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "国服 26.21 把护盾持续时间从 2.5 秒调至 2 秒。该条是基础英雄调整，未提供本期海斗实测。"
+        },
+        {
+          "title": "16.24 客户端 · 维克托 虹吸的两个窗口",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/viktor/viktor.bin.json",
+          "checked": "2026-12-29",
+          "note": "ViktorQ 的 BuffDuration 和对应效果字段仍为 2.5。护盾与移速不据此承诺精确实战秒数。"
+        },
+        {
+          "title": "16.24 国服文本 · 虹吸动态键",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "generatedtip_spell_viktorq_tooltip 对护盾与移速引用 BuffDuration，对下一次攻击另写 4 秒。"
+        },
+        {
+          "title": "16.24.1 维克托 · 虹吸与重力场",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Viktor.json",
+          "checked": "2026-12-29",
+          "note": "强化 Q 另有移速，W 需要敌人停留才会晕眩。"
+        },
+        {
+          "title": "16.24.1 装备 · 巫妖之祸",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "施法后的下一次攻击附加魔法伤害。不能由射线命中直接确认触发咒刃。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期维克托常规出装样本中，巫妖之祸 529,111 人次。另计结算持卡，升级：耀光 71,354 人次。未命中所列三件套。安全接出普攻的比例及整套热度未知。"
+    },
+    {
+      "hero": "瑟庄妮",
+      "id": "frost-siege",
+      "name": "极冰远投",
+      "aliases": [
+        "法强猪妹",
+        "远投瑟庄妮"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "把极冰套索当作远程起手。先找没有前排遮挡的角度，命中后再看能不能跟进。",
+      "mechanism": "R 晕眩首个命中的英雄。飞行足够远时控制加强，风暴还有范围减速与后续伤害。残疫的触发条件是大招实际伤到英雄。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "终极循环往复"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "残疫",
+        "影焰"
+      ],
+      "order": [
+        "残疫",
+        "影焰",
+        "灭世者的死亡之帽"
+      ],
+      "swap": [
+        "裂隙制造者"
+      ],
+      "slots": [
+        "R",
+        "Q",
+        "W"
+      ],
+      "skill": "套索至少飞过最大距离的四分之一，基础晕眩才由 1 秒变为 1.5 秒。队友够得着才用 Q 补近身击飞，W 留给被控制的人或反冲的敌人。",
+      "play": "上下移动找队友能跟上的投掷角度，先等对方交位移。若只有前排可见，也能用大招拦住他并逼后续敌人绕开风暴。",
+      "need": [],
+      "risk": "Q 碰到第一名敌方英雄会停。没有稳定近战队友也能投 R，但投空时很难承担原本的前排职责。回归基本功会封住套索。",
+      "pivot": "如果队伍缺承伤或总被逼到贴脸，优先改做抗性装，转回近战叠霜。已有法强且需要更长时间缠斗时可补裂隙。",
+      "sources": [
+        {
+          "title": "16.24.1 瑟庄妮 · 套索和冲锋",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Sejuani.json",
+          "checked": "2026-12-29",
+          "note": "R 依据实际飞行距离判定是否强化，至少需最大距离的 25%。Q 命中英雄即停止。"
+        },
+        {
+          "title": "16.24 客户端 · 瑟庄妮 近投与远投",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/sejuani/sejuani.bin.json",
+          "checked": "2026-12-29",
+          "note": "SejuaniR 的 BaseStunDuration 为 1，EmpoweredStunDuration 为 1.5，ZoneDuration 为 2。基础与强化控制互斥。"
+        },
+        {
+          "title": "16.24.1 装备 · 残疫",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "装备提供终极技能急速，大招命中英雄后才有脚下灼烧。风暴和灼烧不保证全程命中。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期瑟庄妮常规出装样本中，残疫 21,461 人次、影焰 19,953 人次。另计结算持卡，终极循环往复 59,944 人次。未命中所列三件套。强化远投命中率及整套热度未知。"
+    },
+    {
+      "hero": "吉格斯",
+      "id": "satchel-siege",
+      "name": "一触即发拆塔",
+      "aliases": [
+        "拆塔炸弹人",
+        "巫妖吉格斯"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "等兵线进塔后再靠近，用被动强化普攻压低塔血，W 只留给确定能拆掉的塔或撤离。",
+      "mechanism": "施法能缩短被动强化普攻的等待，纳什提供攻速。W 有独立的防御塔摧毁阈值，和技能对英雄的爆炸伤害分开。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和果酱"
+      ],
+      "conflicts": [],
+      "gear": [
+        "巫妖之祸",
+        "纳什之牙"
+      ],
+      "order": [
+        "巫妖之祸",
+        "纳什之牙",
+        "灭世者的死亡之帽"
+      ],
+      "swap": [
+        "中娅沙漏"
+      ],
+      "slots": [
+        "P",
+        "W",
+        "Q",
+        "E"
+      ],
+      "skill": "海斗 W 从一级到五级的拆塔阈值依次为 12.5%、15%、17.5%、20%、22.5%。描述要求塔血低于阈值，别按通用模式数值或刚好相等提前交。",
+      "play": "先用 Q 清兵、E 隔开想来守塔的人，兵线安全进塔再打被动普攻。没把握拆掉就收住 W，留在脚下把自己炸开。",
+      "need": [],
+      "risk": "W 用来拆塔后会暂时失去自保。巫妖和纳什的所有附伤能否按英雄伤害口径作用于塔未经验证。不要无兵线强上。",
+      "pivot": "缺少安全碰塔的窗口时别在第二件补攻速，换中娅防突进。退回雷区和 Q 的远程清线。",
+      "sources": [
+        {
+          "title": "r/arammayhem · Theory_of_obese 的吉格斯讨论",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1ycy5kf/picking_ziggs_feels_like_griefing/",
+          "date": "2026-12-04",
+          "checked": "2026-12-29",
+          "note": "原帖质疑英雄伤害，回帖提及守线与推塔。未给本套装备可复现的拆塔时间，日期早于国服本补丁。"
+        },
+        {
+          "title": "16.24 客户端 · 吉格斯 定点爆破模式差异",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/ziggs/ziggs.bin.json",
+          "checked": "2026-12-29",
+          "note": "ZiggsW 的 DataValuesModeOverride.Kiwi 中 TurretDestroyPercent 为 0.125 至 0.225，逐级加 0.025。普通字段为 0.25 至 0.35。"
+        },
+        {
+          "title": "16.24 国服文本 · 定点爆破阈值",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_ziggsw_tooltip 引用 TurretDestroyPercent，并说明低于阈值才摧毁。不把击退与拆塔等同。"
+        },
+        {
+          "title": "16.24.1 吉格斯 · 一触即发与炸药包",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ziggs.json",
+          "checked": "2026-12-29",
+          "note": "施法缩短被动的冷却，W 可以再次施放提前引爆，且能把自己震开。"
+        },
+        {
+          "title": "16.24.1 装备 · 纳什与巫妖",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "纳什有攻速，巫妖是施法后的攻击特效。未证明两种附伤和被动打塔时的最终倍率。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期吉格斯常规出装样本中，巫妖之祸 79,162 人次、纳什之牙 98,956 人次。另计结算持卡，面包和果酱 40,285 人次。未命中所列三件套。实际拆塔用时及整套热度未知。"
+    },
+    {
+      "hero": "丽桑卓",
+      "id": "mandate-guard",
+      "name": "指令冰环",
+      "aliases": [
+        "辅助冰女",
+        "帝国丽桑卓"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "跟在主要输出身边，用 W 禁锢冲进来的人，方便队友集火后接蜕生治疗。",
+      "mechanism": "帝国指令会在定身敌方英雄时标记易损目标。蜕生需要受到你伤害的敌人在 3 秒内阵亡，才会在该处生成治疗新星。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和果酱"
+      ],
+      "conflicts": [],
+      "gear": [
+        "帝国指令",
+        "蜕生"
+      ],
+      "order": [
+        "时光之杖",
+        "帝国指令",
+        "蜕生"
+      ],
+      "swap": [
+        "中娅沙漏"
+      ],
+      "slots": [
+        "W",
+        "Q",
+        "E",
+        "R"
+      ],
+      "skill": "Q 穿过第一排减速，等对方踏进近身范围再用 W 禁锢，E 留作换位。需要第二次定身时再对敌用 R。",
+      "play": "选择队友能够立刻打到的目标施放冰环。禁锢后让队友看得到目标，自己给撤退路线留好 E。可选面包和果酱帮助下一次 W。",
+      "need": [],
+      "risk": "Q 单纯减速不等于定身，不能只凭减速就记一层帝国指令。自我 R 也不会直接晕住敌人。阵亡位置太远时队友可能吃不到蜕生。",
+      "pivot": "队友很难跟上时改用 Q 清线和 E 自保。对面爆发太高可把蜕生换中娅，等有开团空间再回到冰爪进场。",
+      "sources": [
+        {
+          "title": "16.24.1 丽桑卓 · 冰环与寒冰碎片",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Lissandra.json",
+          "checked": "2026-12-29",
+          "note": "W 禁锢附近敌人，Q 使沿线目标减速，R 对敌晕眩与自我凝滞分开。"
+        },
+        {
+          "title": "16.24 客户端 · 丽桑卓 控制分类",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/lissandra/lissandra.bin.json",
+          "checked": "2026-12-29",
+          "note": "LissandraW 的 SnareDuration 为 1.25、1.35、1.45、1.55、1.65。LissandraQ 的 SlowDuration 为 1.5，仅为减速。"
+        },
+        {
+          "title": "16.24.1 装备 · 帝国指令 4005 与蜕生 3137",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "本版指令需要定身敌方英雄，标记持续 4 秒。蜕生看本人伤害后 3 秒内的阵亡。这两处时限不能相加。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期丽桑卓常规出装样本中，帝国指令 33,948 人次、蜕生 135,894 人次。另计结算持卡，面包和果酱 66,691 人次。未命中所列三件套。易损后队友集火成功率及整套热度未知。"
+    },
+    {
+      "hero": "奎因",
+      "id": "sky-entry",
+      "name": "华洛穿甲突袭",
+      "aliases": [
+        "穿甲奎因",
+        "鸟人侧袭"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "在安全位置召来华洛，从兵线侧面靠近后排，缩小目标视野后迅速拉开。",
+      "mechanism": "R 合体后获得移速，攻击、Q 或 E 都会结束飞行并触发再次施放。电震涡流剑充能完毕时技能伤害也能触发盈能，夜之锋刃挡一次敌方技能。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "暗影疾奔"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "电震涡流剑",
+        "夜之锋刃"
+      ],
+      "order": [
+        "电震涡流剑",
+        "夜之锋刃",
+        "幽梦之灵"
+      ],
+      "swap": [
+        "饮血剑"
+      ],
+      "slots": [
+        "R",
+        "Q",
+        "E"
+      ],
+      "skill": "R 需要引导 2 秒，先看兵线与退路。Q 命中第一个敌人才会限制其视野。保留 E，借向后跳开的位移与减速撤走。",
+      "play": "从对方视野边缘找短换血机会，确认团队能接上再下落。看盈能是否准备好，不要把落地、Q 和普攻击中当成三次充能伤害。",
+      "need": [],
+      "risk": "兵线挡住 Q 时后排不会受到视野限制。夜之锋刃可能提前被消耗。回归基本功会封住 R，正面强飞容易被截住。",
+      "pivot": "没有安全引导位置时放弃绕侧，改用破败或暴击装处理第一排。消耗压力大时用饮血剑补续航。",
+      "sources": [
+        {
+          "title": "16.24.1 奎因 · 深入敌后与炫目攻势",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Quinn.json",
+          "checked": "2026-12-29",
+          "note": "R 引导后合体，攻击或使用 Q、E 自动再次施放。Q 用首目标判定视野限制，E 跳开。"
+        },
+        {
+          "title": "16.24 客户端 · 奎因 落点和视野",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/quinn/quinn.bin.json",
+          "checked": "2026-12-29",
+          "note": "QuinnQ 的 VisionReductionDuration 为 1.75，QuinnR 的 RHarrierMarkDuration 为 4.5。前者作用于首目标，后者是侵扰标记。"
+        },
+        {
+          "title": "16.24.1 装备 · 电震涡流剑和夜之锋刃",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "电震涡流剑需要充能完毕，技能伤害可触发盈能。夜之锋刃提供一次法术护盾，未从空白占位推算额外穿甲。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期奎因常规出装样本中，电震涡流剑 198,504 人次、夜之锋刃 56,295 人次。另计结算持卡，暗影疾奔 20,529 人次。未命中所列三件套。成功接近后排的比例及整套热度未知。"
+    },
+    {
+      "hero": "婕拉",
+      "id": "thorn-edge",
+      "name": "虚幻破败荆棘",
+      "aliases": [
+        "破败婕拉",
+        "特效婕拉"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "对手把大量资源投到生命值时，拿到虚幻武器后再考虑后补破败，用 Q、E 和花阵消耗前排。",
+      "mechanism": "虚幻武器允许技能施加攻击特效，破败附加与当前生命值相关的物理伤害。已有玩家报告打高血量目标时后补破败，最终仍输掉对局。",
+      "core": [
+        "虚幻武器"
+      ],
+      "alt": [],
+      "side": [],
+      "conflicts": [],
+      "gear": [
+        "破败王者之刃"
+      ],
+      "order": [
+        "兰德里的折磨",
+        "瑞莱的冰晶节杖",
+        "破败王者之刃"
+      ],
+      "swap": [
+        "中娅沙漏"
+      ],
+      "slots": [
+        "Q",
+        "E",
+        "W"
+      ],
+      "skill": "用 E 拦住正在接近的前排，在退路旁放种子。Q 在种子附近生成远程植物，E 生出的鞭击者能减速。先看直接命中产生的效果。",
+      "play": "先维持常规法术消耗，观察前排血量与护甲。对方仍在堆血且队伍需要另一种伤害时才补破败。残血收尾仍要靠队友或自己的直接伤害。",
+      "need": [],
+      "risk": "卡面有每目标 1 秒间隔，未确认不同植物是否独立计时。不能按花的数量倍乘破败。低血量、护甲高或回复强时，该件的边际收益可能有限。",
+      "pivot": "没拿到虚幻武器就不出破败。对面后排为主时保留法强路线，突进压力大可改用中娅，靠 E 花减速自保。",
+      "sources": [
+        {
+          "title": "r/ARAM · midnightsky1601 的婕拉败局",
+          "url": "https://www.reddit.com/r/ARAM/comments/1ys5arz/this_is_your_sign_to_build_bork_in_zyra_if_you/",
+          "date": "2026-12-23",
+          "checked": "2026-12-29",
+          "note": "原帖有 Mayhem 标记，作者描述对阵高血量努努时后补破败，最后失利。帖子在本补丁日历期内，实际地区、版本和植物分项伤害未核实。"
+        },
+        {
+          "title": "r/arammayhem · Modded20 的植物特效讨论",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1wpl35s",
+          "checked": "2026-12-29",
+          "note": "原帖为求教，回帖意见受对方阵容以及自身法术装备影响。没有把问帖当作第二个可还原的独立案例。"
+        },
+        {
+          "title": "16.24 国服文本 · 虚幻武器",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_etherealweapon_tooltip 写明每个目标有 1 秒间隔，没有说明不同召唤物共享或独立。"
+        },
+        {
+          "title": "16.24.1 婕拉 · 植物和直接技能",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Zyra.json",
+          "checked": "2026-12-29",
+          "note": "Q 在种子旁生成射程 575 的荆棘喷射者。E 禁锢并可生成射程 400 的鞭击者，植物减速与技能禁锢分开。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "雾之锋按目标当前生命附加物理伤害。三击减速另有攻击条件，未假设植物代为触发。"
+        }
+      ],
+      "status": "single",
+      "popularity": "本期婕拉常规出装样本中，破败王者之刃 11,556 人次。另计结算持卡，虚幻武器 138,628 人次。未命中所列三件套。每株植物的特效次数及整套热度未知。"
+    },
+    {
+      "hero": "卡蜜尔",
+      "id": "duel-cage",
+      "name": "血量锁阵",
+      "aliases": [
+        "心之钢青钢影",
+        "锁人卡蜜尔"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "把切进来的敌人圈在己方火力内，震开援军。靠被动盾、生命装和顺劈留在近身位置。",
+      "mechanism": "普攻英雄提供与自身最大生命相关的适应性护盾。R 可以打断引导、锁住选定目标并震开其他人。巨型九头蛇提供生命和近身顺劈。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "最终形态"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "心之钢",
+        "巨型九头蛇"
+      ],
+      "order": [
+        "心之钢",
+        "巨型九头蛇",
+        "斯特拉克的挑战护手"
+      ],
+      "swap": [
+        "振奋盔甲"
+      ],
+      "slots": [
+        "P",
+        "E",
+        "R"
+      ],
+      "skill": "先看对手主要伤害类型，打出一层能挡对应伤害的盾。靠墙时 E 再次施放可拦截，R 等目标要跑或对方准备支援时交。",
+      "play": "先把人留在队友能攻击的位置。心之钢出现触发机会再攻击，巨九的强化顺劈另看是否可用。最终形态只作开大后的补充保护。",
+      "need": [],
+      "risk": "护盾不同时吸收物理与魔法。R 不保证心之钢已经蓄好，回归基本功也会封住 R。不要默认焚天首击和强化 Q 能同时暴击。",
+      "pivot": "没有大招或近敌不愿停留，就保留 E 反打，换回三相短换血。法伤太高可用振奋补抗性。",
+      "sources": [
+        {
+          "title": "16.24.1 卡蜜尔 · 适应性防御与最后通牒",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Camille.json",
+          "checked": "2026-12-29",
+          "note": "普攻英雄后按伤害类型给盾，R 锁定一人并震开其他敌人。没有写焚天暴击与 Q 的结算优先级。"
+        },
+        {
+          "title": "16.24 客户端 · 卡蜜尔 锁定时间",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/camille/camille.bin.json",
+          "checked": "2026-12-29",
+          "note": "CamilleR 的 RDuration 为 2.5、3.25、4 秒。CamilleE 的 WallHangDuration 为 1 秒。不能用大招时长直接推算心之钢层数。"
+        },
+        {
+          "title": "16.24.1 装备 · 心之钢、巨九、焚天",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "心之钢要近敌停留再攻击，巨九主动强化下一次顺劈。焚天描述为对英雄首击，不能单凭装备文本证明 Q 的特殊结算。"
+        },
+        {
+          "title": "r/CamilleMains · JurkasF 的焚天疑问",
+          "url": "https://www.reddit.com/r/CamilleMains/comments/1uwqjyk",
+          "checked": "2026-12-29",
+          "note": "讨论包含常规技能和海斗暴击强化的不同说法，无法确认同模式、版本和测试条件。只作争议记录，不以回帖日期代替原帖日期。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期卡蜜尔常规出装样本中，心之钢 114,407 人次、巨型九头蛇 48,203 人次。另计结算持卡，最终形态 42,061 人次。未命中所列三件套。成功隔开援军的比例及整套热度未知。"
+    },
+    {
+      "hero": "布隆",
+      "id": "breaker-brawl",
+      "name": "破败连击",
+      "aliases": [
+        "攻速布隆",
+        "破败布隆"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "队里缺持续普攻时，自己贴住一个堆血前排。打出晕眩后再打几下，利用短时间内的被动附伤。",
+      "mechanism": "震荡猛击到四层后会晕眩，随后短时间不能再次叠层。此时布隆自己的攻击仍有额外魔法伤害，破败另提供按当前生命值计算的物理攻击特效。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "灵巧"
+      ],
+      "conflicts": [],
+      "gear": [
+        "破败王者之刃"
+      ],
+      "order": [
+        "心之钢",
+        "破败王者之刃",
+        "千变者贾修"
+      ],
+      "swap": [
+        "兰顿之兆"
+      ],
+      "slots": [
+        "P",
+        "Q",
+        "W"
+      ],
+      "skill": "能安全接近就用 Q 给第一层，再用普攻补足。看清晕眩出现后继续攻击或换人。W 留给跳回队友身边，落地时自己和目标会获得双抗。",
+      "play": "先用生命装保证能站在近敌身边。对方有主动贴近的高血量目标再补破败。灵巧只增加攻击机会，不会取消同一目标的叠层限制。",
+      "need": [],
+      "risk": "样本很少。晕眩后继续攻击不能马上再次晕住同一个人。队友也需要保护时，继续站桩可能放过后排的威胁。",
+      "pivot": "对方主要打远程消耗就放弃破败，补兰顿或相应魔抗，回到举盾保护和队友接力叠层。",
+      "sources": [
+        {
+          "title": "r/BraumMains · quitefondofbreathing 的伤害疑问",
+          "url": "https://www.reddit.com/r/BraumMains/comments/1yrakwy/how_much_damage_do_you_guys_usually_do/",
+          "date": "2026-12-22",
+          "checked": "2026-12-29",
+          "note": "作者描述一局海斗里其他布隆的伤害，不清楚归因于强化还是出装。没有给破败明细，不当成这条路线的成功案例。"
+        },
+        {
+          "title": "16.24.1 布隆 · 震荡猛击",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Braum.json",
+          "checked": "2026-12-29",
+          "note": "四层后有一段无法重新叠层的时间，但布隆本人攻击有附加魔法伤害。Q 只施加一层。"
+        },
+        {
+          "title": "16.24 客户端 · 布隆 跳回友方",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/braum/braum.bin.json",
+          "checked": "2026-12-29",
+          "note": "BraumW 的 Duration 为 3，BraumQ 的 SlowDuration 为 2。未把减速时间当被动无法重叠的时长。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "按当前生命值附加物理伤害，三次攻击减速与震荡猛击四层晕眩分别判定。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期布隆常规出装样本中，破败王者之刃 3,433 人次。另计结算持卡，灵巧 6,982 人次。未命中所列三件套。晕眩后继续攻击的次数及整套热度未知。"
+    },
+    {
+      "hero": "千珏",
+      "id": "respite-turn",
+      "name": "羊灵领域反打",
+      "aliases": [
+        "特效千珏",
+        "羊灵生息反打"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "在己方后排脚下开保命区，把输出分给仍能受伤的敌人，等区域结束再追击。",
+      "mechanism": "羊灵生息会保护圈内敌我双方。单位降到 10% 生命时，在圈内暂时不再受伤或治疗，结束再统一回血。破败与海妖分别偏向当前生命高和已损生命多的目标。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "终极循环往复"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "破败王者之刃",
+        "海妖杀手"
+      ],
+      "order": [
+        "破败王者之刃",
+        "海妖杀手",
+        "卢安娜的飓风"
+      ],
+      "swap": [
+        "智慧末刃"
+      ],
+      "slots": [
+        "R",
+        "W",
+        "Q",
+        "E"
+      ],
+      "skill": "R 基础持续 4 秒。W 覆盖准备反打的位置，Q 侧移调整攻击角度。圈内目标已经锁血时先换人，E 后续攻击尽量留到能造成伤害时。",
+      "play": "预判谁会先承受爆发，把自己放在能保护队友的位置。看圈外还有谁可以攻击，结束时重新确认血量和攻击距离。海妖计数与 E 的追击进度分开判断。",
+      "need": [],
+      "risk": "敌人也会被保护和治疗。R 在背后追击的敌方残血旁施放，可能替对方挡下队友的关键伤害。回归基本功会封住 R。",
+      "pivot": "队友已经占优时不要急着开 R，保留它防止反扑。没有大招时回到印记射程风筝，法术伤害密集可用智慧末刃。",
+      "sources": [
+        {
+          "title": "r/arammayhem · Armonster 的千珏困境",
+          "url": "https://www.reddit.com/r/arammayhem/comments/1xkspdl/any_tips_for_kindred_it_feels_like_no_matter_what/",
+          "date": "2026-11-01",
+          "checked": "2026-12-29",
+          "note": "原作者试过特效等多种方向，感觉伤害不足。仅作反例，未验证这套反打顺序。"
+        },
+        {
+          "title": "16.24.1 千珏 · 羊灵生息与横生惧意",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Kindred.json",
+          "checked": "2026-12-29",
+          "note": "保护范围内敌我都能受益，降到 10% 后伤害和治疗受限，结束会治疗。E 需要后续攻击，不能由物品计数代替。"
+        },
+        {
+          "title": "16.24 客户端 · 千珏 两个领域",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/kindred/kindred.bin.json",
+          "checked": "2026-12-29",
+          "note": "KindredR 的 BuffDuration 为 4，AoERadius 为 530。KindredW 的 ZoneDuration 为 8.5，RingRange 为 800，不能共用一个区域计时。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败与海妖",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "破败攻击特效看当前生命，海妖第三次攻击的额外物理伤害受目标已损生命影响。未把海妖计数跟 E 或印记合并。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期千珏常规出装样本中，破败王者之刃 691,147 人次、海妖杀手 194,550 人次。另计结算持卡，终极循环往复 12,501 人次。未命中所列三件套。保命区结束后的交战结果及整套热度未知。"
+    }
+  ]
+}

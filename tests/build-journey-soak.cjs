@@ -15,7 +15,7 @@ globalThis.HexPaths=runtime.paths
 const rows=pack.builds.filter(r=>!['review','invalid'].includes(r.status))
 const itemId=new Map(pack.base.items.map(i=>[i.name,i.id]))
 const stats={heroes:new Set(rows.map(r=>r.hero)).size,games:rows.length,frames:0,three:0,four:0,
-  writes:0,unchanged:0,restored:0,resumed:0,maxEvents:0,maxSnapshotBytes:0}
+  related:0,unrelated:0,writes:0,unchanged:0,restored:0,resumed:0,maxEvents:0,maxSnapshotBytes:0}
 const perGame=180,ms=new Float64Array(rows.length*perGame),samples=[]
 const round=n=>Math.round(1000*n)/1000
 function memory(games){
@@ -27,7 +27,11 @@ function simulate(r,index){
   const roundId=index+1,hero=r.hero
   const draft=selected({hero,round:roundId},r.id)
   const four=index%2===1,showId=four?'maestro':'kda'
-  const own=HexBuildMatch.groupsOf(r)[0]?.[0]||r.side[0]||M.cards[0]
+  // 纯装备玩法也走完整选卡流程。无关强化计入本人记录，但不能冒充该玩法的进度。
+  const related=HexBuildMatch.groupsOf(r)[0]?.[0]||r.side[0]
+  const own=related||M.cards.find(n=>!r.conflicts.includes(n))
+  assert.ok(own,r.id+' 无可用的模拟强化')
+  stats[related?'related':'unrelated']++
   const offer=[own,...M.cards.filter(n=>n!==own).slice(0,four?3:2)]
   const gear=[...new Set([...r.gear,...r.order])].slice(0,6).map(name=>itemId.get(name))
   const frame=sample(hero,0)
@@ -87,8 +91,13 @@ function simulate(r,index){
       assert.deepEqual(hud.cards.map(c=>c.name),offer)
       stats[four?'four':'three']++
     }
-    if(i===6)assert.ok(paths.active.inferred.includes(own))
-    if(i===7)assert.equal(paths.active.inferred.length,0)
+    if(i===6||i===7){
+      const facts=HexBuildMatch.evidence(D,s)
+      assert.deepEqual([...facts.pending],i===6?[own]:[],r.id+' 本人推断')
+      assert.deepEqual([...facts.confirmed],i===7?[own]:[],r.id+' 本人确认')
+      assert.deepEqual(paths.active.inferred,i===6&&related?[own]:[],r.id+' 路线推断')
+      assert.deepEqual(paths.active.held,i===7&&related?[own]:[],r.id+' 路线持有')
+    }
     assert.equal(s.observation.itemsKnown,i!==70)
     const summary=O.model(s,paths,{state:'playing'},{online:true,watching:true,automatic:true})
     assert.equal(summary.path,r.name)
@@ -126,6 +135,7 @@ const elapsed=performance.now()-started,used=process.cpuUsage(cpu)
 assert.equal(stats.frames,ms.length)
 assert.equal(stats.heroes,pack.base.heroes.length)
 assert.equal(stats.three+stats.four,rows.length)
+assert.equal(stats.related+stats.unrelated,rows.length)
 assert.equal(stats.resumed,rows.length)
 assert.equal(stats.restored,rows.length)
 assert.ok(stats.unchanged>0)

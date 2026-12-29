@@ -54,6 +54,36 @@
           "sha256": "8f5ff6d729a478e39cbfb50525f73edc9f771695650a29a7f43bfca0673c3cf0"
         }
       ]
+    },
+    {
+      "version": 2026122904,
+      "updated": "2026-12-29",
+      "files": [
+        {
+          "batch": "D5-01",
+          "sha256": "937390724c30fed39a022efbd09b2058c8a0b4f40bf4d9b045cdb56272f33e38"
+        },
+        {
+          "batch": "D5-02",
+          "sha256": "fed43981baeb80440d8ca94f6659b1a3d3167fe95f570e90b4ac9f53bb11baff"
+        },
+        {
+          "batch": "D5-03",
+          "sha256": "7e85c6bb7f1dfd08f36c250f5787f1fdc8a68189e4bcae967914500094024815"
+        },
+        {
+          "batch": "D5-04",
+          "sha256": "dfdea6413ae3dd3114cb3f3bf0a656bac7d69ff9958598075da89816290f51ee"
+        },
+        {
+          "batch": "D5-05",
+          "sha256": "c9aa5cf98425f8c86d598020dcb27b29199a17b4864fd9565a592372b922c9eb"
+        },
+        {
+          "batch": "D5-06",
+          "sha256": "662412c350f99eeeb4fde104a372ec9429132871b293384b3a6a423eabc52a8b"
+        }
+      ]
     }
   ]
 }

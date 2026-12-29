@@ -1,0 +1,636 @@
+{
+  "changes": {},
+  "additions": [
+    {
+      "hero": "奥拉夫",
+      "id": "front-duel",
+      "name": "双斧守前排",
+      "aliases": [
+        "破败奥拉夫",
+        "站桩反打"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "让高血量对手走进普攻范围，交替普攻和 E，留 W 抗下一轮伤害。",
+      "mechanism": "破败附加目标当前生命值相关的物理伤害。对英雄普攻还会缩短 E 的冷却，后续能用真实伤害补刀。振奋增强自身治疗和护盾。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "战争交响乐"
+      ],
+      "conflicts": [],
+      "gear": [
+        "破败王者之刃",
+        "振奋盔甲"
+      ],
+      "order": [
+        "破败王者之刃",
+        "振奋盔甲",
+        "死亡之舞"
+      ],
+      "swap": [
+        "兰顿之兆"
+      ],
+      "slots": [
+        "P",
+        "E",
+        "W",
+        "Q"
+      ],
+      "skill": "已损生命给被动攻速和生命偷取，也会增加 W 护盾。W 的盾持续 2.5 秒，攻速持续 5 秒。对英雄每次攻击让 E 少等 1 秒。",
+      "play": "占住己方输出身前，先 E 再接普攻。对方准备交爆发再按 W，边打边往队友方向移动，短 Q 留给撤走的目标。",
+      "need": [],
+      "risk": "E 会消耗自身生命，目标没死就拿不回消耗。被拉开后，破败和连续普攻都难兑现。不要为了大盾主动压低血线。",
+      "pivot": "遇到远程消耗先用 Q 掩护清线，换回拾斧追击。对方暴击输出占主导时先做兰顿，等能站住再补振奋。",
+      "sources": [
+        {
+          "title": "r/ARAM · anubgek 的接敌困境",
+          "url": "https://www.reddit.com/r/ARAM/comments/1y9pq3w/is_it_me_or_is_olaf_near_useless_in_this_game_mode/",
+          "date": "2026-12-01",
+          "checked": "2026-12-29",
+          "note": "原发帖讨论接近远程目标的困难，早于国服本补丁。仅作接敌反例，未验证破败振奋组合。"
+        },
+        {
+          "title": "16.24.1 奥拉夫 · 残血攻速与鲁莽挥击",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Olaf.json",
+          "checked": "2026-12-29",
+          "note": "被动受已损生命影响。E 对敌人造成真实伤害，击杀返还消耗，攻击野怪与攻击英雄的缩减值不同。"
+        },
+        {
+          "title": "16.24 客户端 · 奥拉夫 护盾和攻速分段",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/olaf/olaf.bin.json",
+          "checked": "2026-12-29",
+          "note": "OlafRecklessStrike 的 ChampionRefresh 为 1。OlafFrenziedStrikes 的 ShieldDuration 为 2.5，Duration 为 5。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败、振奋",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "破败按当前生命附加物理攻击特效。振奋提升自身所受治疗与护盾，不能据此抵消重伤或推算实际回复。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期奥拉夫常规出装样本中，破败王者之刃 254,813 人次、振奋盔甲 180,846 人次。另计结算持卡，战争交响乐 49,151 人次。未命中所列三件套。前排换血次数及整套热度未知。"
+    },
+    {
+      "hero": "赵信",
+      "id": "ring-guard",
+      "name": "新月分阵",
+      "aliases": [
+        "赵信护阵",
+        "新月护卫"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "标出队友想先处理的目标，用新月护卫逼退其他近敌，给后排留出集火时间。",
+      "mechanism": "W 刺击能给英雄施加挑战。普攻或 E 也会标记最后伤到的英雄。R 击退未被挑战的敌人，随后仅赵信自己免疫来自圈外敌人的伤害。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "终极循环往复"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "焚天",
+        "斯特拉克的挑战护手"
+      ],
+      "order": [
+        "焚天",
+        "斯特拉克的挑战护手",
+        "死亡之舞"
+      ],
+      "swap": [
+        "振奋盔甲"
+      ],
+      "slots": [
+        "W",
+        "R",
+        "E",
+        "Q"
+      ],
+      "skill": "用 W 的刺击段找目标，确认挑战标记后再横扫。挑战基础时长 3 秒，R 防护基础时长 4 秒。Q 第三次普攻击飞，E 留作追上已标记目标的手段。",
+      "play": "站在己方输出前面等突进交位移，先用普攻触发焚天，确认标记落在要留下的人身上。第二个对手进圈再开 R，接 Q 留人。",
+      "need": [],
+      "risk": "W 穿中多人或临时换目标可能留错人。圈内敌人仍可伤害赵信，队友也没有圈外免伤。回归基本功会封住 R。",
+      "pivot": "对面只有一人突入时先用 Q 留人，R 等后续援军。没法用大招就放弃分阵，换回普攻续航，法伤高时先做振奋。",
+      "sources": [
+        {
+          "title": "16.24.1 赵信 · 挑战对象与横扫",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/XinZhao.json",
+          "checked": "2026-12-29",
+          "note": "W 刺击施加挑战，R 被动说明普攻或 E 对最后伤到的英雄施加挑战。R 主动击退未被挑战者，圈外免伤的主体是赵信。"
+        },
+        {
+          "title": "16.24 客户端 · 赵信 挑战和防护",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/xinzhao/xinzhao.bin.json",
+          "checked": "2026-12-29",
+          "note": "XinZhaoR 的 MarkDuration、MissileDefenseBaseDuration、MissileDefenseRadius 分别为 3、4、450。没有队伍共享免伤的说明。"
+        },
+        {
+          "title": "16.24.1 装备 · 焚天与斯特拉克",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "焚天对英雄的首击提供回复。斯特拉克以低血量护盾承接近身压力，不把 Q 的三次普攻算成三次焚天。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期赵信常规出装样本中，焚天 322,871 人次、斯特拉克的挑战护手 62,577 人次。另计结算持卡，终极循环往复 62,578 人次。未命中所列三件套。隔开援军的成功率及整套热度未知。"
+    },
+    {
+      "hero": "乐芙兰",
+      "id": "chain-relay",
+      "name": "双链封路",
+      "aliases": [
+        "双链妖姬",
+        "故技重施锁链"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "把故技重施留给锁链，跟着第一个突进者移动，分两次封住退路。",
+      "mechanism": "E 命中第一个敌人后需要维持连接。R 能重施上个技能，第一根链成立后可按敌人退路再瞄一次。蜕生提供技能急速和法术穿透。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和奶酪"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "中娅沙漏",
+        "蜕生"
+      ],
+      "order": [
+        "时光之杖",
+        "中娅沙漏",
+        "蜕生"
+      ],
+      "swap": [
+        "女妖面纱"
+      ],
+      "slots": [
+        "E",
+        "R",
+        "W"
+      ],
+      "skill": "基础 E 保持连接 1.5 秒才禁锢，基础禁锢也为 1.5 秒。用 W 调好角度再放 E，打算接 R 时别在中间穿插 Q 或新的 W。",
+      "play": "等突进者绕开兵线再出 E。先步行跟住，第一段禁锢出现后再决定补链还是换目标。控制交完仍被集火才用中娅争取队友接应。",
+      "need": [],
+      "risk": "两根链都要命中并保持距离。提前返回可能断链，控制重叠也会浪费时长。回归基本功会失去第二根链。",
+      "pivot": "兵线总挡链就换角度打一轮魔印消耗。对面先手控制太多时可先出女妖，暂缓蜕生，保留 W 撤回。",
+      "sources": [
+        {
+          "title": "16.24.1 乐芙兰 · 幻影锁链与故技重施",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Leblanc.json",
+          "checked": "2026-12-29",
+          "note": "E 只命中第一个敌人，R 重施上一次技能。复制版锁链也区分命中和禁锢伤害。"
+        },
+        {
+          "title": "16.24 客户端 · 乐芙兰 维持连接",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/leblanc/leblanc.bin.json",
+          "checked": "2026-12-29",
+          "note": "LeblancE 的 TetherDuration 和 RootDuration 都为 1.5，TetherDistance 为 865。只核对基础 E，未把两次禁锢简单相加。"
+        },
+        {
+          "title": "16.24.1 装备 · 蜕生与中娅",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "蜕生提供 20 技能急速，治疗还需伤害过的敌人及时阵亡。中娅提供凝滞，未假设凝滞期间自动续链。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期乐芙兰常规出装样本中，中娅沙漏 189,615 人次、蜕生 63,004 人次。另计结算持卡，面包和奶酪 17,824 人次。未命中所列三件套。双链命中率及整套热度未知。"
+    },
+    {
+      "hero": "费德提克",
+      "id": "drain-wall",
+      "name": "护盾引流",
+      "aliases": [
+        "坦克稻草人",
+        "引导吸血"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "守在队友身边，等近敌交完打断再用 W 吸取，靠引导护盾撑过集火。",
+      "mechanism": "别停止引导按引导时间给盾。W 吸取会回血，结束时还有与目标已损生命相关的伤害。振奋同时照顾自身治疗和护盾。",
+      "core": [
+        "别停止引导"
+      ],
+      "alt": [],
+      "side": [
+        "面包和果酱"
+      ],
+      "conflicts": [],
+      "gear": [
+        "振奋盔甲"
+      ],
+      "order": [
+        "瑞莱的冰晶节杖",
+        "振奋盔甲",
+        "千变者贾修"
+      ],
+      "swap": [
+        "中娅沙漏"
+      ],
+      "slots": [
+        "W",
+        "Q",
+        "E"
+      ],
+      "skill": "W 完整引导 2 秒，未被打断地结束会缩短 60% 剩余冷却。先用 E 中心沉默能打断你的对手，或留 Q 单独拦下一人。",
+      "play": "先让突进者把位移用掉，在他继续追击队友的路上开 W。可选面包和果酱为 W 提供急速。下一轮开始前先确认对手的控制技能。",
+      "need": [],
+      "risk": "被打断会损失尾段收益，敌人离开也会丢失吸取目标。卡面按秒给盾，不能按每次伤害结算一层。盾挡不住控制。",
+      "pivot": "没拿到引导卡就回到视野外跳大。对面打断太多时改用短促的 Q、E 保护队友，把中娅留给被集火的一轮。",
+      "sources": [
+        {
+          "title": "海克斯大乱斗助手 · 别停止引导",
+          "url": "https://mayhemhelper.com/augment/2131",
+          "checked": "2026-12-29",
+          "note": "卡面按引导秒数提供护盾。只采触发条件，未核到当前服务器的获盾次数、数值和叠加方式。"
+        },
+        {
+          "title": "16.24.1 费德提克 · 五骨丰登",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Fiddlesticks.json",
+          "checked": "2026-12-29",
+          "note": "W 持续 2 秒，伤害带回复，未被打断地结束时缩短剩余冷却。E 只有中心区域提供沉默。"
+        },
+        {
+          "title": "16.24 客户端 · 费德提克 引导与伤害",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/fiddlesticks/fiddlesticks.bin.json",
+          "checked": "2026-12-29",
+          "note": "FiddleSticksW 的 DrainDuration 为 2，TicksPerSecond 为 4。后者描述伤害频率，不能当作护盾触发频率。"
+        },
+        {
+          "title": "16.24.1 装备 · 振奋与瑞莱",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "振奋提升自身受到的治疗与护盾。瑞莱用来限制敌人离开吸取范围，不保证对方留下。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期费德提克常规出装样本中，振奋盔甲 105,608 人次。另计结算持卡，别停止引导 138,400 人次。未命中所列三件套。完整引导比例及整套热度未知。"
+    },
+    {
+      "hero": "赛恩",
+      "id": "ram-arc",
+      "name": "穿甲冲阵",
+      "aliases": [
+        "穿甲赛恩",
+        "公理撞阵"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "等队友能接应再撞入阵形，找机会蓄 Q。伤过的敌人及时阵亡，才有公理圆弧的返还。",
+      "mechanism": "R 结束时按行进距离造成物理伤害，近处有晕眩，外围只有减速。公理圆弧给穿甲，伤害过的英雄在 3 秒内阵亡才返还部分大招总冷却。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和黄油"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "公理圆弧",
+        "幽梦之灵"
+      ],
+      "order": [
+        "幽梦之灵",
+        "公理圆弧",
+        "多米尼克领主的致意"
+      ],
+      "swap": [
+        "夜之锋刃"
+      ],
+      "slots": [
+        "R",
+        "E",
+        "Q"
+      ],
+      "skill": "短距离冲锋后别硬蓄满 Q。Q 至少蓄 1 秒才有击飞，上限 2 秒。目标脱出正面就先用 E 减速、削甲，再找下一斧。",
+      "play": "从队伍同侧挑直线入口，瞄准被限制走位的后排。前排挡车时就地拦人，队友跟不上可再次按 R 停车。",
+      "need": [],
+      "risk": "撞墙也会停，远距离冲锋可能甩开队友。穿甲装容错低，回归基本功封住 R。不能把公理圆弧算成每次开车自动刷新。",
+      "pivot": "走廊始终有人挡时，先用 E 推兵找角度，改作侧翼蓄 Q。队伍缺承伤就放弃穿甲，转回熔炉叠血。",
+      "sources": [
+        {
+          "title": "16.24.1 赛恩 · 冲锋、蓄力和削甲",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Sion.json",
+          "checked": "2026-12-29",
+          "note": "R 碰英雄、墙体或再次施放会停下，近处和外围控制不同。Q 最多蓄 2 秒，至少 1 秒才有击飞。E 有护甲削减。"
+        },
+        {
+          "title": "16.24 客户端 · 赛恩 晕眩随距离变化",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/sion/sion.bin.json",
+          "checked": "2026-12-29",
+          "note": "SionR 的 MinStunDuration 和 MaxStunDuration 为 0.75、1.75 秒。没有保证短程冲锋足够接满蓄 Q。"
+        },
+        {
+          "title": "16.24.1 装备 · 公理圆弧 6696",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "核对的是装备的伤害后 3 秒阵亡窗口和大招总冷却返还。与同类强化分开，不推算幽梦主动对冲锋速度的额外作用。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期赛恩常规出装样本中，公理圆弧 66,364 人次、幽梦之灵 72,491 人次。另计结算持卡，面包和黄油 25,739 人次。未命中所列三件套。撞阵后触发返还的比例及整套热度未知。"
+    },
+    {
+      "hero": "希维尔",
+      "id": "sniper-boomerang",
+      "name": "长距回旋刃",
+      "aliases": [
+        "狙神轮子妈",
+        "远程飞饼"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "绕开兵线，从侧面打远距离 Q。看技能栏确认返还后再投下一轮。",
+      "mechanism": "老练狙神要求非终极技能在足够远处造成伤害。朔极提供基础技能急速。Q 先碰到非英雄单位会衰减后续伤害，投出前先选一条干净的直线。",
+      "core": [
+        "老练狙神"
+      ],
+      "alt": [],
+      "side": [
+        "面包和黄油"
+      ],
+      "conflicts": [],
+      "gear": [
+        "朔极之矛"
+      ],
+      "order": [
+        "夺萃之镰",
+        "朔极之矛",
+        "赛瑞尔达的怨恨"
+      ],
+      "swap": [
+        "多米尼克领主的致意"
+      ],
+      "slots": [
+        "Q",
+        "E"
+      ],
+      "skill": "以卡面所示的 600 码外为目标，预判敌人退路放 Q。回程时横向走位修正路径，E 留给敌人反开的第一手关键技能。",
+      "play": "队友顶在前面时从侧翼掷刃，观察第一次命中后冷却的变化。对方贴近就后退，别为了接第二次伤害让自己进入控制范围。",
+      "need": [],
+      "risk": "只看施放距离不能保证返还。命中时距离、技能分类都会影响结果，去回两段不能先算两次。近战纠缠时可能没有狙击窗口。",
+      "pivot": "没有老练狙神或始终拉不开距离时，保留夺萃，转向持续普攻和 W 弹射。若改走暴击线，可用多米尼克替代赛瑞尔达。",
+      "sources": [
+        {
+          "title": "海克斯大乱斗助手 · 老练狙神",
+          "url": "https://mayhemhelper.com/augment/1113",
+          "checked": "2026-12-29",
+          "note": "卡面给出 600 码外、一般与周期伤害两种返还。仅用作距离参考，没核实同次 Q 往返在游戏内的判定。"
+        },
+        {
+          "title": "16.24 国服文本 · 狙击条件",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_skilledsniper_tooltip 分列非终极技能、狙击距离和周期性返还变量。没有说明 Q 的两段可重复触发。"
+        },
+        {
+          "title": "16.24.1 希维尔 · 回旋之刃",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Sivir.json",
+          "checked": "2026-12-29",
+          "note": "命中非英雄会衰减后续伤害。E 用来挡敌方技能。"
+        },
+        {
+          "title": "16.24 客户端 · 希维尔 衰减下限",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/sivir/sivir.bin.json",
+          "checked": "2026-12-29",
+          "note": "SivirQ 的 FallOffRatio 和 FallOffMinimum 分别为 0.15、0.4。未将这个衰减比当作返还比。"
+        },
+        {
+          "title": "16.24.1 装备 · 朔极之矛",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "龙之力量提供 25 基础技能急速，独立于狙击返还。未将不同来源的百分比相加。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期希维尔常规出装样本中，朔极之矛 16,167 人次。另计结算持卡，老练狙神 125,021 人次。未命中所列三件套。狙击返还触发率及整套热度未知。"
+    },
+    {
+      "hero": "崔丝塔娜",
+      "id": "blade-guard",
+      "name": "亮剑守桥",
+      "aliases": [
+        "近战小炮",
+        "亮剑小炮"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "选到亮剑后守住队友身侧，让近战自己贴过来，再挂 E 开 Q 集火。",
+      "mechanism": "亮出你的剑会变成近战，以舍弃射程换取属性。破败给普攻附带当前生命值伤害。把有限的攻击时间用在能持续贴住的目标上。",
+      "core": [
+        "亮出你的剑"
+      ],
+      "alt": [],
+      "side": [
+        "灵巧"
+      ],
+      "conflicts": [],
+      "gear": [
+        "破败王者之刃"
+      ],
+      "order": [
+        "破败王者之刃",
+        "饮血剑",
+        "无尽之刃"
+      ],
+      "swap": [
+        "多米尼克领主的致意"
+      ],
+      "slots": [
+        "P",
+        "Q",
+        "E",
+        "W",
+        "R"
+      ],
+      "skill": "等对手已用位移再挂 E、开 Q。W 留作回到队友身旁的退路，被多人包住用 R 击退。原被动有射程成长，转近战后要重新确认可攻击距离。",
+      "play": "先看己方能否留住近敌，再决定是否选卡。被突进时沿着队友的控制区域走，能安全普攻才贴上去，放走一个残血也别跳进敌阵。",
+      "need": [],
+      "risk": "卡面属性不能补回远程站位。敌人全靠远程消耗时很难接敌。R 提前击退也可能让剩余普攻打不到。",
+      "pivot": "没选卡就保留远程爆破跳。已选卡却接近不了后排时只打第一排，护甲高用多米尼克，W 只用来退回队友身边。",
+      "sources": [
+        {
+          "title": "游侠网 · 亮剑小炮旧攻略",
+          "url": "https://3g.ali213.net/gl/html/1745285.html",
+          "date": "2026-02-13",
+          "checked": "2026-12-29",
+          "note": "旧稿提及海克斯大乱斗小炮转近战。未核到首发作者、对局版本及原录像，不采用其强度排序、具体连招收益或首创说法。"
+        },
+        {
+          "title": "16.24 国服文本 · 近战转换",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_drawyoursword_summary 明示近战转换，属性随失去的攻击距离变化。没有给出与小炮逐级射程成长的更新顺序。"
+        },
+        {
+          "title": "16.24.1 崔丝塔娜 · 成长射程和击退",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Tristana.json",
+          "checked": "2026-12-29",
+          "note": "被动随等级增长射程，Q 提高攻速，R 会把目标和周围敌人击退。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败与饮血",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "以能攻击到目标为前提。破败由攻击附加当前生命值伤害，不能只凭 E 挂上就获得。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期崔丝塔娜常规出装样本中，破败王者之刃 1,089,205 人次。另计结算持卡，亮出你的剑 352,832 人次。未命中所列三件套。转近战后的实际普攻次数及整套热度未知。"
+    },
+    {
+      "hero": "辛吉德",
+      "id": "poison-edge",
+      "name": "虚幻破败毒雾",
+      "aliases": [
+        "特效炼金",
+        "破败炼金"
+      ],
+      "tags": [
+        "娱乐整活"
+      ],
+      "summary": "对方有多名堆血前排时，拿到虚幻武器再考虑破败，让不同追兵分别经过毒带。",
+      "mechanism": "虚幻武器允许技能施加攻击特效，每名目标有 1 秒冷却。破败按当前生命值附加物理伤害。已有一名玩家自述在多名高血量对手身上尝试过。",
+      "core": [
+        "虚幻武器"
+      ],
+      "alt": [],
+      "side": [],
+      "conflicts": [],
+      "gear": [
+        "破败王者之刃"
+      ],
+      "order": [
+        "瑞莱的冰晶节杖",
+        "破败王者之刃",
+        "兰德里的折磨"
+      ],
+      "swap": [
+        "自然之力"
+      ],
+      "slots": [
+        "Q",
+        "W",
+        "E"
+      ],
+      "skill": "Q 的伤害每秒结算多次，不能每跳都算一次破败。W 封对手退出毒带的路，E 把追过头的前排摔回去，迫使其他人绕路。",
+      "play": "先做瑞莱观察对面出装。确认已有虚幻武器且多个近敌仍在堆血，再投资破败。在队伍正面铺毒，别为了试特效独自冲向后排。",
+      "need": [],
+      "risk": "单卡不保证收益。破败占用法强或抗性位置，对低血量和高护甲目标价值受限。毒雾能否触发三击减速和每轮实际触发数均未核实。",
+      "pivot": "只有一名坦克、没拿到虚幻武器或站不住时，跳过破败，接兰德里或自然之力，改用粘胶和过肩摔保人。",
+      "sources": [
+        {
+          "title": "r/ARAM · Mocchasin 的虚幻武器辛吉德",
+          "url": "https://www.reddit.com/r/ARAM/comments/1vhmhqr",
+          "date": "2026-08-07",
+          "checked": "2026-12-29",
+          "note": "原发帖自述在 ARAM Mayhem 用虚幻武器加破败对付多名高血量敌人。早于本补丁，未证实服务器和内部版本，不采用作者的逐跳估算。"
+        },
+        {
+          "title": "r/ARAM · HattrickSwayze- 的反例与求助",
+          "url": "https://www.reddit.com/r/ARAM/comments/1wm7j6q/i_got_ethereal_weapon_as_singed_what_should_i/",
+          "checked": "2026-12-29",
+          "note": "发帖者有虚幻武器仍感到乏力。回帖质疑只有一个坦克时补破败的价值。2026-09-21 可确认的是回复时间，原帖日期留空。"
+        },
+        {
+          "title": "16.24 国服文本 · 每目标特效间隔",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_etherealweapon_tooltip 明示每目标 1 秒冷却。未给出同帧多个来源的结算顺序。"
+        },
+        {
+          "title": "16.24 客户端 · 辛吉德 毒雾与毒伤",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/singed/singed.bin.json",
+          "checked": "2026-12-29",
+          "note": "PoisonTrail 的 CloudDuration 为 3.25，PoisonDuration 为 2，TicksPerSecond 为 4。毒带停留、毒伤和特效间隔分开。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败 3153",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "雾之锋是按当前生命值附加的物理攻击特效。抓挠之影另有攻击英雄三次的要求。"
+        }
+      ],
+      "status": "single",
+      "popularity": "本期辛吉德常规出装样本中，破败王者之刃 11,222 人次。另计结算持卡，虚幻武器 503,845 人次。未命中所列三件套。毒雾实际附带破败的频率及整套热度未知。"
+    },
+    {
+      "hero": "科加斯",
+      "id": "rupture-echo",
+      "name": "回声封口",
+      "aliases": [
+        "法强大虫子",
+        "法强科加斯"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "从己方前排身后预判敌人的退路，用 Q 的击飞和回声消耗，再留 W 封住突进者。",
+      "mechanism": "Q 在指定区域击飞、减速并造成魔法伤害，卢登的回声可由伤害技能触发。敌人要绕开落点时，队友就有前移空间。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "面包和黄油"
+      ],
+      "conflicts": [],
+      "gear": [
+        "卢登的回声",
+        "影焰"
+      ],
+      "order": [
+        "卢登的回声",
+        "影焰",
+        "灭世者的死亡之帽"
+      ],
+      "swap": [
+        "虚空之杖"
+      ],
+      "slots": [
+        "Q",
+        "W"
+      ],
+      "skill": "把 Q 预放在窄口或队友控制结束的位置。正在近身的敌人需要施法时先用 W 沉默，趁他改走位再预判 Q。面包和黄油可缩短 Q 的等待。",
+      "play": "站在能看到侧翼的位置，观察对手躲第一发 Q 的方向，下一次封他最常走的那一边。周围小兵多时别按回声全部命中同一人估伤。",
+      "need": [],
+      "risk": "预判落空后缺少稳定远程伤害。W 需要靠近，法强出装无法代替前排承伤。只为叠盛宴走到对方阵中容易被集火。",
+      "pivot": "敌人魔抗成形就提前出虚空之杖。队伍缺前排时放弃后续法强，改做针对性抗性装，回到盛宴成长和近身护卫。",
+      "sources": [
+        {
+          "title": "16.24.1 科加斯 · 破裂与野性尖叫",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Chogath.json",
+          "checked": "2026-12-29",
+          "note": "Q 击飞后减速，W 沉默。两者均能独立于 R 的击杀条件提供控制。"
+        },
+        {
+          "title": "16.24 客户端 · 科加斯 破裂基础字段",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/chogath/chogath.bin.json",
+          "checked": "2026-12-29",
+          "note": "Rupture 的 BaseDamage 为 80、135、190、245、300，SlowAmountPercentage 为 60。未换算英雄模式修正或实际命中率。"
+        },
+        {
+          "title": "16.24.1 装备 · 卢登的回声",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "伤害型技能会发射回声，附近敌人会分担弹道，剩余回声对主目标伤害衰减。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期科加斯常规出装样本中，卢登的回声 421,530 人次、影焰 401,382 人次。另计结算持卡，面包和黄油 165,819 人次。未命中所列三件套。预判命中率及整套热度未知。"
+    }
+  ]
+}

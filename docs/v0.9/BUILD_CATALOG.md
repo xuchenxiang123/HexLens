@@ -32,9 +32,10 @@ node tools/build-catalog.cjs
 node tools/data-audit-coverage.cjs --json
 node tools/build-catalog.cjs --at 2026122901 --output /tmp/HexLens-2026122901.hxb
 node tools/build-catalog.cjs --at 2026122902 --upgrade /tmp/HexLens-2026122901.hxb --output /tmp/HexLens-2026122902.hxb
-node tools/build-catalog.cjs --upgrade /tmp/HexLens-2026122902.hxb --output /tmp/HexLens-2026122903.hxb
+node tools/build-catalog.cjs --at 2026122903 --upgrade /tmp/HexLens-2026122902.hxb --output /tmp/HexLens-2026122903.hxb
+node tools/build-catalog.cjs --at 2026122904 --upgrade /tmp/HexLens-2026122903.hxb --output /tmp/HexLens-2026122904.hxb
 node tools/build-catalog.cjs --upgrade /tmp/HexLens-2026122901.hxb
-node tools/build-catalog.cjs --validate /tmp/HexLens-2026122903.hxb
+node tools/build-catalog.cjs --validate /tmp/HexLens-2026122904.hxb
 node tools/build-catalog.cjs --compare /tmp/HexLens-2026122901.hxb
 node tools/build-catalog.cjs --browser /tmp/build-data.js
 node tools/build-catalog.cjs --check /tmp/build-data.js
@@ -50,7 +51,7 @@ node --test tests/build-*.test.cjs
 ```json
 {
   "from": 2026122903,
-  "version": 2026122904,
+  "version": 2026122999,
   "updated": "2026-12-29",
   "changes": {
     "h412-lantern": {
