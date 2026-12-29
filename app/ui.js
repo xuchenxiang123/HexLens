@@ -231,7 +231,7 @@ function scanLabel(){
   return pausedByUser?'自动已暂停 · 本机读取中':shortcut('R')+'　单次识别'
 }
 function chrome(){
-  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.8 RC1</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
+  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.8 RC2</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
     ${flags.compact||flags.locked||online?'':btn('draftToggle',icon(draft.visible()?'undo':'avatar')+(draft.visible()?'返回':'选人'),'draftLink'+(draftChoice?' hasPlan':''),'',draft.visible()?'返回助手':draftChoice?'已预选 · '+draftChoice.name:'海斗选人 · 比胜率与预选流派')}
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}

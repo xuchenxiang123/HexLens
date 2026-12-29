@@ -48,4 +48,4 @@ M2 的同景像素对比见 [设计规范](DESIGN_SYSTEM.md)。M3 的操作步�
 
 以干净的源码快照和官方 Electron 45.8.2 Windows x64 ZIP 为输入。先按 [开发与测试](../README.md#开发与测试) 运行 pack.py，再以相同的 --runtime 和 --output 运行 `python3 -B tests/package-check.py`。校验运行时摘要、清单、重名、PE 头、应用入口、版本和每个文件的原始字节，重新生成并核对单文件 HTML。检查仅在本地执行，不会下载或运行 Windows 程序。
 
-解压后把 `resources/app` 传给 draft-smoke、hud-preview、hud-matrix、game-assist-smoke、bench-desktop，按脚本开头的顺序提供输出目录。另用同版便携包内的 windows-check.ps1 做隔离检查。实际 EXE 冷启动、脚本执行策略、焦点、输入、OCR、驱动和全屏呈现详见 [Windows 验收说明](WINDOWS_ACCEPTANCE.md)。
+解压后把 `resources/app` 传给 draft-smoke、draft-layout、hud-preview、hud-matrix、game-assist-smoke、bench-desktop，按脚本开头的顺序提供输出目录。另用同版便携包内的 windows-check.ps1 做隔离检查。实际 EXE 冷启动、脚本执行策略、焦点、输入、OCR、驱动和全屏呈现详见 [Windows 验收说明](WINDOWS_ACCEPTANCE.md)。

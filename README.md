@@ -1,6 +1,6 @@
 # 海斗镜 · HexLens
 
-当前开发分支为 **0.8.0-rc.1 本地候选**。请使用本次候选对应的文件，公开 main 分支可能仍是其他版本。参阅[版本变化](CHANGELOG.md)、[玩家操作](docs/PLAYER_FLOW.md)和 [Windows 验收说明](docs/WINDOWS_ACCEPTANCE.md)。
+当前开发分支为 **0.8.0-rc.2 本地候选**。请使用本次候选对应的文件，公开 main 分支可能仍是其他版本。参阅[版本变化](CHANGELOG.md)、[玩家操作](docs/PLAYER_FLOW.md)和 [Windows 验收说明](docs/WINDOWS_ACCEPTANCE.md)。
 
 海斗镜是一款面向《英雄联盟》海克斯大乱斗的本地复盘工具。输入英雄、候选强化和双方阵容，就能比较选卡、查看出装依据、回顾每轮选择。浏览器可以直接运行离线版，无需登录或配置 API Key。
 
@@ -13,7 +13,7 @@
 
 ### 第一次使用，先用浏览器试一局
 
-1. 本地候选直接打开 `HexLens-0.8.0-rc.1-Preview.html`，或完整解压同版源码包 `HexLens-0.8.0-rc.1-Source.zip`。[公开 main 分支源码](https://github.com/xuchenxiang123/HexLens/archive/refs/heads/main.zip) 仅对应公开版本。
+1. 本地候选直接打开 `HexLens-0.8.0-rc.2-Preview.html`，或完整解压同版源码包 `HexLens-0.8.0-rc.2-Source.zip`。[公开 main 分支源码](https://github.com/xuchenxiang123/HexLens/archive/refs/heads/main.zip) 仅对应公开版本。
 2. 使用源码时，在解压目录进入 `app`，双击 **`index.html`**。看到亚索示例局就启动成功了。无需安装 Node.js 或 Python，也不用启动游戏。
 3. 在「选卡」页点击「换成单前排」，再换回双前排。随附的 16.24 示例使用全体分段，对面有蒙多医生和蕾欧娜两名前排时，第三张「巨人杀手」从 B 升至 A，历史胜率仍为 59.3%。点击牌面可查价值分和样本量，点「评级说明」可查分档依据。
 4. 想试试识别流程，可以点「识别演练 → 刷新中间一张 → 直接收起面板」，确认没有记录选择。点「重来一次」后直接点一张卡，就能看到「推断已选」。演练不截屏，也不改动当前对局。
@@ -162,7 +162,7 @@ npx.cmd electron@45.8.2 ./app
 | 运行单元及 MCP 测试 | Node.js 22+ | `node --test` |
 | 启动桌面应用 | Electron 45.8.2 | `electron ./app` |
 | 便携包合成自检 | Windows PowerShell，无需安装 Node | 解压后执行 `powershell.exe -NoProfile -File .\resources\tests\windows-check.ps1` |
-| 选人模拟与切局测试 | Electron 45.8.2，Node 支持 GC | `electron ./tests/draft-smoke.cjs` 和 `node --expose-gc ./tests/soak.cjs` |
+| 选人模拟与切局测试 | Electron 45.8.2，Node 支持 GC | `electron ./tests/draft-smoke.cjs`、`electron ./tests/draft-layout.cjs` 和 `node --expose-gc ./tests/soak.cjs` |
 | 运行模拟桌面联调 | Electron 45.8.2 | `electron ./tests/desktop-smoke.cjs` |
 | 检查 OCR 脚本和模拟坐标 | PowerShell | `pwsh -NoProfile -File ./tests/watch-check.ps1` |
 | 模拟卡面点击与复采撤销 | PowerShell | `pwsh -NoProfile -File ./tests/press-check.ps1` |
@@ -176,7 +176,7 @@ npx.cmd electron@45.8.2 ./app
 ```sh
 python3 tools/pack.py --runtime electron-v45.8.2-win32-x64.zip --output dist
 python3 -B tests/package-check.py --runtime electron-v45.8.2-win32-x64.zip --output dist
-electron tests/preview-smoke.cjs dist/HexLens-0.8.0-rc.1-Preview.html
+electron tests/preview-smoke.cjs dist/HexLens-0.8.0-rc.2-Preview.html
 ```
 
 更新统计前请阅读[数据说明](NOTICE-data.md)。`python3 tools/update_data.py` 会联网获取并替换数据。可先用 `--output` 指定另存路径。新版统计包带有符文编号。更新后请重启 MCP 服务，并重新构建单文件预览。
