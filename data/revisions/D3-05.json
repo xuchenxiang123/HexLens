@@ -1,0 +1,346 @@
+{
+  "changes": {
+    "h127-tomb": {
+      "checked": "2026-12-29",
+      "reason": "把 R 对敌的控制与自保时长拆开，补 Q 透过前排也能减速的退路。",
+      "risk": "二段 E 可能脱离队伍。对敌 R 的基础晕眩为 1.5 秒，自我施放是 2.5 秒凝滞并回血，不能同时点晕敌人。黑冰没伤到敌方英雄就别指望残疫灼烧。",
+      "pivot": "不好进场时留 E 撤离，借第一排目标打碎 Q，减速后方敌人，再留 W 或对敌 R 拦住突进。没有中娅时不依赖装备升级卡。",
+      "addSources": [
+        {
+          "title": "Riot 13.14 · 寒冰碎片与冰封陵墓",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-13-14-notes/",
+          "date": "2023-07-18",
+          "checked": "2026-12-29",
+          "note": "Q 改为减速所有命中者，R 自疗当时也有调整。不把自疗数值当成对敌伤害或实战回复。"
+        },
+        {
+          "title": "16.24.1 丽桑卓 · 冰矛与黑冰",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Lissandra.json",
+          "checked": "2026-12-29",
+          "note": "Q 对首目标身后的命中者造成伤害和减速。R 自用凝滞和对敌晕眩分支互斥。"
+        },
+        {
+          "title": "16.24 客户端 · 丽桑卓 冰封陵墓",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/lissandra/lissandra.bin.json",
+          "checked": "2026-12-29",
+          "note": "LissandraR 的 EnemyCastDuration 为 1.5，SelfCastDuration 为 2.5。前者未计韧性。"
+        }
+      ]
+    },
+    "h164-precision": {
+      "checked": "2026-12-29",
+      "reason": "分开两次攻击间隔、总重施窗口和移速持续时间。补上 W 外沿治疗的对象。",
+      "risk": "两次 Q 攻击至少相隔 1.5 秒才有延时收益，整段重施窗口为 3.5 秒。加速只持续 1 秒，不能拿加速消失当二段信号。被动护盾只挡对应类型的伤害。",
+      "pivot": "追不上时用 W 外沿减速并掩护后撤，只有外沿打中英雄的额外伤害能给自己回血。站不住先补死亡之舞。拿了回归基本功就改打短换血，别等 R 留人。",
+      "addSources": [
+        {
+          "title": "Riot 14.7 · 精准礼仪基础冷却",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-7-notes/",
+          "date": "2024-04-02",
+          "checked": "2026-12-29",
+          "note": "Q 基础冷却改为 9 至 5 秒。此处的移速值后来又调过，不能代入本版。"
+        },
+        {
+          "title": "Riot 14.11 · 精准礼仪加速",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-11-notes/",
+          "date": "2024-05-29",
+          "checked": "2026-12-29",
+          "note": "Q 移速改为 25% 至 45%，对应当前 MSBonus，不代表加速覆盖整个重施期。"
+        },
+        {
+          "title": "16.24.1 卡蜜尔 · 精准礼仪与战术横扫",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Camille.json",
+          "checked": "2026-12-29",
+          "note": "按两次强化攻击的间隔判断。W 看外沿对敌方英雄造成的实际额外伤害。"
+        },
+        {
+          "title": "16.24 客户端 · 卡蜜尔 精准礼仪",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/camille/camille.bin.json",
+          "checked": "2026-12-29",
+          "note": "CamilleQ 的 QRampUpTime、QTotalRecastTime、MSDuration 分别为 1.5、3.5、1 秒。"
+        }
+      ]
+    },
+    "h201-shield-line": {
+      "checked": "2026-12-29",
+      "reason": "保留 D2 对装甲冲击、护甲生效时点及叠层的风险说明，只补举盾退路。",
+      "pivot": "很少贴身时不必追心之钢层数。用 W 靠近核心，E 朝来弹方向举盾，首个被拦的弹体免伤，后续只减伤。法伤压力大优先补魔抗，也可做骑士之誓保人。",
+      "addSources": [
+        {
+          "title": "Riot 12.9 · 坚不可摧",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-12-9-notes/",
+          "date": "2022-05-10",
+          "checked": "2026-12-29",
+          "note": "E 减伤调至 35% 至 55%。沿用原行技能说明区分首个和后续弹体，不将减伤当免控。"
+        },
+        {
+          "title": "16.24 客户端 · 布隆 坚不可摧",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/braum/braum.bin.json",
+          "checked": "2026-12-29",
+          "note": "BraumE 的 ShieldFacingDRAmount 为 35、40、45、50、55。ShieldHoldDuration 为 3 至 4 秒。"
+        }
+      ]
+    },
+    "h804-transcend": {
+      "checked": "2026-12-29",
+      "reason": "区分开 R 瞬间的剩余冷却变化与后续施放。原帖的急速现象不能推出本版任务失效。",
+      "risk": "敌人站散时扩散会落空，双发、飓风和 Q 不能相乘。开 R 时 W 当前剩余冷却缩短 80%，E 刷新。别把这次缩短套到之后每发 W，急速之追求对两种 W 的实际效果仍待核。",
+      "addSources": [
+        {
+          "title": "Riot 26.1 · 灵蕴拳与寂灭掌",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-26-1-notes/",
+          "date": "2026-01-07",
+          "checked": "2026-12-29",
+          "note": "Q 攻速为 20% 至 60%，超凡形态 W 基础伤害为 160、320、480。不能套普通 W 等级表或 25.21 的旧值。"
+        },
+        {
+          "title": "16.24 国服文本 · 定圣诀",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_yunarar_tooltipextended 分列 Q 立即激活、W 当前冷却缩短与 E 刷新，不说明急速之追求是否跨形态保留。"
+        },
+        {
+          "title": "16.24 客户端 · 芸阿娜 定圣诀",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/yunara/yunara.bin.json",
+          "checked": "2026-12-29",
+          "note": "Calc_RW_Cooldown_Reduction 读取 RW_CDR 0.8。当前剩余时间和之后每次施放的基础冷却分开。"
+        }
+      ]
+    },
+    "h805-nails": {
+      "checked": "2026-12-29",
+      "reason": "区分未用充能与射空，保留 W 结束时回复和攻击目标已损生命的限制。",
+      "risk": "自己少血不会提高圣银穿心的附伤。Q 结束时按没发出的大钉返还部分法力和冷却，打空也算用掉。W 结束时才回复，扛不住就提前再按 W，别把灰血当成现有护盾。",
+      "addSources": [
+        {
+          "title": "国服 26.21 公告 · 伏魔三钉与灵焰仪式",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "Q 未用充能的返还从 20% 至 35% 改为 10% 至 40%，W 法力消耗与生命储存也有变化。"
+        },
+        {
+          "title": "16.24 国服文本 · 伏魔三钉",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_lockeq_tooltipextendedbelowline 指向效果结束时每枚未使用的大钉。不把未命中或未引爆等同于未使用。"
+        },
+        {
+          "title": "16.24 客户端 · 洛克 伏魔三钉与灵焰仪式",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/locke/locke.bin.json",
+          "checked": "2026-12-29",
+          "note": "AmmoCooldownReset 按英雄等级从 0.1 到 0.4。W 的 HealCapLevel1Value 和 HealCapLevel18Value 是上限公式的部分输入，不代表每次实际回复。"
+        }
+      ]
+    },
+    "h876-dreamdust": {
+      "checked": "2026-12-29",
+      "reason": "把困倦、昏睡和被打醒分开。单局截图不能证明梦尘必定连续触发强化。",
+      "risk": "入场没叠移速容易被控。R 先困倦 1.5 秒，再进入昏睡，基础时长随等级为 2.5、2.75、3 秒。解控或队友的非周期伤害可能提前结束昏睡，等目标睡着再瞄 W 中心。",
+      "addSources": [
+        {
+          "title": "Riot 26.20 · 夜阑谣",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-20-notes/",
+          "date": "2026-10-06",
+          "checked": "2026-12-29",
+          "note": "R 的昏睡时长由固定 2.5 秒改成 2.5、2.75、3 秒。困倦期另计，实战睡眠可能缩短。"
+        },
+        {
+          "title": "16.24 国服文本 · 夜阑谣",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "spell_lilliar_tooltipextended 先列困倦再列昏睡，额外提示说明被非周期伤害打醒。不把持续伤害的每跳当新的击醒。"
+        }
+      ]
+    },
+    "h895-veil": {
+      "checked": "2026-12-29",
+      "reason": "分清 Q 命中、W 接触分享和被动受益。不从搭档问答推定某张近战强化可选。",
+      "risk": "Q 要命中敌方单位或建筑才有 4 秒射程提升。W 自己基础持续 2.25 秒，碰到队友才给对方 1.5 秒。轻纱能躲攻击、减魔法伤害，挡不住所有控制。离开队友太远还会错过治疗和护盾。",
+      "addSources": [
+        {
+          "title": "Riot 26.1 · 游刃万变",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-26-1-notes/",
+          "date": "2026-01-07",
+          "checked": "2026-12-29",
+          "note": "暴击转护甲穿透的上限由 33% 改成 30%。不把射程强化视为护甲穿透加成。"
+        },
+        {
+          "title": "16.24.1 尼菈 · 喜色川流与轻纱飞漾",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Nilah.json",
+          "checked": "2026-12-29",
+          "note": "被动与附近友军的治疗和护盾相关。W 需要接触队友才分享，Q 提升射程有命中前提。"
+        },
+        {
+          "title": "16.24 客户端 · 尼菈 游刃万变与轻纱飞漾",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/nilah/nilah.bin.json",
+          "checked": "2026-12-29",
+          "note": "NilahQ 的 RangeIncrease 为 125，BuffDuration 为 4 秒，CritArmorPenScalar 为 0.3。NilahW 自身基础 2.25 秒，分享基础 1.5 秒。"
+        }
+      ]
+    }
+  },
+  "additions": [
+    {
+      "hero": "卡兹克",
+      "id": "spike-screen",
+      "name": "朔极尖刺守窄口",
+      "aliases": [
+        "消耗螳螂",
+        "主 W 螳螂"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "先靠 W 打兵线旁的敌人，留 E 躲开反扑。能进化 W 时再用扇形尖刺拦截追兵。",
+      "mechanism": "朔极之矛提供基础技能急速。W 命中首个目标后小范围爆裂，卡兹克自己也在爆裂区才回血。进化后会发射三根尖刺，减速通常为 40%，孤立时改为 60%。海洋龙魂另需伤到英雄。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "海洋龙魂"
+      ],
+      "conflicts": [],
+      "gear": [
+        "朔极之矛"
+      ],
+      "order": [
+        "魔宗",
+        "朔极之矛",
+        "赛瑞尔达的怨恨"
+      ],
+      "swap": [
+        "巨蛇之牙",
+        "夜之锋刃",
+        "死亡之舞"
+      ],
+      "slots": [
+        "W",
+        "E",
+        "Q",
+        "R"
+      ],
+      "skill": "主 W 副 Q。升级 R 拿到进化机会时优先考虑 W。没进化也能用单刺磨血，别预设已有进化减速或 E 刷新。",
+      "play": "沿兵线侧面找第一处爆点，让远处敌人也在爆裂区内。敌人逼近再贴身 W 回血、Q 反击，用 E 拉开。摸不到人时保留蓝量，别为回血往人群里跳。",
+      "need": [],
+      "risk": "远处命中不会给 W 自身治疗。三根尖刺不能直接按单体三倍收益算。赛瑞尔达的减速只对低于半血的目标生效，不能和进化 W 直接相加。",
+      "pivot": "对方护盾多可换巨蛇之牙，关键控制挡路则补夜之锋刃。敌人分散且已有孤立标记时可以转 Q 抓单，进化 E 后才考虑连续跳跃。",
+      "sources": [
+        {
+          "title": "Riot 14.23 · 虚空突刺",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-23-notes/",
+          "date": "2024-11-19",
+          "checked": "2026-12-29",
+          "note": "进化 W 对孤立目标减速从 75% 降到 60%。旧攻略中的 75% 已经过期。"
+        },
+        {
+          "title": "16.24.1 卡兹克 · 虚空突刺与进化",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Khazix.json",
+          "checked": "2026-12-29",
+          "note": "核对首个命中与治疗范围、普通 W 和进化 W 的差别。R 升级提供进化机会，不说明实际选择。"
+        },
+        {
+          "title": "16.24 客户端 · 卡兹克 虚空突刺",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/khazix/khazix.bin.json",
+          "checked": "2026-12-29",
+          "note": "KhazixW 的 SlowPercentage 与 IsolatedSlowPercentage 分别为 40、60。Effect3Amount 与 Effect7Amount 同值，孤立减速替换常规值。"
+        },
+        {
+          "title": "16.24.1 装备 · 魔宗、朔极之矛、赛瑞尔达的怨恨",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "朔极之矛给 25 基础技能急速。魔宗能转为魔切，不把魔宗原件作为持续必备。赛瑞尔达对低于 50% 生命值的目标提供减速。"
+        },
+        {
+          "title": "16.24 国服文本 · 海洋龙魂",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_aram_oceansoul_tooltip 要求对敌方英雄造成伤害，和 W 爆点自疗分开核对。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期卡兹克持有朔极之矛 44,080 人次，持有海洋龙魂 34,014 人次。样本未列该顺序三件套，进化选择、共同持有和整套流行度未知。"
+    },
+    {
+      "hero": "雷克塞",
+      "id": "fury-bite",
+      "name": "焚天满怒反咬",
+      "aliases": [
+        "满怒真伤",
+        "战士挖掘机"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "守在侧面等前排扑来，破土后接焚天首击和地面 Q，确认满怒再咬。需要续命时提前遁地。",
+      "mechanism": "焚天强化对英雄的首次攻击并回血。地面 Q 强化接下来的三次普攻，靠攻击和基础技能命中攒怒。未满怒 E 造成物理伤害，满怒改为真实伤害。R 的百分比部分按目标最大生命值计算。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "升级：死亡之舞"
+      ],
+      "conflicts": [],
+      "gear": [
+        "焚天",
+        "巨型九头蛇"
+      ],
+      "order": [
+        "焚天",
+        "巨型九头蛇",
+        "死亡之舞"
+      ],
+      "swap": [
+        "斯特拉克的挑战护手",
+        "兰顿之兆",
+        "振奋盔甲"
+      ],
+      "slots": [
+        "P",
+        "W",
+        "Q",
+        "E",
+        "R"
+      ],
+      "skill": "先升 Q，再升 E。地下 Q 试探，留 W 给靠近的敌人。破土后看怒气条再决定是地面 E 还是先退。",
+      "play": "破土接普攻和 Q 连击，巨型九头蛇主动留给下一次顺劈。满怒咬住近处目标，若最近 5 秒伤过的敌人拉开、队友也能跟，再考虑 R 追击。落地后可以再判断是否遁地。",
+      "need": [],
+      "risk": "被逼遁地会耗怒，重新露头不能沿用先前的满怒判断。R 刷新 W 冷却也不保证同一个目标能马上再被顶起。冲到敌方后排可能没有回程。",
+      "pivot": "对方暴击多先补兰顿，急需治疗时遁地消耗怒气并考虑振奋。没有死亡之舞就不追它的升级卡。没有 R 时守住前排，不强追离场目标。",
+      "sources": [
+        {
+          "title": "Riot 25.15 · 满怒撕咬与虚空猛冲",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-25-15-notes/",
+          "date": "2025-07-29",
+          "checked": "2026-12-29",
+          "note": "满怒 E 恢复真实伤害。R 由目标已损生命改按最大生命计算，施放刷新 W。该版 E 数值不再沿用。"
+        },
+        {
+          "title": "Riot 26.13 · 狂野之噬",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-13-notes/",
+          "date": "2026-06-23",
+          "checked": "2026-12-29",
+          "note": "E 基础伤害改到 70 至 170，加 60% 额外攻击力，满怒倍率降到 120%。这是总倍率。"
+        },
+        {
+          "title": "16.24.1 雷克塞 · 地面与地下两套技能",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/RekSai.json",
+          "checked": "2026-12-29",
+          "note": "核对地面 Q 三次攻击、满怒 E 伤害类型和遁地耗怒回血。R 需要近期伤过目标。"
+        },
+        {
+          "title": "16.24 客户端 · 雷克塞 狂野之噬与虚空猛冲",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/reksai/reksai.bin.json",
+          "checked": "2026-12-29",
+          "note": "RekSaiE 的 EmpoweredRatio 为 1.2，乘在基础伤害计算结果上。R 的 PreyMarkDuration 为 5 秒，PercentHealthDamage 为 15、20、25。W 同目标另有击飞间隔。"
+        },
+        {
+          "title": "16.24.1 装备 · 焚天、巨型九头蛇、死亡之舞",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "分开焚天的对英雄首击、巨型九头蛇的下一次强化顺劈和死亡之舞的延后承伤。不按 Q 三次攻击重复结算首击。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期雷克塞持有焚天 34,008 人次，持有巨型九头蛇 114,383 人次，持有升级：死亡之舞 32,057 人次。未命中所列三件套，满怒使用率与整套热度未知。"
+    }
+  ]
+}

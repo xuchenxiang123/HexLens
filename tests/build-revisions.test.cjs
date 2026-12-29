@@ -137,3 +137,41 @@ test('实际包重启应用、回退和旧版复盘共存。个人行与收藏�
   assert.equal(reopened.pack().version,initial.version)
   assert.equal(local,personal)
 })
+
+test('第二个增量可由两版真实旧库跨版核对，28 位逐一保留出处、历史、实证等级和旧版摘要',()=>{
+  const pack=C.compile({at:2026122903})
+  assert.equal(P.digest(P.encode(pack)),'18b5defef010b3ab4b19b255ed2a02d430ba0aa7570cb07367ffbd943d1b2349')
+  assert.equal(pack.builds.length,306)
+  const delta=P.upgrade(next,pack),first=P.upgrade(initial,pack)
+  assert.deepEqual(delta.added,['h10-current-health','h82-shield-turn','h101-artillery-axiom','h121-spike-screen','h421-fury-bite'])
+  assert.equal(delta.modified.length,23)
+  assert.deepEqual([first.added.length,first.modified.length],[14,40])
+  for(const report of [delta,first]){
+    assert.deepEqual(report.removed,[])
+    assert.deepEqual(report.changed,[])
+    assert.deepEqual(report.invalidated,[])
+    assert.deepEqual(report.restored,[])
+  }
+  const previous=new Map(next.builds.map(b=>[b.id,b]))
+  const changes=pack.builds.filter(r=>r.revision===pack.version)
+  assert.equal(new Set(changes.map(r=>r.heroId)).size,28)
+  const sources=[]
+  for(const row of changes){
+    assert.equal(row.status,'theory')
+    const old=previous.get(row.id)
+    if(old){
+      assert.deepEqual(row.sources.slice(0,old.sources.length),old.sources)
+      assert.deepEqual(row.history.slice(0,-1),old.history)
+    }else assert.equal(row.sample,null)
+    sources.push(...row.sources.slice(old?.sources.length||0))
+  }
+  assert.equal(sources.length,89)
+  assert.equal(new Set(sources.map(s=>s.url)).size,75)
+  assert.equal(new Set(sources.filter(s=>s.date).map(s=>s.url)).size,25)
+  assert.deepEqual(changes.filter(r=>r.history.length===3).map(r=>r.id),
+    ['h15-ricochet','h74-turret','h98-spirit-blade','h201-shield-line'])
+  assert.equal(C.stats(pack).ordinaryHeroes,173)
+  assert.equal(C.stats(pack).evidence.verified,0)
+  assert.equal(C.stats(pack).withTrio,244)
+  assert.equal(P.digest(P.encode(next)),'a2a138b374f3fbe971879deecee21ad1fd5f725b7295dd30dde25f309d0046a2')
+})

@@ -31,8 +31,10 @@ node tools/build-catalog.cjs --pilot
 node tools/build-catalog.cjs
 node tools/data-audit-coverage.cjs --json
 node tools/build-catalog.cjs --at 2026122901 --output /tmp/HexLens-2026122901.hxb
-node tools/build-catalog.cjs --upgrade /tmp/HexLens-2026122901.hxb --output /tmp/HexLens-2026122902.hxb
-node tools/build-catalog.cjs --validate /tmp/HexLens-2026122902.hxb
+node tools/build-catalog.cjs --at 2026122902 --upgrade /tmp/HexLens-2026122901.hxb --output /tmp/HexLens-2026122902.hxb
+node tools/build-catalog.cjs --upgrade /tmp/HexLens-2026122902.hxb --output /tmp/HexLens-2026122903.hxb
+node tools/build-catalog.cjs --upgrade /tmp/HexLens-2026122901.hxb
+node tools/build-catalog.cjs --validate /tmp/HexLens-2026122903.hxb
 node tools/build-catalog.cjs --compare /tmp/HexLens-2026122901.hxb
 node tools/build-catalog.cjs --browser /tmp/build-data.js
 node tools/build-catalog.cjs --check /tmp/build-data.js
@@ -43,12 +45,12 @@ node --test tests/build-*.test.cjs
 
 ## 本地维护方案
 
-新建一个独立 JSON。下面只演示以 2026122902 为输入，临时隔离锤石的一条玩法。样例中的原因、版本和日期用于在临时目录验证，不能当成真实资料交付。
+新建一个独立 JSON。下面只演示以 2026122903 为输入，临时隔离锤石的一条玩法。样例中的原因、版本和日期用于在临时目录验证，不能当成真实资料交付。
 
 ```json
 {
-  "from": 2026122902,
-  "version": 2026122903,
+  "from": 2026122903,
+  "version": 2026122904,
   "updated": "2026-12-29",
   "changes": {
     "h412-lantern": {
@@ -64,8 +66,8 @@ node --test tests/build-*.test.cjs
 将方案另存为本机临时目录内的 plan.json。先检查变更，再用全新的文件名写出独立包。可在本机反复调用，不用改程序或重新打 Windows 包。
 
 ```sh
-node tools/build-catalog.cjs --at 2026122902 --plan /tmp/plan.json
-node tools/build-catalog.cjs --from /tmp/HexLens-2026122902.hxb --plan /tmp/plan.json --output /tmp/trial.hxb
+node tools/build-catalog.cjs --at 2026122903 --plan /tmp/plan.json
+node tools/build-catalog.cjs --from /tmp/HexLens-2026122903.hxb --plan /tmp/plan.json --output /tmp/trial.hxb
 node tools/build-catalog.cjs --validate /tmp/trial.hxb
 ```
 
