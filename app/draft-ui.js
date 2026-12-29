@@ -68,11 +68,11 @@
     }
     function detail(row){
       const h=row.hero,view=draft.paths(D,h.name),saved=choice()
-      const traits=root.Engine.profile(h).join(' · ')
+      const traits=root.Engine.profile(h).join(' ')
       return '<div class="draftSummary"><div class="spread"><div class="flex"><h2>'+esc(h.name)+'</h2><small>'+esc(h.title)+'</small></div>'+
         '<div><strong>'+label(row)+(row.rank?'<em> / '+board.total+'</em>':'')+'</strong><small>强度排名</small></div>'+
         '<div><strong>'+rate(row.rate)+'</strong><small>历史胜率</small></div>'+compare(h.name)+'</div>'+
-        '<div class="spread"><span>'+esc(traits)+'</span><span>'+sample(row)+'</span></div></div>'+
+        '<div class="spread"><span class="draftTraits">'+esc(traits)+'</span><span>'+sample(row)+'</span></div></div>'+
         '<div class="spread routeLabel">'+btn('draftList',wide.matches?'收起详情':'‹ 英雄榜','minor')+'<b>可选流派</b><span>国服 26.24 常规</span></div>'+
         (view.rows.map(path=>{
           const picked=saved?.hero===hero&&saved.pathId===path.id

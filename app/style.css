@@ -413,6 +413,7 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
 .draftSummary .spread{gap:16px}
 .draftSummary h2{color:#fff1ce;overflow-wrap:anywhere}
 .draftSummary strong{font-size:22px}
+.draftTraits{word-spacing:4px}
 .draftSummary .spread:last-child{font-size:12px;color:#c0cdd4;border-top:1px solid #385363;padding-top:8px;margin-top:8px;flex-wrap:wrap;gap:4px}
 .routeLabel{padding:10px 0 6px;font-size:13px}
 .routeLabel span{color:var(--muted);font-size:11px}
@@ -434,6 +435,13 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
 #draftPlan .planned{overflow-wrap:anywhere;font-weight:600;font-size:13px;color:var(--mint);text-align:left;justify-content:flex-start}
 @media(max-height:570px){.draftHeader,#draftPlan{padding-block:7px}.searchHero{margin-top:5px}.draftSummary{margin-top:7px}.draftSummary .spread{gap:9px}}
 @media(max-width:379px){.draftColumns{grid-template-columns:32px minmax(0,1fr) 64px 53px}#draftList>div.draftColumns{grid-template-columns:32px minmax(0,1fr) 64px 53px 32px}.draftRow strong{font-size:14px}.draftHeader>.spread,.draftSummary .spread{flex-wrap:wrap;gap:7px}.draftHeader h2 em{display:none}.draftSummary strong{font-size:17px}}
+/* 最窄主窗给长名留出整行。移除键和名次并列，不占英雄名的宽度。 */
+@media(min-width:380px) and (max-width:470px){
+  #draftPins>div{position:relative}
+  #draftPins button:first-child{text-align:left;padding-inline:7px 3px}
+  #draftPins small{padding-right:22px;line-height:18px}
+  #draftPins .unpin{position:absolute;right:0;bottom:0;width:24px;height:24px}
+}
 #draftSignal{margin-top:9px;font-size:12px;color:#b5cbd5}
 #draftSignal .minor{color:var(--mint);max-width:40%;overflow-wrap:anywhere}
 #draftSignal .smallBtn{padding:4px 8px;border-radius:2px}

@@ -93,3 +93,9 @@ tests/watcher.test.cjs 先复现缺少计时。初测刷新样本使用不带视
 基线 `bc60446`（M4f 提交）。将 app/package.json、index.html、ui.js、style.css、native.cs 及全屏测试夹具、回读标题统一为 0.8 RC1。tools/pack.py 保留候选后缀，加入验收资料和第三方说明，tests/package-check.py 对照原始运行时和源码全量复核。更新 README、MCP 和识别说明、路线、矩阵和 CHANGELOG。正式版本的包名规则不变。
 
 独立暂存快照按 [归档检查](TEST_MATRIX.md#候选归档) 打包，70 个项目文件与 72 个运行时文件一致。用临时样本验证运行时和预览变更、额外条目、大小写重名及版本不一致均被拒绝。Node 292 项、五组编译、预览和解压资源的选人、HUD、Game Assist 页面、bench-desktop 通过。macOS Chromium 偶发 task_policy_set 日志，未触发页面错误或失败。Windows 程序未实机运行。下一步从本次提交重新导出、构建和回归，再记录独立的候选摘要。
+
+## 2026-12-29 · S4 选人 · I07
+
+基线 `8c114bb`（M4g 提交，RC1）。从该提交独立构建两次，归档与单文件逐字节相同。源码 117 文件及便携包 142 个条目核对通过。跨平台回归通过，Windows 合成入口在 macOS 返回 2，原生绘制、DXGI、OCR、置顶和三种测试窗路径因平台未测。扩大全英雄验证后，发现最小窗口固定烈娜塔、努努和奥瑞利安索尔时，预选洛在全体、娱乐和中分的首个已选按钮被底栏遮住 11 像素。
+
+app/draft-ui.js、style.css 把窄窗移除键移到名次同行，用间距分隔英雄特征。396 × 480 同景截图按钮下缘现留约 24 像素。新增 tests/draft-layout.cjs，按 [选人矩阵](TEST_MATRIX.md#选人和交接) 复核 2768 个场景及独立名次计算，全部通过。`node --test` 292 项、选人联调和单文件打包联调通过。Windows 字体与实机识别仍待验。保留 RC1，不覆盖同名包，下一轮准备 RC2。
