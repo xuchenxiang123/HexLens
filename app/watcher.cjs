@@ -3,7 +3,7 @@ const path=require('node:path')
 const fs=require('node:fs')
 const {spawn}=require('node:child_process')
 const {Tracker,rectOk}=require('./tracking.js')
-const problems={language:'缺少系统简体中文文字识别组件，可切回手动模式。',system:'Windows 本机 OCR 未能启动，请检查系统组件。',capture:'无法读取前台游戏画面，请检查无边框或窗口模式。',failed:'OCR 进程响应异常。已停用自动识别，请重新开启。',timeout:'读取器长时间没有响应，已停止识别。',game:'当前窗口未通过游戏识别。'}
+const problems={language:'缺少系统简体中文文字识别组件，可切回手动模式。',system:'Windows 本机 OCR 未能启动，请检查系统组件。',capture:'已检测到游戏窗口，无法读取前台游戏画面，请检查无边框或窗口模式。',failed:'OCR 进程响应异常。已停用自动识别，请重新开启。',timeout:'读取器长时间没有响应，已停止识别。',game:'当前窗口未通过游戏识别。'}
 
 // 每次启用只启动一个后台进程。当前会话失效时先断开回调，随后回收进程。
 function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),match=null){
@@ -49,7 +49,7 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
   const child=launch(exe,['-NoLogo','-NoProfile','-NonInteractive','-Command',script],{
     env:{...process.env,HEXLENS_APP:__dirname},windowsHide:true,stdio:['pipe','pipe','ignore'],shell:false})
   let buf='',ended=false,armed=false,foreground=false,timer,box,exclusive,pid,full,gpu,blank,lastActivity=now()
-  let changedSource=0,sourceSeq
+  let changedSource=0,sourceSeq,session,signalKnown,dxError
   function stop(){
     if(ended)return
     ended=true;tracker.reset();clearInterval(timer)
@@ -75,12 +75,17 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
     previous=null
     arm(false);tracker.reset()
     if(!ended&&foreground)onEvent({kind:'blur'})
-    foreground=false;box=undefined;exclusive=pid=full=gpu=blank=undefined
+    foreground=false;box=session=signalKnown=dxError=sourceSeq=undefined;exclusive=pid=full=gpu=blank=undefined
   }
   function consume(msg) {
     const t=now();lastActivity=t
     if(msg.type==='blur')return blur()
     if(msg.type==='error')return fail(msg.code)
+    if(msg.type==='attached'&&rectOk(msg.rect)){
+      blur()
+      if(!ended)onEvent({kind:'attached',width:msg.rect.w,height:msg.rect.h})
+      return
+    }
     if(msg.type==='click'){
       if(armed&&foreground){
         tracker.click(msg,t)
@@ -91,23 +96,26 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
     if(msg.type!=='frame'||!rectOk(msg.rect))return fail('failed')
     const {x,y,w,h}=msg.rect
     const owner=Number.isSafeInteger(msg.pid)&&msg.pid>0?msg.pid:undefined
-    const move=!box||pid!==owner||x!==box.x||y!==box.y||w!==box.w||h!==box.h
+    // 同一进程可在原位重建窗口，不能跨前台会话累计两帧证据。
+    const generation=Number.isSafeInteger(msg.session)?msg.session:undefined
+    const move=!box||session!==generation||pid!==owner||x!==box.x||y!==box.y||w!==box.w||h!==box.h
     if(move){
       blur()
       if(ended)return
-      foreground=true;box={x,y,w,h};pid=owner
+      foreground=true;box={x,y,w,h};pid=owner;session=generation
       onEvent({kind:'focus',rect:box,exclusive:msg.exclusive===true,...(pid?{pid,full:msg.full===true}:{})})
       if(ended)return
     }
     // 采集诊断只在新帧连续切换来源后刷新。失焦、模式变化和持续黑屏仍然立即上报。
-    const displayChange=msg.exclusive!==exclusive||full!==msg.full||blank!==msg.blank
+    const displayChange=msg.exclusive!==exclusive||full!==msg.full||blank!==msg.blank||signalKnown!==msg.known
     if(move||displayChange||gpu===msg.gpu)changedSource=0
     else if(msg.seq!==sourceSeq)changedSource++
     sourceSeq=msg.seq
     if(typeof msg.exclusive==='boolean'&&(displayChange||changedSource>=3)){
       exclusive=msg.exclusive
-      full=msg.full;gpu=msg.gpu;blank=msg.blank
-      onEvent({kind:'display',exclusive,...(pid?{full:!!full,gpu:!!gpu,blank:!!blank}:{})})
+      full=msg.full;gpu=msg.gpu;blank=msg.blank;signalKnown=msg.known
+      dxError=!gpu&&typeof msg.dxError==='string'&&/^(?:0x[\dA-F]{8}|unavailable)$/.test(msg.dxError)?msg.dxError:''
+      onEvent({kind:'display',exclusive,...(pid?{full:!!full,gpu:!!gpu,blank:!!blank,known:signalKnown!==false,dxError}:{})})
       if(ended)return
     }
     const event=tracker.frame(msg,t)

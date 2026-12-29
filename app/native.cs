@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -26,6 +26,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
     }
     public sealed class View {
         public int pid {get;set;}
+        public int revision {get;set;}
         public bool exclusive {get;set;}
         public int x {get;set;}
         public int y {get;set;}
@@ -139,6 +140,10 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
         if(monitor!=null){monitor.Dispose();monitor=null;}
         expected=null;
     }
+    // 回读有延迟。显式带上画面编号，主进程才能拒收换牌前的结果。
+    void Report(string state){
+        if(current!=null)Console.WriteLine(state+":"+current.revision);
+    }
     void Verify(){
         if(expected==null||clock.ElapsedMilliseconds<checkAt)return;
         checkAt=clock.ElapsedMilliseconds+240;
@@ -164,7 +169,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
                     if(n>=6){if(good>=n*.60)hits++;else misses++;}
                 }
             }
-        }catch{EndCheck();Console.WriteLine("unknown");return;}
+        }catch{EndCheck();nextCheck=clock.ElapsedMilliseconds+1800;Report("unknown");return;}
         Trace("sample");
         if(hits>=2||misses>=3||tries>=7){
             EndCheck();
@@ -173,7 +178,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
                 DrawWindow(current);return;
             }
             nextCheck=clock.ElapsedMilliseconds+(hits>=2?4200:1800);
-            Console.WriteLine(hits>=2?"readback":misses>=3?"missing":"unknown");
+            Report(hits>=2?"readback":misses>=3?"missing":"unknown");
         }
     }
     static readonly Color Mint=Color.FromArgb(100,244,226);
@@ -467,7 +472,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
                         throw new InvalidOperationException("hit test");
                     Raise();
                     Trace("draw");
-                    Console.WriteLine(layered?"layered":"dcomp");
+                    Report(layered?"layered":"dcomp");
                     // 检查期间若装备或补记改变状态条宽度，必须改用新坐标重新采样。
                     if(verifyNext||(expected!=null&&marker!=sampledAt)){
                         sampledAt=marker;
@@ -476,7 +481,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
                         PlanCheck(bm,v,y,marker,out patch,out expected);
                         checkAt=raised+150;
                         nextCheck=raised+2200;
-                        Console.WriteLine(expected==null?"unknown":"checking");
+                        Report(expected==null?"unknown":"checking");
                     }
                     return;
                 }catch{
@@ -514,7 +519,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
                       (v.cards.Length!=0&&v.cards.Length!=3&&v.cards.Length!=4))throw new InvalidDataException();
                     if(!SameGame(v)){CloseView();return;}
                     if(current!=null&&current.exclusive!=v.exclusive&&layered){Release();layered=false;}
-                    if(Changed(current,v))verifyNext=true;
+                    if(Changed(current,v)||current.revision!=v.revision)verifyNext=true;
                     previous=line;current=v;
                     DrawWindow(v);
                 }
@@ -537,7 +542,9 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
     }
     public void Dispose(){Release();}
     public static void Run(){
-        SetThreadDpiAwarenessContext(new IntPtr(-4));
+        if(SetThreadDpiAwarenessContext(new IntPtr(-4))==IntPtr.Zero&&
+           SetThreadDpiAwarenessContext(new IntPtr(-3))==IntPtr.Zero)
+            throw new InvalidOperationException("DPI");
         Console.OutputEncoding=new UTF8Encoding(false);
         using(var view=new LensRibbon())
         using(var tick=new System.Windows.Forms.Timer()){

@@ -266,7 +266,8 @@ function summarize(){
       restoredMs:after[0]?.at,delayMs:after.length?after[0].at-holdEnd.at:null,verifiedSamples:after.length}
   }
   const passed=!skipped&&!errors.length&&Object.values(checks).every(Boolean)
-  const result={mode,passed,skipped,checks,fixtureCode,readbackCode,recovery,
+  // 即使全部通过，机器只验证了坐标、回读和穿透，不能报告玩家实际看见。
+  const result={mode,passed,skipped,checks,playerVisible:null,fixtureCode,readbackCode,recovery,
     quns3DuringReadback:quns3,
     assessment:skipped?'game-active':!passed?'incomplete':challenge?'DXGI borderless, topmost recovery verified':
       quns3?'DXGI fullscreen, QUNS=3':'DXGI fullscreen, no simultaneous QUNS=3',

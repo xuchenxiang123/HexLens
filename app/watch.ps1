@@ -37,6 +37,8 @@ public sealed class LensProbe {
     struct MonitorInfo { public int size; public Rect screen,work; public uint flags; }
     [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr hwnd,uint flags);
     [DllImport("user32.dll")] static extern bool GetMonitorInfoW(IntPtr h,ref MonitorInfo info);
+    public int Session { get; private set; }
+    public bool SignalKnown { get; private set; }
     public uint Owner { get { return owner; } }
     public bool CoversDisplay() {
         MonitorInfo i = new MonitorInfo();
@@ -66,7 +68,8 @@ public sealed class LensProbe {
     // QUNS_RUNNING_D3D_FULL_SCREEN。仅在游戏前台检查，独占全屏可能遮住桌面提示。
     public bool Exclusive() {
         int state;
-        return SHQueryUserNotificationState(out state) == 0 && state == 3;
+        SignalKnown = SHQueryUserNotificationState(out state) == 0;
+        return SignalKnown && state == 3;
     }
 
     // 仅此线程阻塞等待 stdin。父进程关闭管道后，前台循环会停止。
@@ -141,6 +144,7 @@ public sealed class LensProbe {
           catch (System.ComponentModel.Win32Exception) { return false; }
         Rect r; Point p;
         if (!Client(h, out p, out r) || GetForegroundWindow() != h) return false;
+        Session++;
         X = p.x; Y = p.y; W = r.right; H = r.bottom; owner = pid; game = h;
         BandWidth = Math.Min((int)(W * .945), (int)(H * 1.61));
         BandHeight = (int)(H * .365);
@@ -452,6 +456,7 @@ function Read-LensWindow {
   $layout=@{W=$probe.W; H=$probe.H; Left=$probe.Left; Top=$probe.Top;
     ScaleX=$probe.BandWidth/$w; ScaleY=$probe.BandHeight/$band}
   $rect=@{x=$probe.X; y=$probe.Y; w=$probe.W; h=$probe.H}
+  [Console]::WriteLine((@{type='attached';rect=$rect} | ConvertTo-Json -Compress))
   $area=[Drawing.Rectangle]::new(0,0,$w,$h)
   $fmt=[Drawing.Imaging.PixelFormat]::Format32bppRgb
   $image=[Drawing.Bitmap]::new($w,$h,$fmt)
@@ -461,14 +466,21 @@ function Read-LensWindow {
   $confirm=$false
   $dx=$null
   $flat=0
-  $full=$probe.CoversDisplay()
+  $full=$false
   try {
     while ($probe.Pulse()) {
       $start=$probe.Now
       $script:stage='capture'
       if ($start-$checked -ge 1000) {
-        $exclusive=$probe.Exclusive()
-        $full=$probe.CoversDisplay()
+        $flag=$probe.Exclusive()
+        $covers=$probe.CoversDisplay()
+        if ($checked -ge 0 -and ($full -ne $covers -or $exclusive -ne $flag)) {
+          # 同分辨率换模式也清空旧点击、指纹和 DXGI 对象。
+          $probe.Blur()
+          return
+        }
+        $exclusive=$flag
+        $full=$covers
         $checked=$start
       }
       $skip=$false
@@ -524,7 +536,11 @@ function Read-LensWindow {
         $script:seq++
         $flat=if ($probe.LowContrast) { $flat+1 } else { 0 }
         $msg=@{type='frame'; rect=$rect; lines=$lines; seq=$script:seq; panel=$probe.Panel; exclusive=$exclusive;
-          full=$full; pid=$probe.Owner; gpu=$gpu; blank=($flat -ge 4)}
+          full=$full; pid=$probe.Owner; gpu=$gpu; blank=($flat -ge 4)
+          session=$probe.Session; known=$probe.SignalKnown}
+        if (!$gpu -and ($full -or $exclusive)) {
+          $msg.dxError=if ($dx) { '0x{0:X8}' -f $dx.LastError } else { 'unavailable' }
+        }
         if ($seen) { $msg.board=@{row=$board.Row; icons=$board.Icons} }
         if ($open) {
           $msg.columns=$probe.Centers.Length

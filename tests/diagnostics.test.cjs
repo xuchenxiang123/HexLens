@@ -33,9 +33,10 @@ function scene(t,relay=null){
     showInactive(){this.open=true}
     destroy(){this.closed=true}
   }
+  const screen=Object.assign(new EventEmitter(),{screenToDipRect:(_,r)=>r})
   const modules={
     'node:path':path,
-    electron:{BrowserWindow:Window,screen:{screenToDipRect:(_,r)=>r},globalShortcut:{}},
+    electron:{BrowserWindow:Window,screen,globalShortcut:{}},
     './game.cjs':require('../app/game.cjs'),
     './watcher.cjs':{run(names,cb){emit=cb;return {stop(){}}}},
     './native.cjs':{start(status){
@@ -71,7 +72,7 @@ function scene(t,relay=null){
     assert.equal(handle.stops,1)
     assert.equal(ribbon.open,true)
   }
-  return {layers,events,draws,session,ribbon,slots,cards,data,focus,mode,fail,
+  return {screen,layers,events,draws,session,ribbon,slots,cards,data,focus,mode,fail,
     tick:ms=>t.mock.timers.tick(ms),send:kind=>emit({kind,slots}),
     graphics:()=>events.findLast(e=>e.kind==='graphics')}
 }
@@ -188,4 +189,23 @@ test('Game Assist 只续发当前核对后的卡片，桌面回退继续同步�
   assert.equal(stops,before)
   session.disable()
   assert.equal(stops,before+1)
+})
+
+test('同一物理客户区改变 DPI 时重算位置，重建后旧回读失效，停止时释放屏幕监听',t=>{
+  const {screen,layers,ribbon,graphics,send,session}=scene(t)
+  send('offer')
+  layers[0].status('dcomp')
+  layers[0].status('readback')
+  screen.screenToDipRect=(_,r)=>({...r,x:-1920,y:-40,width:r.width/2,height:r.height/2})
+  screen.emit('display-metrics-changed')
+  assert.equal(layers[0].stops,1)
+  assert.equal(layers.length,2)
+  assert.equal(ribbon.box.x,-1920)
+  assert.equal(ribbon.box.width,1920)
+  assert.ok(ribbon.box.y+ribbon.box.height<=-40+1080*.21)
+  layers[0].status('missing')
+  assert.equal(graphics().renderer,'starting')
+  assert.equal(graphics().visibility,'')
+  session.disable()
+  for(const name of ['display-added','display-removed','display-metrics-changed'])assert.equal(screen.listenerCount(name),0)
 })

@@ -53,12 +53,12 @@ let mode=host?'smart':'local',limit=5,topic='auto',asked='',unread='',freeOpen=f
 const analysis=HexAnalysis.create(host,paintAnalysis)
 const fallback={deepseek:{name:'DeepSeek',model:'deepseek-flash'},openai:{name:'OpenAI · GPT',model:'gpt-5.4-mini'},gemini:{name:'Google · Gemini',model:'gemini-3.5-flash-lite'},ollama:{name:'Ollama · 本机',model:'qwen3:8b',local:true}}
 let history=[],autoOn=false,ticket=0,watching=false,autoCandidates=false,watchNote='',inferredSave=null
-let fullSignal=false,graphics=null
+let fullSignal=false,graphics=null,evidence=null
 let assistOn=false,assistBusy=false,assistError=''
 let boardSlots=[]
 const fullscreenTip='若看不到评级，可在「对局来源」复制全屏链接，切换无边框，或在选卡页查看本轮评级。'
 function videoStatus(){
-  const screen=fullSignal?'检测到游戏全屏':graphics?.full?'铺满屏幕':'窗口'
+  const screen=fullSignal?'检测到游戏全屏信号':graphics?.full?'铺满屏幕':'窗口'
   if(!graphics)return fullSignal?screen:''
   const render={starting:'正在启动原生提示',dcomp:'DirectComposition',layered:'Win32 分层窗口',electron:'桌面窗口'}[graphics.renderer]
   const desktop=graphics.renderer==='electron'
@@ -761,6 +761,26 @@ function config(which=provider,choice=mode,budget=limit){
   $('provider').onchange=()=>config($('provider').value,$('coachMode').value,$('autoLimit').value)
   draw()
 }
+function displayReport(){
+  if(!autoOn)return ''
+  const v=evidence
+  if(!v)return note(graphics?'最近一次前台显示　'+esc(videoStatus()):'等待前台游戏画面。切回游戏一次后，可在这里查看显示诊断。')
+  if(!v.source)return note('已检测到 '+v.width+' × '+v.height+' 游戏窗口，尚未收到采集帧。')
+  const signal=v.signal===null?'系统信号未知':v.signal?'有 D3D 全屏信号':'无 D3D 全屏信号'
+  const draw={layout:'Electron 已布局，显示待核实',dcomp:'DirectComposition 已提交',layered:'分层窗口已提交'}[v.submitted]
+  const fallback={timeout:'原生响应超时',process:'原生进程异常',start:'原生启动失败'}[v.nativeError]
+  const check={checking:'核对中',readback:'匹配到提示标记',missing:'原生标记未检出',unknown:'有效帧不足'}[v.visibility]
+  const lines=[
+    ['前台窗口',v.width+' × '+v.height+' · '+(v.covers?'铺满屏幕':'未铺满')+' · '+signal],
+    ['采集',[v.source,v.blank?'持续缺少细节':'已收到帧',v.dxError&&'DXGI '+v.dxError].filter(Boolean).join(' · ')],
+    ['识别与评级',v.columns?'认出 '+v.recognized+'/'+v.columns+' 张 · 有评级 '+v.graded+' 张':'无当前候选'],
+    ['提示层',[draw||(v.renderer==='starting'?'原生启动中':'等待绘制'),fallback,v.restarted?'已重建':''].filter(Boolean).join(' · ')],
+    ['画面回读',check||'未核实'],
+    ['显示器','需本人在游戏画面中确认']
+  ]
+  return '<details class="displayReport"><summary>最近一次前台显示 · '+esc(v.source)+' · '+esc(check||'未核实')+'</summary><dl>'+
+    lines.map(([k,value])=>'<dt>'+k+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl></details>'
+}
 function assistPanel(){
   const box=$('assistPanel')
   if(!box)return
@@ -776,7 +796,7 @@ function assistPanel(){
     '<div class="spread">'+copy+launch+'</div>'+
     (assistOn?note('<span class="mint">链接已复制 · 服务运行中</span>'):'')+
     (assistError?'<p class="note" role="alert">'+esc(assistError)+'</p>':'')+
-    note('复制后点「打开游戏栏」或按 Win + G，进入 Edge Game Assist，粘贴链接并回车。将窗口固定在屏幕上方，建议开启点击穿透。关闭此面板并切回游戏后，选卡时会同步评级。')
+    note('Windows 11 需已安装 Edge Game Assist。点「打开游戏栏」或按 Win + G，粘贴链接，看到「已连接」后固定到上方并开启点击穿透。关闭此面板，切回游戏核对评级。若仍不可见，可手动切换无边框或切出看最近候选。')
 }
 async function changeAssist(command){
   if(!autoOn||!host?.gameAssist||assistBusy)return
@@ -807,7 +827,7 @@ function connection(){
     '</select></label><p class="note" id="showHint">'+esc(HexShows.get(patch,selection)?.tip||prompt)+'</p>':
     note('本版本暂无核实的演出规则，按画面识别。')
   openDialog('对局来源',block('自动识别 · Windows',btn('trial','识别演练 '+icon('right'),'minor'))+
-    (autoOn&&graphics?note('最近一次前台显示　'+esc(videoStatus())):'')+
+    displayReport()+
     note((autoOn?'关闭此面板后恢复自动识别。':'')+'Windows 全屏标记无法确认游戏是否独占显示器。海斗镜会分别检查卡面采集和提示显示。两种原生提示均未检出时，会尝试桌面窗口。'+fullscreenTip)+
     (host?.gameAssist?'<div id="assistPanel" aria-live="polite"></div>':'')+
     note('每 5 秒只读本机对局。海克斯大乱斗支持单人和非满编自定义局。游戏在前台时持续识别卡片区域。稳定出现 3 或 4 张卡后短时观察卡面左键，结合面板消失推断并在本机保留最近一次选卡快照。')+
@@ -896,7 +916,7 @@ function dropCandidates(){
 }
 function resetWatch(){
   boardSlots=[]
-  dropCandidates();watching=false;watchNote='';fullSignal=false;graphics=null;ticket++
+  dropCandidates();watching=false;watchNote='';fullSignal=false;graphics=evidence=null;ticket++
 }
 function saveAuto(create=false){
   if(!create&&(!s.captureId||s.captureId!==inferredSave?.state.captureId))return
@@ -983,6 +1003,17 @@ function observed(v){
     const names=missedOffer()?.candidates
     if(!modal.open&&names&&Array.isArray(v.names)&&names.length===v.names.length&&names.every((n,i)=>n===v.names[i]))
       action('supplement',v.name).catch(fail)
+    return
+  }
+  if(v.kind==='attached'){
+    evidence=v;graphics=null;fullSignal=false;status()
+    return
+  }
+  if(v.kind==='evidence'){
+    evidence=v
+    graphics={...v,full:v.covers,gpu:v.source==='DXGI'}
+    fullSignal=v.signal===true
+    status()
     return
   }
   if(v.kind==='graphics'){

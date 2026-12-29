@@ -335,3 +335,9 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
   .comparison .demoActions{margin-top:8px}
   .comparison .summary,.comparison .cardLinks{margin-top:3px}
 }
+
+.displayReport{margin:10px 0;padding:10px 12px;background:#091a24;border-left:2px solid #ac8957;font-size:13px}
+.displayReport summary{cursor:pointer;color:#efd9ab}
+.displayReport dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 14px;margin:12px 0 2px}
+.displayReport dt{color:#a7c2d4}
+.displayReport dd{margin:0;overflow-wrap:anywhere;color:#f1ecdf}

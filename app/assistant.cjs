@@ -13,6 +13,22 @@ function attach(owner,send,matcher,relay=null){
   let lastGame,sequence=0,exclusive=false,topCheck=null,roundOpen=false
   let pid,full=false,native=null,renderer='',gpu=false,blank=false,visibility=''
   let nativeView=null,relayView=null
+  let revision=0,layout='',submitted='',lastEvidence='',nativeError='',restarted=false
+  let known=true,dxError='',captured=false,recognized=0,graded=0
+  function invalidateLayout(){
+    revision++;layout=submitted=lastEvidence=''
+  }
+  // 几何覆盖、系统通知、采集、识别、评分和绘制分别记账。只给主窗计数和技术状态。
+  function evidence(){
+    if(!visible||!pid||!bounds||!captured)return
+    const snapshot={width:bounds.w,height:bounds.h,covers:full,signal:known?exclusive:null,
+      source:gpu?'DXGI':'GDI',dxError,blank,columns:slots.length,recognized,graded,submitted,
+      renderer:renderer||'electron',nativeError,visibility,restarted}
+    const key=JSON.stringify(snapshot)
+    if(lastEvidence===key)return
+    lastEvidence=key
+    publish({kind:'evidence',...snapshot})
+  }
   function publish(payload){send('watch',{...payload,ticket})}
   function share(view){
     relayView=view
@@ -81,23 +97,25 @@ function attach(owner,send,matcher,relay=null){
   }
   function endNative(){
     const old=native
-    native=null;nativeView=null;renderer='';visibility=''
+    native=null;nativeView=null;renderer='';visibility='';submitted=''
     old?.stop()
   }
   function diagnostics(){
     if(!pid||!visible)return
+    evidence()
     publish({kind:'graphics',full:full||exclusive,gpu,blank,visibility,renderer:renderer||'electron'})
   }
   function syncNative(){
     if(!pid||!visible||!(full||exclusive)||process.platform!=='win32'){
-      endNative()
+      if(native||renderer)endNative()
       return
     }
     if(native||renderer==='electron')return
-    renderer='starting'
+    renderer='starting';nativeError=''
     try{
-      const handle=require('./native.cjs').start(mode=>{
+      const handle=require('./native.cjs').start((mode,reason)=>{
         if(native!==handle||!visible)return
+        if(mode==='drawn'){submitted=renderer;evidence();return}
         // 原生层自行完成两种绘制方式的尝试。仅最后一种方式明确未检出才交回桌面。
         if(mode==='missing'&&renderer==='layered'){
           endNative()
@@ -110,12 +128,13 @@ function attach(owner,send,matcher,relay=null){
           visibility=mode;diagnostics();return
         }
         visibility='';renderer=mode
-        if(mode==='electron'){native=null;nativeView=null}
+        submitted=mode==='electron'?'':mode
+        if(mode==='electron'){native=null;nativeView=null;nativeError=reason==='timeout'?'timeout':'process'}
         diagnostics()
         paint(true)
       })
       native=handle
-    }catch{renderer='electron'}
+    }catch{renderer='electron';nativeError='start'}
   }
   function restoreTop(force=false){
     if(!visible||!ready||!ribbon||ribbon.isDestroyed()||!ribbon.isVisible())return
@@ -133,7 +152,8 @@ function attach(owner,send,matcher,relay=null){
   }
   function clearOverlay(){
     share(null)
-    endNative();pid=undefined;full=gpu=blank=false
+    endNative();pid=undefined;full=gpu=blank=captured=false
+    invalidateLayout();recognized=graded=0;dxError=nativeError='';known=true
     cancelRecovery()
     clearInterval(topCheck);topCheck=null
     shortcut('G',false);shortcut('K',false);shortcut('F',false)
@@ -147,8 +167,11 @@ function attach(owner,send,matcher,relay=null){
     const prev=child
     child=null;prev?.stop()
     clearOverlay()
-    if(ribbon&&!ribbon.isDestroyed())ribbon.destroy()
-    ready=false;ribbon=null;data={};signature=''
+    const old=ribbon
+    ribbon=null
+    if(old&&!old.isDestroyed())old.destroy()
+    ready=false;data={};signature='';restarted=false
+    for(const event of screenEvents)screen.removeListener?.(event,metricsChanged)
   }
   function disable(reason){
     sequence++;lastGame=null
@@ -194,19 +217,26 @@ function attach(owner,send,matcher,relay=null){
       status=[status,prompt||check&&'Ctrl+Alt+G 出装'].filter(Boolean).join('　')
     }
     const view={cards,status,tag,scene,gear,counter,notice,brief,show,supplement}
+    const key=JSON.stringify([view,exclusive,full])
+    if(key!==layout){
+      revision++;layout=key;submitted=''
+      if(native)visibility=''
+    }
+    recognized=slots.filter(c=>c.name).length
+    graded=cards.filter(c=>/^[SABCD]$/.test(c.value)).length
     // Game Assist 只同步当前牌面。失焦或收牌马上清空，避免把旧评级带到下一轮。
     share(cards.length?view:null)
     if(!cards.length&&!notice&&!gear&&!status&&!supplement){
       if(native)endNative()
-      ribbon.hide();return
+      ribbon.hide();evidence();return
     }
     syncNative()
     if(native){
-      nativeView={...view,exclusive}
+      nativeView={...view,exclusive,revision}
       native.show(pid,bounds,nativeView)
       if(renderer==='dcomp'||renderer==='layered'){
         if(ribbon.isVisible())ribbon.hide()
-        return
+        evidence();return
       }
     }
     const r={x:bounds.x,y:bounds.y,width:bounds.w,height:bounds.h}
@@ -217,10 +247,18 @@ function attach(owner,send,matcher,relay=null){
     const height=Math.min(bottom,Math.ceil((cards.length?114:84)*scale))
     const box={x:area.x,y:area.y+Math.max(0,bottom-height),width:area.width,height}
     ribbon.setBounds(box)
-    ribbon.webContents.send('ribbon',view)
+    ribbon.webContents.send('ribbon',view,revision)
+    evidence()
     const opening=!ribbon.isVisible()
     if(opening)ribbon.showInactive()
     restoreTop(opening||raise)
+  }
+  const screenEvents=['display-metrics-changed','display-added','display-removed']
+  function metricsChanged(){
+    if(!visible||!bounds)return
+    // 主副屏或 DPI 变化时物理客户区可能完全相同，仍需重算 DIP 和重建原生表面。
+    endNative();invalidateLayout()
+    paint(true);diagnostics()
   }
   function createRibbon(){
     if(ribbon&&!ribbon.isDestroyed())return
@@ -232,18 +270,38 @@ function attach(owner,send,matcher,relay=null){
     w.setAlwaysOnTop(true,'pop-up-menu')
     w.webContents.setWindowOpenHandler(()=>({action:'deny'}))
     w.webContents.on('will-navigate',e=>e.preventDefault())
-    w.webContents.once('did-finish-load',()=>{
-      if(ribbon===w&&!w.isDestroyed()){ready=true;paint()}
+    w.webContents.ipc?.on('ribbon-layout',(event,id)=>{
+      if(w!==ribbon||!visible||id!==revision||event.senderFrame!==w.webContents.mainFrame||
+         !layout||renderer==='dcomp'||renderer==='layered')return
+      submitted='layout';evidence()
     })
-    w.webContents.on('render-process-gone',()=>{if(ribbon===w)disable('提示层意外退出，已停止自动识别。')})
+    w.webContents.once('did-finish-load',()=>{
+      if(ribbon===w&&!w.isDestroyed()){ready=true;paint();diagnostics()}
+    })
+    function lost(){
+      if(ribbon!==w)return
+      if(restarted)return disable('提示层再次退出，已停止自动识别。请重新开启。')
+      // 每次观察仅允许重建一次。重建期间不续发旧牌面，也不延长本机读取租约。
+      restarted=true;ribbon=null;ready=false
+      endNative();share(null);invalidateLayout();cancelRecovery()
+      if(!w.isDestroyed())w.destroy()
+      try{createRibbon()}catch{disable('无法重建提示层，已停止自动识别。')}
+    }
+    w.webContents.on('render-process-gone',lost)
+    w.once?.('closed',lost)
     w.loadFile(path.join(__dirname,'overlay.html')).catch(()=>{
       if(ribbon===w)disable('提示层无法加载，已停止自动识别。')
     })
   }
   function event(e){
+    if(e.kind==='attached'){
+      publish({kind:'attached',width:e.width,height:e.height})
+      return
+    }
     if(e.kind==='display'){
       const changed=exclusive!==e.exclusive||full!==!!e.full
       exclusive=e.exclusive;full=!!e.full;gpu=!!e.gpu;blank=!!e.blank
+      known=e.known!==false;dxError=e.dxError||'';captured=true
       if(exclusive)cancelRecovery()
       if(changed){
         if(renderer==='electron')endNative()
@@ -255,7 +313,7 @@ function attach(owner,send,matcher,relay=null){
     }
     if(e.kind==='focus'){
       bounds=e.rect;visible=true;exclusive=e.exclusive===true
-      pid=e.pid;full=e.full===true
+      pid=e.pid;full=e.full===true;captured=false
       wasOpen=owner.isVisible()&&!owner.isMinimized()
       if(wasOpen)owner.hide()
       if(!topCheck)topCheck=setInterval(maintainOverlay,800)
@@ -317,6 +375,7 @@ function attach(owner,send,matcher,relay=null){
         opts.labels.some(n=>typeof n!=='string'||!n||n.length>80))throw new Error('符文词库无效。')
       const current=++token
       try{
+        for(const event of screenEvents)screen.on?.(event,metricsChanged)
         createRibbon()
         child=watcher.run(opts.labels,e=>{if(current===token)event(e)},msg=>{if(current===token)disable(msg)},undefined,undefined,matcher?.(opts))
       }catch{

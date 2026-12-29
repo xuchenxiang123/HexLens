@@ -137,7 +137,11 @@ async function main(){
       await win.webContents.executeJavaScript('document.fonts.ready.then(()=>true)')
       await wait(120)
       const png=await win.webContents.capturePage()
-      assert.deepEqual(png.getSize(),{width,height})
+      // 截图是物理像素，布局是 DIP。独立校验设备缩放和视口，避免 Retina 下误报。
+      const metrics=await win.webContents.executeJavaScript('({width:innerWidth,height:innerHeight,dpr:devicePixelRatio})')
+      assert.deepEqual([metrics.width,metrics.height],[width,height])
+      const scale=process.platform==='darwin'?require('electron').screen.getDisplayMatching(win.getBounds()).scaleFactor:metrics.dpr
+      assert.deepEqual(png.getSize(),{width:Math.round(width*scale),height:Math.round(height*scale)})
       const name='game-assist-'+width+'x'+height+'.png'
       fs.writeFileSync(path.join(output,name),png.toPNG())
       console.log('Captured',name)
