@@ -43,3 +43,9 @@
 ## 2026-12-29 · M4c · P03
 
 基线 `29cdff4`（M4b 提交）。tests/diagnostics.test.cjs 扩展负原点与两种后端切换，tests/hud-matrix.cjs 用 Chromium 离屏执行真实透明页，tests/native-geometry-check.ps1 直接编译生产比例函数。按 [坐标矩阵](TEST_MATRIX.md#08-坐标矩阵) 执行，Node 276 项、4 组编译通过，1200 组信号模拟、1200 组原生计算和 200 组布局通过。Windows 系统和驱动仍待验。新增方向为客户端选人时的英雄统计、自动识别与流派准备，保留 M4 长时观察及候选打包。
+
+## 2026-12-29 · S1 选人 · I05
+
+基线 `a5bac40`（M4c 提交）。用户反馈选择和交换英雄时缺少对比，原选择器会直接修改当前阵容。新增 app/draft.js 与 draft-ui.js，用主窗独立视图查榜、同档对比、预选和手动演练。ui.js 沿用原有保存、模式和版本确认，接入首个本机对局后撤销不匹配预选。index.html、style.css 和 tools/pack.py 同步，未修改 engine.js 和原始统计。
+
+`node --test` 280 项，`electron tests/desktop-smoke.cjs`、`electron tests/draft-smoke.cjs <输出目录>` 与离线预览打包通过。检查 454 × 756 和 396 × 480 两种实绘，模拟英雄变化、版本确认、再次开局、手动开局。未触发网络或系统快捷键。随包历史统计不能说明当前补丁或个人胜算，Win32 客户端与真实局间切换未验。下一步单独授权局部名称识别。

@@ -71,6 +71,38 @@ function videoStatus(){
 let savedEntry=null,cleanState=matchKey(),switching=false
 let nextShow='',partialSlots=null,offerRow=0
 let nextPathEdition='',paths
+let draftChoice=null,draftBound=false,draftExpiry
+const draft=HexDraftUI.create({$,btn,esc,rate,icon,bands,notify,choice:()=>draftChoice,plan:setDraft,
+  manual:(hero,band)=>{
+    const next=M.blank(band)
+    M.choose(next,'blue',0,hero)
+    if(draftChoice?.hero===hero)next.pathId=draftChoice.pathId
+    return replace(next)
+  },connect:connection})
+function setDraft(choice){
+  clearTimeout(draftExpiry)
+  draftChoice=choice;draftBound=false
+  if(choice)draftExpiry=setTimeout(()=>{
+    setDraft(null);draft.refresh()
+    notify('预选已超过 15 分钟，请重新选择。')
+  },15*60*1000)
+  chrome()
+}
+function closeDraft(){draft.close();chrome()}
+function carryDraft(state,fresh=false){
+  if(!draftChoice)return ''
+  // 预选只能在第一次读到新局时绑定。绑定后可稍晚确认版本，再次切局就丢弃。
+  const stale=draftBound?fresh:!fresh
+  const result=stale?{reason:'对局已变更'}:HexDraft.resolve(D,draftChoice,state)
+  if(result.confirm){
+    draftBound=true;clearTimeout(draftExpiry)
+    return '预选 '+draftChoice.name+' · 请确认本局版本'
+  }
+  setDraft(null)
+  if(result.reason)return '已取消预选 · '+result.reason
+  state.pathId=result.pathId
+  return '已关注预选流派 · '+result.name
+}
 const showNow=()=>HexShows.get(s.cardPatch||D.version,s.showId)
 const version=()=>({patch:s.cardPatch||D.version,release:s.cardRelease||D.seq})
 let lexicon=null,lexError='',checking=false,autoCheck=false,loaded=false
@@ -192,6 +224,7 @@ function scanLabel(){
 }
 function chrome(){
   $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em>HEXLENS 0.7</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
+    ${flags.compact||flags.locked||online?'':btn('draftToggle',icon(draft.visible()?'undo':'avatar')+(draft.visible()?'返回':'选人'),'draftLink'+(draftChoice?' hasPlan':''),'',draft.visible()?'返回助手':draftChoice?'已预选 · '+draftChoice.name:'海斗选人 · 比胜率与预选流派')}
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}
     ${host?ib('min','min','最小化')+ib('close','close','退出','redhover'):''}`
@@ -266,7 +299,7 @@ function seal(name){
 function pathStrip(gear=false){
   if(paths.reason&&!paths.confirm)return note(esc(paths.reason))
   const row=paths.active
-  const title=paths.confirm?'流派未开启':row?(paths.manual?'关注 · ':'自动 · ')+row.name:'自动匹配流派'
+  const title=paths.confirm?(draftBound?'待确认 · '+draftChoice.name:'流派未开启'):row?(paths.manual?'关注 · ':'自动 · ')+row.name:'自动匹配流派'
   const tip=paths.confirm?paths.reason:!row?'选中核心强化后自动跟随，也可手动关注':
     row.conflict||(gear&&row.gear.length?'装备示例 · '+row.gear.join('、'):'')||
     [row.hits.length?'核心 '+row.hits.join('、'):row.status,row.hits.length&&row.status!=='已有核心'?row.status:'',
@@ -276,7 +309,8 @@ function pathStrip(gear=false){
 }
 function pathDialog(focus){
   if(paths.reason){
-    return openDialog('确认海斗版本',note(esc(paths.reason))+(paths.confirm?
+    return openDialog('确认海斗版本',note(esc(paths.reason))+(draftBound?
+      note('已预选 · '+esc(draftChoice.name)+'，确认本局版本后生效。')+btn('draftForget','取消预选','minor'):'')+(paths.confirm?
       note('本机接口不一定返回补丁或活动规则。只在普通海克斯大乱斗使用本库。经典模式版、巅峰赛、活动局和其他补丁请保持关闭。')+
       btn('verifyPaths','本局是国服 26.24 常规海斗','primary wide')+btn('dismiss','暂不开启','secondary wide'):''))
   }
@@ -827,7 +861,7 @@ async function changeAssist(command){
   }finally{assistBusy=false;assistPanel()}
 }
 function connection(){
-  const current=live&&s.source==='本机对局'
+  const current=live&&s.source==='本机对局'&&(online||draftBound||(!draft.visible()&&!draftChoice))
   const patch=current?s.cardPatch||D.version:lexicon?.patch||D.version
   const shows=HexShows.list(patch)
   const selection=current?s.showId:nextShow
@@ -855,9 +889,10 @@ function connection(){
     '<div class="spread sourceLinks">'+btn('toggleLive',live?'停止读取，保留快照':'仅开启本机读取','minor')+
     btn('controls',icon('settings')+' 局内设置','minor')+'</div></div>':
       note('预览版仅支持离线演练。')+btn('trial','识别演练 '+icon('right'),'secondary wide')
-  openDialog('对局来源',panel+controlWarning()+
+  const prior=draftChoice?'<div class="row"><small class="flex">预选 · '+esc(draftChoice.hero)+' / '+esc(draftChoice.name)+' · 仅同英雄确认后生效</small>'+btn('draftForget','取消预选','minor','source')+'</div>':''
+  openDialog('对局来源',panel+controlWarning()+prior+
     displayReport()+
-    '<details class="sourceMore" '+(edition||selection?'open':'')+'><summary>本局规则与流派 · 可选</summary>'+picker+confirmPaths+'</details>'+
+    '<details class="sourceMore" '+(edition||selection||draftChoice?'open':'')+'><summary>本局规则与流派 · 可选</summary>'+picker+confirmPaths+'</details>'+
     (host?.gameAssist?'<div id="assistPanel" aria-live="polite"></div>':'')+
     (host?'<details class="sourceMore"><summary>识别、补记和显示说明</summary>'+
     note('单人和非满编自定义海斗局也能识别。卡面稳定后才观察点击，结合面板消失推断选择。换牌只更新变化列，共用图标要等文字确认。识别有误可在选卡复盘撤销。')+
@@ -868,7 +903,13 @@ function connection(){
   assistPanel()
   if($('pathEdition'))$('pathEdition').onchange=e=>{
     const value=e.target.checked?HexPaths.edition:''
-    if(current){s.pathEdition=value;if(!value)delete s.pathId;render()}
+    if(current){
+      s.pathEdition=value
+      if(!value)delete s.pathId
+      const message=value&&carryDraft(s)
+      render()
+      if(message){connection();if(!s.pathId)tell(message)}
+    }
     else nextPathEdition=value
   }
   if($('showRule'))$('showRule').onchange=e=>{
@@ -1042,7 +1083,7 @@ function observed(v){
   if(v.kind==='confirmEdition'){
     if(modal.open||!HexPaths.evaluate(D,s).confirm)return
     s.pathEdition=HexPaths.edition
-    paintWatch('已开启本局流派 · 26.24 常规海斗')
+    paintWatch(carryDraft(s)||'已开启本局流派 · 26.24 常规海斗')
     saveAuto()
     return
   }
@@ -1148,6 +1189,7 @@ async function enable(automatic){
 }
 async function stop(){
   const pending=dirty()
+  setDraft(null)
   analysis.clearQueue()
   autoOn=false;assistOn=false;assistError='';resetWatch()
   epoch++;live=false;online=false;pausedByUser=false;lastError='';lastRead=0
@@ -1156,7 +1198,7 @@ async function stop(){
 }
 function replace(next,entry=null){
   return beforeSwitch(async()=>{
-    await stop();dismiss();invalidate();recent=false;nextShow='';nextPathEdition=''
+    await stop();dismiss();draft.close();invalidate();recent=false;nextShow='';nextPathEdition=''
     if(next.source==='本机对局')next.source='本机快照'
     if(entry!==inferredSave)delete next.captureId
     s=next;tab='cards';savedEntry=entry
@@ -1188,6 +1230,11 @@ async function sync(){
       nextPathEdition=''
       nextShow=''
     }
+    if(draft.visible())closeDraft()
+    if(draftChoice&&(changed||!draftBound||!HexPaths.evaluate(D,updated).confirm)){
+      const message=carryDraft(updated,changed)
+      if(message)notify(message)
+    }
     s=updated
     connected=true
     if(changed)cleanState=matchKey()
@@ -1215,7 +1262,9 @@ async function sync(){
     else {heroStrip();hud();status();paintAnalysis()}
   }catch(e){
     if(epoch!==mark)return
+    const wasOnline=online
     online=connected;watching=false;watchNote=''
+    if(wasOnline!==online)chrome()
     const message=connected?'对局已连接，提示更新失败。'+e.message:e.message
     analysis.clearQueue()
     if(autoOn){
@@ -1247,12 +1296,26 @@ async function scan(){
   }finally{scanBusy=false;render(true)}
 }
 async function action(a,v){
+  if(a==='draftToggle'){
+    if(draft.visible())return closeDraft()
+    if(!online&&!flags.compact){draft.open(s.band);chrome()}
+    return
+  }
+  if(a==='draftForget'){
+    setDraft(null);draft.refresh();drawPage()
+    return v==='source'?connection():pathDialog()
+  }
+  if(a.startsWith('draft'))return draft.action(a,v)
   switch(a){
     case 'paths':return pathDialog(v)
-    case 'verifyPaths':
+    case 'verifyPaths':{
       if(!paths.confirm)return
       s.pathEdition=HexPaths.edition
-      render();return pathDialog()
+      const message=carryDraft(s)
+      render();pathDialog()
+      if(message&&!s.pathId)tell(message)
+      return
+    }
     case 'pausePaths':
       delete s.pathId;delete s.pathEdition
       dismiss();paintWatch();saveAuto();return
@@ -1317,6 +1380,7 @@ async function action(a,v){
     case 'scan':return scan()
     case 'min':case 'lock':case 'top':case 'compact':case 'close':
       if(modal.open)dismiss()
+      if(a==='compact'&&draft.visible())closeDraft()
       flags=await host.control(a);chrome();return
     case 'hudtab':flags=await host.control('compact');tab=v;return render(true)
     case 'insight':case 'topic':
@@ -1539,6 +1603,9 @@ document.addEventListener('click',e=>{
     $('toast').classList.remove('show')
     action(b.dataset.a,b.dataset.v).catch(fail)
   }
+})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!e.isComposing&&!modal.open&&draft.visible()&&(!$('draftQuery').value||e.target!==$('draftQuery')))closeDraft()
 })
 document.addEventListener('input',e=>{if(e.target.id==='question')prompt=e.target.value})
 document.addEventListener('toggle',e=>{if(e.target.id==='freeBox')freeOpen=e.target.open},true)
