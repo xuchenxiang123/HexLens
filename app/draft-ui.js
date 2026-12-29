@@ -3,6 +3,7 @@
 ;((root)=>{
   function create({$,btn,esc,rate,icon,bands,notify,choice,plan,manual,connect,request,fail}){
     const D=root.HEX_DATA, draft=root.HexDraft, panel=$('draft')
+    const wide=root.matchMedia('(min-width:730px)')
     let band,board,rows,hero='',pins=[]
     let watching=false,automatic=false,signal={},lastHero=''
     const lookup=name=>board.rows.find(r=>r.hero.name===name)
@@ -61,7 +62,7 @@
       return '<div class="draftColumns"><span>强度</span><span>英雄</span><span>出场样本</span><span>历史胜率</span><span>对比</span></div>'+
         (rows.map(row=>{
           const h=row.hero
-          return '<div class="draftRow">'+btn('draftHero','<b>'+label(row)+'</b><span>'+esc(h.name)+'<small>'+esc(h.title)+'</small></span>'+
+          return '<div class="draftRow'+(hero===h.name?' current':'')+'">'+btn('draftHero','<b>'+label(row)+'</b><span>'+esc(h.name)+'<small>'+esc(h.title)+'</small></span>'+
             '<small>'+sample(row)+'</small><strong>'+rate(row.rate)+'</strong>','draftColumns',h.name)+compare(h.name)+'</div>'
         }).join('')||'<p class="empty">没有匹配的英雄，试试称号或拼音。</p>')
     }
@@ -72,7 +73,7 @@
         '<div><strong>'+label(row)+(row.rank?'<em> / '+board.total+'</em>':'')+'</strong><small>强度排名</small></div>'+
         '<div><strong>'+rate(row.rate)+'</strong><small>历史胜率</small></div>'+compare(h.name)+'</div>'+
         '<div class="spread"><span>'+esc(traits)+'</span><span>'+sample(row)+'</span></div></div>'+
-        '<div class="spread routeLabel">'+btn('draftList','‹ 英雄榜','minor')+'<b>可选流派</b><span>国服 26.24 常规</span></div>'+
+        '<div class="spread routeLabel">'+btn('draftList',wide.matches?'收起详情':'‹ 英雄榜','minor')+'<b>可选流派</b><span>国服 26.24 常规</span></div>'+
         (view.rows.map(path=>{
           const picked=saved?.hero===hero&&saved.pathId===path.id
           return '<div class="draftPath'+(picked?' picked':'')+'"><details name="draftPaths"><summary>'+
@@ -85,11 +86,11 @@
     function footer(){
       const saved=choice()
       $('draftPlan').innerHTML=(saved?
-        '<div class="row"><span class="flex">预选 · '+esc(saved.hero)+' / '+esc(saved.name)+'</span>'+btn('draftClear','取消预选','minor')+'</div>':'')+
+        '<div class="row">'+btn('draftHero','预选 · '+esc(saved.hero)+' / '+esc(saved.name),'flex planned',saved.hero,'查看预选 · '+saved.hero)+btn('draftClear','取消预选','minor')+'</div>':'')+
         '<div class="spread"><small class="flex">'+(saved&&root.lens?'下局同英雄，确认版本后生效':'按同分段胜率排名 · '+esc(D.date))+'</small>'+
-        (hero?btn('draftManual','手动开局','minor'):'')+(root.lens?btn('draftConnect','对局来源 '+icon('right'),'smallBtn accent'):'')+'</div>'
+        (hero?btn('draftManual','手动开局','minor','','用当前查阅的'+hero+'手动开局'):'')+(root.lens?btn('draftConnect','对局来源 '+icon('right'),'smallBtn accent'):'')+'</div>'
     }
-    function draw(reset=true){
+    function draw(reset=true,locate=reset){
       const list=$('draftList'),pos=reset?0:list.scrollTop
       const expanded=!reset&&list.querySelector('details[open]')?.nextElementSibling?.dataset.v
       $('draftBands').innerHTML=Object.entries(bands).map(([k,n])=>btn('draftBand',n,band===k?'chosen':'',k)).join('')
@@ -98,13 +99,17 @@
         return '<div>'+btn('draftHero',esc(name)+'<small>'+label(row)+' · '+rate(row.rate)+'</small>',name===hero?'current':'',name)+
           btn('draftPin',icon('close'),'unpin',name,'移除对比 · '+name)+'</div>'
       }).join('')
+      const side=$('draftSide')
+      side.innerHTML=wide.matches&&hero?ranking():''
       list.innerHTML=hero?detail(lookup(hero)):ranking()
+      // 预选会改变底部高度。先排好页脚再定位，避免对应英雄被遮住。
+      footer()
+      if(locate)side.querySelector('.current')?.scrollIntoView({block:'center'})
       if(expanded){
         const row=[...list.querySelectorAll('details')].find(node=>node.nextElementSibling?.dataset.v===expanded)
         if(row)row.open=true
       }
       list.scrollTop=pos
-      footer()
     }
     function show(name){
       hero=name
@@ -117,16 +122,24 @@
       panel.hidden=false
       automatic=false;lastHero='';signal={}
       document.body.classList.add('drafting')
-      panel.innerHTML='<div class="draftHeader"><div class="spread"><h2>海斗选人 <em>'+esc(D.version)+'</em></h2><div class="bands" role="group" aria-label="选人统计分段" id="draftBands"></div></div>'+
+      panel.innerHTML='<div class="draftHeader"><div class="spread"><h2>海斗选人 <em>数据 '+esc(D.version)+'</em></h2><div class="bands" role="group" aria-label="选人统计分段" id="draftBands"></div></div>'+
         (root.lens?.draft?'<div id="draftSignal" class="row" role="status"></div>':'')+
         '<div class="searchHero">'+icon('lens')+'<input id="draftQuery" type="search" maxlength="40" placeholder="英雄、称号、外号或拼音" aria-label="查询英雄" autocomplete="off"></div>'+
-        '<div id="draftPins"></div></div><div id="draftList"></div><div id="draftPlan"></div>'
+        '<div id="draftPins"></div></div><div id="draftBody"><div id="draftSide"></div><div id="draftList"></div></div><div id="draftPlan"></div>'
       drawSignal()
-      $('draftQuery').oninput=()=>{automatic=false;hero='';drawSignal();draw()}
+      $('draftQuery').oninput=()=>{
+        automatic=false
+        // 宽窗只过滤左栏，保留正在核对的流派和阅读位置。
+        if(wide.matches&&hero){
+          $('draftSide').innerHTML=ranking()
+          $('draftSide').scrollTop=0
+        }else{hero='';draw()}
+        drawSignal()
+      }
       panel.onpointerdown=e=>{
         if(automatic&&!e.target.closest('#draftSignal')){automatic=false;signal={state:'paused'};drawSignal()}
       }
-      $('draftQuery').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!hero&&rows.length)show(rows[0].hero.name)}
+      $('draftQuery').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(!hero||wide.matches&&e.target.value.trim())&&rows.length)show(rows[0].hero.name)}
       show(choice()?.hero||'')
       if(!hero)$('draftQuery').focus()
     }
@@ -160,13 +173,18 @@
           if(!path||!lookup(hero))return
           const same=choice()?.hero===hero&&choice().pathId===v
           plan(same?null:{hero,pathId:v,name:path.name})
-          return draw(false)
+          return draw(false,true)
         }
         case 'draftClear':plan(null);return draw(false)
         case 'draftManual':if(lookup(hero))return manual(hero,band);return
         case 'draftConnect':return connect()
       }
     }
+    wide.addEventListener('change',()=>{
+      if(panel.hidden)return
+      if(!wide.matches&&$('draftQuery').value)hero=''
+      draw(false,true)
+    })
     return {open,close,action,start,stop,observe,visible:()=>!panel.hidden,refresh:()=>{if(!panel.hidden)draw(false)}}
   }
   root.HexDraftUI={create}

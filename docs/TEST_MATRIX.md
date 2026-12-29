@@ -33,7 +33,8 @@ M2 的同景像素对比见 [设计规范](DESIGN_SYSTEM.md)。M3 的操作步�
 
 - `node --test tests/draft.test.cjs tests/draft-watch.test.cjs tests/game-assist-ipc.test.cjs` 核对分段、低样本、改选、声明版本、前台权限、释放、旧消息、重复、断流及空读。未运行游戏。
 - `pwsh -NoProfile -File tests/draft-check.ps1` 运行真实 C# 匹配和框选约束。173 个称号、165 个多字名、8 个单字名拒绝、合并文本、歧义、越界与脚本语法通过。加上选人探针后共五组 .NET Framework 4.8 C# 5 编译通过。
-- `electron tests/draft-smoke.cjs <输出目录> [app目录]` 主窗和真实预载使用临时资料目录。注入模拟进程和本机局面。检查主窗 454 × 756 和 396 × 480、三人比较、同英雄确认、取消、换英雄、安全停止和再次开局。首次小窗三人对比时首个流派按钮下缘被裁，收紧间距，加入主按钮和授权按钮完整可见断言后通过。
+- `electron tests/draft-smoke.cjs <输出目录> [app目录]` 主窗和真实预载使用临时资料目录。注入模拟进程和本机局面。检查主窗 454 × 756、760 × 756 和 396 × 480、三人比较、同英雄确认、取消、换英雄、安全停止和再次开局。首次小窗三人对比时首个流派按钮下缘被裁，收紧间距，加入主按钮和授权按钮完整可见断言后通过。
+- `electron tests/preview-smoke.cjs <单文件 HTML> <输出目录>` 关闭预载、拦截外部请求，在 1100、730 和 396 宽度检查对比、选中行露出、搜索不覆盖预选、手动开局及归档。网页没有自动识别入口。
 - `powershell.exe -NoProfile -File tests/draft-ocr-check.ps1` 从生产脚本提取真实系统 OCR 函数，输入中文英雄名、称号和空白合成图。macOS 缺 Windows 运行环境，脚本前置条件失败，待 Windows。即使通过也需用客户端核实框选交互、真实字体、焦点、[窗口 DC 局部拷贝](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-bitblt)和 [OCR 语言支持](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr.ocrengine)。
 
 ## 便携包离线自检

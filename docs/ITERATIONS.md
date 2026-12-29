@@ -69,3 +69,9 @@
 ## 2026-12-29 · M4e · P03、P04
 
 基线 `37ce1f2`（全屏复核提交）。用户只有便携包时难以区分驱动、语言组件和程序问题。新增 tests/windows-check.ps1、windows-report-check.ps1 和 tools/pack.py 中的离线检查清单。一次运行六项合成检查，结果仅含分类、耗时与版本，现场可见性始终留空。按 [自检说明](TEST_MATRIX.md#便携包离线自检) 测试，报告路径碰撞与模拟失败通过，本机真实入口按预期返回不完整。下一步便携包字节验证和实机说明。
+
+## 2026-12-29 · S3 选人 · I05
+
+基线 `6d4613a`（M4e 提交）。宽窗查榜时英雄和胜率过远，想换人对比还需返回榜单。app/draft-ui.js、style.css 改为 730 以上左查右读，底部预选可跳回英雄，窄窗保留单栏。tests/draft-smoke.cjs 和新增 preview-smoke.cjs 验证三人比较、改变查阅英雄后预选不变、返回和窗口收缩。首轮截图中预选后选中行被裁切，新断言可复现，调整到页脚布局完成后再定位。
+
+独立暂存快照执行 `node --test` 290 项，`python3 tools/pack.py --output <目录>` 与 Electron 的 desktop-smoke、draft-smoke、preview-smoke 通过。手动查看桌面和单文件预览实绘。系统 OCR 未参与本轮。下一步核验候选版本与便携包。
