@@ -93,10 +93,12 @@
     const details=!!(m.facts.length||m.show||m.path||m.canInspect)
     if(transition)fold.open=m.phase==='dead'&&details
     if(old!==m.phase)panel.dataset.phase=m.phase
-    put(ui.phase,phases[m.phase])
+    const recap=m.phase==='ended'&&input.recap===true
+    panel.classList.toggle('xpAutoRecap',recap)
+    put(ui.phase,recap?'等待下局':phases[m.phase])
     put(ui.hero,m.hero)
     put(ui.path,m.path)
-    put(ui.summary,m.summary)
+    put(ui.summary,recap?'':m.summary)
     put(ui.warning,m.warning)
     put(ui.choose,m.path?'改选':'选流派')
     const label=m.path?'改选流派':'选流派'

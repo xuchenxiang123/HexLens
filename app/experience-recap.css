@@ -1,0 +1,102 @@
+/* 复盘首屏沿用主窗滚动区。菱形标记与时间线共用颜色，状态仍保留文字说明。 */
+.xpRecap{
+  --xr-line:#2c424e;--xr-faint:#b2c6d2;--xr-accent:var(--mint,#69e8c6);--xr-warm:var(--gold,#f3ce84);
+  --xr-pad:13px;--xr-col:4.2em;
+  margin:9px 0 0;color:var(--text,#f0f5f6);font-size:13px;line-height:1.5;
+  background:linear-gradient(105deg,#162b33,#12212b 60%,#111e27);border-block:1px solid var(--xr-line);
+  overflow-wrap:anywhere;user-select:text;font-variant-numeric:tabular-nums;container-type:inline-size
+}
+.xpRecap[data-interrupted="true"]{--xr-accent:var(--xr-warm);background:linear-gradient(110deg,#292624,#18212a 66%,#131d25)}
+.xpRecap :is(h2,p,dl,dt,dd,ul,ol){margin:0;padding:0}
+.xpRecap :is(ul,ol,summary){list-style:none}
+.xpRecap :is(span,dd,li,strong){min-width:0;unicode-bidi:isolate}
+.xpRecap .xrBody{padding:10px var(--xr-pad) 9px}
+.xpRecap .xrHead{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 9px}
+.xpRecap .xrHero{color:#ffeaca;font-size:14px}
+.xpRecap .xrPhase{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--xr-accent)}
+.xpRecap .xrPhase::before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);margin-inline:1px}
+.xpRecap .xrTime,.xpRecap .xrVersion{color:var(--xr-faint);font-size:12px;margin-inline-start:auto}
+.xpRecap .xrBook{color:var(--xr-faint);font-size:12px}
+.xpRecap .xrTitle,.xpRecap .xrFacts>div{
+  display:grid;grid-template-columns:var(--xr-col) minmax(0,1fr);gap:9px;align-items:baseline
+}
+.xpRecap .xrTitle{font-size:inherit;font-weight:500;letter-spacing:normal;margin:5px 0 2px}
+.xpRecap .xrChoice{font-size:17px;line-height:1.35;font-weight:650;letter-spacing:.015em;color:#f9f6e9}
+.xpRecap .xrNone{font-size:15px;font-weight:550}
+.xpRecap .xrLabel{color:var(--xr-faint);font-size:12px;font-weight:400}
+.xpRecap .xrStatus{color:#c5dff2;margin-inline-start:calc(var(--xr-col) + 9px)}
+.xpRecap .xrFacts{border-top:1px solid var(--xr-line);margin-top:9px;padding-top:7px}
+.xpRecap .xrFacts>div+div{margin-top:4px}
+.xpRecap .xrUnit{display:inline-block;max-width:100%;vertical-align:top}
+.xpRecap .xrUnknown,.xpRecap .xrPending,.xpRecap .xrMark{color:var(--xr-warm)}
+.xpRecap .xrMark{display:inline-block;font-size:12px;margin-inline-start:8px}
+.xpRecap .xrManual{color:#d9ceff}
+.xpRecap .xrNotes{color:#c5dff2;font-size:12.5px;margin-top:7px;padding-inline-start:9px;border-left:2px solid #607f94}
+.xpRecap .xrNotes li{text-wrap:pretty}
+.xpRecap .xrNotes li+li{margin-top:3px}
+.xpRecap .xrFoot:not(:empty){border-top:1px solid var(--xr-line);font-size:12px;color:var(--xr-faint)}
+.xpRecap .xrFoot:not(:empty):not(:has(details)),.xpRecap summary{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;padding:6px var(--xr-pad)
+}
+.xpRecap summary{cursor:pointer;user-select:none;min-height:34px;align-items:center}
+.xpRecap summary::-webkit-details-marker{display:none}
+.xpRecap summary:hover{background:#213642}
+.xpRecap summary:focus-visible{outline:2px solid var(--xr-accent);outline-offset:-2px}
+.xpRecap .xrCount{display:flex;align-items:center;gap:9px;color:#d3e5ed;font-weight:550}
+.xpRecap .xrCount::before{
+  content:"";width:6px;height:6px;border:solid var(--xr-accent);border-width:0 1.5px 1.5px 0;
+  transform:translateY(-1px) rotate(45deg);margin-left:2px
+}
+.xpRecap details[open] .xrCount::before{transform:translateY(2px) rotate(225deg)}
+.xpRecap .xrTrail ol{margin:0 var(--xr-pad) 8px;padding-top:3px}
+.xpRecap .xrTrail li{display:grid;grid-template-columns:4em 1fr;align-items:baseline}
+.xpRecap .xrWhen{font:600 12px/1.55 var(--num,sans-serif);color:var(--xr-faint)}
+.xpRecap .xrEvent{position:relative;border-left:1px solid #45606b;padding:0 0 8px 13px;color:#ecf2f5;font-size:12.5px}
+.xpRecap .xrTrail li:last-child .xrEvent{border-color:transparent;padding-bottom:2px}
+.xpRecap .xrEvent::before{
+  content:"";position:absolute;top:.53em;left:-3px;width:5px;height:5px;transform:rotate(45deg);background:#8eacbd
+}
+.xpRecap .xrTrail li:last-child .xrEvent::before{background:var(--xr-accent)}
+@container(max-width:390px){
+  .xpRecap .xrBody,.xpRecap .xrFoot{--xr-pad:10px}
+  .xpRecap .xrHead{column-gap:6px}
+  .xpRecap .xrChoice{font-size:16px}
+  .xpRecap summary{column-gap:7px}
+}
+@container(min-width:570px){
+  .xpRecap .xrBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:18px;align-items:baseline}
+  .xpRecap .xrHead{grid-column:1/-1;padding-bottom:7px;border-bottom:1px solid var(--xr-line);margin-bottom:8px}
+  .xpRecap .xrTitle,.xpRecap .xrStatus,.xpRecap .xrNotes{grid-column:1}
+  .xpRecap .xrTitle{margin-top:0}
+  .xpRecap .xrFacts{
+    grid-column:2;grid-row:2/span 3;border:0;border-left:1px solid var(--xr-line);margin:0;padding:0 0 0 18px
+  }
+}
+@media (forced-colors:active){
+  .xpRecap summary:focus-visible{outline-color:Highlight}
+  .xpRecap .xrPhase::before,.xpRecap .xrEvent::before{border:1px solid CanvasText}
+}
+@media(max-height:600px){
+  .xpRecap{margin-top:3px;font-size:12.5px;line-height:1.4}
+  .xpRecap .xrBody{padding-block:4px}
+  .xpRecap .xrTitle{margin:2px 0 0}
+  .xpRecap .xrFacts{margin-top:4px;padding-top:3px}
+  .xpRecap .xrFacts>div+div,.xpRecap .xrNotes li+li{margin-top:1.5px}
+  .xpRecap .xrNotes{margin-top:3px;line-height:1.38}
+  .xpRecap summary{min-height:30px;padding-block:4px}
+  /* 矮窗里多条强化、装备和估算一起出现时，保留完整名称和未知项。 */
+  .xpRecap .xrBody:has(.xrUnit:nth-child(3)){font-size:12px;line-height:1.33}
+  .xpRecap .xrBody:has(.xrUnit:nth-child(3)) .xrNotes{font-size:12px;line-height:1.35}
+  @container(width < 570px){
+    .xpRecap .xrBody:has(.xrUnit:nth-child(3),.xrNotes){
+      --xr-col:48px;
+      & :is(.xrTitle,.xrStatus){display:inline}
+      & .xrTitle .xrLabel{margin-inline-end:9px}
+      & .xrChoice{font-size:15px;line-height:1.3}
+      & .xrStatus{margin-inline-start:8px}
+    }
+  }
+  @container(min-width:570px){
+    .xpRecap .xrHead{padding-bottom:3px;margin-bottom:4px}
+  }
+}

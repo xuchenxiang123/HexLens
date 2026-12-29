@@ -75,6 +75,8 @@
       delete state.panel
       delete state.inputBasis
       delete state.expiredInputs
+      delete state.buildTrail
+      delete state.reviewAdjusted
       if(state.observation){
         delete state.observation
         delete state.showId

@@ -310,7 +310,7 @@ const dirty=()=>matchKey()!==cleanState
 const retained=entry=>entry&&(entry===inferredSave||history.includes(entry))
 function archive(){
   if(!s.hero)throw new Error('先选择你的英雄再保存。')
-  const entry={date:new Date().toLocaleString('zh-CN',{hour12:false}),state:structuredClone(s)}
+  const entry={date:new Date().toLocaleString('zh-CN',{hour12:false}),state:HexBuildRecap.snapshot(s)}
   // 手动快照与识别存档独立，回看旧轮次时不能覆盖之后推断出的新轮次。
   delete entry.state.captureId
   const next=[entry,...history].slice(0,12)
@@ -866,7 +866,9 @@ function journeyPanel(){
   const model=HexObservation.model(s,paths,client,{online,automatic:autoOn,watching,error:archiveIssue||lastError,draftChoice})
   const source=$('autoPanel'),before=source.querySelector('.xpAuto')?.dataset.phase
   const reading=source.querySelector('details[open]')?.contains(document.activeElement)
-  const panel=HexExperienceAuto.render(source,model)
+  // 复盘由单独的快照摘要呈现，跟随栏只保留停止、警告和明细入口。
+  const compact=tab==='review'&&model.phase==='ended'&&s.buildBook&&!s.legacyBuilds
+  const panel=HexExperienceAuto.render(source,compact?{...model,recap:true,hero:'',path:'',summary:'',show:''}:model)
   const row=tab==='cards'&&paths.manual&&paths.active?.flow?paths.active:null
   const hasOffer=!!(partialSlots||autoCandidates&&s.candidates.length)
   // 错过预选时直接比较并点选。出牌后优先保留原卡位，已指定后只显示本局构筑。
@@ -880,6 +882,7 @@ function journeyPanel(){
   if(before!=='dead'&&model.phase==='dead'&&fold&&!reading)panel.querySelector('details').open=false
   return model.phase
 }
+let recapSource=null
 function drawPage(reset=false){
   const page=$('page'),pos=reset?0:page.scrollTop
   chrome();heroStrip();hud()
@@ -887,10 +890,20 @@ function drawPage(reset=false){
   const previous=new Map([...page.querySelectorAll('.augment')].map(el=>[el.querySelector('.face').dataset.v,el.dataset.grade]))
   page.dataset.tab=tab
   // 跟局摘要固定用同一节点，更新其他页时保留焦点、展开状态和明细滚动位置。
-  if(journey&&!$('autoPanel'))page.innerHTML='<div id="autoPanel"></div><div id="journeySteps"></div><div id="journeyInline"></div><div id="autoBody"></div>'
-  const body=journey?$('autoBody'):page
+  const recap=tab==='review'&&s.observation?HexBuildRecap.model(s,paths):null
+  if((journey||recap)&&!$('autoPanel'))page.innerHTML='<div id="autoPanel"></div><div id="journeySteps"></div><div id="journeyInline"></div><div id="journeyRecap"></div><div id="autoBody"></div>'
+  const body=journey||recap?$('autoBody'):page
+  if(!journey&&recap)$('autoPanel').replaceChildren()
   const phase=journeyPanel()
   const idle=['stale','idle','select'].includes(phase)
+  const target=$('journeyRecap')
+  if(target){
+    if(!journey){$('journeySteps').replaceChildren();$('journeyInline').replaceChildren()}
+    if(!recap||idle||recapSource!==s.buildBook)HexExperienceRecap.render(target,null)
+    if(recap&&!idle)HexExperienceRecap.render(target,recap)
+  }
+  // 同英雄的另一局或另一份手动存档也会重建锁定书，不能继承上一份展开状态。
+  recapSource=recap&&!idle?s.buildBook:null
   $('strip').hidden=idle
   body.innerHTML=idle&&['cards','gear','review','team','ten'].includes(tab)?
     '<div class="start">'+icon('logo')+'<h2>'+(phase==='select'?'跟随本人英雄':phase==='stale'?'正在重新连接':'已开启全程跟局')+'</h2>'+
@@ -918,7 +931,7 @@ function reviewView(){
   const key=s.rounds.length?analysis.describe('review'):null
   return block('选卡复盘',btn('history',icon('history')+' 本机复盘','smallBtn'))+
     (key?.ready?btn('insight',icon('ai')+'<span class="flex"><strong>'+esc(key.title)+'</strong><small>'+esc(key.summary)+'</small></span>'+icon('right'),'insight reviewInsight','review'):'')+
-    (s.picked.length?note('当前已选　'+s.picked.map(esc).join('、')):'')+
+    (s.picked.length&&!(s.observation&&s.buildBook)?note('当前已选　'+s.picked.map(esc).join('、')):'')+
     flowUI.review()+roundList()+undoButton()+
     (s.hero?btn('tab','返回选卡 '+icon('right'),'secondary wide','cards'):resumeButton())+
     btn('demo','体验示例局','minor wide')
@@ -937,7 +950,7 @@ function roundList(){
       ${r.inferred?`<div class="row">${btn('confirmGuess','确认选择','smallBtn accent',i)}${btn('undoGuess','撤销推断','minor',i)}</div>`:''}
       ${r.board?btn('undoOwned','撤销识别','minor',i):''}
       ${options||note('当时未录入候选。')}${info}</section>`
-  }).join('')||message('还没有记录选卡。录入当轮候选并记为已选，即可在这里回看。')
+  }).join('')||message(s.observation?'暂无可回看的选卡记录。未识别到的选择仍为未知。':'还没有记录选卡。录入当轮候选并记为已选，即可在这里回看。')
 }
 function rounds(){
   openDialog('选卡复盘',note('推断来自卡面点击和面板消失。计分板识别来自本人已选图标。撤销后本局不会从计分板自动加回该卡。')+
@@ -1296,10 +1309,10 @@ function resetWatch(){
   dropCandidates();watching=false;watchNote='';fullSignal=false;graphics=evidence=cardReport=null;ticket++
 }
 // 只在关注、已选、装备、相关面板和结局变化时更新独立自动快照，永不挤掉手动记录。
-function rememberJourney(finish=false){
+function rememberJourney(checkpoint=false){
   if(!journey||!s.observation?.fresh||s.source!=='本机对局'||!s.hero||!E.compatiblePool(D,s))return
-  const signature=JSON.stringify([s.hero,s.pathId,s.showId,s.items,s.picked,s.panel,s.observation.itemsKnown,
-    s.rounds.map(r=>[r.name,r.inferred]),s.buildInputs,s.expiredInputs,finish])
+  const signature=JSON.stringify([s.hero,s.pathId,s.pathEdition,s.showId,s.showManual,s.items,s.picked,s.panel,s.observation.itemsKnown,
+    s.rounds.map(r=>[r.name,r.inferred]),s.buildInputs,s.expiredInputs,checkpoint])
   if(signature===autoSignature)return
   try{
     saveAuto(true)
@@ -1328,6 +1341,7 @@ function endJourney(){
     }
     archiveIssue=archiveIssue||'结束前读取中断，只保留最后一次可靠记录'
   }else rememberJourney(true)
+  HexBuildRecap.beginReview(s)
   analysis.clearQueue()
   if(autoOn)host.pause().catch(fail)
   render(true,true)
@@ -1335,11 +1349,16 @@ function endJourney(){
 function saveAuto(create=false){
   if(!create&&(!s.captureId||s.captureId!==inferredSave?.state.captureId))return
   if(!s.captureId)s.captureId=crypto.randomUUID()
-  const state=structuredClone(s)
+  const state=HexBuildRecap.snapshot(s)
   state.source='自动快照'
   state.candidates=[]
+  if(journey&&s.source==='本机对局'&&s.observation?.fresh&&!s.observation.ended){
+    const trail=HexBuildRecap.record(s,inferredSave?.state)
+    if(trail)state.buildTrail=trail
+  }
   const entry={date:new Date().toLocaleString('zh-CN',{hour12:false}),state}
   persist('lastAuto',entry)
+  if(state.buildTrail)s.buildTrail=state.buildTrail
   inferredSave=entry
   if(!s.candidates.length||autoCandidates){
     cleanState=matchKey()
@@ -1527,7 +1546,7 @@ async function stop(){
   autoOn=false;assistOn=false;assistError='';resetWatch()
   epoch++;live=false;online=false;pausedByUser=false;lastError='';lastRead=0
   if(host)await host.permit(false)
-  if(s.source==='本机对局'){s.source='本机快照';cleanState=pending?null:matchKey()}
+  if(s.source==='本机对局'){s.source='本机快照';HexBuildRecap.beginReview(s);cleanState=pending?null:matchKey()}
 }
 function replace(next,entry=null){
   return beforeSwitch(async()=>{
@@ -1543,7 +1562,7 @@ function replace(next,entry=null){
 }
 function loadEntry(entry){
   if(!entry?.state)throw new Error('没有找到这份复盘。')
-  return replace(HexBuildClient.restore(entry.state),entry)
+  return replace(HexBuildRecap.beginReview(HexBuildClient.restore(entry.state)),entry)
 }
 async function sync(){
   if(!live||readBusy||scanBusy||editing())return
@@ -1626,7 +1645,11 @@ async function sync(){
     if(epoch!==mark)return
     const wasOnline=online
     online=connected;watching=false;watchNote=''
-    if(journey&&!connected)HexObservation.stale(s)
+    if(journey&&!connected){
+      // 平时连续相同读数不落盘。首次失联时补存最后一次可信读数的时间，避免复盘退回上次换装时刻。
+      if(wasOnline&&s.observation?.fresh&&!s.observation.ended)rememberJourney('disconnect')
+      HexObservation.stale(s)
+    }
     if(wasOnline!==online)chrome()
     const message=connected?'对局已连接，提示更新失败。'+e.message:e.message
     analysis.clearQueue()

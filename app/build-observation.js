@@ -36,6 +36,8 @@
     state.items=[...items]
     state.blue[0].items=[...items]
     const observation={fresh:true,itemsKnown,at:state.time,...(previous?.issue?{issue:true}:{})}
+    // 恢复读取时只知道当前本人事实，供复盘标出缺口。没有连续两次完整数据时不合成装备事件。
+    if(previous?.fresh===false&&!previous.ended&&Number.isSafeInteger(previous.at))observation.resumedFrom=previous.at
     if(complete(previous)&&itemsKnown){
       const delta=gearChange(old.items,state.items,state.buildBook?.upgrades||base.upgrades)
       if(Object.values(delta).some(list=>list.length))observation.change={...delta,at:state.time}

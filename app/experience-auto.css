@@ -75,3 +75,14 @@
   .xpAuto :is(summary,button,dl):focus-visible{outline-color:Highlight}
   .xpAuto .xpAutoPhase::before{border:1px solid CanvasText}
 }
+
+/* 复盘首屏由已存的读数说明本局。仍可展开来源和停止跟随，失败说明保留整行。 */
+.xpAuto.xpAutoRecap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center}
+.xpAutoRecap .xpAutoHead{display:contents}
+.xpAutoRecap .xpAutoName{display:none}
+.xpAutoRecap .xpAutoPhase{grid-column:1;grid-row:1}
+.xpAutoRecap [data-a="autoStop"]{grid-column:3;grid-row:1}
+.xpAutoRecap .xpAutoWarning{grid-column:1/-1;grid-row:2}
+.xpAutoRecap details{grid-column:2;grid-row:1;min-width:0}
+.xpAutoRecap details[open]{grid-column:1/-1;grid-row:3}
+.xpAutoRecap details:not([open]) summary{justify-content:flex-end}
