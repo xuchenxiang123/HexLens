@@ -13,14 +13,16 @@
   const items=()=>new Set(root.HEX_LIBRARY.base.items.map(i=>i.name))
   const labels={choose:'指定',switch:'改选',cancel:'取消关注',show:'城邦',correct:'城邦修正',reset:'清除城邦修正',
     resume:'恢复读取',inventory:'装备栏恢复',pending:'推断待核',picked:'确认强化',discard:'撤回推断',undo:'撤销已选',add:'装备新增',remove:'装备移除',upgrade:'装备升级'}
-  function describe(s,event,gear){
+  function describe(s,event,gear,names){
     if(!event||!time(event.at)||event.at>s.observation.at||typeof event.kind!=='string'||!Object.hasOwn(labels,event.kind))return ''
     const {kind,value,to}=event
     if(kind==='resume'||kind==='inventory')return time(value)&&value<=event.at?labels[kind]+' · 期间变化未知':''
     if(typeof value!=='string')return ''
     let name
-    if(['choose','switch','cancel'].includes(kind))name=lookup(s,value)?.name
-    else if(['show','correct','reset'].includes(kind))name=show(s,value)
+    if(['choose','switch','cancel'].includes(kind)){
+      const row=lookup(s,value)
+      if(row)name=names?.get(row.id)?.displayName||row.name
+    }else if(['show','correct','reset'].includes(kind))name=show(s,value)
     else if(['add','remove','upgrade'].includes(kind)){
       if(gear.has(value)){
         if(kind!=='upgrade')name=value
@@ -114,6 +116,7 @@
     const obs=s.observation
     if(!obs||!time(obs.at)||!s.hero||!s.buildBook||s.legacyBuilds)return null
     const chosen=paths?.manual&&paths.active?.flow?paths.active:null
+    const names=B.displayNames(s.buildBook)
     const gear=items(),log=clean(s,gear),facts=B.evidence(root.HEX_DATA,s)
     const revised=adjusted(s)
     const details=revised?[log.events.length?'已在复盘调整。时间线保留当时记录。':'已在复盘调整。']:[]
@@ -126,11 +129,11 @@
     const status=paths?.confirm?'版本未确定，未套用流派':paths?.reason||
       (chosen?[chosen.baseComplete&&!chosen.complete?'基础已满足':'',chosen.status].filter(Boolean).join(' · '):'')
     return {hero:s.hero,version:s.buildBook.version,at:obs.at,ended:obs.ended===true,revised,
-      interrupted:obs.interrupted===true||!obs.fresh,choice:chosen?.name||'',status,
+      interrupted:obs.interrupted===true||!obs.fresh,choice:chosen?.displayName||chosen?.name||'',status,
       show:show(s,s.showId)||'',showManual:!!s.showManual,
       picked:[...facts.confirmed],inferred:[...facts.pending],items:unique(list(s.items).filter(n=>gear.has(n))),
       itemsKnown:obs.itemsKnown===true,details,omitted:log.omitted,
-      events:log.events.map(e=>({at:e.at,text:describe(s,e,gear)}))}
+      events:log.events.map(e=>({at:e.at,text:describe(s,e,gear,names)}))}
   }
   const api=Object.freeze({record,model,beginReview,snapshot,changeKey})
   root.HexBuildRecap=api

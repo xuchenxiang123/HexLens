@@ -48,7 +48,7 @@
     if(!row)return {reason:'本局词库没有预选流派的核心强化'}
     if(choice.uid&&(row.uid!==choice.uid||choice.version!==view.version||choice.revision!==row.revision))
       return {reason:'预选后流派库或个人记录已变更，请重新核对'}
-    return {pathId:row.id,name:row.name}
+    return {pathId:row.id,name:row.displayName||row.name}
   }
   // 选人页的“确认预选”只确认当前选人轮次的常规海斗。查询其他英雄、
   // 手动框选或普通预选都不能代替这次确认。已知版本冲突仍由流派库拒绝。

@@ -116,7 +116,7 @@
     }
     function option(path,picked,saved,legacy=false){
       return btn('draftChoose',picked?icon('check')+'已选':saved?'改选':'选用','smallBtn '+(picked?'accent':''),path.id,
-        (picked?'取消预选':(saved?'改选':'选用')+'并确认国服 26.24 常规海斗')+' · '+(legacy?'旧版参考 · ':'')+path.name)
+        (picked?'取消预选':(saved?'改选':'选用')+'并确认国服 26.24 常规海斗')+' · '+(legacy?'旧版参考 · ':'')+(path.displayName||path.name))
     }
     function pickPath(path,saved){
       const picked=saved?.hero===hero&&saved.pathId===path.id
@@ -125,7 +125,7 @@
       const detail=(k,v)=>v?'<p><span>'+k+'</span>'+esc(v)+'</p>':''
       const extra=checks.map(name=>detail('实战待核','「'+name+'」')).join('')
       return '<div class="draftPath pkPath'+(path.evidence==='custom'?' pkPersonal':'')+(picked?' picked':'')+'"><details name="draftPaths"><summary>'+
-        '<span class="pkHead"><b>'+icon(path.icon)+esc(path.name)+icon('down')+'</b><span class="pkProof" title="'+
+        '<span class="pkHead"><b>'+icon(path.icon)+esc(path.displayName||path.name)+icon('down')+'</b><span class="pkProof" title="'+
         esc(root.HexBuildMatch.labels[path.evidence])+'">'+evidence+'</span></span>'+
         '<span class="pkNeeds">'+facts+'</span><span class="pkHow">'+esc(path.tip)+'</span></summary>'+
         extra+detail('机制',path.mechanism)+detail('潜在冲突',path.conflicts.join('、'))+detail('参考出装',path.order.join(' → '))+
@@ -159,10 +159,10 @@
         '<p>'+esc(root.HexBuildMatch.labels[path.evidence])+(path.order.length?' · 参考 '+esc(path.order.join(' → ')):'')+'</p>':
         '<p>'+key+esc(path.core.join('、'))+'</p>'+(path.gear.length?'<p>'+(legacy?'示例出装 · ':'装备 · ')+esc(path.gear.join('、'))+'</p>':'')
       return '<div class="draftPath'+(picked?' picked':'')+'"><details name="draftPaths"><summary>'+
-        '<b>'+icon(path.icon)+esc(path.name)+icon('down')+'</b><small'+(intro?' class="xpRequirement"':'')+'>'+esc(summary)+'</small></summary>'+
+        '<b>'+icon(path.icon)+esc(path.displayName||path.name)+icon('down')+'</b><small'+(intro?' class="xpRequirement"':'')+'>'+esc(summary)+'</small></summary>'+
         '<p>'+esc(path.tip)+'</p>'+guide+'<p class="goldText">'+esc(path.risk)+'</p></details>'+
         (legacy?option(path,picked,saved,true):btn('draftChoose',picked?icon('check')+'已选':current?'确认预选':'预选','smallBtn '+(picked?'accent':''),path.id,
-          (picked?'取消预选':current?'确认本局为国服 26.24 常规海斗并预选':'预选')+' · '+path.name))+'</div>'
+          (picked?'取消预选':current?'确认本局为国服 26.24 常规海斗并预选':'预选')+' · '+(path.displayName||path.name)))+'</div>'
     }
     function detail(row){
       const h=row.hero,view=draft.paths(D,h.name),saved=choice()
@@ -307,7 +307,7 @@
           const link=follow().state==='select'?{round:follow().round}:{}
           if(linked())link.edition=root.HexPaths.edition
           const stamp=path.flow?{uid:path.uid,revision:path.revision,version:view.version}:{}
-          plan(same?null:{hero,pathId:v,name:path.name,...stamp,...link})
+          plan(same?null:{hero,pathId:v,name:path.displayName||path.name,...stamp,...link})
           draw(false,true)
           const target=[...$('draftList').querySelectorAll('[data-a="draftChoose"]')].find(el=>el.dataset.v===v)
           locateChoice(target)

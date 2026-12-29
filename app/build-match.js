@@ -110,6 +110,27 @@
       ...(projection?{read:projection.read,overrides:projection.override,expired:projection.expired}:{})}
   }
 
+  // 编号只看该英雄的锁定资料顺序。不能随装备、偏好、冲突过滤或候选排序变化。
+  // 名称只用于显示，交接仍核对原 ID、版本和修订。旧局也从当时的构筑表重建。
+  function displayNames(book){
+    const counts=new Map(),rows=[]
+    for(const r of book?.builds||[]){
+      if(r.status==='invalid'||r.status==='review'||r.hero!==book.hero||typeof r.name!=='string')continue
+      const key=r.name.normalize('NFKC').replace(/\s+/g,'').toLowerCase()
+      counts.set(key,(counts.get(key)||0)+1)
+      rows.push({r,key})
+    }
+    const names=new Map()
+    for(const custom of [false,true]){
+      const shared=rows.filter(({r,key})=>(r.status==='custom')===custom&&counts.get(key)>1)
+      shared.forEach(({r},i)=>{
+        const tag=(custom?'个人':'内置')+(shared.length>1?i+1:'')
+        const item=r.gear?.[0],cue=item||r.core?.[0]||r.name
+        names.set(r.id,{displayName:tag+' · '+r.name,shortName:tag+'·'+cue})
+      })
+    }
+    return names
+  }
   function combine(data,s,legacy,book,prefs={}){
     if(legacy.reason||!book||s.hero!==book.hero||book.patch!==data.version)return legacy
     const e=evidence(data,s)
@@ -117,9 +138,10 @@
       .map(r=>evaluate(r,s,e,book)).filter(r=>r.available)
     const replaced=new Set(book.builds.map(r=>r.legacyId).filter(Boolean))
     const old=legacy.rows.filter(r=>!replaced.has(r.id))
-    const stars=new Set(prefs.favorites||[])
+    const stars=new Set(prefs.favorites||[]),names=displayNames(book)
     const priority=new Set(s.preferences?.priority||[]),excluded=new Set(s.preferences?.exclude||[])
     for(const r of rows){
+      if(names.has(r.uid))Object.assign(r,names.get(r.uid))
       r.favorite=stars.has(r.uid)
       r.fit=!!(r.hits.length||r.owned.length||r.held.length)&&r.eligible
     }
@@ -171,7 +193,7 @@
       (!tag||(tag==='我的收藏'?stars.has(r.uid||r.id):tag==='本局适配'?r.fit:r.tags.includes(tag)))&&
       (!needle||[r.hero,r.name,...r.aliases,...allCards(effective(r)),...allItems(r)].some(n=>n.normalize('NFKC').toLowerCase().includes(needle))))
   }
-  const api=Object.freeze({combine,evaluate,evidence,card,selectable,query,allCards,allItems,groupsOf,effective,labels,states,tags,idOf})
+  const api=Object.freeze({combine,evaluate,evidence,card,selectable,query,allCards,allItems,groupsOf,effective,labels,states,tags,idOf,displayNames})
   root.HexBuildMatch=api
   if(typeof module!=='undefined')module.exports=api
 })(globalThis)

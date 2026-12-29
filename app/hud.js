@@ -4,6 +4,7 @@
   const {HexPaths,HexInsights,Engine,HEX_DATA:D}=root
   const join=(...parts)=>parts.filter(Boolean).join(' · ')
   // 原生提示、三四列悬浮和窄游戏栏共用。给“核心”“搭配”等关系留足宽度，主窗保留全称。
+  const compactName=row=>row?.shortName||row?.name
   function nameBudget(name,limit){
     let prefix='',units=0
     for(const ch of name){
@@ -31,7 +32,7 @@
       // 低样本和缺评级仍有卡位事实。保留历史样本说明，不凭“核心”补评分。
       if(!s.observation||!paths.manual||!info?.focus||!info.row.flow)return result
       return {...result,focus:!info.conflict,caution:!!info.conflict,
-        why:info.conflict||join(nameBudget(info.row.name,5),info.role)}
+        why:info.conflict||join(nameBudget(compactName(info.row),5),info.role)}
     }
     const mechanism=info?.cue||cue(paths,name)
     const fit=guide.rule?.split('、')[0]
@@ -44,7 +45,7 @@
       if(name==='双发快射')why='暴击多触发一次攻击特效'
       if(name==='珠光手镯'&&info.row.id==='lucian')why='需核对指定技能是否为大招'
       const link=fit?.startsWith('配合已选「')?fit.slice(5,-1):''
-      const badge=join(info.row.flow?nameBudget(info.row.name,5):info.row.name,info.role)
+      const badge=join(info.row.flow?nameBudget(compactName(info.row),5):info.row.name,info.role)
       const note=!info.row.flow&&link&&badge.length+link.length<=14?join(badge,link):badge
       return {...result,why:why||fit||guide.why,note,focus:info.focus,
         caution:info.row.id==='lucian'&&name==='珠光手镯'}
@@ -60,22 +61,22 @@
     const active=paths.active
     const effect=cue(paths,name)
     if(pending)return {
-      detail:join(info?.row.name,info?info.role+'待核对':effect),
+      detail:join(compactName(info?.row),info?info.role+'待核对':effect),
       tip:s.observation?'等待本人已选记录':'按住 Tab 核对本人已选强化'
     }
     if(info?.conflict)return {detail:info.conflict,tip:effect}
-    if(!info)return {detail:effect,tip:active?join(active.name,active.status):''}
+    if(!info)return {detail:effect,tip:active?join(compactName(active),active.status):''}
     const {row}=info
     // 接到新核心时说明打法或代价。只命中搭配时不声称路线已成立。
     const condition=row.status==='已有核心'?row.tip.split('。')[0]:effect
-    return {detail:join(row.name,row.status),tip:row.conflict||condition}
+    return {detail:join(compactName(row),row.status),tip:row.conflict||condition}
   }
   function equipment(s,res,paths){
     if(paths.reason&&!paths.confirm)return {}
     const main=res.gear[0],other=res.counters[0]
     if(!main&&!other)return {}
     const path=paths.active
-    const route=path&&!path.conflict?path.name:''
+    const route=path&&!path.conflict?compactName(path):''
     const first=main&&main.name!==other?.name?main:null
     // 装备只证明队友有挂重伤的手段，不能证明已经覆盖关键目标。
     if(/重伤/.test(other?.reason)){
@@ -154,8 +155,8 @@
     const active=paths.active
     const flow=!!(active?.flow&&paths.manual&&root.HexExperience)
     const short=flow&&root.HexExperience.brief(active,{scene:'battle',mode:buildMode})
-    const path=flow?(short.title?join('关注',nameBudget(short.title,7),short.status):''):
-      active?join(paths.manual?'关注':'匹配',active.name,active.status):''
+    const path=flow?(short.title?join('关注',nameBudget(active.shortName||short.title,7),short.status):''):
+      active?join(paths.manual?'关注':'匹配',compactName(active),active.status):''
     const rule=show?.columns&&cards.length&&cards.length!==show.columns?'本轮应有四列，留意被遮挡的候选。':show?.tip
     const blocked=paths.reason&&!paths.confirm?'常规 26.24 不适用':''
     const journey=!!s.observation&&!s.observation.ended
@@ -167,10 +168,10 @@
       HexPaths.evaluate(D,{...s,pathEdition:HexPaths.edition}):paths
     const options=partial?[]:choices(preview,cards,journey&&s.observation.fresh)
     const nextId=options[options.indexOf(s.pathId)+1]||''
-    const next=journey&&options.length?(preview.rows.find(r=>r.id===nextId)?.name||'取消关注'):''
-    const header=flow&&short.title?join('关注',nameBudget(short.title,4),short.status):path
+    const next=journey&&options.length?(compactName(preview.rows.find(r=>r.id===nextId))||'取消关注'):''
+    const header=flow&&short.title?join('关注',nameBudget(active.shortName||short.title,4),short.status):path
     // 达成后智能模式会收起战斗摘要。选卡脚注仍指向玩家本人的选择，极简模式不补常驻文案。
-    const label=flow&&journey&&cards.length&&buildMode!=='minimal'?join('关注',nameBudget(active.name,7)):''
+    const label=flow&&journey&&cards.length&&buildMode!=='minimal'?join('关注',nameBudget(compactName(active),7)):''
     const footer=[blocked||header||label||(options.length&&!paths.manual?'自动匹配':''),show&&join(show.name,rule),selected,equipped].filter(Boolean).join('　')
     return {cards,status,attention:!!pending,show:footer,showGear,recent,options,confirm:!!paths.confirm&&!journey,dead:s.isDead===true,
       ...(journey?{journey:true,signal:feedback(s,paths,{show,showGear,buildMode}),nextId,next:next?(paths.confirm?'26.24 常规 · ':'')+nameBudget(next,7):'',

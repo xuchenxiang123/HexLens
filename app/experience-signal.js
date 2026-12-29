@@ -12,7 +12,7 @@
   const segments=new Intl.Segmenter('zh-CN',{granularity:'grapheme'})
 
   function opening({row,hero,showName,showManual}){
-    const name=text(row.name),show=text(showName)
+    const name=text(row.displayName)||text(row.name),show=text(showName)
     const tail=show?' · '+(showManual===true?'城邦修正 ':'城邦 ')+show:''
     const prefix=text(hero)+' · '
     const line=title=>prefix+title+tail

@@ -55,7 +55,7 @@
         const s=root.HexBuildClient.restore(state)
         const view=builds.paths.evaluate(D,s)
         rows.push({index,view})
-        if(view.active?.flow)names.set(view.active.uid+'-'+view.version+'-'+view.active.revision,s.hero+' · '+view.active.name)
+        if(view.active?.flow)names.set(view.active.uid+'-'+view.version+'-'+view.active.revision,s.hero+' · '+(view.active.displayName||view.active.name))
       })
       if(!rows.length)throw Error('请选择至少一条记录')
       const out=root.HexAgentReview.summarize(rows,{approved:true})
@@ -77,7 +77,7 @@
         'type="number" step="'+(f.integer?1:'any')+'" min="'+f.min+'" max="'+f.max+'"'))).join('')
       const operations=r.need.map((name,i)=>field(name,select('blNeed'+i,[['','待核对'],['true','已满足'],['false','未满足']],inputs['check'+i]??''))).join('')
       const editable=fields.length||r.need.length
-      wrap('核对条件 · '+r.name,
+      wrap('核对条件 · '+(r.displayName||r.name),
         '<div class="blLine">'+esc(join(r.hero,'库 '+paths.version,'仅影响本局'))+'</div>'+
         (r.expired?'<details class="blFold"><summary>查看已停用的修正</summary>'+
           fields.concat(r.need.map((label,i)=>({label,key:'check'+i}))).map(f=>{
