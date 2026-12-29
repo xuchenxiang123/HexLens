@@ -64,7 +64,7 @@ Windows 可用 `py -3 tools/update_data.py`。脚本读取 AramHex 最新常规�
 
 ## HexLens 原创代码许可
 
-下列文本随 Windows 便携包分发，适用于 HexLens 原创代码及原创文档。源码根目录的 `LICENSE` 内容相同。便携包根目录的同名文件属于 Electron。
+下列文本随 Windows 便携包分发，适用于 HexLens 原创代码及原创文档。源码根目录的 `LICENSE` 内容相同。便携包便携包根目录的 `LICENSE` 为本项目许可，`LICENSE.electron.txt` 属于 Electron。
 
 ```text
 MIT License

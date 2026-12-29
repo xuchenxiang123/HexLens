@@ -6,7 +6,7 @@ HexLens 随源码提供本地只读 MCP 服务。它让支持 stdio 的客户端
 
 ## 连接本地服务
 
-准备 Node.js 22 或以上版本，将源码包完整解压到固定目录，保持 `app` 和 `mcp` 同级。无需 npm 安装或启动桌面程序。下面以 Windows 上的 `D:\Games\HexLens-0.6` 为例，请换成实际解压位置。用 Windows 便携包时，脚本在 `D:\Games\HexLens-0.6\resources\mcp\server.cjs`，相对源码包多一层 `resources`。桌面版的识别、出装、模型分析不依赖 MCP，应用不会自动写入客户端配置。
+准备 Node.js 22 或以上版本，将源码包完整解压到固定目录，保持 `app` 和 `mcp` 同级。若使用 Windows 便携包，这两个目录位于解压目录的 `resources` 内。无需 npm 安装或启动桌面程序。下面以 Windows 上的 `D:\Games\HexLens-0.6` 为例，请换成实际解压位置。用 Windows 便携包时，脚本在 `D:\Games\HexLens-0.6\resources\mcp\server.cjs`，相对源码包多一层 `resources`。桌面版的识别、出装、模型分析不依赖 MCP，应用不会自动写入客户端配置。
 
 在 [Codex CLI](https://developers.openai.com/codex/mcp/) 中注册并检查服务。
 

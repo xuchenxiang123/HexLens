@@ -87,3 +87,9 @@
 基线 `302280f`（D04 提交）。观察到提示晚时，原诊断不足以区分采样和提交。app/watch.ps1、watcher.cjs 只附带当前确认帧和文字读取用时。assistant.cjs、ui.js 单独关联当前排评分和首个带评级的布局或提交。tests/fullscreen-e2e.cjs 对齐排号，保留 timing，继续将玩家可见性留空。无新的采集、上传或落盘。
 
 tests/watcher.test.cjs 先复现缺少计时。初测刷新样本使用不带视觉列的旧报文，无法触发刷新，改用生产视觉协议后原断言通过。独立快照运行 `node --test` 292 项、watch-check、五组 native-compile、12 小时虚拟 soak 和 desktop-smoke 通过。检查 396 宽桌面截图。测试中的 OCR 数字为注入值，真实 Windows 侧时延尚未测量。下一步核验 0.8.0-rc.1 本地构建。
+
+## 2026-12-29 · M4g · P06
+
+基线 `bc60446`（M4f 提交）。将 app/package.json、index.html、ui.js、style.css、native.cs 及全屏测试夹具、回读标题统一为 0.8 RC1。tools/pack.py 保留候选后缀，加入验收资料和第三方说明，tests/package-check.py 对照原始运行时和源码全量复核。更新 README、MCP 和识别说明、路线、矩阵和 CHANGELOG。正式版本的包名规则不变。
+
+独立暂存快照按 [归档检查](TEST_MATRIX.md#候选归档) 打包，70 个项目文件与 72 个运行时文件一致。用临时样本验证运行时和预览变更、额外条目、大小写重名及版本不一致均被拒绝。Node 292 项、五组编译、预览和解压资源的选人、HUD、Game Assist 页面、bench-desktop 通过。macOS Chromium 偶发 task_policy_set 日志，未触发页面错误或失败。Windows 程序未实机运行。下一步从本次提交重新导出、构建和回归，再记录独立的候选摘要。

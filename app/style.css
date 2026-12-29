@@ -369,7 +369,11 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
 #bar .draftLink{margin-right:5px;border:1px solid #756348;padding:4px 8px;color:#e9d29e;border-radius:2px;font-size:12px}
 #bar .draftLink svg{width:14px}
 #bar .draftLink.hasPlan{color:var(--mint);border-color:#367966}
-@media(max-width:480px){#bar .brand em{display:none}}
+@media(max-width:510px){
+  #bar .brand em{display:block;letter-spacing:.6px;white-space:nowrap}
+  #bar .brand em span,#bar:has(.warn) .brand em{display:none}
+}
+@media(max-width:379px){#bar .brand em{display:none}}
 .drafting #shell>:not(#bar,#draft){display:none}
 #draft:not([hidden]){flex:1;display:flex;flex-direction:column;min-height:0;--inset:clamp(10px,3.5vw,24px)}
 .draftHeader,#draftPlan{padding:12px var(--inset);background:linear-gradient(115deg,#123039aa,#0d1824)}

@@ -11,7 +11,9 @@ from tempfile import TemporaryDirectory
 
 SOURCE = Path(__file__).resolve().parents[1]
 APP = SOURCE / 'app'
-BUNDLE = 'HexLens-' + '.'.join(json.loads((APP/'package.json').read_text('utf-8'))['version'].split('.')[:2])
+APP_VERSION = json.loads((APP/'package.json').read_text('utf-8'))['version']
+# 正式版沿用原有目录名。候选保留完整后缀，避免误盖同主次版本的正式包。
+BUNDLE = 'HexLens-' + (APP_VERSION if '-' in APP_VERSION else '.'.join(APP_VERSION.split('.')[:2]))
 VERSION = "45.8.2"
 CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
 REQUIRED = ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
@@ -21,7 +23,9 @@ REQUIRED = ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1
 MCP = ['server.cjs','tools.cjs','catalog.json']
 CHECKS = ['windows-check.ps1','watch-check.ps1','press-check.ps1','board-check.ps1','dxgi-check.ps1',
           'native-draw-check.ps1','fullscreen-readback.ps1','draft-ocr-check.ps1']
-DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','流派资料.md','NOTICE-data.md','MCP说明.md']
+DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','流派资料.md','NOTICE-data.md','MCP说明.md',
+        'CHANGELOG.md','docs/FULLSCREEN.md','docs/TEST_MATRIX.md','docs/PERFORMANCE.md',
+        'docs/PLAYER_FLOW.md','docs/DESIGN_SYSTEM.md','docs/WINDOWS_ACCEPTANCE.md']
 def digest(file):
     h=hashlib.sha256()
     with file.open('rb') as stream:
@@ -54,6 +58,9 @@ def portable(runtime, target):
             raise ValueError('便携包中存在重名文件')
         if archive.testzip() is not None:
             raise ValueError('便携包校验未通过')
+        for name in DOCS+['tools/update_data.py']:
+            if archive.read(BUNDLE+'/'+name)!=(SOURCE/name).read_bytes():
+                raise ValueError(f'{name} 与源码目录不一致')
         for name in CHECKS:
             if archive.read(BUNDLE+'/resources/tests/'+name)!=(SOURCE/'tests'/name).read_bytes():
                 raise ValueError(f'{name} 与离线检查脚本不一致')

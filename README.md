@@ -1,5 +1,7 @@
 # 海斗镜 · HexLens
 
+当前开发分支为 **0.8.0-rc.1 本地候选**。请使用本次候选对应的文件，公开 main 分支可能仍是其他版本。参阅[版本变化](CHANGELOG.md)、[玩家操作](docs/PLAYER_FLOW.md)和 [Windows 验收说明](docs/WINDOWS_ACCEPTANCE.md)。
+
 海斗镜是一款面向《英雄联盟》海克斯大乱斗的本地复盘工具。输入英雄、候选强化和双方阵容，就能比较选卡、查看出装依据、回顾每轮选择。浏览器可以直接运行离线版，无需登录或配置 API Key。
 
 [快速开始](#快速开始) · [Windows 桌面版](#windows-桌面版) · [选卡与评分](算法说明.md) · [OCR 触发条件](识别说明.md) · [接入 MCP](MCP说明.md) · [数据来源](NOTICE-data.md) · [代码许可](LICENSE)
@@ -11,8 +13,8 @@
 
 ### 第一次使用，先用浏览器试一局
 
-1. [下载海斗镜源码 ZIP](https://github.com/xuchenxiang123/HexLens/archive/refs/heads/main.zip)，或在仓库首页选择 **Code → Download ZIP**。完整解压，保留所有文件夹。
-2. 打开解压后的 `HexLens-main` 文件夹，进入 `app`，双击 **`index.html`**。看到亚索示例局就启动成功了。无需安装 Node.js 或 Python，也不用启动游戏。
+1. 本地候选直接打开 `HexLens-0.8.0-rc.1-Preview.html`，或完整解压同版源码包 `HexLens-0.8.0-rc.1-Source.zip`。[公开 main 分支源码](https://github.com/xuchenxiang123/HexLens/archive/refs/heads/main.zip) 仅对应公开版本。
+2. 使用源码时，在解压目录进入 `app`，双击 **`index.html`**。看到亚索示例局就启动成功了。无需安装 Node.js 或 Python，也不用启动游戏。
 3. 在「选卡」页点击「换成单前排」，再换回双前排。随附的 16.24 示例使用全体分段，对面有蒙多医生和蕾欧娜两名前排时，第三张「巨人杀手」从 B 升至 A，历史胜率仍为 59.3%。点击牌面可查价值分和样本量，点「评级说明」可查分档依据。
 4. 想试试识别流程，可以点「识别演练 → 刷新中间一张 → 直接收起面板」，确认没有记录选择。点「重来一次」后直接点一张卡，就能看到「推断已选」。演练不截屏，也不改动当前对局。
 
@@ -26,7 +28,7 @@
 
 点「选卡 → 选流派」，展开任意一条查看核心强化、搭配、装备示例和使用条件。点「关注」后会跟随本局，切回「自动匹配」可根据已确认的核心重新判断。也可从「出装」或候选详情进入。当前有 11 个通用流派和 9 个英雄专属玩法，按英雄过滤。示例局从「灵巧」识别出普攻特效，第二张「秘术冲拳」会标出搭配关系。换成锤石可查看「叠甲重击」，换成卡莎可查看「技能挂特效」。
 
-本库只对应巨星之路赛季国服 **26.24 常规海克斯大乱斗**，数据版本为 16.24。网页和手动对局按随包模式展示。桌面版在「自动识别」勾选「本局是国服 26.24 常规海斗，开启流派」，或连接后点选卡页「确认版本」。每局确认一次。对局接口不一定提供补丁和队列，词库更新也不等于客户端版本核验。经典模式版、巅峰赛、活动规则和其他补丁请保持关闭。
+本库只对应巨星之路赛季国服 **26.24 常规海克斯大乱斗**，数据版本为 16.24。网页和手动对局按随包模式展示。桌面版在「对局来源 → 本局规则与流派」勾选「本局是国服 26.24 常规海斗，开启流派」，或连接后点选卡页「确认版本」。每局确认一次。对局接口不一定提供补丁和队列，词库更新也不等于客户端版本核验。经典模式版、巅峰赛、活动规则和其他补丁请保持关闭。
 
 流派关注不会为卡片加分、改变卡位或自动购买装备。候选、推断与已确认分开显示，推断选择需核对后才会触发流派自动匹配。论坛思路和本版机制的出处见[流派资料](流派资料.md)。
 
@@ -39,6 +41,12 @@
 5. 点底部「保存本局」，看到「已保存」后即可换局。手动录入尚未保存时，切换对局会提示处理改动。
 
 下次打开时，点「继续上次」优先载入最近的手动快照，没有手动快照时才载入自动推断快照。「复盘 → 本机复盘」保留最近 12 份手动快照和一份独立的自动推断快照。
+
+### 在客户端选人时看英雄强度
+
+点海斗镜标题栏的「选人」。按分段看 16.24 常规海斗历史胜率、样本和强度名次，点加号最多比较三位英雄。宽窗可边看榜单边选流派，底部预选名可跳回原英雄。打开英雄即可查看流派的核心、装备和风险。预选只在本次运行有效，进入同英雄、同规则的本机对局并确认版本后才跟随。网页可手动查询和演练。
+
+Windows 可另行授权「自动识别」。切回联盟客户端，在半透明框上圈出一个完整英雄名或称号。仅在该客户端前台做局部中文识别，不读取账号接口或自动锁定英雄。离开选人请点「停止」，同一客户端窗口内换页无法自动判断。识别结果需要自己核对，[范围与限制](docs/PLAYER_FLOW.md#本次自动识别英雄)见说明。
 
 ### 想用 Windows 悬浮窗和自动识别
 
@@ -75,7 +83,7 @@ npx.cmd electron@45.8.2 ./app
 
 ## Windows 桌面版
 
-**0.8 候选版仍有全屏限制。** 0.7 的实测记录如下。 在 Windows 11、3840 × 2160 的单人自定义海克斯大乱斗中，无边框模式已验证能在游戏里看到三张实卡评级。独占全屏下能识别相同卡名并评分，但这台机器没有显示悬浮层。切出游戏可在「选卡」回看最近完整候选及识别时的评级。详见[显示诊断与 Game Assist](docs/FULLSCREEN.md)。
+**0.8 候选版仍有全屏限制。** 收牌后可在「对局来源」单独查看上次选卡的诊断和分段耗时。以下是 0.7 的实测记录。在 Windows 11、3840 × 2160 的单人自定义海克斯大乱斗中，无边框模式已验证能在游戏里看到三张实卡评级。独占全屏下能识别相同卡名并评分，但这台机器没有显示悬浮层。切出游戏可在「选卡」回看最近完整候选及识别时的评级。详见[显示诊断与 Game Assist](docs/FULLSCREEN.md)。
 
 桌面版提供置顶、鼠标穿透、对局读取和可选的模型分析。下表为桌面版默认按键。在「设置与按键 → 局内设置与快捷键」或「对局来源 → 局内设置」可换成 Ctrl + Alt 或 Ctrl + Shift 加字母。补记数字固定。保存前检查重复与系统占用。场景键只在实际注册成功时给出按键提示。若被其他应用抢占，可回到主窗更换。
 
@@ -85,7 +93,7 @@ npx.cmd electron@45.8.2 ./app
 
 | 快捷键 | 作用 |
 | --- | --- |
-| `Ctrl + Alt + H` | 自动识别时停止观察并返回主界面，其他时候切换窗口显隐或解除穿透 |
+| `Ctrl + Alt + H` | 选人时停止名称识别，局内停止观察并返回主界面，其他时候切换窗口显隐或解除穿透 |
 | `Ctrl + Alt + J` | 临时收起或恢复局内提示，同时清空固定面板上的卡牌。自动识别与已授权的分析继续运行 |
 | `Ctrl + Alt + P` | 切换鼠标穿透 |
 | `Ctrl + Alt + R` | 仅开启本机读取且助手可见时，单次识别前台游戏的三张候选 |
@@ -153,6 +161,8 @@ npx.cmd electron@45.8.2 ./app
 | --- | --- | --- |
 | 运行单元及 MCP 测试 | Node.js 22+ | `node --test` |
 | 启动桌面应用 | Electron 45.8.2 | `electron ./app` |
+| 便携包合成自检 | Windows PowerShell，无需安装 Node | 解压后执行 `powershell.exe -NoProfile -File .\resources\tests\windows-check.ps1` |
+| 选人模拟与切局测试 | Electron 45.8.2，Node 支持 GC | `electron ./tests/draft-smoke.cjs` 和 `node --expose-gc ./tests/soak.cjs` |
 | 运行模拟桌面联调 | Electron 45.8.2 | `electron ./tests/desktop-smoke.cjs` |
 | 检查 OCR 脚本和模拟坐标 | PowerShell | `pwsh -NoProfile -File ./tests/watch-check.ps1` |
 | 模拟卡面点击与复采撤销 | PowerShell | `pwsh -NoProfile -File ./tests/press-check.ps1` |
@@ -165,6 +175,8 @@ npx.cmd electron@45.8.2 ./app
 
 ```sh
 python3 tools/pack.py --runtime electron-v45.8.2-win32-x64.zip --output dist
+python3 -B tests/package-check.py --runtime electron-v45.8.2-win32-x64.zip --output dist
+electron tests/preview-smoke.cjs dist/HexLens-0.8.0-rc.1-Preview.html
 ```
 
 更新统计前请阅读[数据说明](NOTICE-data.md)。`python3 tools/update_data.py` 会联网获取并替换数据。可先用 `--output` 指定另存路径。新版统计包带有符文编号。更新后请重启 MCP 服务，并重新构建单文件预览。
@@ -180,6 +192,7 @@ python3 tools/pack.py --runtime electron-v45.8.2-win32-x64.zip --output dist
 | `app/lexicon.cjs`、`app/icon-store.cjs` | 词库、图标索引的更新、校验和缓存 |
 | `app/icons.cjs`、`app/icon-index.json` | 局部图标匹配及随包特征 |
 | `app/shows.js` | 按已核实的版本提供演出规则 |
+| `app/draft.js`、`draft-ui.js`、`draft-watch.cjs/ps1`、`draft-probe.cs` | 选人比较、预选交接、单次框选和本地名称识别 |
 | `app/main.cjs`、`app/assistant.cjs` | 桌面窗口、快捷键和自动识别生命周期 |
 | `mcp/` | 本地只读服务和编号表 |
 | `tests/`、`tools/` | 测试、数据更新和打包 |
@@ -192,6 +205,6 @@ python3 tools/pack.py --runtime electron-v45.8.2-win32-x64.zip --output dist
 
 **随附数据另行授权。** `app/data.js` 和 `mcp/catalog.json` 中改编自 [czgreat / aramhex-data](https://github.com/czgreat/aramhex-data) 的数据遵循 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。再分发须保留署名、许可链接及变更说明。商用前应替换受限数据或另行取得授权。游戏名称、商标、腾讯英雄资料、Riot 证书和第三方运行时不在项目 MIT 授权范围内。详见 [数据来源及第三方声明](NOTICE-data.md)。
 
-分发源码时请保留 `LICENSE` 和 `NOTICE-data.md`。单文件 HTML 内嵌了代码和数据，分享时也请一并附上这两份声明。Windows 包内的 `NOTICE-data.md` 含本项目 MIT 全文，根目录的 `LICENSE` 和 `LICENSES.chromium.html` 属于第三方运行时。
+分发源码时请保留 `LICENSE` 和 `NOTICE-data.md`。单文件 HTML 内嵌了代码和数据，分享时也请一并附上这两份声明。Windows 包内的 `NOTICE-data.md` 含本项目 MIT 全文，根目录的 `LICENSE` 为本项目许可，`LICENSE.electron.txt` 和 `LICENSES.chromium.html` 属于第三方运行时。
 
 **游戏政策独立于代码许可。** 海斗镜由社区独立开发，未获 Riot Games 或腾讯认可，项目观点不代表这些公司。游戏及相关商标归各自权利人所有。[Riot 开发者通用政策](https://developer.riotgames.com/policies/general)列有产品登记、审核和声明要求。[《英雄联盟》开发者政策](https://developer.riotgames.com/docs/lol#game-policy)将展示强化符文胜率和指挥玩家决策列为不予批准的用途。当前版本的分析页仍展示强化胜率。开源许可不代表产品已经通过审核，也不能保证实战使用符合所在区服规则。
