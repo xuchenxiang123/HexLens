@@ -266,11 +266,12 @@ test('控制管道积压导致停机后，本帧与后续帧均不可再发布�
 })
 
 // 授权和本局租约属于 assistant 层。仅替换窗口环境与进程启动函数，调用真实对局判断与管道。
-function assistant(t, { platform = process.platform, failNative = false, controls = null } = {}) {
+function assistant(t, { platform = process.platform, failNative = false, controls = null, stall = false } = {}) {
   const tick = clock(t)
   const children = [], notices = [], painted = [], windows = []
-  class Window {
+  class Window extends EventEmitter {
     constructor() {
+      super()
       windows.push(this)
       this.raised = 0
       this.webContents = Object.assign(new EventEmitter(), {
@@ -284,7 +285,7 @@ function assistant(t, { platform = process.platform, failNative = false, control
     moveTop() { if (this.isVisible() && this.top) this.raised++ }
     setBounds(box) { this.box=box;this.placements=(this.placements||0)+1 }
     getBounds() { return this.box }
-    async loadFile() { this.webContents.emit('did-finish-load') }
+    async loadFile() { if(!stall)this.webContents.emit('did-finish-load') }
     isVisible() { return !!this.visible }
     isMinimized() { return false }
     isDestroyed() { return !!this.destroyed }
@@ -976,4 +977,29 @@ test('原生保活与内容去重独立，相同更新不会阻碍新分数提�
   handle.status('electron')
   assert.equal(ribbon.isVisible(),true)
   assert.ok(painted.at(-1).cards.every(c=>c.value==='D'))
+})
+
+test('桌面层无响应或初次加载超时只重建一次，停止后定时回调失效',t=>{
+  const {windows,session,read,start,notices,tick}=assistant(t,{stall:true})
+  session.permit(true);read();start()
+  tick(6499)
+  assert.equal(windows.length,2)
+  tick(1)
+  assert.equal(windows.length,3)
+  assert.ok(windows[1].isDestroyed())
+  windows[1].webContents.emit('did-finish-load')
+  windows[1].emit('unresponsive')
+  read();start()
+  assert.equal(session.active(),true)
+  windows[2].webContents.emit('did-finish-load')
+  tick(6800)
+  assert.ok(session.watching())
+  windows[2].emit('unresponsive')
+  assert.equal(session.active(),false)
+  assert.match(notices.at(-1).message,/无响应/)
+  session.permit(true);read();start()
+  session.pause()
+  tick(10000)
+  assert.equal(windows.length,4)
+  assert.equal(session.watching(),false)
 })

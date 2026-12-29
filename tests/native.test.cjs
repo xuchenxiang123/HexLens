@@ -176,3 +176,26 @@ test('换牌后只承认本帧提交和回读，重复回执不触发重绘，�
   assert.deepEqual(statuses,['dcomp','checking','drawn','readback','electron'])
   assert.equal(child.stdin.writableEnded,true)
 })
+
+test('已确认后保持静态画面，卡死子进程即使仍能接收相同 JSON 也须回退',t=>{
+  const {child,show,tick,statuses}=fixture(t)
+  const same={...view,revision:21}
+  show(same)
+  child.stdout.write('dcomp:21\nreadback:21\n')
+  for(let i=0;i<12;i++){tick(800);show(same)}
+  assert.deepEqual(statuses,['dcomp','readback','electron'])
+  assert.equal(child.stdin.writableEnded,true)
+})
+test('原生例行复核已提交同一画面时可续期，无重复绘制通知，旧画面回执不能续期',t=>{
+  const {child,show,tick,statuses}=fixture(t)
+  const same={...view,revision:22}
+  show(same)
+  for(let i=0;i<8;i++){
+    child.stdout.write('layered:22\n')
+    tick(6400);show(same)
+  }
+  assert.deepEqual(statuses,['layered'])
+  child.stdout.write('layered:21\n')
+  tick(3000)
+  assert.deepEqual(statuses,['layered','electron'])
+})

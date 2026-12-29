@@ -31,6 +31,11 @@ function start(status,launch=spawn){
     stop()
     status('electron',typeof reason==='string'?reason:'process')
   }
+  function guard(ms){
+    clearTimeout(timer)
+    timer=setTimeout(()=>fail('timeout'),ms)
+    timer.unref()
+  }
   child.on('error',fail)
   child.once('close',fail)
   input.on('error',fail)
@@ -44,25 +49,23 @@ function start(status,launch=spawn){
     }else if(revision)return fail('protocol')
     if(['readback','missing','unknown','checking'].includes(line)){status(line);return}
     if(line!=='dcomp'&&line!=='layered')return fail()
-    clearTimeout(timer)
+    // C# 上一次回读成功后约 4.2 秒重新提交核对，即使输入未变也有回执。
+    // 只让当前画面的绘制回执续期，给多次采样留余量。旧无编号协议无此保证。
+    if(revision)guard(9000)
+    else clearTimeout(timer)
     const changed=mode!==line,newFrame=revision!==drawn
     mode=line;drawn=revision
     if(changed)status(line)
     else if(newFrame)status('drawn')
   })
-  timer=setTimeout(()=>fail('timeout'),6500)
-  timer.unref()
+  guard(6500)
   return {
     stop,
     show(pid,bounds,view){
       if(closed)return
       if(view.revision&&revision!==view.revision){
         // 启动后进程仍可能卡在窗口或驱动调用中，不能只靠 stdin 是否可写。
-        if(mode&&drawn===revision){
-          clearTimeout(timer)
-          timer=setTimeout(()=>fail('timeout'),3500)
-          timer.unref()
-        }
+        if(mode&&drawn===revision)guard(3500)
         revision=view.revision
       }
       const packet=JSON.stringify({...view,...bounds,pid})

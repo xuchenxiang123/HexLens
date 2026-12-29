@@ -74,7 +74,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
   let pid,full=false,native=null,renderer='',gpu=false,blank=false,visibility=''
   let nativeView=null,relayView=null
   let row=0,revision=0,layout='',submitted='',lastEvidence='',nativeError='',restarted=false
-  let sentRevision=-1,lastBox=null
+  let sentRevision=-1,lastBox=null,loadTimer
   let known=true,dxError='',captured=false,recognized=0,graded=0
   function invalidateLayout(){
     revision++;layout=submitted=lastEvidence='';sentRevision=-1;lastBox=null
@@ -226,7 +226,7 @@ function attach(owner,send,matcher,relay=null,controls=null){
     wasOpen=false;visible=false;exclusive=false
   }
   function shutdown(){
-    closePreview();clearTimeout(lease);token++
+    closePreview();clearTimeout(lease);clearTimeout(loadTimer);token++
     const prev=child
     child=null;prev?.stop()
     clearOverlay()
@@ -358,11 +358,12 @@ function attach(owner,send,matcher,relay=null,controls=null){
       submitted='layout';evidence()
     })
     w.webContents.once('did-finish-load',()=>{
-      if(ribbon===w&&!w.isDestroyed()){ready=true;paint();diagnostics()}
+      if(ribbon===w&&!w.isDestroyed()){clearTimeout(loadTimer);ready=true;paint();diagnostics()}
     })
     function lost(){
       if(ribbon!==w)return
-      if(restarted)return disable('提示层再次退出，已停止自动识别。请重新开启。')
+      clearTimeout(loadTimer)
+      if(restarted)return disable('提示层再次退出或无响应，已停止自动识别。请重新开启。')
       // 每次观察仅允许重建一次。重建期间不续发旧牌面，也不延长本机读取租约。
       restarted=true;ribbon=null;ready=false
       endNative();share(null);invalidateLayout();cancelRecovery()
@@ -371,6 +372,9 @@ function attach(owner,send,matcher,relay=null,controls=null){
     }
     w.webContents.on('render-process-gone',lost)
     w.once?.('closed',lost)
+    w.once?.('unresponsive',lost)
+    // 没有完成首个布局加载时既无原生交接也无桌面提示，不能一直等待。
+    loadTimer=setTimeout(lost,6500)
     w.loadFile(path.join(__dirname,'overlay.html')).catch(()=>{
       if(ribbon===w)disable('提示层无法加载，已停止自动识别。')
     })
