@@ -86,6 +86,14 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
       if(!ended)onEvent({kind:'attached',width:msg.rect.w,height:msg.rect.h})
       return
     }
+    if(msg.type==='refresh'){
+      if(!foreground)return
+      previous=null
+      arm(false)
+      const event=tracker.refresh(msg.changed,msg.all===true)
+      if(!ended&&event)onEvent(event)
+      return
+    }
     if(msg.type==='click'){
       if(armed&&foreground){
         tracker.click(msg,t)
@@ -120,7 +128,10 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
     }
     const event=tracker.frame(msg,t)
     arm(tracker.armed)
-    if(!ended&&event)onEvent(event)
+    if(!ended&&event){
+      if(event.kind==='clear'&&msg.panel!==undefined&&msg.panel!=='closed')event.obscured=true
+      onEvent(event)
+    }
     if(!ended)confirmOwned(msg,t)
   }
   child.stdin.on('error',()=>fail('failed'))

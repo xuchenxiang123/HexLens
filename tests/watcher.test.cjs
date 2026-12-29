@@ -811,3 +811,26 @@ test('窗口就绪不等于采集成功，未收到首帧时既不隐藏主窗�
   children[0].push({type:'error',code:'capture'})
   assert.match(notices.at(-1).message,/已检测到游戏窗口.*无法读取/)
 })
+
+test('采样进程先报换牌就立即解除点击，缓存和旧评分都不能回填变化列',t=>{
+  const {session,read,start,children,notices,painted}=assistant(t)
+  session.permit(true);read();start()
+  const child=children[0],cards=labels.map((name,i)=>({name,value:'SBA'[i]}))
+  const sample=seq=>({...frame(seq),panel:'open',columns:3,centers:[.3,.5,.7],changed:[]})
+  const update=(row,values=cards)=>session.update({row,ticket:1,status:'模拟',cards:values})
+  update(0)
+  child.push(sample(1),sample(2))
+  const first=notices.findLast(e=>e.kind==='offer').row
+  update(first)
+  assert.equal(painted.at(-1).cards[1].value,'B')
+  child.push({type:'refresh',all:false,changed:[1]})
+  assert.deepEqual(child.commands.at(-1),{arm:false})
+  assert.deepEqual(painted.at(-1).cards.map(c=>c.value),['S','','A'])
+  child.push(sample(2),sample(3),sample(4))
+  const next=notices.findLast(e=>e.kind==='offer').row
+  assert.ok(next>first)
+  update(first)
+  assert.equal(painted.at(-1).cards[1].value,'')
+  update(next)
+  assert.equal(painted.at(-1).cards[1].value,'B')
+})

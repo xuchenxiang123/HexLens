@@ -13,7 +13,7 @@ function attach(owner,send,matcher,relay=null){
   let lastGame,sequence=0,exclusive=false,topCheck=null,roundOpen=false
   let pid,full=false,native=null,renderer='',gpu=false,blank=false,visibility=''
   let nativeView=null,relayView=null
-  let revision=0,layout='',submitted='',lastEvidence='',nativeError='',restarted=false
+  let row=0,revision=0,layout='',submitted='',lastEvidence='',nativeError='',restarted=false
   let known=true,dxError='',captured=false,recognized=0,graded=0
   function invalidateLayout(){
     revision++;layout=submitted=lastEvidence=''
@@ -334,11 +334,17 @@ function attach(owner,send,matcher,relay=null){
         if(!roundOpen&&renderer==='electron'&&visibility==='missing')endNative()
         roundOpen=true
       }
+      // 同一局也会连续换牌。未变化列保持，空位或重新展开的整排必须等新评分。
+      row++
+      if(data.row!==undefined){
+        data.cards=e.slots.map((s,i)=>s.name&&slots[i]?.name===s.name?data.cards?.[i]:undefined)
+        data.brief='';data.canFollow=false
+      }
       slots=e.slots;resetMoment()
-      publish({kind:e.kind,names:slots.map(s=>s.name)})
+      publish({kind:e.kind,row,names:slots.map(s=>s.name)})
     }else {
       if(e.kind==='guess'||e.kind==='clear')roundOpen=false
-      if(e.kind==='guess')cancelRecovery()
+      if(e.kind==='guess'||e.obscured)cancelRecovery()
       else if(slots.length)offerRecovery(slots.map(s=>s.name))
       slots=[]
       if(e.kind==='guess')publish({kind:'guess',name:e.name,names:e.slots.map(s=>s.name)})
@@ -391,8 +397,9 @@ function attach(owner,send,matcher,relay=null){
   }
   function update(opts,raise=false){
     if(!child||!enabled||opts.ticket!==ticket)return
+    if(slots.length&&opts.row!==undefined&&opts.row!==row)return
     if(recovery?.keys.length&&!matches(opts.recent))cancelRecovery()
-    data={cards:opts.cards,status:opts.status,show:opts.show,brief:opts.brief,title:opts.title,gear:opts.gear,
+    data={row:opts.row,cards:opts.cards,status:opts.status,show:opts.show,brief:opts.brief,title:opts.title,gear:opts.gear,
       counter:opts.counter,showGear:!!opts.showGear,recent:opts.recent,dead:opts.dead===true,confirm:opts.confirm===true,
       canFollow:Array.isArray(opts.options)&&opts.options.length>0}
     if(!data.showGear||data.dead){clearTimeout(inspection);inspection=null}

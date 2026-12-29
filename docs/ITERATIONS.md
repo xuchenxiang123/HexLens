@@ -11,3 +11,9 @@
 基线 `ab37629`（M1 提交），视觉原始对照 `777c536`。旧提示以识别区顶部为边界，压住样本卡框。选用 B 方案，更新 app/overlay.html、overlay.js、native.cs、assistant.cjs、game-assist.html、style.css，调整 tests 下独立回读、原生绘图、HUD 和小组件联调。详见 [三案实测](DESIGN_SYSTEM.md)。场景覆盖 4.54% → 4.11%，进入卡框高度区间的像素 7110 → 0。
 
 按测试矩阵执行 Node 258 项与 C# 编译。原 HUD 测试把所有位于左侧的徽章判为重叠，改为双向几何相交并另验左侧留白、品质标记和卡框界限。24 张 Electron 预览和 5 档 Game Assist 通过。原生渲染及人眼阅读时间待测。下一步保留授权、精简启动和局内操作。
+
+## 2026-12-29 · M3a · I01
+
+基线 `983d289`（M2 提交）。此前发现图标变化后仍要等 OCR 结束才撤下旧评级。app/watch.ps1 现在先报变化列，watcher.cjs 与 tracking.js 立即撤回相关结论及点击许可，assistant.cjs 与 ui.js 通过牌面序号隔离迟到评分。保留稳定列和原先的独立两帧要求，遮挡不触发补记。未修改评分规则。
+
+新增 tests/tracking-v3.test.cjs 和 watcher.test.cjs 案例。运行 `node --test` 261 项全过，`pwsh -NoProfile -File tests/<名称>-check.ps1` 的 watch、press、board 通过，`electron tests/desktop-smoke.cjs` 通过。真实 Windows OCR 与玩家可见延迟待测。下一步优化启动、快捷键和局内显示偏好。

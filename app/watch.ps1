@@ -526,6 +526,10 @@ function Read-LensWindow {
       } elseif ($probe.Shift -or $confirm -or $probe.Changes.Length -or $age -ge 540 -or
           ($changed -and ($probe.Armed -or $age -ge 440)) -or
           ($probe.FollowClick -and $age -ge 305)) {
+        # 耗时 OCR 前先撤下变化列，不能用这条消息确认新卡。
+        if ($last -ge 0 -and ($probe.Shift -or $probe.Changes.Length) -and $probe.Pulse()) {
+          [Console]::WriteLine((@{type='refresh';all=$probe.Shift;changed=$probe.Changes} | ConvertTo-Json -Compress))
+        }
         $ocr=$image.Clone($crop,$fmt)
         try { $lines=@(Read-LensBand $ocr $layout) } finally { $ocr.Dispose() }
         $probe.CommitFingerprint()

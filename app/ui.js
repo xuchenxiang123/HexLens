@@ -68,7 +68,7 @@ function videoStatus(){
   return [screen,graphics.gpu?'DXGI 采集':'GDI 采集',render,verify].filter(Boolean).join(' · ')
 }
 let savedEntry=null,cleanState=matchKey(),switching=false
-let nextShow='',partialSlots=null
+let nextShow='',partialSlots=null,offerRow=0
 let nextPathEdition='',paths
 const showNow=()=>HexShows.get(s.cardPatch||D.version,s.showId)
 const version=()=>({patch:s.cardPatch||D.version,release:s.cardRelease||D.seq})
@@ -948,7 +948,7 @@ function hints(notice=''){
       if(first&&!/[%％]|https?:/i.test(first))brief='AI · '+first.slice(0,64)
     }
   }
-  return {ticket,brief,...overlay,notice,receipt:notice?HexHUD.receipt(s,paths,notice):undefined}
+  return {ticket,row:offerRow,brief,...overlay,notice,receipt:notice?HexHUD.receipt(s,paths,notice):undefined}
 }
 function paintWatch(notice='',reset=false){
   if(tab!=='ai')render(reset)
@@ -1032,6 +1032,7 @@ function observed(v){
     if(autoCandidates||partialSlots){dropCandidates();paintWatch()}
     return
   }
+  if((v.kind==='offer'||v.kind==='partial')&&Number.isSafeInteger(v.row))offerRow=v.row
   if(v.kind==='partial'&&!modal.open){
     // 残缺的一排只在原列显示，不写入候选、复盘或 AI 请求。
     dropCandidates()
