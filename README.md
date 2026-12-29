@@ -1,6 +1,6 @@
 # 海斗镜 · HexLens
 
-当前源码为 **0.9.0-dev.2 开发版**，尚未发布。参阅[一局上手](docs/v0.9/PLAYER_GUIDE.md)、[版本变化](CHANGELOG.md)和[验证范围](docs/v0.9/TEST_MATRIX.md)。[0.8 入口说明](docs/PLAYER_FLOW.md)、[RC3 选人复测](docs/DRAFT_FOLLOW.md)和 [RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
+当前源码为 **0.9.0-dev.2 开发版**，尚未发布。参阅[一局上手](docs/v0.9/PLAYER_GUIDE.md)、[版本变化](CHANGELOG.md)和[验证范围](docs/v0.9/TEST_MATRIX.md)。[流派数据版本与范围](docs/v0.9/REVISIONS.md)、[逐条验收](docs/v0.9/ROSTER_VERIFICATION.md)和[维护方法](docs/v0.9/BUILD_CATALOG.md)单独更新。[0.8 入口说明](docs/PLAYER_FLOW.md)、[RC3 选人复测](docs/DRAFT_FOLLOW.md)和 [RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
 
 海斗镜是一款面向《英雄联盟》海克斯大乱斗的本地复盘工具。输入英雄、候选强化和双方阵容，就能比较选卡、查看出装依据、回顾每轮选择。浏览器可以直接运行离线版，无需登录或配置 API Key。
 

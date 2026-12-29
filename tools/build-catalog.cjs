@@ -6,6 +6,9 @@ require('../app/data.js')
 const D=globalThis.HEX_DATA
 const B=require('../app/build-match.js'),S=require('../app/build-schema.js'),P=require('../app/build-package.cjs')
 const config=require('../data/build-version.json')
+const revisions=require('../data/build-revisions.json')
+const {replay}=require('./build-revisions.cjs')
+const maintain=require('./build-maintain.cjs')
 const base=require('../data/mechanics.json')
 const extras=require('../data/build-supplements.json')
 const d1=require('../docs/v0.9/data-research/D1-TAGS.json')
@@ -54,15 +57,20 @@ function prepare(src,pack,m){
   r.dependencies=S.references(r,m)
   return r
 }
-function compile({pilot=false,rows=input(pilot),spec=config,mechanics=base}={}){
-  const pack={...spec,base:mechanics,builds:[]}
+function compile({pilot=false,rows=input(),spec=config,mechanics=base,at=spec.version}={}){
+  // 先按原始版本重建整包并核对摘要。首批十二人的演练从同一版本筛选，避免略过跨英雄的引用校验。
+  const pack={...spec,version:revisions.base.version,updated:revisions.base.updated,base:mechanics,builds:[]}
   const m=S.mapping(pack)
   for(const src of rows){
     try{pack.builds.push(prepare(src,pack,m))}
     catch(e){throw Error(src.file+' 第 '+src.line+' 行 · '+e.message)}
   }
   pack.builds.sort((a,b)=>a.heroId-b.heroId)
-  return S.validate(pack,{...config,base},D)
+  S.validate(pack,{...config,base},D)
+  const current=replay(pack,revisions,spec,prepare,D,{at})
+  if(!pilot)return current
+  const first=new Set(rows.filter(r=>r.file==='pilots.jsonl').map(r=>r.raw.hero))
+  return S.validate({...current,builds:current.builds.filter(r=>first.has(r.hero))},{...config,base},D)
 }
 function browser(pack){
   return "'use strict'\n// 离线流派快照。由 tools/build-catalog.cjs 生成，原始依据和许可见 data/ 与 NOTICE-data.md。\n"+
@@ -84,15 +92,21 @@ function read(file,ref){
 }
 function main(args){
   const opt={}
-  const names=['--output','--browser','--compare','--check','--validate','--upgrade']
+  const names=['--output','--browser','--compare','--check','--validate','--upgrade','--plan','--from']
   while(args.length){
     const key=args.shift()
     if(key==='--pilot')opt.pilot=true
+    else if(key==='--at'&&/^[1-9]\d{0,11}$/.test(args[0]||''))opt.at=Number(args.shift())
     else if(names.includes(key)&&args[0]&&!args[0].startsWith('-'))opt[key.slice(2)]=args.shift()
-    else throw Error('参数无效。使用 --pilot 或 --output / --browser / --check / --validate / --compare / --upgrade 加文件名')
+    else throw Error('参数无效。使用 --plan 维护方案 [--from 旧包]、--at 版本号、--pilot 或 --output / --browser / --check / --validate / --compare / --upgrade 加文件名')
   }
-  const pack=compile({pilot:opt.pilot})
+  if(opt.from&&!opt.plan||opt.plan&&opt.pilot)throw Error('维护方案须指定 --plan 且使用完整基线')
+  const current=compile({pilot:opt.pilot,at:opt.at})
+  const before=opt.from?read(opt.from,current):current
+  const trial=opt.plan?maintain.build(before,maintain.readPlan(opt.plan),prepare,D):null
+  const pack=trial?.pack||before
   const result=stats(pack)
+  if(trial)result.maintenance=trial.diff
   if(opt.check&&fs.readFileSync(opt.check,'utf8')!==browser(pack))throw Error('浏览器快照与来源不一致')
   if(opt.validate)result.validated=stats(read(opt.validate,pack))
   if(opt.compare)result.diff=P.compare(read(opt.compare,pack),pack)

@@ -1,0 +1,41 @@
+{
+  "base": {
+    "version": 2026122901,
+    "updated": "2026-12-29",
+    "sha256": "7fdd10f02be4ea9903854d6a25017072a547eef4bc5a5e567c08893d5598558f"
+  },
+  "releases": [
+    {
+      "version": 2026122902,
+      "updated": "2026-12-29",
+      "files": [
+        {
+          "batch": "D2-050",
+          "sha256": "52eea83ae98559e8c93cb14546399b5cc918b77eac3ba3f39c88a22d729af49e"
+        },
+        {
+          "batch": "D2-100",
+          "sha256": "5c09bb9d5a605bf8fb3acfbf08cb84a83d0358772b3bc0802e08ff28033f9e95"
+        },
+        {
+          "batch": "D2-173",
+          "sha256": "32107b747731fd80230868429c9ecf166ce2bb45df86e4508bbd444914a046e4"
+        },
+        {
+          "batch": "D3-01",
+          "sha256": "a8d18908c94bfe81c1438501fff134eff8231e7babd71ec0a19a94a863d11433"
+        },
+        {
+          "batch": "D3-02",
+          "sha256": "911d5c8a215d59b4fffb696dd3974b38bdb39787ef5b3a0e7565cc40a1cb0266"
+        }
+      ],
+      "clarify": {
+        "h526-magnet": {
+          "mechanism": "W 轰落能给盾，披甲时增加双抗。普攻与技能还会窃取双抗。E 提速，Q 打破护盾并晕眩，适合打出施法后的装甲冲击。",
+          "reason": "不假定护盾在落地帧才生效。"
+        }
+      }
+    }
+  ]
+}
