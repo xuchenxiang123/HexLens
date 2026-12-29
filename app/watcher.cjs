@@ -52,7 +52,7 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
   let changedSource=0,sourceSeq,session,signalKnown,dxError
   function stop(){
     if(ended)return
-    ended=true;tracker.reset();clearInterval(timer)
+    ended=true;tracker.reset();match?.clear?.();clearInterval(timer)
     if(!child.stdin.destroyed)child.stdin.end('{"stop":true}\n')
     if(child.exitCode===null){
       const kill=setTimeout(()=>{if(child.exitCode===null)child.kill()},700)
@@ -73,7 +73,7 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
   }
   function blur() {
     previous=null
-    arm(false);tracker.reset()
+    arm(false);tracker.reset();match?.clear?.()
     if(!ended&&foreground)onEvent({kind:'blur'})
     foreground=false;box=session=signalKnown=dxError=sourceSeq=undefined;exclusive=pid=full=gpu=blank=undefined
   }

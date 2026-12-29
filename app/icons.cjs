@@ -1,5 +1,6 @@
 'use strict'
 // 图标只在主进程做局部形状、色度比对。词条、统计和原始像素不会进入特征索引。
+const {createHash}=require('node:crypto')
 const size=16, dimension=124
 const basis=Array.from({length:size},(_,u)=>Float32Array.from({length:size},
   (_,x)=>Math.cos(Math.PI*(x+.5)*u/size)*(u?1:Math.SQRT1_2)))
@@ -98,6 +99,25 @@ for(const side of [33,35,36,38]){
   const offsets=side===38?[0,-1,1]:[0,-1,1,-2,2]
   for(const dx of offsets)for(const dy of offsets)addWindow(boardWindows,side,dx,dy)
 }
+// 只复用确定性的比对计算。键为本次采样的完整摘要，不保留原像素、卡位或帧序号。
+// 卡面与计分板各保留至多一排。即使命中，外层仍要核对本帧文字、时间、位置和连续观察。
+function recentTiles(capacity,compare){
+  const cache=new Map()
+  function match(encoded){
+    if(typeof encoded!=='string'||encoded.length!==4096||!/^[A-Za-z0-9+/]+$/.test(encoded))return null
+    const key=createHash('sha256').update(encoded,'ascii').digest('base64')
+    let result=cache.get(key)
+    if(result===undefined){
+      result=compare(encoded)
+      if(cache.size===capacity)cache.delete(cache.keys().next().value)
+    }else cache.delete(key)
+    cache.set(key,result)
+    if(!result)return null
+    return {...result,names:[...result.names],...(result.review?{review:[...result.review]}:{})}
+  }
+  match.clear=()=>cache.clear()
+  return match
+}
 function createMatcher(index,entries){
   const templates=prepare(index,entries)
   // 同一幅图可能对应不同资源路径。计分板按实际特征合并，卡面仍按原逻辑核对文字。
@@ -111,7 +131,6 @@ function createMatcher(index,entries){
   const signal=new Float32Array(40*40),gray=new Float32Array(256),tmp=new Float32Array(256)
   const vector=new Float32Array(dimension),best=new Float32Array(templates.length)
   function compare(encoded,samples,refs=templates){
-    if(typeof encoded!=='string'||encoded.length!==4096||!/^[A-Za-z0-9+/]+$/.test(encoded))return null
     const pixels=Buffer.from(encoded,'base64')
     const tone=color(pixels,3)
     if(!tone)return null
@@ -129,7 +148,21 @@ function createMatcher(index,entries){
         gray[i]=signal[j]*p[1]+signal[j+1]*p[2]+signal[j+40]*p[3]+signal[j+41]*p[4]
       }
       if(!project(gray,vector,tmp))continue
-      for(let i=0;i<refs.length;i++){
+      // 每次读一个采样分量，同时累加三份模板。每个点积仍按原顺序求和，
+      // 末尾不足三份走同一精度的单模板路径，避免改变相近图案的分差和阈值。
+      let i=0
+      for(;i+2<refs.length;i+=3){
+        const a=refs[i].vector,b=refs[i+1].vector,c=refs[i+2].vector
+        let x=0,y=0,z=0
+        for(let n=0;n<dimension;n++){
+          const v=vector[n]
+          x+=v*a[n];y+=v*b[n];z+=v*c[n]
+        }
+        if(x>best[i])best[i]=x
+        if(y>best[i+1])best[i+1]=y
+        if(z>best[i+2])best[i+2]=z
+      }
+      for(;i<refs.length;i++){
         const ref=refs[i].vector
         let dot=0
         for(let n=0;n<dimension;n++)dot+=vector[n]*ref[n]
@@ -157,12 +190,17 @@ function createMatcher(index,entries){
     }
     return {names,score:first,margin,strong}
   }
-  const match=encoded=>compare(encoded,windows)
-  match.board=encoded=>{
+  const match=recentTiles(4,encoded=>compare(encoded,windows))
+  match.board=recentTiles(5,encoded=>{
     const result=compare(encoded,boardWindows,board)
     // 小图标的重采样会降低相关度。仅在唯一卡名且明显领先时接纳，仍要过同一格的多帧核验。
     if(result?.names.length===1&&result.score>=.90&&result.margin>=.05)result.strong=true
     return result
+  })
+  const clearCards=match.clear
+  match.clear=()=>{
+    clearCards();match.board.clear()
+    signal.fill(0);gray.fill(0);tmp.fill(0);vector.fill(0);best.fill(0)
   }
   return match
 }

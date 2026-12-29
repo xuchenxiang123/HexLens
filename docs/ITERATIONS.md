@@ -29,3 +29,7 @@
 基线 `e4ed100`（M3b 提交）。原来局内比例和位置固定，出装文本也可能在阵亡后选卡时留在消息里。新增当前屏 5 秒虚拟样本校准、上移和缩放、左右侧、待机隐藏。出装与选卡互斥，待核对信息优先。原生绘图、穿透检测和独立标记采样跟随设置，Game Assist 仍由玩家通过游戏栏摆放。详见 [操作清单](PLAYER_FLOW.md)。涉及 app 的 controls、assistant、main、preload、hud、overlay、native.cs、ui 与 style，tests 下 desktop-smoke、hud-preview、controls、watcher、native-draw-check 和 fullscreen-readback。
 
 按 [测试矩阵](TEST_MATRIX.md) 执行 `node --test` 270 项全过，watch、press、board、四组 C# 编译、33 张 HUD、Game Assist 与桌面联调通过。新增用例首次发现阵亡时选卡仍携带装备文案，修正生成层后通过。原生像素、真实快捷键和游戏焦点仍需 Windows。下一步同条件测量识别、同步和渲染开销，扩展分辨率及缩放矩阵。
+
+## 2026-12-29 · M4a · P01
+
+基线 `4f0229b`（M3c 提交）。app/icons.cjs 原来重复计算相同四列，现仅缓存最近一排比对摘要与结果，三份模板共用采样读取。app/watcher.cjs 和 game.cjs 在会话结束时释放。新增 tests/bench-vision.cjs，扩展 icons 和 watcher 测试。运行 `node --test` 273 项通过，1800 组差分逐字段一致。四列全变 P50 1.154 → 0.722 ms，稳定 1.147 → 0.021 ms，详见 [性能实测](PERFORMANCE.md)。真实帧噪声、采集和 OCR 未验。下一步测桌面同步、绘制和长期资源。

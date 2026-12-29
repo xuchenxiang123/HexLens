@@ -916,3 +916,20 @@ test('校准预览只在所在屏显示示例，加载途中切换、到时和�
   assert.equal(children.length,0)
   assert.equal(notices.length,0)
 })
+
+test('比对结果只留在当前前台会话，失焦、重建、停止时清空',t=>{
+  clock(t)
+  let clears=0
+  const match=Object.assign(()=>null,{clear(){clears++}})
+  const {child,stop}=fixture(t,match)
+  child.push(frame(1),frame(2))
+  const during=clears
+  child.push({type:'blur'})
+  assert.equal(clears,during+1)
+  child.push(frame(3))
+  const before=clears
+  child.push(frame(4,lines,{...rect,x:12}))
+  assert.equal(clears,before+1)
+  stop()
+  assert.equal(clears,before+2)
+})

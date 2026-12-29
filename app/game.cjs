@@ -240,6 +240,7 @@ async function scanCards(names, match) {
     return result;
   } finally {
     scanning = false;
+    match?.clear?.();
   }
 }
 
