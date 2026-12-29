@@ -39,3 +39,7 @@
 基线 `d2524bd`（M4a 提交）。app/assistant.cjs 按画面编号分离内容、位置和置顶恢复，保留原生与固定面板续期。app/ui.js 复用同一次分析，优先把评分发往局内。tests/watcher.test.cjs 验证同分、换分、位置漂移、异常隐藏、原生回退，新增 tests/bench-desktop.cjs。按 [实测记录](PERFORMANCE.md) 对照五轮，200 次相同更新从 200 次重绘到 0 次，布局中位时间 1.555 → 0.995 ms。
 
 `node --test` 通过（含下一轮矩阵 276 项），桌面、HUD 与固定面板联调通过。新矩阵尝试在普通隐藏窗口连续截图后等待动画帧，60 秒超时。改用 Chromium 离屏绘制后 200 项通过，将在下一轮独立提交。Windows GPU、OCR 与显示器实测待验。下一步交叉验证原生几何及长时间资源。
+
+## 2026-12-29 · M4c · P03
+
+基线 `29cdff4`（M4b 提交）。tests/diagnostics.test.cjs 扩展负原点与两种后端切换，tests/hud-matrix.cjs 用 Chromium 离屏执行真实透明页，tests/native-geometry-check.ps1 直接编译生产比例函数。按 [坐标矩阵](TEST_MATRIX.md#08-坐标矩阵) 执行，Node 276 项、4 组编译通过，1200 组信号模拟、1200 组原生计算和 200 组布局通过。Windows 系统和驱动仍待验。新增方向为客户端选人时的英雄统计、自动识别与流派准备，保留 M4 长时观察及候选打包。

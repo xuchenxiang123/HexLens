@@ -7,7 +7,7 @@ const vm=require('node:vm')
 const {EventEmitter}=require('node:events')
 
 // 用模拟窗口和原生回调验证交接顺序，不启动 PowerShell、不操作桌面。
-function scene(t,relay=null){
+function scene(t,relay=null,controls=null){
   t.mock.timers.enable({apis:['setTimeout','setInterval','Date']})
   const layers=[],events=[],draws=[]
   let emit,ribbon
@@ -51,7 +51,7 @@ function scene(t,relay=null){
   vm.compileFunction(fs.readFileSync(filename,'utf8'),['module','require','__dirname','process'])(
     mod,id=>modules[id],path.dirname(filename),{platform:'win32'})
   const owner={isVisible:()=>false,isDestroyed:()=>false,webContents:{setBackgroundThrottling(){},isDestroyed:()=>false}}
-  const session=mod.exports.attach(owner,(_,msg)=>events.push(msg),null,relay)
+  const session=mod.exports.attach(owner,(_,msg)=>events.push(msg),null,relay,controls)
   t.after(()=>session.disable())
   const labels=['死之舞','软弹啪叽抓','你摸不到']
   const cards=labels.map((name,i)=>({name,value:'BCS'[i],rarity:['gold','prismatic','other'][i]}))
@@ -73,7 +73,7 @@ function scene(t,relay=null){
     assert.equal(ribbon.open,true)
   }
   return {screen,layers,events,draws,session,ribbon,slots,cards,data,focus,mode,fail,
-    tick:ms=>t.mock.timers.tick(ms),send:kind=>emit({kind,slots}),
+    tick:ms=>t.mock.timers.tick(ms),send:(kind,extra)=>emit({kind,slots,...extra}),
     graphics:()=>events.findLast(e=>e.kind==='graphics')}
 }
 
@@ -202,7 +202,7 @@ test('同一物理客户区改变 DPI 时重算位置，重建后旧回读失效
   assert.equal(layers.length,2)
   assert.equal(ribbon.box.x,-1920)
   assert.equal(ribbon.box.width,1920)
-  assert.ok(ribbon.box.y+ribbon.box.height<=-40+1080*.21)
+  assert.ok(ribbon.box.y+ribbon.box.height<=-40+1080*.158)
   layers[0].status('missing')
   assert.equal(graphics().renderer,'starting')
   assert.equal(graphics().visibility,'')
@@ -242,4 +242,68 @@ test('临时隐藏撤下原生、桌面和固定面板，继续识别，恢复�
   session.toggleHidden()
   assert.equal(session.hidden(),false)
   assert.equal(layers.length,2)
+})
+
+test('五档分辨率和 DPI 横跨主副屏，模拟三种窗口信号时校验物理位置、DIP 和后端交接',t=>{
+  let display={}
+  const controls={active(){},key:id=>'Control+Alt+'+id,display:()=>display}
+  const {screen,layers,ribbon,send,events,session}=scene(t,null,controls)
+  let runs=0
+  for(const [w,h] of [[1366,768],[1920,1080],[2560,1440],[3440,1440],[3840,2160]]){
+    for(const dpi of [1,1.25,1.5,1.75,2]){
+      for(const secondary of [false,true]){
+        for(const [full,exclusive] of [[false,false],[true,false],[true,true]]){
+          const offset=full?0:37
+          const rect={x:(secondary?-w-240:0)+offset,y:(secondary?-240:0)+offset,w,h}
+          // 副屏在左上，主屏缩放固定 125%。全局屏幕原点不能简单除以当前屏幕缩放。
+          const area={x:(secondary?-Math.round(w/dpi)-192:0)+Math.round(offset/dpi),
+            y:(secondary?-192:0)+Math.round(offset/dpi),width:Math.round(w/dpi),height:Math.round(h/dpi)}
+          screen.screenToDipRect=(_,r)=>{
+            assert.deepEqual(r,{x:rect.x,y:rect.y,width:w,height:h})
+            return area
+          }
+          send('blur')
+          const previous=layers.length
+          send('focus',{pid:73,rect,exclusive,full})
+          send('display',{full,exclusive,gpu:full})
+          assert.equal(layers.length,previous+Number(full))
+          for(const n of [3,4]){
+            const slots=Array.from({length:n},(_,i)=>({name:'卡'+i,x:.5+(i-(n-1)/2)*.32*h/w}))
+            send('offer',{slots})
+            for(const [scale,lift] of [[80,4],[100,0],[125,0],[125,4]]){
+              display={scale,lift}
+              session.update({ticket:1,status:'测试',cards:slots.map(s=>({name:s.name,value:'A'}))})
+              const box=ribbon.box
+              assert.equal(box.x,area.x)
+              assert.equal(box.width,area.width)
+              assert.ok(box.y>=area.y&&box.height>0)
+              const edge=(box.y+box.height-area.y)*dpi
+              const limit=h*(.158-lift/100)
+              assert.ok(edge<=limit&&limit-edge<5.2)
+              const evidence=events.findLast(e=>e.kind==='evidence')
+              assert.equal(evidence.graded,n)
+              assert.equal(evidence.signal,exclusive)
+              assert.equal(evidence.covers,full)
+              if(full){
+                const frame=layers.at(-1).frames.at(-1)
+                assert.deepEqual(frame.bounds,rect)
+                assert.equal(frame.view.scale,scale)
+                assert.equal(frame.view.lift,lift)
+                assert.deepEqual(frame.view.cards.map(c=>c.x),slots.map(s=>s.x))
+              }
+              runs++
+            }
+          }
+          if(full){
+            layers.at(-1).status('dcomp')
+            assert.equal(ribbon.open,false)
+            layers.at(-1).status('electron')
+            assert.equal(ribbon.open,true)
+            assert.equal(ribbon.box.x,area.x)
+          }
+        }
+      }
+    }
+  }
+  assert.equal(runs,1200)
 })
