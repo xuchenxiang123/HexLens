@@ -1,0 +1,49 @@
+{
+  "upgrades":{"凛冬之临":"末日寒冬","魔宗":"魔切","大天使之杖":"炽天使之拥","耳语头环":"歌之权冠"},
+  "parameters":{
+    "archmage":{"ratio":0.3,"pairs":{"22":["E","R"],"107":["E","W"]}},
+    "crown":{"initial":10,"perStack":5,"slow":5,"slowPerStack":2.5,"maxSlow":50,"flatAD":10,"flatAP":25},
+    "pact":{"hpPerAP":1.6,"hpForAP":30},
+    "rift":{"ratio":0.02},
+    "overlord":{"ratio":0.025},
+    "ryze":{"manaPercentPerAP":0.1},
+    "eureka":{"ratio":0.3},
+    "caster":{"ratio":0.65},
+    "mundo":{"ratio":[0.02,0.023,0.026,0.029,0.032]},
+    "roar":{"seconds":1.5,"fraction":0.5},
+    "accelerando":{"perStack":0.5,"cap":30,"refund":1},
+    "soraka":{"heal":[90,110,130,150,170],"ratio":0.5,"cost":0.05,"rejuvenation":[0.8,0.85,0.9,0.95,1]},
+    "sona":{"heal":[30,45,60,75,90],"ratio":0.3,"shield":[25,45,65,85,105],"shieldRatio":0.25}
+  },
+  "overrides":{
+    "AsheSpiritOfTheHawk":{"duration":5,"durationLabel":"终点视野","note":"两层侦查。施放间隔与每层充能分别计算。"},
+    "Volley":{"note":"常规海斗 W 随等级从 18 秒减至 14 秒。其他模式另查。"},
+    "BardW":{"unresolved":true,"note":"海斗的充能表与具名参数分别为 10 和 8 秒，等待本局面板复核。"},
+    "Crystallize":{"duration":5,"durationLabel":"冰墙地形"},
+    "TaliyahR":{"duration":4,"durationLabel":"土墙地形","note":"受英雄或防御塔伤害后的 3 秒限制和提前拆墙另计。"},
+    "OrnnQ":{"duration":4,"durationLabel":"熔岩之柱","note":"E 可提前摧毁，未计生成延迟。"},
+    "YorickW":{"duration":4,"durationLabel":"灵墙","note":"可被打破，持续时间为上限。"},
+    "TrundleCircle":{"duration":6,"durationLabel":"冰柱地形"},
+    "JarvanIVCataclysm":{"duration":3.5,"durationLabel":"环形地形","note":"可提前拆墙，持续时间仅取上限。"},
+    "VladimirSanguinePool":{"duration":2,"durationLabel":"血池"},
+    "GangplankE":{"duration":25,"durationLabel":"未被引爆的桶","note":"两桶放置另受 0.5 秒间隔约束。"},
+    "SorakaQ":{"duration":2.5,"durationLabel":"活力焕发"},
+    "SonaW":{"duration":1.5,"durationLabel":"护盾"},
+    "ThreshW":{"duration":6,"durationLabel":"灯笼"},
+    "ThreshQ":{"note":"命中可缩短冷却，静态基础值未扣除命中返还。"},
+    "RengarW":{"duration":1.5,"durationLabel":"回溯受伤窗口","note":"普通 W 按单层回复，满残暴另结算。"},
+    "RengarE":{"note":"普通 E 按单层回复，强化套索另结算。"},
+    "RengarQ":{"note":"基础间隔不是完整回复时间。"},
+    "RyzeQWrapper":{"note":"W 或 E 会重置 Q，静态面板不包含重置。"}
+  },
+  "charges":["BandageToss","AsheSpiritOfTheHawk","AzirW","BardW","CaitlynW","MissileBarrage","GangplankE","HeimerdingerQ","IvernW","JhinE","KalistaW","MilioE","NilahE","RengarQ","RengarW","RengarE","RumbleGrenade","TeemoR","VelkozW","ViE","ZyraW"],
+  "balance":[
+    {"key":"card:1001","note":"泰坦的坚决每级改为 8 层。"},
+    {"key":"card:2134","note":"电涌力场改为主动召唤师技能。"},
+    {"key":"card:3018","note":"大腕调整了额外攻击力比例与固定攻击力。"},
+    {"key":"card:3060","note":"单曲红人新增槽位急速转换。"},
+    {"key":"card:2141","note":"终极九头蛇主动伤害下调。"},
+    {"key":"show:pentakill","note":"修复 18 级升级需要再阵亡的情况。"},
+    {"key":"hero:63:R","note":"修复布兰德大招搭配三重射击回弹失效的问题。"}
+  ]
+}

@@ -23,6 +23,10 @@
 
 上述统计的使用受[许可全文](https://creativecommons.org/licenses/by-nc/4.0/legalcode.zh-hans)约束。未经另行授权，不得将这部分数据用于商业目的。导出、打包或改变文件格式不改变原数据许可。商业使用原创代码时，需要移除或替换受限数据，或另行获得相应授权。
 
+## 0.9 流派库
+
+[原始研究行](data/builds/)和[维护工具](tools/build-catalog.cjs)使用上述 data-v29 常规数据核对英雄、装备、三件套顺序与单卡样本。由这些数据派生的统计、研究表和独立数据包同样遵循 czgreat / AramHex 的 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。HexLens 新增稳定编号、分组、来源标记、模式校验与成型条件。英雄与技能、强化、装备和演出的事实资料来自[国服与 Riot 公告、Data Dragon 及 CommunityDragon](docs/v0.9/DATA_SOURCES.md)，权利归原权利人。社区链接用于说明证据范围，未打包第三方视频、音频或网页素材。原作者未对本项目背书。
+
 ## 随附样本
 
 16.24 常规模式覆盖 2026 年 12 月 10 日至 23 日北京时间 11 时前结束的对局。艾欧尼亚、黑色玫瑰和联盟一区至五区的样本直接合并，包含 64,451,257 场有效对局、173 位英雄。仅有汇总统计，无个人 ID、完整对局或个人隐藏分。
