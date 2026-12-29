@@ -9,7 +9,7 @@ const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'hexlens-entry-'))
 const out=path.resolve(process.argv[2]||scratch)
 const root=path.resolve(__dirname,'../app')
 const sizes=[[396,480],[454,756],[760,756]],dprs=[1,1.25,1.5,1.75,2]
-const errors=[],results=[],movements=[]
+const errors=[],results=[],movements=[],catalog=[]
 const name='灯笼接应与开团保护'.repeat(4).slice(0,28)
 let step=''
 app.disableHardwareAcceleration()
@@ -47,6 +47,33 @@ const state=()=>({dialog:document.getElementById('dialog').open,
   focused:document.activeElement.id||document.activeElement.dataset?.a||document.activeElement.tagName,
   error:document.getElementById('err')?.innerText||'',title:document.querySelector('.modalTitle h2')?.innerText})
 const selector=(a,v)=>'[data-a="'+a+'"]'+(v===undefined?'':'[data-v="'+v+'"]')
+function searchRoster(){
+  // 每次从图鉴顶端输入一条真实的英雄与玩法名。报告操作入口的可见范围，避免把仅存在于 DOM 当作可点击。
+  const q=document.getElementById('blSearch'),box=document.getElementById('inside')
+  const summary={rows:0,wrong:[],clipped:[],minRoom:Infinity}
+  const enter=text=>{
+    q.value=text
+    q.dispatchEvent(new Event('input',{bubbles:true}))
+    box.scrollTop=0
+  }
+  for(const r of HexBuilds.pack().builds){
+    enter(r.hero+' '+r.name)
+    const list=document.querySelectorAll('#blResults .xpCatalogEntry')
+    summary.rows++
+    const first=list[0]
+    if(!first||first.dataset.uid!==r.id){summary.wrong.push(r.id);continue}
+    const buttons=[...first.querySelectorAll('.xpCatalogActions button')]
+    const area=box.getBoundingClientRect()
+    const room=Math.floor(area.bottom-first.querySelector('.xpCatalogActions').getBoundingClientRect().bottom)
+    summary.minRoom=Math.min(summary.minRoom,room)
+    if(room<0||buttons.length!==3||!buttons.every(b=>{
+      const rect=b.getBoundingClientRect()
+      return document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)===b
+    }))summary.clipped.push([r.id,room])
+  }
+  enter('')
+  return summary
+}
 async function exercise(w,h,dpr){
   const id=[w,h,dpr].join('-'),title=t=>id+' '+t
   const win=new BrowserWindow({width:w,height:h,useContentSize:true,show:false,frame:false,skipTaskbar:true,
@@ -124,6 +151,10 @@ async function exercise(w,h,dpr){
     assert.equal((await run(state)).focused,'buildBrowse')
     await key('Enter')
     await shot('catalog',true)
+    const measured=await run(searchRoster)
+    catalog.push({id,...measured})
+    assert.deepEqual(measured.wrong,[],title('组合检索结果与原条目不一致'))
+    assert.deepEqual(measured.clipped,[],title('内置玩法首条操作应在首屏且可点'))
     await action('buildNext')
     assert.equal((await run(state)).focused,'blSearch')
     await key('Tab')
@@ -259,9 +290,9 @@ async function main(){
     const issues=results.filter(v=>v.over.length||v.badNames.length||v.area>1)
     assert.deepEqual(issues.slice(0,2),[])
     assert.deepEqual(results.filter(v=>!v.activeVisible||v.hidden.length).slice(0,2),[])
-    console.log('PASS',results.length,'入口场景，焦点与省略另列于 checks.json')
+    console.log('PASS',results.length,'入口场景，',catalog.reduce((n,x)=>n+x.rows,0),'次图鉴组合检索，焦点与首屏余量见 checks.json')
   }finally{
-    fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify({results,movements,errors},null,2))
+    fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify({results,movements,errors,catalog},null,2))
   }
 }
 const timeout=setTimeout(()=>{console.error(step+' 超时');app.exit(1)},120000)

@@ -13,7 +13,7 @@
       wrap('流派图鉴',
         tools(small('buildHero','本局英雄',get().s.hero,false,!get().s.hero)+small('buildListFavorites','我的收藏')+
           small('buildPersonal','个人玩法')+small('buildBrowse','全部'))+
-        field('搜索英雄、别名、强化或装备',input('blSearch',filters.text,'例如 寒冰、大法师、残疫','type="search" maxlength="96"'))+
+        field('英雄、玩法、强化或装备',input('blSearch',filters.text,'可组合搜索，如 寒冰 大法师 残疫','type="search" maxlength="96"'))+
         '<div class="blGrid">'+field('筛选',select('blTag',[['','所有分类'],'本局适配','我的收藏','个人玩法','有三件套样本',...B.tags],filters.tag))+
         field('证据',select('blEvidence',[['','全部等级'],...Object.entries(B.labels)],filters.evidence))+'</div>'+
         '<div id="blResults" aria-live="polite"></div><div id="blPage"></div>'+note('每条的热度依据按来源单列。相同三件套的人次不代表整个玩法的热度或强度。'))
@@ -27,7 +27,6 @@
     function results(){
       const {s,paths}=get(),{favorites}=profile.state()
       const {text='',tag='',evidence=''}=filters
-      const hero=root.HexAgentLibrary.hero(pack(),text)
       let source=data()
       if(tag==='本局适配'){
         // 锁版行可能和最新图鉴内容不同，只有相同身份及修订才显示为本局适配。
@@ -37,8 +36,9 @@
       if(tag==='个人玩法')source=source.filter(r=>r.status==='custom')
       if(tag==='有三件套样本')source=source.filter(r=>r.sample?.games)
       const direct=['本局适配','个人玩法','有三件套样本'].includes(tag)?'':tag
-      const list=B.query(source,{text:hero?'':text,hero:hero||'',tag:direct,favorites})
-        .filter(r=>!evidence||r.status===evidence)
+      // 先锁定可见范围，再对同一条玩法的多个关键词求交。不要把原始整句交给单词查询提前排除。
+      const scoped=B.query(source,{tag:direct,favorites}).filter(r=>!evidence||r.status===evidence)
+      const list=root.HexAgentSearch.filter(pack(),scoped,text)
       total=list.length
       offset=total?Math.min(offset,Math.floor((total-1)/size)*size):0
       const rows=list.slice(offset,offset+size)

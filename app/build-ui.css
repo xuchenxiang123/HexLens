@@ -64,3 +64,14 @@
   #dialog:has(.blPage,.xpPath) #inside{padding:12px 13px 15px}
   #inside>.blTools .smallBtn{padding:6px 7px}
 }
+
+/* 小窗中保留筛选名称、正文和操作按钮的字号，优先收紧表单上下留白。 */
+@media(max-height:600px){
+  #dialog:has(#blSearch) #inside{padding-block:7px 10px}
+  .blPage:has(#blSearch)>.blTools{margin:0 0 5px}
+  .blPage:has(#blSearch) .blField{margin-bottom:4px}
+  .blPage:has(#blSearch) .blField :is(input,select){margin-top:2px;padding-block:5px;min-height:32px}
+  #blResults{margin-top:3px}
+  #blResults .xpCatalogHead{padding-bottom:4px}
+  #blResults .xpCatalogEntry{padding-block:6px 9px;row-gap:2px}
+}
