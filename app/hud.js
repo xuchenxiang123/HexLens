@@ -143,14 +143,31 @@
       items:s.items,itemsKnown:obs.itemsKnown,change,showGear})
     return signal
   }
+  // 不完整或与上一轮记录重名时仅做逐列预览。空位与重名均不参与评分或选择。
+  function previewSlots(s,names){
+    return names.map(name=>{
+      if(!name)return {name:'',note:'等待卡面稳定'}
+      if(s.observation&&s.picked.includes(name)){
+        const pending=s.rounds.some(r=>r.name===name&&r.inferred)
+        return {name,note:pending?'此前推断待核对':'与已选重复，待核对'}
+      }
+      return {name,row:Engine.card(D,s,name)}
+    })
+  }
   function build(s,res,paths,{names=[],partial=false,showGear=true,show,recent,unresolved=0,buildMode='smart'}={}){
     // 断线和结束时的存档只供复盘，不把上一次的候选、已购或改选动作再交给实时通道。
     if(s.observation&&(!s.observation.fresh||s.observation.ended))return {
       cards:[],status:'',attention:false,show:'',showGear:false,options:[],confirm:false,dead:false}
-    const cards=names.map(name=>card(s,paths,name&&(partial?Engine.card(D,s,name):res.cards.find(r=>r.name===name))))
+    const cards=partial?previewSlots(s,names).map(({name,row,note})=>row?card(s,paths,row):{name,value:'',note}):
+      names.map(name=>card(s,paths,name&&res.cards.find(r=>r.name===name)))
     const last=s.picked.at(-1)
-    const inferred=last&&s.rounds.some(r=>r.name===last&&r.inferred)
-    const selected=last?'已选 '+s.picked.length+' · '+last+(inferred?'（推断）':''):''
+    const guesses=s.picked.filter(n=>s.rounds.some(r=>r.name===n&&r.inferred))
+    const inferred=guesses.includes(last)
+    const held=s.picked.filter(n=>!guesses.includes(n))
+    const selected=s.observation?[
+      held.length?'已选 '+held.length+' · '+held.at(-1):'',
+      guesses.length?'推断待核'+(guesses.length>1?' '+guesses.length:'')+' · '+guesses.at(-1):''
+    ].filter(Boolean).join('　'):last?'已选 '+s.picked.length+' · '+last+(inferred?'（推断）':''):''
     const equipped=showGear&&s.items.length?'已购 '+s.items.length+' · '+s.items.slice(-3).join('、'):''
     const active=paths.active
     const flow=!!(active?.flow&&paths.manual&&root.HexExperience)
@@ -178,7 +195,7 @@
         chooseEdition:!!(paths.confirm&&next)}:{}),
       ...(showGear?(flow?tracking(active,buildMode,s):equipment(s,res,paths)):{})}
   }
-  const api=Object.freeze({card,receipt,equipment,build})
+  const api=Object.freeze({card,receipt,equipment,previewSlots,build})
   root.HexHUD=api
   if(typeof module!=='undefined')module.exports=api
 })(globalThis)

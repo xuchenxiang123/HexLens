@@ -644,14 +644,18 @@ function journeyCards(){
   const rule=showNow()
   const offer=cards.length===s.candidates.length&&cards.length?
     block('本轮候选 · '+cards.length+' 张')+'<div class="hand hand'+cards.length+'">'+cards.map(r=>cardFace(r,true,true)).join('')+'</div>':
-    partialSlots?note('正在识别本轮候选'):''
+    partialSlots?block('本轮候选 · 部分待核对')+'<div class="hand hand'+partialSlots.length+'">'+
+      HexHUD.previewSlots(s,partialSlots).map(({row,name,note})=>row?cardFace(row,true,true):
+        '<article class="augment"><div class="face pendingFace"><span class="faceTop">'+badge()+
+        '<span>'+(name?'重名':'待识别')+'</span></span><span class="cardTitle">'+esc(name||'识别中')+
+        '</span><span class="faceReason">'+esc(note).replace(/待核对$/,'<wbr>待核对')+'</span></div></article>').join('')+'</div>':''
   const paused=pausedByUser&&!autoOn?btn('resumeAuto','恢复画面观察','minor wide'):''
   const picked=s.picked.filter(n=>!s.rounds.some(r=>r.inferred&&r.name===n))
   const inferred=s.picked.filter(n=>!picked.includes(n))
   const description=!row&&paths.manual?block(esc(paths.active.displayName||paths.active.name))+note(esc(paths.active.tip)):''
   const progress=row?'':pathStrip()+description
   const cue=!current&&rule?note(esc(rule.name+' · '+rule.tip)):''
-  const keys=paths.rows?.some(r=>r.flow&&r.eligible)&&!flags.failed.includes('F')&&autoOn?
+  const keys=!partialSlots&&paths.rows?.some(r=>r.flow&&r.eligible)&&!flags.failed.includes('F')&&autoOn?
     '<small class="blLine">'+esc(keyName('F'))+' 可在游戏里改选流派</small>':''
   return '<section class="journeyView">'+paused+offer+progress+cue+keys+
     (!row&&picked.length?note('已确认 · '+esc(picked.join('、'))):'')+
@@ -1560,7 +1564,23 @@ function observed(v){
   }
   if(editing()||!['offer','guess'].includes(v.kind)||!Array.isArray(v.names)||
      ![3,4].includes(v.names.length)||new Set(v.names).size!==v.names.length||
-     v.names.some(n=>!pool().includes(n)||s.picked.includes(n)))return
+     v.names.some(n=>!pool().includes(n)))return
+  if(v.names.some(n=>s.picked.includes(n))){
+    // 此前点击仅是推断。重名不能确认旧轮，也不能让同排的其他列一直停在“正在核对”。
+    // 像缺列一样只读展示，整排不入账、不发给解读，也不按这排生成新的点击推断。
+    if(journey&&v.kind==='offer'){
+      dropCandidates()
+      partialSlots=v.names
+      return paintWatch()
+    }
+    // 点击后观察器以 guess 结束这一排，不再另发 clear。只撤下与该事件同排的预览。
+    if(journey&&v.kind==='guess'&&partialSlots?.length===v.names.length&&
+       v.names.every((name,i)=>name===partialSlots[i])){
+      dropCandidates()
+      return paintWatch()
+    }
+    return
+  }
   if(v.kind==='offer'){
     partialSlots=null;autoCandidates=true;s.candidates=v.names
     return paintWatch()
