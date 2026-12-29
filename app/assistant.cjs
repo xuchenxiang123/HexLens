@@ -241,10 +241,11 @@ function attach(owner,send,matcher,relay=null){
     }
     const r={x:bounds.x,y:bounds.y,width:bounds.w,height:bounds.h}
     const area=process.platform==='win32'?screen.screenToDipRect(null,r):r
-    // 加长的解释向上展开，底边不进入下方的卡面识别区。
-    const bottom=Math.max(1,Math.floor(area.height*(cards.length ? .21 : .17))-2)
-    const scale=Math.max(.72,Math.min(2.5,area.height/1000,area.width/1330))
-    const height=Math.min(bottom,Math.ceil((cards.length?114:84)*scale))
+    // 在物理坐标定稿再转 DIP。卡框可能早于图标识别区出现，整组避开其上缘。
+    const ratio=area.height/bounds.h
+    const bottom=Math.max(1,Math.floor((Math.floor(bounds.h*(cards.length?.158:.17))-2)*ratio))
+    const scale=Math.max(.72,Math.min(2.5,bounds.h/1000,bounds.w/1330))
+    const height=Math.min(bottom,Math.ceil((cards.length?106:84)*scale*ratio))
     const box={x:area.x,y:area.y+Math.max(0,bottom-height),width:area.width,height}
     ribbon.setBounds(box)
     ribbon.webContents.send('ribbon',view,revision)

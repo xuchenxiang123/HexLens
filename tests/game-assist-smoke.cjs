@@ -11,7 +11,7 @@ app.setPath('userData',dir)
 app.setPath('sessionData',dir)
 app.disableHardwareAcceleration()
 app.commandLine.appendSwitch('force-device-scale-factor','1')
-const sizes=[[900,170],[400,310]]
+const sizes=[[900,170],[400,310],[640,180],[360,264],[1280,220]]
 const demo={
   show:'模拟对局 · 内瑟斯　第一轮强化',
   brief:'优先考虑无限循环往复，配合当前装备提升技能急速。',
@@ -59,7 +59,7 @@ function checkLayout(page,index){
     assert.ok(c.badge.left>=c.title.right,'Badge overlaps card name')
     if(!i)continue
     const prev=page.cards[i-1].box
-    if(index===0)assert.ok(c.box.left>=prev.right&&c.box.top===prev.top,'Expected one horizontal row')
+    if(w>=516)assert.ok(c.box.left>=prev.right&&c.box.top===prev.top,'Expected one horizontal row')
     else assert.ok(c.box.top>=prev.bottom&&c.box.left===prev.left,'Expected stacked cards')
   }
 }
@@ -146,6 +146,13 @@ async function main(){
       fs.writeFileSync(path.join(output,name),png.toPNG())
       console.log('Captured',name)
     }))
+    service.publish({...demo,cards:[demo.cards[0],{name:'识别中',note:'等待卡面稳定'},demo.cards[2]]})
+    for(const win of windows){
+      const p=await until(win,'replacement pending',v=>v.cards[1]?.name==='02识别中')
+      assert.deepEqual(p.cards.map(c=>c.grade),['A','—','A'])
+      assert.equal(p.cards[1].tier,'')
+      assert.ok(!p.text.includes('炼狱导管'))
+    }
     const swapped={...demo,cards:demo.cards.slice()}
     swapped.cards[1]={name:'神射法师',value:'S',why:'<b>文本</b>',note:'<img>低样本',caution:true,rarity:'gold'}
     await publish(swapped,['炼狱导管','已有技能急速散件'])

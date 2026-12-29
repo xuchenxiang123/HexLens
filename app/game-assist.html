@@ -5,7 +5,7 @@
 <title>海斗镜 · 全屏评级</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;background:#08131c;color:#e3ecf4;font:14px/1.4 "Microsoft YaHei UI",sans-serif;--mint:#74ebd9}
+:root{color-scheme:dark;background:#08131c;color:#e3ecf4;font:14px/1.4 "Microsoft YaHei UI","PingFang SC",sans-serif;--mint:#78ecf1}
 body{margin:0;padding:7px;min-height:100vh;background:linear-gradient(135deg,#0e2430,#060e17 72%);user-select:none}
 header{display:flex;gap:9px;align-items:center;padding:1px 3px 7px;font-size:12px;color:#afc0cd}
 header b{color:#f7e5bc;white-space:nowrap;letter-spacing:1px}
@@ -16,17 +16,30 @@ header i{font-style:normal;flex-shrink:0;color:var(--mint)}
 body.offline header i{color:#f3bc7e}
 main{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 article{--rim:#577087;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
- gap:3px 5px;padding:7px 10px 9px;border:1px solid #33485b;border-top:2px solid var(--rim);border-radius:4px;
- background:linear-gradient(115deg,#173248aa,#09121f 85%);min-width:0}
+ gap:3px 6px;padding:7px 10px 9px;isolation:isolate;min-width:0;
+ --cut:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+ clip-path:var(--cut);background:linear-gradient(112deg,var(--rim),#6e5538 65%,var(--rim))}
+article::before{content:"";position:absolute;z-index:-1;inset:1px;clip-path:var(--cut);background:linear-gradient(112deg,#10293a,#050f1a)}
+article.focus::before{inset:2px;background:linear-gradient(117deg,#123f49,#071421)}
+article.focus small::before{content:"◆ ";font-size:.85em}
+article.warn small::before{content:"! ";font-weight:800}
+article[data-tier=silver] em::after{content:" · 银"}
+article[data-tier=gold] em::after{content:" · 金"}
+article[data-tier=prismatic] em::after{content:" · 棱"}
+article em::after{color:var(--rim);font-size:11px}
 article[data-tier=prismatic]{--rim:#bfa6ff}
 article[data-tier=silver]{--rim:#b1bccd}
 article[data-tier=gold]{--rim:#e0b367}
-article.focus{border-color:#6fcdb8;border-top-color:var(--rim);background:linear-gradient(118deg,#15484d,#09222c)}
+article.focus{background:var(--mint)}
 h2,small,p{margin:0;overflow:hidden;line-height:1.36;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 h2{font-size:clamp(14px,2.1vw,19px);color:#fff1d4}
 em{font:600 12px "Segoe UI",sans-serif;color:var(--mint);margin-right:6px}
-strong{font:700 clamp(23px,4vw,32px)/1 Georgia,serif;text-align:center;color:#b8c8dc}
-[data-grade=S]{color:#ffd362}[data-grade=A]{color:#ccabff}[data-grade=B]{color:#6cbfff}[data-grade=D]{color:#ff8a84}
+strong{font:700 clamp(19px,3vw,26px)/1 Georgia,serif;text-align:center;color:#b5c6dc;
+ display:grid;place-items:center;position:relative;isolation:isolate;justify-self:center;width:clamp(27px,4vw,39px);
+ aspect-ratio:1/1.12;--shape:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);
+ clip-path:var(--shape);background:linear-gradient(145deg,#ffe7a2,#83613c 52%,#d6bc82)}
+strong::before{content:"";position:absolute;inset:1.5px;z-index:-1;background:#0a1a28;clip-path:var(--shape)}
+[data-grade=S]{color:#ffd362}[data-grade=A]{color:#ccaaff}[data-grade=B]{color:#6bbfff}[data-grade=D]{color:#ff8a84}
 small,p{grid-column:1/-1;font-size:clamp(12px,1.6vw,15px)}
 small,footer{color:#aac3d9;font-size:12px}
 .focus small{color:var(--mint)}
@@ -37,6 +50,7 @@ section{font-size:13px;color:#c5d6e7;padding:9px 4px;border-top:1px solid #2a495
 /* 四张长卡保留两行标题和说明，优先收紧留白与次要注记。 */
 @media (min-width:516px) and (max-height:200px){
  main:has(article:nth-child(4)) article{padding-block:4px;row-gap:2px}
+ main:has(article:nth-child(4)) strong{width:30px;font-size:21px}
  main:has(article:nth-child(4)) h2{font-size:clamp(14px,1.9vw,16px);line-height:1.22}
  main:has(article:nth-child(4)) p{font-size:clamp(12px,1.6vw,14px);line-height:1.3}
  main:has(article:nth-child(4)) small{-webkit-line-clamp:1}
@@ -61,10 +75,10 @@ section{font-size:13px;color:#c5d6e7;padding:9px 4px;border-top:1px solid #2a495
 }
 @media (max-width:515px) and (max-height:214px){
  article{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px}
- strong{order:-1}em{display:none}small,p{font-size:11px}
+ strong{order:-1}em{font-size:10px}article em::after{display:none}small,p{font-size:11px}
 }
 @media (max-height:153px){footer{display:none}header{padding-bottom:3px}article{padding:3px 5px}small,p{-webkit-line-clamp:1}}
-@media (max-height:116px){header:has(+main article){display:none}small{display:none}}
+@media (max-height:116px){header:has(+main article){display:none}article:not(.warn) small{display:none}article.warn p{display:none}}
 </style></head>
 <body><header><b>海斗镜</b><span id="line"></span><i id="state">连接中</i></header>
 <main></main><section>等待本机连接</section><footer></footer>

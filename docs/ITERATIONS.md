@@ -5,3 +5,9 @@
 基线 `777c536`，远端 main。工作区干净，从该提交创建本地 `feat/v0.8-experience`。0.7 的窗口覆盖与通知信号被合并，原生确认未关联画面，窗口重建只按 PID 和几何判断。现在先报窗口，再逐项报告采集、认卡、评级、提交和回读。换模式、换屏和渲染进程退出会清理或重建，超时回退，保留最近候选与本机 Game Assist 备选。详见 [全屏结论](FULLSCREEN.md)。
 
 文件涉及 app 下的 watch.ps1、watcher.cjs、assistant.cjs、native.cs/cjs、overlay-preload.cjs、ui.js 和 style.css，以及 tests 内的管道、桌面、全屏、编译和 DPI 验证。按 [测试矩阵](TEST_MATRIX.md) 执行，Node 252 → 258 全过，桌面联调通过，基线 HUD 24 图。Game Assist 基线在 Retina 把物理像素当作 DIP，增加视口与物理分辨率双重断言后通过。watch、press、board 通过，原生相关四组 C# 5 编译通过。DXGI、Forms 的两项 Windows 脚本在本机基线即缺少组件。真实独占可见性、Game Bar、Windows 焦点、OCR 和混合 DPI 未验。下一步同景对比提示布局。
+
+## 2026-12-29 · M2 · V01–V02
+
+基线 `ab37629`（M1 提交），视觉原始对照 `777c536`。旧提示以识别区顶部为边界，压住样本卡框。选用 B 方案，更新 app/overlay.html、overlay.js、native.cs、assistant.cjs、game-assist.html、style.css，调整 tests 下独立回读、原生绘图、HUD 和小组件联调。详见 [三案实测](DESIGN_SYSTEM.md)。场景覆盖 4.54% → 4.11%，进入卡框高度区间的像素 7110 → 0。
+
+按测试矩阵执行 Node 258 项与 C# 编译。原 HUD 测试把所有位于左侧的徽章判为重叠，改为双向几何相交并另验左侧留白、品质标记和卡框界限。24 张 Electron 预览和 5 档 Game Assist 通过。原生渲染及人眼阅读时间待测。下一步保留授权、精简启动和局内操作。

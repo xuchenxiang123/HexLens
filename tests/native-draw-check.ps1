@@ -43,7 +43,7 @@ function Test-LensBitmap([LensRibbon+View]$view) {
     $image=$draw.Invoke($null,$drawArgs)
     try {
         $bottom=$drawArgs[1]+$image.Height-$view.y
-        $max=if($view.cards.Length){.21}else{.17}
+        $max=if($view.cards.Length){.158}else{.17}
         if($bottom -gt [Math]::Floor($view.h*$max)){throw 'Beyond reserved overlay area'}
         $check=[object[]]@($image,$view,$drawArgs[1],$drawArgs[2],$null,$null)
         $null=$plan.Invoke($null,$check)
@@ -53,20 +53,20 @@ function Test-LensBitmap([LensRibbon+View]$view) {
         }
         if($pixels -lt 6){throw "Insufficient marker for $($view.w) width, $($view.cards.Length) slots, $($view.tag), $pixels pixels"}
         if($view.cards.Length){
-            $scale=$image.Height / 114.0
+            $scale=$image.Height / 106.0
             foreach($c in $view.cards){
                 $x=[int]($c.x*$view.w)
                 if($image.GetPixel($x,[int](48*$scale)).A -lt 220){throw 'Missing panel'}
-                if($image.GetPixel($x,[int](86*$scale)).A -gt 0){throw 'Card meets footer'}
+                if($image.GetPixel($x,[int](78*$scale)).A -gt 0){throw 'Card meets footer'}
             }
-            if($image.GetPixel([int]($view.w/2),[int](99*$scale)).A -lt 220){throw 'Missing footer'}
+            if($image.GetPixel([int]($view.w/2),[int](93*$scale)).A -lt 220){throw 'Missing footer'}
             if($view.cards.Length -eq 3){Test-LensReadback $view $image ($drawArgs[1]-$view.y)}
         }
         return $image.Height
     } finally { $image.Dispose() }
 }
 
-foreach($size in @(@(640,360),@(1024,768),@(1280,720),@(1366,768),@(1920,1080),@(2560,1440),@(3840,2160))){
+foreach($size in @(@(640,360),@(1024,768),@(1280,720),@(1366,768),@(1920,1080),@(2560,1440),@(3440,1440),@(3840,2160))){
     $view=[LensRibbon+View]@{x=-1920;y=95;w=$size[0];h=$size[1];cards=@();tag='海斗镜';scene='idle';status='已连接';gear='出装变化';counter='对策'}
     $one=Test-LensBitmap $view
     $view.scene='gear'
