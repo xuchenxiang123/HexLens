@@ -36,8 +36,18 @@ node --test tests/build-*.test.cjs tests/data-audit-coverage.test.cjs
 | `tests/experience-channels-scenes.cjs` | 同一求值行分别交给悬浮、游戏栏与主窗。对照长名称和极窄宽度，检查主信息是否被截断。原生部分另有编译与几何测试 |
 | `tests/experience-entry-scenes.cjs` | 15 组离屏窗口和缩放组合，检查 300 个主窗入口状态，另查焦点、命中区域、文字溢出与回退 |
 
+## 0.9.0-dev.2 全程跟局
+
+| 入口 | 证据和边界 |
+| --- | --- |
+| `tests/build-automatic-smoke.cjs` | 实际 Electron 主入口、预载、客户端跟随控制器与渲染，合成客户端、游戏数据、前台和 OCR 事件。另存图片与 journey.json。首次授权前读取为零。艾希只选一次，锤石选一次加自愿改选。补测版本未知、中途直接接入、F 选择、主动修正、失联结算、原窗口恢复、队列不符、停止与迟到事件。自动模型请求为零 |
+| `tests/build-automatic-roster.test.cjs` | 驱动程序内置包的所有可预选行。选人交接、本人解码、三四列顺序和评级、推断、确认、完整购买与移除、阵亡、复活、历史回读。逐条比对来源摘要、主窗构筑、HUD 和本局求值。未验收行明确隔离 |
+| `tests/build-observation.test.cjs` | 升级不误报卖出、未知编号、冲突、读数消失和恢复、换局、艾希零值与门槛两侧、无实际返还证据、修正过期锁定和旧档 |
+| `tests/watch-opening-check.ps1` 与 `tests/watch-opening.test.cjs` | 13 组标题与对应效果、312 组交叉反例、投票和歧义、时限、会话隔离、停止与失败降级。使用合成字符和管道，没有读取玩家画面 |
+| `tests/experience-auto-scenes.cjs` 与 `tests/experience-journey-scenes.cjs` | 来源与构筑的离屏组件测量。另在真实主窗合成流程中测 396 × 480 的授权、长名三四列和阵亡布局 |
+
 ## 尚需独立验收
 
-- 自动跟局与普通玩家必需操作次数另行验收。手动样例、离屏布局与 Windows 实机分开记录。
+- 真实局中是否只需选择及自愿改选，逐场记录必需动作、缺失信号、误认、漏认和时延。桌面合成信号和 Windows 实测分列，具体场景见[全程跟局](AUTO_FOLLOW.md)。
 - Windows 的本机客户端、选人跟随、三列和四列真实 OCR、全屏与无边框、多屏高 DPI、焦点、穿透、撤销、资源和长期稳定性。游戏栏面板与原生层分别记录。
 - 网络研究工具、授权平台播放和实时转写未接入。现有数值或组合缺少实战证据时保留“理论”“待核”。

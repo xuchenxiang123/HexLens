@@ -6,7 +6,30 @@ const {Tracker,rectOk}=require('./tracking.js')
 const problems={language:'缺少系统简体中文文字识别组件，可切回手动模式。',system:'Windows 本机 OCR 未能启动，请检查系统组件。',capture:'已检测到游戏窗口，无法读取前台游戏画面，请检查无边框或窗口模式。',failed:'OCR 进程响应异常。已停用自动识别，请重新开启。',timeout:'读取器长时间没有响应，已停止识别。',game:'当前窗口未通过游戏识别。'}
 
 // 每次启用只启动一个后台进程。当前会话失效时先断开回调，随后回收进程。
-function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),match=null){
+function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),match=null,openingMs=0){
+  const ms=Number.isSafeInteger(openingMs)&&openingMs>0&&openingMs<=120000?openingMs:0
+  const allowed=ms?new Set(require('./shows.js').list('16.24').map(v=>v.id)):null
+  const until=ms?now()+ms:0
+  let intro=null,settled=false
+  function confirmOpening(msg,t){
+    if(!ms||settled||t>until)return
+    if(msg.openingIssue==='ocr'||msg.type==='openingIssue'){
+      settled=true
+      onEvent({kind:'openingIssue'})
+      return
+    }
+    if(msg.panel==='open'||msg.board||msg.blank){intro=null;return}
+    if(!Object.hasOwn(msg,'opening'))return
+    if(!allowed.has(msg.opening)||!Number.isSafeInteger(msg.seq)||msg.seq<0){intro=null;return}
+    const first=intro
+    if(first&&msg.seq<=first.seq)return
+    intro={id:msg.opening,seq:msg.seq,t}
+    if(first?.id!==intro.id||t-first.t<250||t-first.t>2500)return
+    settled=true
+    // 双帧确认后只停额外的开场 OCR，保留常规卡面和计分板观察。
+    if(!ended&&!child.stdin.destroyed)child.stdin.write('{"intro":false}\n')
+    onEvent({kind:'opening',id:intro.id})
+  }
   const tracker=new Tracker(labels,match)
   const known=new Set(labels)
   let previous=null
@@ -47,7 +70,7 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
   const exe=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe')
   const script=fs.readFileSync(path.join(__dirname,'watch.ps1'),'utf8').replace(/\r\n/g,'\n').replace(/^ +/gm,'')
   const child=launch(exe,['-NoLogo','-NoProfile','-NonInteractive','-Command',script],{
-    env:{...process.env,HEXLENS_APP:__dirname},windowsHide:true,stdio:['pipe','pipe','ignore'],shell:false})
+    env:{...process.env,HEXLENS_APP:__dirname,HEXLENS_OPENING_MS:ms?String(ms):''},windowsHide:true,stdio:['pipe','pipe','ignore'],shell:false})
   let buf='',ended=false,armed=false,foreground=false,timer,box,exclusive,pid,full,gpu,blank,lastActivity=now()
   let changedSource=0,sourceSeq,session,signalKnown,dxError
   function stop(){
@@ -72,7 +95,7 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
     armed=value
   }
   function blur() {
-    previous=null
+    previous=null;intro=null
     arm(false);tracker.reset();match?.clear?.()
     if(!ended&&foreground)onEvent({kind:'blur'})
     foreground=false;box=session=signalKnown=dxError=sourceSeq=undefined;exclusive=pid=full=gpu=blank=undefined
@@ -80,6 +103,7 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
   function consume(msg) {
     const t=now();lastActivity=t
     if(msg.type==='blur')return blur()
+    if(msg.type==='openingIssue')return confirmOpening(msg,t)
     if(msg.type==='error')return fail(msg.code)
     if(msg.type==='attached'&&rectOk(msg.rect)){
       blur()
@@ -137,6 +161,7 @@ function run(labels,onEvent,onFailure,launch=spawn,now=()=>performance.now(),mat
       onEvent(event)
     }
     if(!ended)confirmOwned(msg,t)
+    if(!ended&&foreground)confirmOpening(msg,t)
   }
   child.stdin.on('error',()=>fail('failed'))
   child.stdout.on('error',()=>fail('failed'))

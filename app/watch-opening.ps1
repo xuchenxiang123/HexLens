@@ -1,0 +1,64 @@
+﻿# 只对“全程跟局”复用既有前台图像的中心区域。仅返回白名单 ID，不外传识别行。
+# 16.24 国服文本 kiwi_goh_*_title 与 *_short_desc。短标题必须与对应效果相邻。
+$script:showRules=@(
+  @('command-line','命令行','被黑入的刷新|刷新.{0,14}稀有度'),
+  @('kda','KDA','集齐.{0,6}4张卡片|投掷明星卡'),
+  @('heartsteel','心之钢','强化符文.{0,7}乐队|强化符文贴上贴纸'),
+  @('true-damage','真实伤害','锻造器之雨|队伍掉落锻造器'),
+  @('pentakill','五杀乐队','强化你的技能|强化你的一个基础技能'),
+  @('space-groove','太空律动','跃入舞池|迪斯科灯球'),
+  @('cafe-cuties','咖啡甜心','治疗圣物获得强化|治疗圣物光环'),
+  @('bees','小蜜蜂(?:乐队)?','蜂蜜躲开蜜蜂|蜂蜜和蜜蜂'),
+  @('superfans','超级粉丝','21级.{0,6}额外强化符文|等级上限提升至21'),
+  @('maestro','音乐大师(?:烬)?','从4个强化符文中选择|传给你一个额外的强化符文'),
+  @('debonair','执事乐队(?:劫)?','强化符文还会提供额外金币'),
+  @('arcade','比特狂飙','击杀.{0,4}获得复活币|消耗4代币复活'),
+  @('la-ilusion','彼岸灵花','阵亡时会掉落一支蜡烛')
+)
+function Get-LensOpening($rows) {
+  if (!$rows -or $rows.Count -gt 48) { return '' }
+  $found=@()
+  $titles=@{}
+  foreach($row in $rows){
+    if($row.w -le 0 -or $row.h -le 0 -or $row.x -lt 0 -or $row.y -lt 0 -or
+       $row.x+$row.w -gt 1.001 -or $row.y+$row.h -gt 1.001){continue}
+    $t=$row.text -replace '[^\p{L}\p{N}]',''
+    if(!$t -or $t.Length -gt 36){continue}
+    if($t -match '投票|候选|选择乐队|尚未|请选择|预览|投给|选择赛季之星'){return ''}
+    $p=@{text=$t; x=($row.x+$row.w/2); y=$row.y; h=$row.h}
+    $found+=$p
+    foreach($rule in $script:showRules){
+      if($t -match ('^(?:赛季之星)?'+$rule[1]+'$')){$titles[$rule[0]]=@($p,$rule[2])}
+    }
+  }
+  if($titles.Count -ne 1){return ''}
+  $key=@($titles.Keys)[0]
+  $title=$titles[$key][0]
+  if([Math]::Abs($title.x-0.5) -gt 0.24){return ''}
+  $near=@($found | Where-Object {
+    $_.y -gt $title.y -and $_.y-$title.y -lt 0.42 -and [Math]::Abs($_.x-$title.x) -lt 0.24
+  } | Sort-Object y,x | Select-Object -First 3)
+  if($near.Count -and (($near.text -join '') -match $titles[$key][1])){return $key}
+  return ''
+}
+$script:showLast=-1000
+$script:showStop=$probe.Now+[Math]::Min(120000,[int]$env:HEXLENS_OPENING_MS)
+function Add-LensOpening($msg,$image) {
+  if ($probe.IntroDone -or $probe.Now -ge $script:showStop -or $probe.Now-$script:showLast -lt 780 -or
+      $probe.LowContrast -or $probe.FollowClick -or $probe.Armed -or !$probe.Pulse()) {return}
+  $script:showLast=$probe.Now
+  $part=$null
+  try {
+    $width=[int]($image.Width*.6)
+    $rect=[Drawing.Rectangle]::new([int](($image.Width-$width)/2),0,$width,$image.Height)
+    $part=$image.Clone($rect,$image.PixelFormat)
+    $layout=@{W=$width; H=$part.Height; Left=0; Top=0; ScaleX=1; ScaleY=1}
+    $rows=@(Read-LensBand $part $layout)
+    if($probe.Pulse()){$msg.opening=Get-LensOpening $rows}
+  } catch {
+    $script:showStop=0
+    $msg.openingIssue='ocr'
+  } finally {
+    if($part){$part.Dispose()}
+  }
+}

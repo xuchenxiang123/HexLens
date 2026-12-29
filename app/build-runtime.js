@@ -27,6 +27,8 @@
       // 一个对局只在首次绑定和换英雄时取库。换版本时不遍历或改写正在使用的对象。
       if(s.buildBook?.hero===s.hero)return
       delete s.buildInputs
+      delete s.inputBasis
+      delete s.expiredInputs
       const book=current(s.hero)
       if(book)s.buildBook=book
       else delete s.buildBook

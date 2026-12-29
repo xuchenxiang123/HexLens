@@ -25,8 +25,14 @@
     // 外框只表达已确认的本版品质，与英雄样本量、本局评分和流派匹配无关。
     const rarity=!paths.reason&&!row.versionMismatch&&D.version===HexPaths.patch?D.rarities[name]||'':''
     const result={name,value:grade||'—',why:guide.why,note:guide.sample,low,rarity}
-    if(!grade||low||row.versionMismatch||paths.reason)return result
+    if(row.versionMismatch||paths.reason)return result
     const info=HexPaths.card(paths,name)
+    if(!grade||low){
+      // 低样本和缺评级仍有卡位事实。保留历史样本说明，不凭“核心”补评分。
+      if(!s.observation||!paths.manual||!info?.focus||!info.row.flow)return result
+      return {...result,focus:!info.conflict,caution:!!info.conflict,
+        why:info.conflict||join(nameBudget(info.row.name,5),info.role)}
+    }
     const mechanism=info?.cue||cue(paths,name)
     const fit=guide.rule?.split('、')[0]
     // 局面中的明确冲突优先，不能把命中流派的颜色画成正向信号。
@@ -55,7 +61,7 @@
     const effect=cue(paths,name)
     if(pending)return {
       detail:join(info?.row.name,info?info.role+'待核对':effect),
-      tip:'按住 Tab 核对本人已选强化'
+      tip:s.observation?'等待本人已选记录':'按住 Tab 核对本人已选强化'
     }
     if(info?.conflict)return {detail:info.conflict,tip:effect}
     if(!info)return {detail:effect,tip:active?join(active.name,active.status):''}
@@ -87,7 +93,13 @@
       counter:first&&other?join('对策',other.name,other.reason):other?.reason||''}
   }
   // 固定按卡位遍历。关注后某张牌可能显示另一流派的搭配关系，不能因此改变切换顺序。
-  function choices(paths,cards){
+  function choices(paths,cards,journey=false){
+    if(journey&&!paths.reason){
+      // 全程跟局时 F 是主动改选入口。按本局库顺序轮换，装备和候选变化不重排。
+      const rows=paths.rows.filter(r=>r.flow&&r.eligible&&!r.conflict)
+      const ordered=paths.book?.builds.map(b=>rows.find(r=>r.uid===b.id)?.id).filter(Boolean)||[]
+      return ordered
+    }
     if(paths.reason||![3,4].includes(cards.length)||cards.some(c=>!c.name))return []
     const options=new Set()
     const neutral={...paths,active:undefined}
@@ -102,7 +114,7 @@
     const scene=dead&&mode!=='minimal'?'dead':'inspect'
     const view=root.HexExperience.brief(row,{scene,mode})
     const item=row.checks.find(c=>c.kind==='item'&&c.state!=='met')
-    const gear=item?'缺 '+item.name:row.gear.length?'必需装备已齐':row.order.length?'参考 '+row.order.slice(0,2).join('、'):''
+    const gear=item?(item.state==='unknown'?'装备待核 · ':'缺 ')+item.name:row.gear.length?'必需装备已齐':row.order.length?'参考 '+row.order.slice(0,2).join('、'):''
     return {title:join(view.title,view.status),gear:gear||view.detail||row.summary,
       counter:gear&&view.detail!==gear?view.detail:'',tracking:true,minimal:mode==='minimal'}
   }
@@ -119,12 +131,21 @@
       active?join(paths.manual?'关注':'匹配',active.name,active.status):''
     const rule=show?.columns&&cards.length&&cards.length!==show.columns?'本轮应有四列，留意被遮挡的候选。':show?.tip
     const blocked=paths.reason&&!paths.confirm?'常规 26.24 不适用':''
-    const pending=unresolved?'共用图标待确认':recent?'漏记可按住 Tab 核对':inferred?last+'待核对 · 按住 Tab':''
-    const status=pending||path||blocked||selected||s.hero
-    const options=partial?[]:choices(paths,cards)
+    const journey=!!s.observation&&!s.observation.ended
+    const pending=journey?(unresolved?'共用图标待核对':inferred?last+' · 待核对':''):
+      unresolved?'共用图标待确认':recent?'漏记可按住 Tab 核对':inferred?last+'待核对 · 按住 Tab':''
+    const status=journey&&paths.confirm?'版本未确定 · 仅记录本局':journey&&path?path:pending||path||blocked||selected||s.hero
+    // 未读到补丁时，F 和主窗共用带适用范围的选择。按键前不写入版本，不给牌面套用流派。
+    const preview=journey&&s.observation.fresh&&paths.confirm?
+      HexPaths.evaluate(D,{...s,pathEdition:HexPaths.edition}):paths
+    const options=partial?[]:choices(preview,cards,journey&&s.observation.fresh)
+    const nextId=options[options.indexOf(s.pathId)+1]||''
+    const next=journey&&options.length?(preview.rows.find(r=>r.id===nextId)?.name||'取消关注'):''
     const header=flow&&short.title?join('关注',nameBudget(short.title,4),short.status):path
     const footer=[blocked||header||(options.length?'自动匹配':''),show&&join(show.name,rule),selected,equipped].filter(Boolean).join('　')
-    return {cards,status,attention:!!pending,show:footer,showGear,recent,options,confirm:!!paths.confirm,dead:s.isDead===true,
+    return {cards,status,attention:!!pending,show:footer,showGear,recent,options,confirm:!!paths.confirm&&!journey,dead:s.isDead===true,
+      ...(journey?{journey:true,nextId,next:next?(paths.confirm?'26.24 常规 · ':'')+nameBudget(next,7):'',
+        chooseEdition:!!(paths.confirm&&next)}:{}),
       ...(showGear?(flow?tracking(active,buildMode,s.isDead===true):equipment(s,res,paths)):{})}
   }
   const api=Object.freeze({card,receipt,equipment,build})

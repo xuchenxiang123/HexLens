@@ -1,7 +1,7 @@
 'use strict'
 // 选人页有独立的查询和分段。浏览、对比和预选均不改正在编辑的局面。
 ;((root)=>{
-  function create({$,btn,esc,rate,icon,bands,notify,choice,plan,manual,connect,request,fail,follow,reading}){
+  function create({$,btn,esc,rate,icon,bands,notify,choice,plan,manual,connect,request,fail,follow,reading,journey=()=>false}){
     const D=root.HEX_DATA, draft=root.HexDraft, panel=$('draft')
     const wide=root.matchMedia('(min-width:730px)')
     let band,board,rows,hero='',pins=[]
@@ -39,7 +39,7 @@
         btn('draftHero','查看 '+esc(lastHero),'minor',lastHero):''
       const label=state==='paused'&&hero?'识别暂停 · 手动查阅':info[state]
       el.innerHTML=watching?'<span class="flex">'+esc(label)+'</span>'+review+btn('draftStop','停止','smallBtn'):
-        '<span class="flex">'+esc(message||'跟随客户端选人和换人')+'</span>'+btn('draftRequest','框选','minor','','单独授权框选英雄名')+
+        '<span class="flex">'+esc(message||'自动识别英雄并跟随换人')+'</span>'+btn('draftRequest','框选','minor','','单独授权框选英雄名')+
           btn('draftFollowAsk',icon('scan')+' 自动跟随','smallBtn accent')
     }
     function observe(v){
@@ -93,7 +93,7 @@
         '<div><strong>'+rate(row.rate)+'</strong><small>历史胜率</small></div>'+compare(h.name)+'</div>'+
         '<div class="spread"><span class="draftTraits">'+esc(traits)+'</span><span>'+sample(row)+'</span></div></div>'+
         '<div class="spread routeLabel">'+btn('draftList',wide.matches?'收起详情':'‹ 英雄榜','minor')+'<b>可选流派</b><span>'+
-          (current?'确认本局为国服 26.24 常规海斗':'国服 26.24 常规')+'</span></div>'+
+          (current?journey()?'选好后进局自动追踪':'确认本局为国服 26.24 常规海斗':'国服 26.24 常规')+'</span></div>'+
         (view.rows.map(path=>{
           const picked=saved?.hero===hero&&saved.pathId===path.id
           const intro=path.flow&&root.HexExperience.brief(path,{scene:'start'})
@@ -104,18 +104,18 @@
           return '<div class="draftPath'+(picked?' picked':'')+'"><details name="draftPaths"><summary>'+
             '<b>'+icon(path.icon)+esc(path.name)+icon('down')+'</b><small'+(intro?' class="xpRequirement"':'')+'>'+esc(summary)+'</small></summary>'+
             '<p>'+esc(path.tip)+'</p>'+guide+'<p class="goldText">'+esc(path.risk)+'</p></details>'+
-            btn('draftChoose',picked?icon('check')+'已选':current?'确认预选':'预选','smallBtn '+(picked?'accent':''),path.id,
+            btn('draftChoose',picked?icon('check')+'已选':current?journey()?saved?'改选':'选这个':'确认预选':'预选','smallBtn '+(picked?'accent':''),path.id,
               (picked?'取消预选':current?'确认本局为国服 26.24 常规海斗并预选':'预选')+' · '+path.name)+'</div>'
         }).join('')||'<p class="empty">'+esc(view.reason||'该英雄暂无可用流派。')+'</p>')
     }
     function footer(){
       const saved=choice()
-      const tip=saved?.edition?(reading()?'同英雄同版本，进局自动沿用':'仅跟随选人 · 需开启本机读取'):
+      const tip=journey()&&linked()?(saved?.edition?'已关注 · 开局自动沿用':'选一次即可 · 26.24 常规海斗'):saved?.edition?(reading()?'同英雄同版本，进局自动沿用':'仅跟随选人 · 需开启本机读取'):
         saved&&root.lens?'下局同英雄，确认版本后生效':'按同分段胜率排名 · '+D.date
       $('draftPlan').innerHTML=(saved?
         '<div class="row">'+btn('draftHero','预选 · '+esc(saved.hero)+' / '+esc(saved.name),'flex planned',saved.hero,'查看预选 · '+saved.hero)+btn('draftClear','取消预选','minor')+'</div>':'')+
         '<div class="spread"><small class="flex">'+esc(tip)+'</small>'+
-        (hero?btn('draftManual','手动开局','minor','','用当前查阅的'+hero+'手动开局'):'')+(root.lens?btn('draftConnect','对局来源 '+icon('right'),'smallBtn accent'):'')+'</div>'
+        (hero&&!journey()?btn('draftManual','手动开局','minor','','用当前查阅的'+hero+'手动开局'):'')+(root.lens?btn('draftConnect','对局来源 '+icon('right'),'smallBtn accent'):'')+'</div>'
     }
     function draw(reset=true,locate=reset){
       const list=$('draftList'),pos=reset?0:list.scrollTop

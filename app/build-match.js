@@ -32,7 +32,7 @@
     const pending=new Set((s.rounds||[]).filter(r=>r.inferred).map(r=>r.name))
     const picked=(s.picked||[]).filter(n=>pool.has(n)&&Object.hasOwn(data.rarities,n))
     return {pool,confirmed:new Set(picked.filter(n=>!pending.has(n))),pending:new Set(picked.filter(n=>pending.has(n))),
-      items:new Set(s.items||[]),offers:new Set(s.candidates||[])}
+      items:new Set(s.observation?.fresh===false?[]:s.items||[]),offers:new Set(s.candidates||[])}
   }
   function evaluate(source,s,e,book){
     // 只给展示和缓存有效条件，原始声明留在 book 中供复制和编辑。
@@ -44,7 +44,9 @@
     const inferred=[...new Set(matches)].filter(n=>pending.has(n)),offered=allCards(r).filter(n=>pool.has(n)&&offers.has(n))
     const own=n=>via(items,book.upgrades||{},n)
     const owned=[...new Set(allItems(r))].filter(own)
-    const inputs=s.buildInputs?.[r.id]||{}
+    const observation=s.observation&&root.HexObservation
+    const projection=observation?.project(s,r,book)
+    const inputs=projection?.inputs||s.buildInputs?.[r.id]||{}
     const checks=[]
     const add=(kind,name,state,detail='',extra)=>checks.push({kind,name,state,detail,...extra})
     // 必需强化为空时不虚构入口。配置替代时核心只能有一个，组内任选。
@@ -62,7 +64,9 @@
     for(const n of r.gear){
       const choices=[n,...(r.gearChoices?.find(g=>g.item===n)?.any||[])]
       const hit=choices.find(own)
-      add('item',choices.join(' 或 '),hit?'met':'missing',hit?(items.has(hit)?hit:book.upgrades[hit]):'')
+      const uncertain=observation&&(!s.observation.fresh||!s.observation.itemsKnown)
+      add('item',choices.join(' 或 '),hit?'met':uncertain?'unknown':'missing',
+        hit?(items.has(hit)?hit:book.upgrades[hit]):uncertain?'装备读取不完整':'')
     }
     for(const [i,name] of r.need.entries()){
       const v=inputs['check'+i]
@@ -75,7 +79,9 @@
       add('value',c.label+(c.op==='atMost'?' ≤ ':' ≥ ')+c.target,!known?'unknown':met?'met':'missing',
         known?'当前 '+v+(met?'':(c.op==='atMost'?'，超出 ':'，还差 ')+Number(Math.abs(c.target-v).toFixed(4))):'未填写或无效',{value:known?v:null})
     }
-    const metrics=root.HexCalculations?.run(r,book,inputs)||[]
+    const computed=root.HexCalculations?.run(r,book,inputs)||[]
+    const metrics=projection?observation.explain(computed,projection):computed
+    if(observation&&!s.observation.fresh)add('signal','等待对局恢复','unknown','当前只保留上次可核对的记录')
     const requiredMetrics=(r.calculators||[]).filter(c=>c.goal)
     for(const {goal} of metrics)if(goal)add('metric',goal.name,goal.state,goal.detail)
     if(checks.filter(c=>c.kind==='metric').length!==requiredMetrics.length)add('metric','必需试算','unknown','计算器暂不可用')
@@ -89,7 +95,7 @@
     const theoretical=!targets.length?'none':unmet?'missing':targets.some(c=>c.state==='unknown')?'unknown':'met'
     const complete=!!checks.length&&!blocked&&byState.met.length===checks.length
     const absent=base.find(c=>c.state==='missing')
-    const status=blocked?labels[r.status]:conflict?'条件冲突':complete?(theoretical==='met'?'理论达标':'条件已满足'):
+    const status=blocked?labels[r.status]:observation&&!s.observation.fresh?'读取中断':conflict?'条件冲突':complete?(theoretical==='met'?'理论达标':'条件已满足'):
       byState.unknown.some(c=>c.kind==='card')?'核心待核对':absent?'缺 '+absent.name:
       unmet?(unmet.name==='双向返还'?unmet.detail:unmet.name+' 未达标'):theoretical==='unknown'?'数值待核对':
       byState.missing.length?'缺 '+byState.missing[0].name:byState.unknown.length?'待核 '+byState.unknown.length+' 项':'仅供参考'
@@ -100,7 +106,8 @@
     const hasCore=groups.length>0&&groups.every(g=>g.some(n=>confirmed.has(n)))
     const canAuto=eligible&&hasCore&&!byState.unknown.some(c=>c.kind==='conflict')&&['verified','theory'].includes(r.status)
     return {...r,id:idOf(r),uid:r.id,flow:true,evidence:r.status,icon:r.icon||'prism',tip:r.summary,
-      status,summary,checks,byState,eligible,available,canAuto,baseComplete,theoretical,complete,metrics,conflict,held,hits,owned,offered,inferred}
+      status,summary,checks,byState,eligible,available,canAuto,baseComplete,theoretical,complete,metrics,conflict,held,hits,owned,offered,inferred,
+      ...(projection?{read:projection.read,overrides:projection.override,expired:projection.expired}:{})}
   }
 
   function combine(data,s,legacy,book,prefs={}){
@@ -129,7 +136,7 @@
     const all=rows.concat(old)
     const selected=all.find(r=>r.id===s.pathId)
     return {...legacy,rows:all,auto,active:selected||auto,manual:!!selected,confirmed:[...e.confirmed],
-      version:book.version,book,unavailable:new Set(book.cards.map(c=>c.name).filter(n=>!e.pool.has(n))),selectionMissing:!!s.pathId&&!selected}
+      version:book.version,book,focusedOnly:!!s.observation,unavailable:new Set(book.cards.map(c=>c.name).filter(n=>!e.pool.has(n))),selectionMissing:!!s.pathId&&!selected}
   }
 
   function card(view,name,legacyCard){
@@ -145,7 +152,9 @@
     }
     // 新路线只在玩家主动关注后增加局内关系。既有历史评分与旧卡位切换保持原协议。
     const rows=view.rows.filter(r=>!r.flow)
-    return legacyCard({...view,rows,active:r?.flow?undefined:r},name)
+    const fallback=legacyCard({...view,rows,active:r?.flow?undefined:r},name)
+    // 全程跟局保留明确冲突，不把其他旧路线的推荐当成指定流派的建议。
+    return view.focusedOnly&&view.manual&&r?.flow&&!fallback?.conflict?null:fallback
   }
 
   function query(builds,{hero='',text='',card='',item='',tag='',favorites=[]}={}){

@@ -463,3 +463,12 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
   .draftPath{padding-block:6px}
   #draftPlan .row{margin-bottom:1px}
 }
+
+/* 最小窗跟局时先给候选留出完整卡名、关系和评级。仅收起装饰，提示仍可滚动查看。 */
+@media(max-height:560px){
+  .journeyView .block{margin:4px 0;min-height:20px}
+  .journeyView .sigil{display:none}
+  .journeyView .cardTitle{flex:0 1 auto}
+  .journeyView .face{padding-block:4px;gap:2px}
+  .journeyView .faceReason{margin-top:auto}
+}

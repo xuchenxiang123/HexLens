@@ -1,0 +1,71 @@
+/* 紧接跟随摘要，使用主窗原有滚动区域，不创建额外的悬浮层。 */
+.xpJourney{
+  --xj-rule:#283d49;--xj-quiet:#b0c5d2;--xj-teal:var(--mint,#69e8c6);
+  --xj-paper:#faefda;--xj-gold:#ebce92;--xj-col:5.4em;
+  color:var(--text,#f0f5f6);font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;container-type:inline-size;
+  border-block:1px solid var(--xj-rule);background:linear-gradient(102deg,#152530,#111d26 76%);margin:6px 0
+}
+.xpJourney>summary{
+  display:flex;align-items:center;gap:8px;padding:5px 11px;min-height:34px;cursor:pointer;list-style:none
+}
+.xpJourney>summary:hover{background:#172934}
+.xpJourney>summary:focus-visible{outline:2px solid var(--xj-teal);outline-offset:-2px}
+.xpJourney>summary>strong{color:var(--xj-paper);font-size:14px;flex:1}
+.xpJourney>summary::after{
+  content:"";width:6px;height:6px;border:solid var(--xj-quiet);border-width:0 1.5px 1.5px 0;
+  transform:translateY(-2px) rotate(45deg);margin:0 3px;flex:none
+}
+.xpJourney[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.xpJourney .xjProgress{display:flex;flex-wrap:wrap;color:var(--xj-quiet);gap:2px 12px;font-size:12px}
+.xpJourney.xjConflict .xjProgress{color:#ffab95;font-weight:600}
+.xpJourney .xjBody{padding:0 11px 4px;user-select:text}
+.xpJourney :is(ul,ol,li,p){padding:0;margin:0;list-style:none}
+.xpJourney .xjList,.xpJourney .xjRoute,.xpJourney .xjSide{border-top:1px solid var(--xj-rule)}
+.xpJourney .xjList li,.xpJourney .xjRoute,.xpJourney .xjSide{
+  display:grid;grid-template-columns:var(--xj-col) minmax(0,1fr);gap:3px 9px;align-items:baseline;padding:6px 0
+}
+.xpJourney .xjList li{grid-template-columns:var(--xj-col) minmax(0,1fr) auto}
+.xpJourney .xjList li+li{padding-top:2px}
+.xpJourney .xjLabel,.xpJourney .xjSide{color:var(--xj-quiet);font-size:12px}
+.xpJourney .xjValue{font-weight:550;text-wrap:pretty}
+.xpJourney .xjUnit{display:inline-block;max-width:100%;white-space:pre-wrap;vertical-align:top}
+.xpJourney .xjValue small{display:block;color:var(--xj-quiet);font-size:12px;font-weight:400;margin-top:1px}
+.xpJourney .xjNotice{color:var(--xj-gold);padding:2px 0 6px}
+.xpJourney .xjBadge{color:var(--xj-quiet);font-size:12px;font-weight:500}
+.xpJourney :is([data-state="known"],[data-state="estimate"],[data-state="unknown"]) .xjValue{
+  font-weight:400;text-wrap:balance;word-break:keep-all
+}
+.xpJourney [data-state="met"] .xjBadge,.xpJourney [data-held]{color:var(--xj-teal)}
+.xpJourney [data-state="missing"] .xjBadge,.xpJourney [data-state="estimate"] .xjBadge{color:var(--xj-gold)}
+.xpJourney [data-state="conflict"] :is(.xjBadge,.xjValue){color:#ffab95}
+.xpJourney .xjRoute{padding:9px 0}
+.xpJourney .xjRoute .xjLabel{color:var(--xj-gold)}
+.xpJourney .xjRoute ol{display:flex;flex-wrap:wrap;gap:6px 14px;min-width:0}
+.xpJourney .xjRoute li{display:flex;align-items:baseline;gap:5px;min-width:0;max-width:100%;color:var(--xj-paper)}
+.xpJourney .xjRoute .xjNumber{
+  display:inline-grid;place-items:center;flex:none;width:17px;height:17px;
+  font:600 11px/1 var(--num,monospace);border:1px solid #8b744b;border-radius:50%;color:var(--xj-gold)
+}
+.xpJourney .xjRoute [data-held] .xjNumber{border-color:#427c70;background:#193833}
+.xpJourney .xjRoute [data-held],.xpJourney .xjRoute [data-held] .xjNumber{color:var(--xj-teal)}
+.xpJourney .xjReader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@container (max-width:390px){
+  .xpJourney .xjBody{--xj-col:5.05em;padding-inline:9px}
+  .xpJourney .xjRoute ol{gap:5px 9px}
+  .xpJourney .xjRoute li{gap:3px}
+  .xpJourney .xjProgress{gap:3px 8px}
+}
+@media (max-height:520px){
+  .xpJourney>summary{min-height:32px;padding-block:4px}
+  .xpJourney .xjBody{padding-bottom:2px}
+  .xpJourney .xjList li{padding-block:3px}
+  .xpJourney .xjRoute{padding-block:5px}
+  .xpJourney.xjOffer:not([open]){margin-block:0;border-block:0}
+  .xpJourney.xjOffer:not([open])>summary{min-height:24px;padding-block:1px}
+  .xpJourney.xjOffer:not([open])>summary>strong{font-size:12.5px}
+}
+@media (forced-colors:active){
+  .xpJourney>summary:focus-visible{outline-color:Highlight}
+  .xpJourney>summary::after{border-color:CanvasText}
+}
