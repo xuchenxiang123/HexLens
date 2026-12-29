@@ -43,6 +43,13 @@
     }
     return {events,omitted:log.omitted}
   }
+  // 轮询与识别回执在成功持久化后共用这个标识。时钟单独前进不触发写入，
+  // 首次失联和结束仍需补存最后可信时刻，重连后的同值也要标记读取缺口。
+  function changeKey(s,checkpoint=false){
+    return JSON.stringify([s.hero,s.pathId,s.pathEdition,s.gamePatch,s.nonStandard,s.showId,s.showManual,
+      s.items,s.picked,s.panel,s.observation?.itemsKnown,
+      list(s.rounds).map(r=>[r.name,r.inferred,r.board]),s.buildInputs,s.inputBasis,s.expiredInputs,checkpoint])
+  }
   function record(s,old){
     const obs=s.observation
     if(!obs?.fresh||!time(obs.at)||!s.hero||!s.buildBook)return null
@@ -125,7 +132,7 @@
       itemsKnown:obs.itemsKnown===true,details,omitted:log.omitted,
       events:log.events.map(e=>({at:e.at,text:describe(s,e,gear)}))}
   }
-  const api=Object.freeze({record,model,beginReview,snapshot})
+  const api=Object.freeze({record,model,beginReview,snapshot,changeKey})
   root.HexBuildRecap=api
   if(common)module.exports=api
 })(globalThis)

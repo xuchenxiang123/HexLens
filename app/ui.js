@@ -1311,13 +1311,10 @@ function resetWatch(){
 // 只在关注、已选、装备、相关面板和结局变化时更新独立自动快照，永不挤掉手动记录。
 function rememberJourney(checkpoint=false){
   if(!journey||!s.observation?.fresh||s.source!=='本机对局'||!s.hero||!E.compatiblePool(D,s))return
-  const signature=JSON.stringify([s.hero,s.pathId,s.pathEdition,s.showId,s.showManual,s.items,s.picked,s.panel,s.observation.itemsKnown,
-    s.rounds.map(r=>[r.name,r.inferred]),s.buildInputs,s.expiredInputs,checkpoint])
+  const signature=HexBuildRecap.changeKey(s,checkpoint)
   if(signature===autoSignature)return
   try{
-    saveAuto(true)
-    autoSignature=signature
-    archiveIssue=''
+    saveAuto(true,signature)
   }catch(e){
     archiveIssue=e?.message||'未能保存自动快照'
     notify(archiveIssue)
@@ -1346,7 +1343,7 @@ function endJourney(){
   if(autoOn)host.pause().catch(fail)
   render(true,true)
 }
-function saveAuto(create=false){
+function saveAuto(create=false,signature=''){
   if(!create&&(!s.captureId||s.captureId!==inferredSave?.state.captureId))return
   if(!s.captureId)s.captureId=crypto.randomUUID()
   const state=HexBuildRecap.snapshot(s)
@@ -1358,6 +1355,10 @@ function saveAuto(create=false){
   }
   const entry={date:new Date().toLocaleString('zh-CN',{hour12:false}),state}
   persist('lastAuto',entry)
+  if(journey&&s.source==='本机对局'&&s.observation?.fresh){
+    autoSignature=signature||HexBuildRecap.changeKey(s)
+    archiveIssue=''
+  }
   if(state.buildTrail)s.buildTrail=state.buildTrail
   inferredSave=entry
   if(!s.candidates.length||autoCandidates){

@@ -148,3 +148,19 @@ test('局后纠正与当时事实分开。另存和回读保留修订，未保�
   assert.equal(opened.reviewAdjusted,undefined)
   assert.equal(read(opened),null)
 })
+
+test('识别回执和轮询复用同一份变化标识。读数相同不落盘，中断、确认、更正与结局分别保存',()=>{
+  const s=initial(ashe,{inferred:['大法师'],items:['残疫']})
+  const key=R.changeKey(s)
+  const b={...s,time:s.time+5,observation:{...s.observation,at:s.time+5}}
+  assert.equal(R.changeKey(b),key)
+  assert.equal(R.changeKey({...s,isDead:true,candidates:['灵巧']}),key)
+  const disconnect=R.changeKey(b,'disconnect'),end=R.changeKey(b,true)
+  assert.equal(new Set([key,disconnect,end]).size,3)
+  for(const fields of [{rounds:[{name:'大法师',inferred:false,board:true}]},{pathId:''},{pathEdition:''},
+    {showId:'maestro'},{showManual:true},{items:[]},{picked:[]},{panel:{}},{nonStandard:true},
+    {observation:{...s.observation,itemsKnown:false}},{expiredInputs:{[ashe]:true}},
+    {buildInputs:{[ashe]:{hasteE:234}}},{inputBasis:{[ashe]:O.basis(s)}}]){
+    assert.notEqual(R.changeKey({...s,...fields}),key)
+  }
+})
