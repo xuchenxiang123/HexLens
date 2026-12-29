@@ -1,0 +1,78 @@
+/* 只作用于本局选择。共享标题、返回焦点和滚动区域由原对话框管理。 */
+.xpChoice{
+  --xc-rule:#314651;--xc-teal:var(--mint,#69e8c6);--xc-gold:#eecd91;
+  --xc-ink:#faefda;--xc-grey:#b3c8d5;--xc-depth:#141e27;
+  container-type:inline-size;min-width:0;overflow-wrap:anywhere;
+  color:var(--text,#f0f5f6);font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums
+}
+.xpChoice [hidden]{display:none!important}
+.xpChoice:focus-visible{outline:1px solid var(--xc-teal);outline-offset:2px}
+.xpChoice .xcBar{position:sticky;top:0;z-index:1;background:var(--xc-depth);border-bottom:1px solid #49636d}
+.xpChoice .xcMeta,.xpChoice .xcTitle{display:flex;align-items:center;gap:8px;min-width:0}
+.xpChoice .xcMeta{padding:0 5px 8px 2px;color:var(--xc-grey);font-size:12px}
+.xpChoice .xcMeta>strong{color:var(--xc-ink);font-size:14px;max-width:38%}
+.xpChoice .xcCurrent,.xpChoice .xcUnavailable,.xpChoice .xcCount{flex:1;min-width:0}
+.xpChoice .xcUnavailable{color:var(--xc-gold)}
+.xpChoice .xcCurrent{color:var(--xc-teal);font-weight:550}
+.xpChoice .xcVersion{color:#a3baca;font-size:11.5px}
+.xpChoice .xcCancel{color:#d4e4ed;border:1px solid #47606e;min-height:30px;flex:none;padding:3px 8px}
+.xpChoice .xcCancel:hover{background:#282f34;border-color:#c2a875;color:var(--xc-ink)}
+.xpChoice .xcScope{
+  margin:0;border-left:2px solid #daa952;padding:6px 9px;
+  background:linear-gradient(90deg,#3d3222,#272824);color:#ffe1a5;font-size:13px;font-weight:650
+}
+.xpChoice .xcRoutes,.xpChoice .xcRoutes>li{margin:0;padding:0;list-style:none}
+.xpChoice .xcRoutes>li+li{border-top:1px solid var(--xc-rule)}
+.xpChoice .xcEntry{
+  display:block;width:100%;text-align:left;padding:11px 8px 12px 11px;line-height:1.5;
+  border:0;border-radius:0;color:inherit;overflow-wrap:anywhere;white-space:normal;
+  background:linear-gradient(90deg,#1a2d3875,transparent 80%);
+  scroll-margin-block:72px 8px;position:relative
+}
+.xpChoice .xcEntry[aria-current],.xpChoice button.xcEntry:is(:hover,:focus-visible){
+  background:linear-gradient(102deg,#153b3e,#162b33 80%)
+}
+.xpChoice .xcEntry[aria-current]{box-shadow:inset 3px 0 var(--xc-teal)}
+.xpChoice button:focus-visible{outline:2px solid var(--xc-teal);outline-offset:-2px}
+.xpChoice .xcTitle>strong{color:var(--xc-ink);font-size:15px;line-height:1.4;min-width:0;text-wrap:pretty}
+.xpChoice .xcEvidence{color:#afc6da;flex:none;font-size:11.5px}
+.xpChoice .xcSelect{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none;
+  color:var(--xc-teal);font-weight:600;font-size:12.5px;padding-right:3px
+}
+.xpChoice button .xcSelect::after{
+  content:"";width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)
+}
+.xpChoice [aria-current] .xcSelect::before{
+  content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)
+}
+.xpChoice .xcTip,.xpChoice .xcTrade{display:block;text-wrap:pretty}
+.xpChoice .xcTip{margin-top:4px;color:#dfebf1}
+.xpChoice .xcTrade{margin-top:4px;color:#bfd0dc;font-size:12px}
+.xpChoice .xcKey{margin-right:5px;color:var(--xc-grey);font-size:12px;font-weight:450}
+.xpChoice .xcTrade .xcKey{color:var(--xc-gold)}
+.xpChoice .xcTerms{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin-top:4px
+}
+.xpChoice .xcFact{min-width:0;max-width:100%;color:#d9e7eb;font-weight:500}
+.xpChoice [data-state="met"]{color:var(--xc-teal)}
+.xpChoice [data-state="missing"]{color:#ffda9a}
+.xpChoice [data-state="unknown"]{color:#bfcef1}
+.xpChoice [data-state="conflict"]{color:#ffa294}
+.xpChoice .xcEmpty{margin:16px 0;color:var(--xc-grey)}
+@container (max-width:355px){
+  .xpChoice .xcEntry{padding-inline:8px}
+  .xpChoice .xcMeta,.xpChoice .xcTitle{gap:6px}
+  .xpChoice .xcMeta:has(.xcCancel) .xcVersion{display:none}
+  .xpChoice .xcTerms{column-gap:10px}
+}
+@media (max-height:560px){
+  .xpChoice .xcEntry{padding-block:6px;font-size:12px;line-height:1.42}
+  .xpChoice .xcTerms{gap:1px 10px}
+  .xpChoice .xcBar:has(.xcScope):not(:has(.xcCancel)){display:flex;align-items:center;gap:8px}
+  .xpChoice .xcBar:has(.xcScope):not(:has(.xcCancel)) .xcMeta{display:contents}
+  .xpChoice .xcBar:has(.xcScope):not(:has(.xcCancel)) :is(.xcVersion,.xcCount){display:none}
+  .xpChoice .xcScope{flex:1;padding:4px 8px}
+  .xpChoice .xcTip,.xpChoice .xcTrade,.xpChoice .xcTerms{margin-top:1px}
+  .xpChoice .xcMeta{padding-bottom:5px}
+}

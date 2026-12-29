@@ -29,7 +29,7 @@
     const summary=phase==='stale'?'信号中断，等待读取恢复':waiting?'正在识别本人英雄':
       (!leftover&&text(input.summary))||(phase==='idle'?'等待进入选人':phase==='ended'?'本局已结束':'等待本局信息')
     return {phase,hero,path,show,summary,warning:leftover?'':text(input.warning),facts,count,
-      canChoose:!!hero&&phase!=='ended',canInspect:phase!=='idle'&&phase!=='ended'}
+      canChoose:!!hero&&phase!=='ended'&&input.canChoose!==false,canInspect:phase!=='idle'&&phase!=='ended'}
   }
   function create(target){
     const doc=target.ownerDocument

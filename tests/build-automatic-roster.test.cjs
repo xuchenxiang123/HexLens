@@ -56,6 +56,9 @@ test('全英雄每一条可预选流派的自动跟局从本人信号贯通复�
     assert.equal(transfer.pathId,plan.id,id)
     s.pathEdition=transfer.edition;s.pathId=transfer.pathId
     const start=inspect(s)
+    const order=B.selectable(view(s)).map(r=>r.id)
+    assert.ok(order.includes(plan.id),id)
+    assert.deepEqual(order,view(s).book.builds.map(b=>b.legacyId||b.id).filter(x=>order.includes(x)),id)
     assert.ok(start.hand.expand,id)
     assert.equal(start.row.uid,id)
     const targets=B.groupsOf(r).map(g=>g[0])
@@ -66,6 +69,7 @@ test('全英雄每一条可预选流派的自动跟局从本人信号贯通复�
       const result=Engine.analyze(D,s)
       const hud=H.build(s,result,view(s),{names:s.candidates})
       const free=Engine.analyze(D,{...s,pathId:''})
+      assert.deepEqual(hud.options,order,id)
       assert.deepEqual(hud.cards.map(c=>c.name),s.candidates,id)
       assert.deepEqual(hud.cards.map(c=>c.value),s.candidates.map(x=>free.cards.find(c=>c.name===x).grade||'—'),id)
       assert.deepEqual(result.cards.map(c=>c.score),free.cards.map(c=>c.score),id)
@@ -93,6 +97,10 @@ test('全英雄每一条可预选流派的自动跟局从本人信号贯通复�
     assert.ok(dead.hand.expand,id)
     assert.ok(dead.hand.gear.every(x=>x.status==='met'),id)
     assert.equal(dead.row.uid,id)
+    // 排除新产生的冲突后，改选页与 F 的相对顺序不随装备变化。
+    const choices=B.selectable(view(s)).map(r=>r.id)
+    assert.deepEqual(choices,order.filter(x=>choices.includes(x)),id)
+    assert.deepEqual(H.build(s,Engine.analyze(D,s),view(s)).options,choices,id)
     assert.equal(s.buildInputs,undefined,id)
     if(r.gear.length)totals.gear++
     const snapshot=HexBuildClient.restore(JSON.parse(JSON.stringify({...s,source:'自动快照'})))
