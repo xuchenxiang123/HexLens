@@ -16,7 +16,7 @@ VERSION = "45.8.2"
 CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
 REQUIRED = ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
             'index.html','style.css','engine.js','session.js','insights.js','hud.js','card-tips.js','coach.js','analysis.js','ui.js','data.js','paths.js',
-            'assistant.cjs','game-assist.cjs','game-assist.html','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','shows.js','tracking.js','watcher.cjs','watch.ps1','board.cs','dxgi.cs',
+            'assistant.cjs','controls.cjs','game-assist.cjs','game-assist.html','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','shows.js','tracking.js','watcher.cjs','watch.ps1','board.cs','dxgi.cs',
             'native.cjs','native.cs','composition.cs','overlay.html','overlay.js','overlay-preload.cjs']
 MCP = ['server.cjs','tools.cjs','catalog.json']
 DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','流派资料.md','NOTICE-data.md','MCP说明.md']

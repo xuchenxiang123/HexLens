@@ -6,8 +6,8 @@ const {isHexMode}=require('./game.cjs')
 const hint=x=>typeof x==='string'?x.slice(0,80):''
 // 自动识别只在通过本机对局检查、用户本次开启、读取器有新鲜心跳时运行。
 // 独立透明提示窗不提供 Node 能力或控制接口，也不会把 OCR 文本回传到用户界面。
-function attach(owner,send,matcher,relay=null){
-  let enabled=false,child=null,ribbon=null,ready=false,lease=null,ticket=0,token=0
+function attach(owner,send,matcher,relay=null,controls=null){
+  let enabled=false,hidden=false,child=null,ribbon=null,ready=false,lease=null,ticket=0,token=0
   let bounds=null,slots=[],visible=false,wasOpen=false,data={},notice='',expire=null,signature='',previousTime=0
   // 旧消息中的 exclusive 仅指 Windows 的全屏通知状态，无法确定逐帧呈现方式。
   let lastGame,sequence=0,exclusive=false,topCheck=null,roundOpen=false
@@ -21,7 +21,7 @@ function attach(owner,send,matcher,relay=null){
   // 几何覆盖、系统通知、采集、识别、评分和绘制分别记账。只给主窗计数和技术状态。
   function evidence(){
     if(!visible||!pid||!bounds||!captured)return
-    const snapshot={width:bounds.w,height:bounds.h,covers:full,signal:known?exclusive:null,
+    const snapshot={hidden,width:bounds.w,height:bounds.h,covers:full,signal:known?exclusive:null,
       source:gpu?'DXGI':'GDI',dxError,blank,columns:slots.length,recognized,graded,submitted,
       renderer:renderer||'electron',nativeError,visibility,restarted}
     const key=JSON.stringify(snapshot)
@@ -37,14 +37,16 @@ function attach(owner,send,matcher,relay=null){
   // 快捷键仅在游戏前台且对应功能可用时存在，失焦/切局后旧回调也失效。
   const shortcuts=new Map()
   let receipt={},inspection=null
+  const binding=letter=>controls?.key(letter)||'Control+Alt+'+letter
+  const caption=letter=>binding(letter).replace('Control','Ctrl')
   function shortcut(letter,needed,action){
-    const key='Control+Alt+'+letter
-    if(!needed||!visible||exclusive){
+    const key=binding(letter)
+    if(!needed||!visible||hidden||exclusive){
       if(shortcuts.delete(key))globalShortcut.unregister(key)
       return false
     }
     if(shortcuts.has(key))return true
-    const handler=()=>{if(visible&&!exclusive&&shortcuts.get(key)===handler)action()}
+    const handler=()=>{if(visible&&!hidden&&!exclusive&&shortcuts.get(key)===handler)action()}
     try{
       if(!globalShortcut.register(key,handler))return false
       shortcuts.set(key,handler)
@@ -73,7 +75,7 @@ function attach(owner,send,matcher,relay=null){
     return recovery&&Array.isArray(names)&&names.length===recovery.names.length&&names.every((n,i)=>n===recovery.names[i])
   }
   function offerRecovery(names){
-    if(!visible||exclusive||!ready||![3,4].includes(names.length)||names.some(n=>!n))return
+    if(!visible||hidden||exclusive||!ready||![3,4].includes(names.length)||names.some(n=>!n))return
     const record=recovery={names,keys:[]}
     // 先等连续关闭的推断结束，避免用户重复记录。
     record.timer=setTimeout(()=>{
@@ -173,11 +175,25 @@ function attach(owner,send,matcher,relay=null){
     ready=false;data={};signature='';restarted=false
     for(const event of screenEvents)screen.removeListener?.(event,metricsChanged)
   }
-  function disable(reason){
+  function disable(reason,paused=false){
     sequence++;lastGame=null
-    enabled=false;shutdown();relay?.stop()
+    const active=enabled
+    enabled=hidden=false;shutdown();relay?.stop()
+    if(active)controls?.active(false)
     if(!owner.isDestroyed()&&!owner.webContents.isDestroyed())owner.webContents.setBackgroundThrottling(true)
-    if(reason)publish({kind:'disabled',message:reason})
+    if(reason)publish({kind:'disabled',paused,message:reason})
+  }
+  // 临时隐藏只收回显示和场景键，保留本次授权及观察。恢复时只画当前牌面。
+  function toggleHidden(){
+    if(!enabled)return
+    hidden=!hidden
+    if(hidden){
+      share(null);endNative();invalidateLayout();cancelRecovery();resetMoment()
+      shortcut('G',false);shortcut('K',false);shortcut('F',false)
+      if(ribbon&&!ribbon.isDestroyed())ribbon.hide()
+    }
+    paint(true)
+    controls?.stateChanged()
   }
   function paint(raise=false){
     if(!ready||!visible||!bounds||!ribbon||ribbon.isDestroyed())return
@@ -192,6 +208,9 @@ function attach(owner,send,matcher,relay=null){
         why:matched?hint(c.why):'',low:matched&&c.low===true,
         focus:matched&&c.focus===true,caution:matched&&c.caution===true}
     })
+    recognized=slots.filter(c=>c.name).length
+    graded=cards.filter(c=>/^[SABCD]$/.test(c.value)).length
+    if(hidden){evidence();return}
     const paired=cards.length===data.cards?.length&&cards.every((c,i)=>c.value&&c.name===data.cards[i].name)
     const brief=paired&&cards.length?hint(data.brief):''
     const supplement=recovery?.keys.length?recovery.names:null
@@ -201,8 +220,8 @@ function attach(owner,send,matcher,relay=null){
     const follow=shortcut('F',data.canFollow&&paired&&cards.length>=3&&!data.confirm,()=>{
       publish({kind:'follow',names:slots.map(c=>c.name)})
     })
-    const prompt=data.confirm?(confirm?'Ctrl+Alt+K 确认本局为 26.24 常规海斗':'流派待确认 · 选卡页核对 26.24 常规海斗'):''
-    const show=[prompt,hint(data.show),follow&&'Ctrl+Alt+F 切换流派'].filter(Boolean).join('　')
+    const prompt=data.confirm?(confirm?caption('K')+' 确认本局为 26.24 常规海斗':'流派待确认 · 选卡页核对 26.24 常规海斗'):''
+    const show=[prompt,hint(data.show),follow&&caption('F')+' 切换流派'].filter(Boolean).join('　')
     let status=hint(data.status),tag='海斗镜',scene='idle',gear='',counter=''
     if(supplement){
       scene='supplement';tag='补记'
@@ -214,7 +233,7 @@ function attach(owner,send,matcher,relay=null){
       status=hint(data.title)||status
       gear=hint(data.gear);counter=hint(data.counter)
     }else{
-      status=[status,prompt||check&&'Ctrl+Alt+G 出装'].filter(Boolean).join('　')
+      status=[status,prompt||check&&caption('G')+' 出装'].filter(Boolean).join('　')
     }
     const view={cards,status,tag,scene,gear,counter,notice,brief,show,supplement}
     const key=JSON.stringify([view,exclusive,full])
@@ -222,8 +241,6 @@ function attach(owner,send,matcher,relay=null){
       revision++;layout=key;submitted=''
       if(native)visibility=''
     }
-    recognized=slots.filter(c=>c.name).length
-    graded=cards.filter(c=>/^[SABCD]$/.test(c.value)).length
     // Game Assist 只同步当前牌面。失焦或收牌马上清空，避免把旧评级带到下一轮。
     share(cards.length?view:null)
     if(!cards.length&&!notice&&!gear&&!status&&!supplement){
@@ -356,7 +373,7 @@ function attach(owner,send,matcher,relay=null){
     disable()
     enabled=auto===true
     lastGame=null
-    if(enabled)owner.webContents.setBackgroundThrottling(false)
+    if(enabled){controls?.active(true);owner.webContents.setBackgroundThrottling(false)}
   }
   function readStart(){return ++sequence}
   function readResult(id,frame){
@@ -403,7 +420,7 @@ function attach(owner,send,matcher,relay=null){
       counter:opts.counter,showGear:!!opts.showGear,recent:opts.recent,dead:opts.dead===true,confirm:opts.confirm===true,
       canFollow:Array.isArray(opts.options)&&opts.options.length>0}
     if(!data.showGear||data.dead){clearTimeout(inspection);inspection=null}
-    if(opts.notice&&!slots.length){
+    if(!hidden&&opts.notice&&!slots.length){
       resetMoment()
       notice=hint(opts.notice)
       receipt={detail:hint(opts.receipt?.detail),tip:hint(opts.receipt?.tip)}
@@ -417,13 +434,14 @@ function attach(owner,send,matcher,relay=null){
   }
   function toggle(){
     if(enabled){
-      disable('自动识别已暂停，仍保留本机对局读取。')
+      disable('自动识别已暂停，仍保留本机对局读取。',true)
       if(!owner.isDestroyed()){owner.restore();owner.show()}
       return true
     }
     return false
   }
-  return {disable,permit,pause,start,update,toggle,readStart,readResult,active:()=>enabled}
+  return {disable,permit,pause,start,update,toggle,toggleHidden,readStart,readResult,
+    active:()=>enabled,hidden:()=>hidden,watching:()=>!!child}
 }
 module.exports={attach}
 

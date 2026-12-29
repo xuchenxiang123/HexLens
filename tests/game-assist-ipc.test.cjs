@@ -33,7 +33,7 @@ function harness(){
   }
   const electron={
     app,BrowserWindow:Window,ipcMain:{handle(name,fn){routes[name]=fn}},
-    globalShortcut:{register(k,fn){keys[k]=fn;return true}},
+    globalShortcut:{register(k,fn){if(keys[k])return false;keys[k]=fn;return true},unregister(k){delete keys[k]}},
     screen:{getPrimaryDisplay:()=>({workArea:{x:0,y:0,width:1920,height:1080}})},
     session:{defaultSession:{setPermissionRequestHandler(){},setPermissionCheckHandler(){}}},
     clipboard:{writeText:url=>writes.push(url)},
@@ -44,7 +44,7 @@ function harness(){
   const modules={
     electron,'node:path':path,'node:url':require('node:url'),'node:fs':{readFileSync(){throw Error()},writeFileSync(){}},
     './data.js':{},'../mcp/catalog.json':{},'./game.cjs':{},'./ai.cjs':{vault(){},UserError:Error},
-    './watcher.cjs':{},'./game-assist.cjs':{createGameAssist:()=>relay}
+    './controls.cjs':require('../app/controls.cjs'),'./watcher.cjs':{},'./game-assist.cjs':{createGameAssist:()=>relay}
   }
   for(const source of ['assistant','main','preload']){
     const file=require.resolve('../app/'+source+'.cjs')

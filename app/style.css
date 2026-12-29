@@ -345,3 +345,13 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
 .displayReport dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 14px;margin:12px 0 2px}
 .displayReport dt{color:#a7c2d4}
 .displayReport dd{margin:0;overflow-wrap:anywhere;color:#f1ecdf}
+#sourcePanel{padding:3px 0 8px}
+#sourcePanel .note{margin:6px 0}
+.usageRisk{color:#f0d9a9;border-left:2px solid #bd9557;background:#30291f;padding:7px 10px;font-size:12px;line-height:1.55}
+.sourceLinks{margin-top:8px}
+.sourceMore{margin:9px 0;border-block:1px solid var(--rule);font-size:13px}
+.sourceMore summary{cursor:pointer;color:#e9dac0;padding:11px 0}
+.sourceMore summary:hover,.sourceLinks button:last-child{color:var(--mint)}
+.keyRow{display:grid;grid-template-columns:1fr max-content 76px max-content 56px;gap:6px;align-items:center;border-bottom:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.keyRow select{padding:6px 5px;margin:5px 0;border-radius:4px;font-size:13px;color:var(--text)}
+.keyRow label{font-size:12px}

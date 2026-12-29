@@ -266,7 +266,7 @@ test('控制管道积压导致停机后，本帧与后续帧均不可再发布�
 })
 
 // 授权和本局租约属于 assistant 层。仅替换窗口环境与进程启动函数，调用真实对局判断与管道。
-function assistant(t, { platform = process.platform, failNative = false } = {}) {
+function assistant(t, { platform = process.platform, failNative = false, controls = null } = {}) {
   const tick = clock(t)
   const children = [], notices = [], painted = [], windows = []
   class Window {
@@ -327,7 +327,7 @@ function assistant(t, { platform = process.platform, failNative = false } = {}) 
     mod, id => { assert.ok(Object.hasOwn(mockModules, id)); return mockModules[id] }, path.dirname(file), { platform })
   const owner = new Window()
   owner.show()
-  const session = mod.exports.attach(owner, (kind, value) => notices.push({ kind, ...value }))
+  const session = mod.exports.attach(owner, (kind, value) => notices.push({ kind, ...value }),null,null,controls)
   t.after(() => { session.disable(); children.forEach(c => c.close()) })
   const game = { mode: 'KIWI', time: 40, blue: [{ name: '亚索' }], red: [{ name: '艾希' }] }
   const read = data => session.readResult(session.readStart(), data ?? game)
@@ -833,4 +833,29 @@ test('采样进程先报换牌就立即解除点击，缓存和旧评分都不�
   assert.equal(painted.at(-1).cards[1].value,'')
   update(next)
   assert.equal(painted.at(-1).cards[1].value,'B')
+})
+
+test('自定义场景键同步提示，隐藏暂停键位并撤销查看计时，恢复或复活不会回到旧装备',t=>{
+  const controls={key:id=>'Control+Shift+'+id,active(){},stateChanged(){}}
+  const {session,read,start,children,keys,notices,painted,tick}=assistant(t,{controls})
+  session.permit(true);read();start()
+  const state={ticket:1,showGear:true,status:'本局',gear:'出装建议',confirm:true}
+  session.update(state)
+  children[0].push({...frame(1,[]),exclusive:false})
+  assert.match(painted.at(-1).status,/Ctrl\+Shift\+K/)
+  const gear=keys.get('Control+Shift+G'),confirm=keys.get('Control+Shift+K')
+  gear()
+  assert.equal(painted.at(-1).scene,'check')
+  session.toggleHidden()
+  assert.equal(keys.size,0)
+  confirm();gear()
+  assert.equal(notices.some(v=>v.kind==='confirmEdition'),false)
+  session.update({...state,dead:true})
+  tick(500)
+  session.toggleHidden()
+  assert.equal(painted.at(-1).scene,'gear')
+  session.update({...state,confirm:false})
+  assert.equal(painted.at(-1).scene,'idle')
+  assert.match(painted.at(-1).status,/Ctrl\+Shift\+G/)
+  assert.equal(painted.at(-1).gear,'')
 })

@@ -52,6 +52,7 @@ const modes={local:'本地模式',smart:'智能模式',auto:'自动模式'}
 let mode=host?'smart':'local',limit=5,topic='auto',asked='',unread='',freeOpen=false,lastReport=''
 const analysis=HexAnalysis.create(host,paintAnalysis)
 const fallback={deepseek:{name:'DeepSeek',model:'deepseek-flash'},openai:{name:'OpenAI · GPT',model:'gpt-5.4-mini'},gemini:{name:'Google · Gemini',model:'gemini-3.5-flash-lite'},ollama:{name:'Ollama · 本机',model:'qwen3:8b',local:true}}
+let pausedByUser=false,enabling=false
 let history=[],autoOn=false,ticket=0,watching=false,autoCandidates=false,watchNote='',inferredSave=null
 let fullSignal=false,graphics=null,evidence=null
 let assistOn=false,assistBusy=false,assistError=''
@@ -179,8 +180,17 @@ function historyDialog(){
     (history.map((x,i)=>entryRow(x,i)).join('')||message('还没有手动快照。点击「保存本局」即可保留复盘。'))+
     btn('demo','载入示例局','wide secondary'))
 }
+const binding=id=>flags.controls?.keys[id]||'Control+Alt+'+id
+const keyName=id=>binding(id).replace('Control','Ctrl')
+const shortcut=id=>flags.failed.includes(id)?'按键不可用':keyName(id)
+const hintSwitch=()=>flags.hidden?'恢复局内提示':'临时隐藏提示'
+function scanLabel(){
+  if(autoOn&&flags.hidden)return '提示已隐藏 · '+shortcut('J')+' 恢复'
+  if(autoOn)return watchNote||'等待本机海斗对局'
+  return pausedByUser?'自动已暂停 · 本机读取中':shortcut('R')+'　单次识别'
+}
 function chrome(){
-  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em>HEXLENS 0.7</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · Ctrl Alt P</span>':''}
+  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em>HEXLENS 0.7</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}
     ${host?ib('min','min','最小化')+ib('close','close','退出','redhover'):''}`
@@ -190,7 +200,9 @@ function chrome(){
 }
 function status(){
   const state=live?(online?'已连接'+(autoOn?(watching?' · 自动':' · 待命'):'')+' '+clock(s.time):lastRead?'已暂停更新':'等待读取'):s.source
-  const issue=live&&online?(lastError||(autoOn&&graphics?.blank?'采集画面持续缺少细节，已暂停选卡判断。请检查游戏是否在前台或切换无边框。':
+  if($('scanState'))$('scanState').textContent=scanLabel()
+  if($('hideHints'))$('hideHints').textContent=hintSwitch()+' · '+shortcut('J')
+  const issue=autoOn&&flags.hidden?'提示已隐藏，识别仍在运行。可在「对局来源」恢复。':live&&online?(lastError||(autoOn&&graphics?.blank?'采集画面持续缺少细节，已暂停选卡判断。请检查游戏是否在前台或切换无边框。':
     autoOn&&(graphics?.visibility==='missing'||fullSignal&&graphics?.visibility!=='readback')?
       [videoStatus(),fullscreenTip].filter(Boolean).join('。'):'')):''
   $('displayHint').hidden=!issue
@@ -372,11 +384,11 @@ function pendingBoard(){
 function cardView(){
   const custom=s.candidates.length>0, demo=s.source==='示例局'
   const edit=btn('more',icon('edit')+(custom?'改候选':s.rounds.length?'填下一轮':'填候选'),'smallBtn '+(custom?'':'accent'),'candidates')
-  const scan=host?btn('connection',icon('scan')+(autoOn?'自动已开':'自动识别'),'smallBtn'):''
+  const scan=host?(live&&pausedByUser?btn('resumeAuto',icon('scan')+'恢复自动识别','smallBtn accent'):
+    btn('connection',icon('scan')+(autoOn?'自动已开':'自动识别'),'smallBtn')):''
   const practice=btn('trial','识别演练 '+icon('right'),'minor')
   const actions=`<div class="tools">${live?'':practice}${edit}${scan}</div>`
   const offer=missedOffer()
-  const scanState=autoOn?(watchNote||'等待本机海斗对局'):'Ctrl + Alt + R　单次识别'
   // 评分顺序用于同档比较，手动和识别的牌面都保持原位置。参考榜没有实际卡位。
   const cards=custom?s.candidates.map(n=>res.cards.find(r=>r.name===n)).filter(Boolean):res.cards
   const picked=block('已选强化',btn('rounds','选卡复盘 '+icon('right'),'minor'))+chips('picked',s.picked)
@@ -388,7 +400,7 @@ function cardView(){
   const choices=cards.length?`<div class="hand hand${cards.length}">${cards.map(r=>cardFace(r,custom)).join('')}</div>`:message('当前没有可比较的样本。')
   return `<div class="comparison"><section>`+
     block(custom?'候选强化':offer?'最近候选 · '+clock(offer.time):'高价值强化',actions)+
-    (live?`<div class="spread scanline"><span>${esc(scanState)}</span>${practice}</div>`:'')+
+    (live?`<div class="spread scanline"><span id="scanState">${esc(scanLabel())}</span>${practice}</div>`:'')+
     (offer?supplement(offer)+block('高价值强化'):'')+
     (showNow()?note(esc(showNow().name+' · '+showNow().tip)):'')+versionHint+
     (!custom&&!versionHint?note(liveCount()===1?esc(s.hero)+'强化参考榜，已考虑装备和已选强化。'+
@@ -774,7 +786,7 @@ function displayReport(){
     ['前台窗口',v.width+' × '+v.height+' · '+(v.covers?'铺满屏幕':'未铺满')+' · '+signal],
     ['采集',[v.source,v.blank?'持续缺少细节':'已收到帧',v.dxError&&'DXGI '+v.dxError].filter(Boolean).join(' · ')],
     ['识别与评级',v.columns?'认出 '+v.recognized+'/'+v.columns+' 张 · 有评级 '+v.graded+' 张':'无当前候选'],
-    ['提示层',[draw||(v.renderer==='starting'?'原生启动中':'等待绘制'),fallback,v.restarted?'已重建':''].filter(Boolean).join(' · ')],
+    ['提示层',v.hidden?'已临时隐藏':[draw||(v.renderer==='starting'?'原生启动中':'等待绘制'),fallback,v.restarted?'已重建':''].filter(Boolean).join(' · ')],
     ['画面回读',check||'未核实'],
     ['显示器','需本人在游戏画面中确认']
   ]
@@ -826,22 +838,29 @@ function connection(){
     shows.map(k=>'<option value="'+esc(k.id)+'" '+(selection===k.id?'selected':'')+'>'+esc(k.name)+'</option>').join('')+
     '</select></label><p class="note" id="showHint">'+esc(HexShows.get(patch,selection)?.tip||prompt)+'</p>':
     note('本版本暂无核实的演出规则，按画面识别。')
-  openDialog('对局来源',block('自动识别 · Windows',btn('trial','识别演练 '+icon('right'),'minor'))+
+  const panel=host?'<div id="sourcePanel">'+
+    '<div class="spread"><strong class="mint">'+(autoOn?'自动识别中':live?'本机读取中':'自动识别 · Windows')+'</strong>'+
+      btn('trial','识别演练 '+icon('right'),'minor')+'</div>'+
+    (autoOn?note('关闭此面板后恢复自动识别。切出游戏暂停观察。'+(flags.failed.includes('H')?'可在这里关闭自动。':keyName('H')+' 停止。')):
+      note('每 5 秒只读本机对局。自动识别会在游戏前台读取卡面和计分板本人强化，短时观察卡面左键，推断选择并在本机保留最近快照。画面不保存、不上传。')+
+      note((live?'':'连接会替换当前局面，请先保存。')+(mode==='auto'?'AI 自动解读已授权，关键变化会发送匿名局面，云端可能计费。':'当前不会自动请求 AI。'))+
+      '<div class="usageRisk">Riot 开发者政策将展示强化符文胜率列为不予批准的用途。海斗镜未获官方批准，国服实战存在风险。建议离线复盘。</div>')+
+    (lastError?note(esc(lastError)):'')+
+    btn('toggleAuto',autoOn?'关闭自动，保留本机读取':live?'开启自动识别':'开启本机读取与自动识别',autoOn?'secondary wide':'primary wide')+
+    (autoOn?'<button id="hideHints" data-a="hideHints" class="wide secondary">'+hintSwitch()+' · '+shortcut('J')+'</button>':'')+
+    '<div class="spread sourceLinks">'+btn('toggleLive',live?'停止读取，保留快照':'仅开启本机读取','minor')+
+    btn('controls',icon('settings')+' 局内设置','minor')+'</div></div>':
+      note('预览版仅支持离线演练。')+btn('trial','识别演练 '+icon('right'),'secondary wide')
+  openDialog('对局来源',panel+controlWarning()+
     displayReport()+
-    note((autoOn?'关闭此面板后恢复自动识别。':'')+'Windows 全屏标记无法确认游戏是否独占显示器。海斗镜会分别检查卡面采集和提示显示。两种原生提示均未检出时，会尝试桌面窗口。'+fullscreenTip)+
+    '<details class="sourceMore" '+(edition||selection?'open':'')+'><summary>本局规则与流派 · 可选</summary>'+picker+confirmPaths+'</details>'+
     (host?.gameAssist?'<div id="assistPanel" aria-live="polite"></div>':'')+
-    note('每 5 秒只读本机对局。海克斯大乱斗支持单人和非满编自定义局。游戏在前台时持续识别卡片区域。稳定出现 3 或 4 张卡后短时观察卡面左键，结合面板消失推断并在本机保留最近一次选卡快照。')+
-    note('漏记时可按住 Tab 展开计分板，仅读取本人已选强化图标。记录后会结合已购装备重新评分，识别有误可在选卡复盘中撤销。')+
-    note('换牌时只更新变化的卡位，共用图标要等文字确认。悬浮条显示「未确认选择」时，12 秒内按 Ctrl + Alt + 卡位数字补记，也可在选卡页点卡名。')+picker+confirmPaths+
-    note('游戏内按提示用 Ctrl + Alt + K 确认本局为国服 26.24 常规海斗。选卡时用 Ctrl + Alt + F 切换关注流派。阵亡时展开出装取舍，平时按 Ctrl + Alt + G 查看。')+
-    note('局内提示可穿透，无需额外点击。切出游戏暂停，Ctrl + Alt + H 停止自动识别。画面不保存、不上传。'+(mode==='auto'?'AI 自动解读已开启，关键变化会发送匿名局面。':'当前不会自动请求 AI。'))+
-    `<div class="notice">Riot 开发者政策将展示强化符文胜率列为不予批准的用途。本工具未获官方批准，无法保证国服实战使用安全。建议离线复盘，确认规则后再决定是否启用。</div>`+
-    note('连接后会替换当前局面。如需保留请先保存。仅开启本机读取时，可按 Ctrl + Alt + R 单次识别。')+
-    (lastError||watchNote?note(esc(lastError||watchNote)):'')+
-    (host?btn('toggleAuto',autoOn?'关闭自动，保留本机读取':'开启本机读取与自动识别','primary wide')+
-      btn('toggleLive',live?'停止读取，保留快照':'仅开启本机读取','secondary wide'):note('预览版仅支持离线演练。'))+
-    btn('dictionary','海克斯词库与更新','secondary wide')+
-    btn('new','新建手动局','secondary wide'))
+    (host?'<details class="sourceMore"><summary>识别、补记和显示说明</summary>'+
+    note('单人和非满编自定义海斗局也能识别。卡面稳定后才观察点击，结合面板消失推断选择。换牌只更新变化列，共用图标要等文字确认。识别有误可在选卡复盘撤销。')+
+    note('漏记可按住 Tab 展开计分板，仅读取本人已选强化图标。显示「未确认选择」时，12 秒内按 Ctrl + Alt + 卡位数字补记，也可在选卡页点卡名。')+
+    note('按提示用 '+keyName('K')+' 确认版本，'+keyName('F')+' 切换关注流派。阵亡时自动展开出装，平时按 '+keyName('G')+' 查看。仅开启本机读取时可用 '+shortcut('R')+' 单次识别。')+
+    note('Windows 全屏标记无法确认是否独占显示器。两种原生提示均未检出时，会尝试桌面窗口。'+fullscreenTip)+'</details>':'')+
+    btn('dictionary','海克斯词库与更新','secondary wide')+btn('new','新建手动局','secondary wide'))
   assistPanel()
   if($('pathEdition'))$('pathEdition').onchange=e=>{
     const value=e.target.checked?HexPaths.edition:''
@@ -855,12 +874,41 @@ function connection(){
     $('showHint').textContent=HexShows.get(patch,id)?.tip||prompt
   }
 }
+const keyLabels={H:'停止自动 / 显隐主窗',P:'切换主窗穿透',R:'单次识别',J:'隐藏 / 恢复提示',K:'确认本局版本',F:'切换关注流派',G:'查看出装'}
+function controlWarning(){
+  const text=[flags.warning,flags.failed.length?'按键不可用 · '+flags.failed.map(keyName).join('、')+'。可在局内设置中更换。':'']
+  return text.some(Boolean)?'<p class="warn">'+esc(text.filter(Boolean).join(' '))+'</p>':''
+}
+function controlsDialog(reset=false){
+  const select=(options,current,id,label)=>'<select id="'+id+'" aria-label="'+label+'">'+
+    options.map(k=>'<option '+(k===current?'selected':'')+'>'+k+'</option>').join('')+'</select>'
+  const keys=Object.entries(keyLabels).map(([id,label])=>{
+    const [,modifier,letter]=(reset?'Control+Alt+'+id:binding(id)).split('+')
+    return '<div class="keyRow"><label for="letter'+id+'">'+label+'</label><span>Ctrl +</span>'+
+      select(['Alt','Shift'],modifier,'mod'+id,label+'组合键')+'<span>+</span>'+
+      select([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],letter,'letter'+id,label+'字母')+'</div>'
+  }).join('')
+  openDialog('局内设置',controlWarning()+block('快捷键',btn('resetControls','恢复默认','minor'))+
+    '<div id="keyRows">'+keys+'</div>'+
+    note('前三项全局生效，其他按键只在对应场景注册。按卡位补记固定为 Ctrl + Alt + 1–4。保存前会检查占用，请避开常用系统和游戏快捷键。')+
+    btn('saveControls','保存局内设置','primary wide'))
+}
+async function saveControls(){
+  if(!host||!$('keyRows'))return
+  const keys=Object.fromEntries(Object.keys(keyLabels).map(id=>[id,'Control+'+$('mod'+id).value+'+'+$('letter'+id).value]))
+  switching=true
+  try{
+    flags=await host.saveControls({keys})
+    dismiss();render();notify('局内设置已保存')
+  }catch(e){fail(e);$('err')?.scrollIntoView({block:'nearest'})}
+  finally{switching=false}
+}
 function settings(){
   openDialog('悬浮窗设置',host?
     `<label>不透明度 <b id="opacity">${Math.round(flags.alpha*100)}%</b><input id="alpha" type="range" min="55" max="100" value="${Math.round(flags.alpha*100)}"></label>`+
-    btn('lock',icon('lock')+' 鼠标穿透 · Ctrl+Alt+P 解除','wide secondary','','',flags.failed.includes('P'))+
-    note('Ctrl + Alt + H　退出自动识别或显隐窗口<br>Ctrl + Alt + P　切换鼠标穿透<br>Ctrl + Alt + R　手动模式识别前台三张强化<br>按住顶部拖动，拉动边缘调整大小。')+
-    (flags.failed.length?note('以下全局快捷键已被占用：'+flags.failed.map(esc).join('、')):'')+
+    btn('lock',icon('lock')+' 鼠标穿透 · '+shortcut('P')+' 解除','wide secondary','','',flags.failed.includes('P'))+
+    note(shortcut('H')+'　停止自动识别或显隐主窗<br>'+shortcut('R')+'　单次识别三张强化<br>按住顶部拖动，拉动边缘调整大小。')+
+    controlWarning()+btn('controls',icon('settings')+' 局内设置与快捷键','primary wide')+
     btn('connection','对局来源与读取','secondary wide')+btn('dictionary','海克斯词库与更新','secondary wide')+btn('config','AI 分析设置 · '+modes[mode],'secondary wide')+btn('about','数据与算法','secondary wide'):
     btn('dictionary','海克斯词库与更新','secondary wide')+note('这是离线网页预览。桌面置顶、快捷键、对局读取、识别和模型服务需要 Windows 便携版。')+btn('about','数据与算法','secondary wide'))
   if($('alpha'))$('alpha').oninput=async e=>{
@@ -957,7 +1005,10 @@ function paintWatch(notice='',reset=false){
 }
 function observed(v){
   if(v.kind==='disabled'){
-    autoOn=false;assistOn=false;assistError='';assistPanel();resetWatch();paintWatch();notify(v.message);return
+    pausedByUser=live&&v.paused===true
+    autoOn=false;assistOn=false;assistError='';assistPanel();resetWatch();paintWatch()
+    if($('sourcePanel'))connection()
+    notify(v.message);return
   }
   if(!autoOn||!online||s.source!=='本机对局'||v.ticket!==ticket)return
   if(v.kind==='confirmEdition'){
@@ -1058,7 +1109,10 @@ function observed(v){
   saveAuto(true)
 }
 async function enable(automatic){
-  await host.permit(true,automatic)
+  if(enabling)return
+  enabling=true
+  try{await host.permit(true,automatic)}finally{enabling=false}
+  pausedByUser=false
   epoch++;live=true;assistOn=false;assistError='';resetWatch();dismiss();autoOn=automatic
   if(s.source==='示例局'){invalidate();s=M.blank(s.band);savedEntry=null;cleanState=matchKey()}
   render()
@@ -1068,7 +1122,7 @@ async function stop(){
   const pending=dirty()
   analysis.clearQueue()
   autoOn=false;assistOn=false;assistError='';resetWatch()
-  epoch++;live=false;online=false;lastError='';lastRead=0
+  epoch++;live=false;online=false;pausedByUser=false;lastError='';lastRead=0
   if(host)await host.permit(false)
   if(s.source==='本机对局'){s.source='本机快照';cleanState=pending?null:matchKey()}
 }
@@ -1116,7 +1170,7 @@ async function sync(){
         const started=await host.watch({...hints(),...version(),labels:pool()})
         if(epoch!==mark||!autoOn||modal.open)return
         watching=started
-        watchNote=started?'游戏前台自动识别 · Ctrl + Alt + H 停止':'观察暂停 · 模式 '+s.mode
+        watchNote=started?'游戏前台自动识别 · '+(flags.failed.includes('H')?'切出后可停止':keyName('H')+' 停止'):'观察暂停 · 模式 '+s.mode
       }catch(e){
         if(epoch!==mark||!autoOn||modal.open)return
         // 识别器失败时仍然用刚刚读取的对局更新英雄和推荐。
@@ -1148,7 +1202,7 @@ async function sync(){
   }finally{readBusy=false}
 }
 async function scan(){
-  if(autoOn)return notify('已开启自动识别。按 Ctrl + Alt + H 可停止。')
+  if(autoOn)return notify('已开启自动识别。'+(flags.failed.includes('H')?'可在「对局来源」停止。':'按 '+keyName('H')+' 可停止。'))
   if(!host||!live){if(flags.compact){flags=await host.control('compact');chrome()}return connection()}
   if(!online)return notify('尚未读取本局，请先手动选择候选。')
   if(modal.open||scanBusy)return
@@ -1180,6 +1234,10 @@ async function action(a,v){
       return notify(v?'本局关注 · '+paths.active.name:'已恢复自动匹配')
     case 'dismiss':return dismiss()
     case 'settings':return settings()
+    case 'controls':return controlsDialog()
+    case 'resetControls':return controlsDialog(true)
+    case 'saveControls':return saveControls()
+    case 'hideHints':flags=await host.control('hideHints');chrome();return
     case 'connection':return connection()
     case 'gameAssist':return changeAssist(v)
     case 'trial':return trial(v==='4'||(!v&&HexShows.get(lexicon?.patch||D.version,nextShow||s.showId)?.columns===4)?4:3)
@@ -1221,6 +1279,7 @@ async function action(a,v){
       autoCheck=!autoCheck
       dictionaryDialog()
       return checkDictionary(false)
+    case 'resumeAuto':if(live&&pausedByUser&&!autoOn)return enable(true);return
     case 'toggleAuto':return live?enable(!autoOn):beforeSwitch(()=>enable(true))
     case 'toggleLive':
       if(live){await stop();dismiss();return render()}
@@ -1446,7 +1505,7 @@ async function action(a,v){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]')
-  if(b&&!b.disabled&&!switching){
+  if(b&&!b.disabled&&!switching&&!enabling){
     $('toast').classList.remove('show')
     action(b.dataset.a,b.dataset.v).catch(fail)
   }

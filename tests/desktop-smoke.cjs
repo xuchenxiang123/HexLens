@@ -8,7 +8,7 @@ app.setPath('sessionData',dir)
 app.dock?.hide()
 app.disableHardwareAcceleration()
 const shortcuts={}
-globalShortcut.register=(key,fn)=>{shortcuts[key]=fn;return true}
+globalShortcut.register=(key,fn)=>{if(shortcuts[key])return false;shortcuts[key]=fn;return true}
 globalShortcut.unregister=key=>{delete shortcuts[key]}
 // 仅在隔离资料目录中模拟对局、OCR、快捷键与模型接口，不操作游戏或调用云端。
 const errors=[]
@@ -101,6 +101,14 @@ async function run(win,w){
  }
  console.log('Captured at',dir)
  await snap('cards')
+ assert.deepEqual(Object.keys(shortcuts).sort(),['Control+Alt+H','Control+Alt+P','Control+Alt+R'])
+ await click('settings');await click('controls');await snap('keys')
+ await js("document.getElementById('letterJ').value='H'")
+ await click('saveControls');await check('#err','重复')
+ await js("document.getElementById('modJ').value='Shift';document.getElementById('letterJ').value='Y'")
+ await click('saveControls')
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'overlay-controls.json'),'utf8')).keys.J,'Control+Shift+Y')
+ assert.equal(shortcuts['Control+Shift+Y'],undefined)
  await check('.pathStrip','自动 · 普攻特效')
  await click('paths');await check('#inside','国服 26.24 常规')
  await check('.pathItem[open]','破败王者之刃')
@@ -233,7 +241,12 @@ async function run(win,w){
     const overflow=await js("['bar','page','strip','tabs','foot'].filter(id=>{let el=document.getElementById(id);return el.scrollWidth>el.clientWidth+1})")
     assert.deepEqual(overflow,[],tab+' horizontal overflow '+overflow)
  }
+ win.setSize(396,480);await wait(120)
  await click('connection');await check('#inside','开启本机读取')
+ assert.ok(await js("document.querySelector('[data-a=toggleAuto]').getBoundingClientRect().bottom<=document.getElementById('inside').getBoundingClientRect().bottom"))
+ await snap('start')
+ win.setSize(396,570)
+ await js("document.querySelector('.sourceMore summary').click()")
  assert.equal(await js("document.querySelector('[data-a=gameAssist]')===null"),true)
  await js("let show=document.getElementById('showRule');show.value='heartsteel';show.dispatchEvent(new Event('change'))")
  await check('#showHint','贴纸')
@@ -615,7 +628,23 @@ async function run(win,w){
  await check('.displayReport','有评级 3 张')
  await check('.displayReport','需本人在游戏画面中确认')
  await snap('display-report')
- await click('dismiss')
+ await click('dismiss');await wait(300)
+ shortcuts['Control+Shift+Y']()
+ await wait(100);await check('#displayHint','提示已隐藏')
+ await check('#scanState','Ctrl+Shift+Y')
+ await click('connection');await click('hideHints');await click('dismiss');await wait(250)
+ assert.equal((await js("window.lens.info()")).window.hidden,false)
+ const hidden=shortcuts['Control+Shift+Y']
+ shortcuts['Control+Alt+H']();await wait(130)
+ assert.equal(shortcuts['Control+Shift+Y'],undefined)
+ hidden()
+ await check('[data-a=resumeAuto]','恢复自动识别')
+ await click('resumeAuto');await wait(300)
+ assert.equal(typeof shortcuts['Control+Shift+Y'],'function')
+ assert.equal((await js("window.lens.info()")).window.hidden,false)
+ await click('connection');await click('toggleLive')
+ assert.equal(await js("document.querySelector('[data-a=resumeAuto]')"),null)
+
  assert.equal(requests,beforePicks)
  assert.equal(errors.length,0,errors.join('\n'))
 }

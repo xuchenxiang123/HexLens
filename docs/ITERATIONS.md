@@ -17,3 +17,9 @@
 基线 `983d289`（M2 提交）。此前发现图标变化后仍要等 OCR 结束才撤下旧评级。app/watch.ps1 现在先报变化列，watcher.cjs 与 tracking.js 立即撤回相关结论及点击许可，assistant.cjs 与 ui.js 通过牌面序号隔离迟到评分。保留稳定列和原先的独立两帧要求，遮挡不触发补记。未修改评分规则。
 
 新增 tests/tracking-v3.test.cjs 和 watcher.test.cjs 案例。运行 `node --test` 261 项全过，`pwsh -NoProfile -File tests/<名称>-check.ps1` 的 watch、press、board 通过，`electron tests/desktop-smoke.cjs` 通过。真实 Windows OCR 与玩家可见延迟待测。下一步优化启动、快捷键和局内显示偏好。
+
+## 2026-12-29 · M3b · I02–I03
+
+基线 `07f3347`（M3a 提交）。首次连接仍需明确开启，396 × 480 小窗从长文末尾滚动改为首屏审阅与选择。仅在本次读取期间经用户按键暂停后给出单击恢复。原有手动局覆盖提醒、自动 AI 授权、版本确认及独立 Game Assist 链接保留。新增临时收起与改键，在主进程先试注册，通过后原子替换独立设置文件，失败保留原设置。涉及 app 下 controls.cjs、main.cjs、preload.cjs、assistant.cjs、ui.js、style.css 和 tools/pack.py。
+
+`node --test` 267 项通过，含 controls、game-assist-ipc、diagnostics、watcher。用隔离资料目录执行 `electron tests/desktop-smoke.cjs` 通过，检查最小窗截图、重复按键、恢复与停止。快捷键、对局、OCR 和网络均模拟。真实 Windows 全局键占用可能在保存后变化，临时隐藏不停止读取和已授权分析。下一步做本机预览与位置、缩放校准。

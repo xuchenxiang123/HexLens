@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('lens',{
   info:invoke('info'),lexicon:invoke('lexicon'),control:invoke('window'),permit:invoke('permit'),read:invoke('read'),scan:invoke('scan'),
   configure:invoke('key'),ask:invoke('ask'),cancel:invoke('cancel'),
   watch:invoke('watch'),update:invoke('update'),pause:invoke('pause'),copyPlan:invoke('copyPlan'),
-  gameAssist:invoke('gameAssist'),
+  gameAssist:invoke('gameAssist'),saveControls:invoke('saveControls'),
   on:handler=>ipcRenderer.on('event',(_e,{kind,value})=>handler(kind,value))
 })
 

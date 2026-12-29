@@ -8,7 +8,7 @@ const ai=require('./ai.cjs')
 const ui=pathToFileURL(path.join(__dirname,'index.html')).href
 let win, vault, locked=false, activeRequest, saving=false, scanning=false, captureAllowed=false
 let compact=false, normalHeight, top=true, alpha=1, assistant
-const failed=[]
+let controls
 app.setName('HexLens')
 app.setAppUserModelId?.('HexLens.Overlay')
 const dir=app.getPath('userData')
@@ -69,7 +69,7 @@ function geometry() {
   return {width,height,x:Math.max(a.x,Math.min(a.x+a.width-width,box?.x??a.x+a.width-width-28)),
     y:Math.max(a.y,Math.min(a.y+a.height-height,box?.y??a.y+Math.round((a.height-height)/2)))}
 }
-function flags(){ return {locked,compact,top,alpha,failed} }
+function flags(){ return {locked,compact,top,alpha,hidden:assistant?.hidden()||false,...controls.snapshot()} }
 function send(kind,value) {
   if(win && !win.isDestroyed()) win.webContents.send('event',{kind,value})
 }
@@ -90,7 +90,8 @@ function action(type,arg) {
   else if(type==='min') win.minimize()
   else if(type==='top') {top=!top;win.setAlwaysOnTop(top,'floating')}
   else if(type==='alpha' && Number.isFinite(arg)) {alpha=Math.max(.55,Math.min(1,arg));win.setOpacity(alpha)}
-  else if(type==='lock' && !failed.includes('P')) lock(!locked)
+  else if(type==='lock' && !controls.failed().includes('P')) lock(!locked)
+  else if(type==='hideHints') assistant.toggleHidden()
   else if(type==='compact') {
     compact=!compact
     const b=win.getBounds()
@@ -125,7 +126,13 @@ function start() {
   const relay=require('./game-assist.cjs').createGameAssist()
   let linkGeneration=0
   function stopLink(){linkGeneration++;relay.stop()}
-  assistant=require('./assistant.cjs').attach(win,send,lexicon?.matcher,{publish:view=>relay.publish(view),stop:stopLink})
+  controls=require('./controls.cjs').createControls(fs,path.join(dir,'overlay-controls.json'),globalShortcut,{
+    H:toggle,P:()=>lock(!locked),R:()=>{if(!scanning&&win.isVisible())send('ocr')},
+    J:()=>assistant.toggleHidden()
+  })
+  const stateChanged=()=>send('window',flags())
+  assistant=require('./assistant.cjs').attach(win,send,lexicon?.matcher,{publish:view=>relay.publish(view),stop:stopLink},
+    {key:controls.key,active:on=>{controls.active(on);stateChanged()},stateChanged})
   function revoke(){captureAllowed=false;assistant.disable()}
   win.webContents.on('render-process-gone',revoke)
   win.webContents.on('did-start-navigation',revoke)
@@ -141,8 +148,11 @@ function start() {
   })
   win.on('closed',()=>app.quit())
   win.on('restore',()=>{if(locked)lock(false)})
-  for(const [key,invoke] of Object.entries({H:toggle,P:()=>lock(!locked),R:()=>{if(!scanning && win.isVisible())send('ocr')}}))
-    if(!globalShortcut.register('Control+Alt+'+key,invoke)) failed.push(key)
+  route('saveControls',prefs=>{
+    if(assistant.watching()||scanning)throw Error('请在识别暂停后修改局内设置。')
+    controls.save(prefs)
+    return flags()
+  },true)
   route('info',()=>({providers:vault.status(),window:flags(),lexicon:lexicon?.read()}))
   route('lexicon',force=>{
     if(!lexicon)throw new Error('离线数据缺少匹配的符文编号，请用新版数据工具更新。')
