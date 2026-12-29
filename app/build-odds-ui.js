@@ -25,7 +25,7 @@
       }).join('')
       const names=base.cards.map(c=>[c.name,c.name+' · '+rarities.find(([k])=>k===c.rarity)[1]])
       const target=groups.map(g=>g.join('、')).join('\n')
-      wrap('抽卡试算','<div class="blLine">'+esc(join(origin?.name||'自选目标',useCurrent?'已带入本人确认卡':'空白对局','静态池 '+version))+'</div>'+
+      wrap('抽卡试算','<div class="blLine">'+esc(join(origin?.displayName||origin?.name||'自选目标',useCurrent?'已带入本人确认卡':'空白对局','静态池 '+version))+'</div>'+
         note('同品质等权，单轮不放回，每轮最多拿一张。仅估算强化，不估计实际成型率。')+
         '<div id="blOddsInput">'+field('每行一组，组内用顿号分隔，按行依次优先',area('blGroups',target,'大法师\n灵巧、双刀流','maxlength="4096"'))+
         '<div class="blTools blAddCard">'+select('blCard',[['','选择强化…'],...names],'')+small('buildAddGroup','新增组')+small('buildAddAlt','组内替代')+'</div>'+

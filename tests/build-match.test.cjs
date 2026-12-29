@@ -185,3 +185,34 @@ test('个人互刷目标把大法师提升为实际必需。推断、搭配、�
     s.rounds=[];assert.equal(read().complete,true)
   }
 })
+
+test('同一局的同名标签取自锁定顺序，筛选、装备、偏好和卡位不改变对应关系',()=>{
+  const s=play('h412-lantern')
+  const row=s.buildBook.builds.find(r=>r.id==='h412-lantern')
+  const a={...row,id:'u-lamp-a',status:'custom',gear:['中娅沙漏'],conflicts:['灵巧']},
+    b={...row,id:'u-lamp-b',status:'custom',gear:['大天使之杖']}
+  const initial=structuredClone(s.buildBook)
+  const book={...s.buildBook,builds:[...s.buildBook.builds,a,b]}
+  const baseline=structuredClone(book)
+  const collision=B.displayNames(book)
+  assert.deepEqual([...collision.keys()],[row.id,a.id,b.id])
+  assert.equal(collision.get(row.id).displayName,'内置 · '+row.name)
+  assert.deepEqual([collision.get(a.id).shortName,collision.get(b.id).shortName],['个人1·中娅沙漏','个人2·大天使之杖'])
+  const facts={...s,buildBook:book,pathId:b.id}
+  for(const changed of [{},{items:['大天使之杖']},{picked:['灵巧']},{preferences:{priority:['大天使之杖']}},{candidates:['灵巧','装甲冲击','吞噬灵魂']}]){
+    const v=view({...facts,...changed})
+    assert.equal(v.active.name,row.name)
+    assert.equal(v.active.displayName,'个人2 · '+row.name)
+    assert.equal(v.active.uid,b.id)
+    assert.equal(v.active.shortName,collision.get(b.id).shortName)
+    if(changed.picked)assert.ok(!B.selectable(v).some(r=>r.id===a.id))
+  }
+  assert.deepEqual(book,baseline)
+  assert.deepEqual(s.buildBook,initial)
+  assert.equal(B.displayNames(initial).size,0)
+  assert.equal(view(s).active.displayName,undefined)
+  const historical=structuredClone(facts)
+  const switched={...facts,buildBook:{...book,builds:[row,b]}}
+  assert.equal(view(switched).active.displayName,'个人 · '+row.name)
+  assert.equal(view(historical).active.displayName,'个人2 · '+row.name)
+})

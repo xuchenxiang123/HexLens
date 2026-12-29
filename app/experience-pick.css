@@ -97,3 +97,12 @@
   .xpPick summary:focus-visible,.xpPick .pkPath button:focus-visible{outline-color:Highlight}
   .xpPick .pkPath.picked{border-left:2px solid Highlight}
 }
+
+/* 同英雄有多条个人玩法时，给每个选择按钮下的装备和附加条件留出空间。 */
+@media(max-height:700px){
+  .xpPick .pkRoutes:has(>.pkPath:nth-child(5)) details:not([open]) .pkHow{display:none}
+}
+@media(max-height:530px){
+  .xpPick .pkRoutes:has(>.pkPath:nth-child(5)){--pk-gap:1px}
+  .xpPick .pkRoutes:has(>.pkPath:nth-child(5)) .pkNeeds{margin-top:1px}
+}

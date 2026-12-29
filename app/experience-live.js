@@ -45,8 +45,15 @@
       '无需核心强化':''
     const summary=byItem?progress||(!noCore&&cards.length?'强化已选':''):
       status.startsWith('请在主窗')?'条件待核':status
-    const short=r.baseComplete&&!r.complete?'基础已满足':'条件待核'
-    return line(32,name,summary&&!fits(name+' · '+summary,32)?short:summary,noCore)
+    // 同名标记也占标题宽度。先尝试短标，再省略基础状态，不能丢掉目标的单位或否定词。
+    if(!summary)return line(32,name,noCore)
+    for(const condition of unique([summary,summary.replace(/^基础已满足 · /,'')])){
+      for(const title of unique([name,text(r.shortName)].filter(Boolean))){
+        if(fits(title+' · '+condition,32))return line(32,title,condition,noCore)
+      }
+    }
+    const short=r.theoretical==='missing'?'数值未达标':r.theoretical==='unknown'?'数值待核对':'条件待核'
+    return line(32,name,short,noCore)
   }
 
   function equipment(r,m,input,blocked){

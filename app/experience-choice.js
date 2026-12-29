@@ -87,7 +87,7 @@
     // 整句展示，避免将警示或否定截成相反意思。长风险有更简短的退路时优先给退路。
     const fallback=pivot&&(!risk||risk.length>44&&pivot.length<risk.length)
     const trade=fallback?term('退路',pivot):term('风险',risk||'资料待核')
-    return {id:r.id,name:text(r.name)||'未命名流派',active,evidence,tip:text(r.tip),trade,
+    return {id:r.id,name:text(r.displayName)||text(r.name)||'未命名流派',active,evidence,tip:text(r.tip),trade,
       requirements:requirements(r,checks),conditions:conditions(r,checks),
       action:active?'':confirm?'journeyChoose':'setPath',label:active?'已选':confirm?'确认选用':activeId?'改选':'选用'}
   }

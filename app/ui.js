@@ -512,11 +512,11 @@ function pathStrip(gear=false){
     const model=journeyChoices()
     if(!model?.rows.length)return ''
     const scope=model.confirm?note('若本局为 26.24 常规海斗，可直接选择本局流派。'):''
-    return scope+'<div class="blTools">'+model.rows.map(r=>btn(model.confirm?'journeyChoose':'setPath',esc(r.name),'smallBtn',r.id)).join('')+'</div>'
+    return scope+'<div class="blTools">'+model.rows.map(r=>btn(model.confirm?'journeyChoose':'setPath',esc(r.displayName||r.name),'smallBtn',r.id)).join('')+'</div>'
   }
   if(paths.reason&&!paths.confirm)return note(esc(paths.reason))
   const row=paths.active
-  const title=paths.confirm?(draftBound?'待确认 · '+draftChoice.name:'流派未开启'):row?(paths.manual?'关注 · ':'自动 · ')+row.name:'自动匹配流派'
+  const title=paths.confirm?(draftBound?'待确认 · '+draftChoice.name:'流派未开启'):row?(paths.manual?'关注 · ':'自动 · ')+(row.displayName||row.name):'自动匹配流派'
   const brief=row?.flow&&HexExperience.brief(row,{scene:'main'})
   const tip=paths.confirm?paths.reason:s.buildWarning||(!row?(paths.selectionMissing?'关注的条件暂不可用，请重新核对':'可手动关注，确认核心后自动匹配'):
     row.flow?[brief.status,gear&&row.order.length?'参考 '+row.order.slice(0,2).join('、'):brief.detail].filter(Boolean).join(' · '):
@@ -556,7 +556,7 @@ function pathDialog(focus){
   openDialog('选择流派','<div class="pathVersion">'+esc(HexPaths.title)+' · '+esc(paths.version?'本局库 '+paths.version:'旧版路线')+'</div>'+
     flowUI.toolbar()+
     '<div class="pathAuto">'+btn('setPath',icon(paths.manual?'team':'check')+' 自动匹配','smallBtn '+(paths.manual?'':'accent'),'')+
-    '<span class="flex">'+esc(paths.manual?'关注中 · '+paths.active.name:paths.auto?'当前 · '+paths.auto.name:'等待核心强化')+'</span></div>'+
+    '<span class="flex">'+esc(paths.manual?'关注中 · '+(paths.active.displayName||paths.active.name):paths.auto?'当前 · '+(paths.auto.displayName||paths.auto.name):'等待核心强化')+'</span></div>'+
     (list.map(detail).join('')||message('当前英雄和词库没有可用路线。'))+
     note('关注只对本局有效，不改变历史评分和卡位。候选与推断不计为已选。流派条件按各条说明核对。')+
     (list.some(r=>!r.flow)?note('兼容的旧版路线沿用核心任选与装备示例。新版的必需强化、装备和试算均逐项列明。'):'')+
@@ -565,7 +565,7 @@ function pathDialog(focus){
 function pathBadge(info){
   if(!info)return ''
   return '<span class="pathTag '+(info.conflict?'caution':info.focus?'related':'')+'">'+
-    esc(info.conflict||info.row.name+(info.focus?' · '+info.role:''))+'</span>'
+    esc(info.conflict||(info.row.displayName||info.row.name)+(info.focus?' · '+info.role:''))+'</span>'
 }
 function cardFace(r,custom,observing=false){
   const best=r.score!==null&&r===res.cards[0]
@@ -648,7 +648,7 @@ function journeyCards(){
   const paused=pausedByUser&&!autoOn?btn('resumeAuto','恢复画面观察','minor wide'):''
   const picked=s.picked.filter(n=>!s.rounds.some(r=>r.inferred&&r.name===n))
   const inferred=s.picked.filter(n=>!picked.includes(n))
-  const description=!row&&paths.manual?block(esc(paths.active.name))+note(esc(paths.active.tip)):''
+  const description=!row&&paths.manual?block(esc(paths.active.displayName||paths.active.name))+note(esc(paths.active.tip)):''
   const progress=row?'':pathStrip()+description
   const cue=!current&&rule?note(esc(rule.name+' · '+rule.tip)):''
   const keys=paths.rows?.some(r=>r.flow&&r.eligible)&&!flags.failed.includes('F')&&autoOn?
@@ -1021,7 +1021,7 @@ function rounds(){
 function details(n){
   const r=E.card(D,s,n)
   const route=HexPaths.card(paths,n)
-  const related=route?btn('paths',icon(route.row.icon)+'<span class="flex"><strong>'+esc(route.row.name+' · '+route.role)+
+  const related=route?btn('paths',icon(route.row.icon)+'<span class="flex"><strong>'+esc((route.row.displayName||route.row.name)+' · '+route.role)+
     '</strong><small>'+esc(route.conflict||route.cue||route.row.tip)+'</small></span>'+icon('right'),'pathStrip',route.row.id):''
   const guide=HexInsights.cardGuide(r,s)
   const tip=HexInsights.tradeoff(r,s)
@@ -1489,7 +1489,8 @@ function observed(v){
     if(choiceSession)dismiss()
     if(next)s.pathId=next
     else delete s.pathId
-    const label=journey&&next?HexPaths.evaluate(D,s).active?.name:''
+    const selected=journey&&next?HexPaths.evaluate(D,s).active:null
+    const label=selected?.displayName||selected?.name||''
     paintWatch(journey?(next?'本局关注 · '+label:'已取消关注'):'');saveAuto()
     return
   }
@@ -1821,7 +1822,7 @@ async function action(a,v){
       if(paths.reason||v&&!paths.rows.some(r=>r.id===v))return
       if(v)s.pathId=v;else delete s.pathId
       dismiss();paintWatch();saveAuto()
-      return notify(v?'本局关注 · '+paths.active.name:journey?'已取消本局关注':'已恢复自动匹配')
+      return notify(v?'本局关注 · '+(paths.active.displayName||paths.active.name):journey?'已取消本局关注':'已恢复自动匹配')
     case 'dismiss':return dismiss()
     case 'settings':return settings()
     case 'controls':return controlsDialog()

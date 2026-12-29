@@ -64,7 +64,7 @@
   }
   function brief(row,{scene='main',mode='smart'}={}){
     if(!row?.flow)return empty()
-    const title=text(row.name)||'未命名流派'
+    const title=text(row.displayName)||text(row.name)||'未命名流派'
     if(scene==='start'){
       const req=requirements(row)
       return {title,status:req.cards,detail:req.gear||text(row.tip)}
@@ -134,7 +134,7 @@
     if(!row?.flow)return ''
     const {active,manual,open}=options
     const readOnly=options.readOnly||row.evidence==='review'||row.evidence==='invalid'
-    const title=text(row.name)||'未命名流派'
+    const title=text(row.displayName)||text(row.name)||'未命名流派'
     const tone=text(row.conflict)?'conflict':row.complete===true?'met':
       row.theoretical==='missing'||list(row.byState?.missing).length?'missing':'unknown'
     const role=readOnly?'只读':active?(manual?'关注中':'自动匹配'):''

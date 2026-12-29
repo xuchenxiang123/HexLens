@@ -86,3 +86,10 @@
 #journeyInline[data-fit] .xcTerms{margin-top:1px;gap:1px 9px}
 #journeyInline:is([data-fit=tip],[data-fit=brief]):has(.xcRoutes>li:nth-child(2)) .xcTrade,
 #journeyInline[data-fit=brief]:has(.xcRoutes>li:nth-child(2)) .xcTip{display:none}
+
+/* 五条以上含个人玩法时，摘要继续保留每一项实际条件和完整点击区域。 */
+#journeyInline[data-fit=brief]:has(.xcRoutes>li:nth-child(5)){
+  .xcEntry{padding-block:2px}
+  .xcTitle>strong{font-size:14px;line-height:1.3}
+  .xcTerms{margin-top:0;line-height:1.36;column-gap:7px}
+}
