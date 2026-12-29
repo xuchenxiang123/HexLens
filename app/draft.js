@@ -48,7 +48,21 @@
     if(!row)return {reason:'本局词库没有预选流派的核心强化'}
     return {pathId:row.id,name:row.name}
   }
-  const api=Object.freeze({standings,search,paths,resolve})
+  // 选人页的“确认预选”只确认当前选人轮次的常规海斗。查询其他英雄、
+  // 手动框选或普通预选都不能代替这次确认。已知版本冲突仍由流派库拒绝。
+  function handoff(data,choice,state,follow){
+    if(!choice?.round)return resolve(data,choice,state)
+    if(follow?.round!==choice.round||follow.state!=='playing')return {reason:'选人场次已变更'}
+    if(choice.edition!==root.HexPaths.edition||state.pathEdition)return resolve(data,choice,state)
+    const result=resolve(data,choice,{...state,pathEdition:choice.edition})
+    return result.pathId?{...result,edition:choice.edition}:result
+  }
+  function belongs(choice,follow){
+    if(!choice?.round)return true
+    if(follow.round!==choice.round)return false
+    return follow.state==='playing'||follow.state==='select'&&follow.hero===choice.hero
+  }
+  const api=Object.freeze({standings,search,paths,resolve,handoff,belongs})
   root.HexDraft=api
   if(typeof module!=='undefined')module.exports=api
 })(globalThis)

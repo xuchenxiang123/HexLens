@@ -1,6 +1,6 @@
 # 海斗镜 · HexLens
 
-当前开发分支为 **0.8.0-rc.2 本地候选**。请使用本次候选对应的文件，公开 main 分支可能仍是其他版本。参阅[版本变化](CHANGELOG.md)、[玩家操作](docs/PLAYER_FLOW.md)和 [Windows 验收说明](docs/WINDOWS_ACCEPTANCE.md)。
+当前开发分支为 **0.8.0-rc.3 本地候选**。请使用本次候选对应的文件，公开 main 分支可能仍是其他版本。参阅[版本变化](CHANGELOG.md)、[玩家操作](docs/PLAYER_FLOW.md)和 [RC3 选人及 Windows 复测](docs/DRAFT_FOLLOW.md)。[RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
 
 海斗镜是一款面向《英雄联盟》海克斯大乱斗的本地复盘工具。输入英雄、候选强化和双方阵容，就能比较选卡、查看出装依据、回顾每轮选择。浏览器可以直接运行离线版，无需登录或配置 API Key。
 
@@ -13,7 +13,7 @@
 
 ### 第一次使用，先用浏览器试一局
 
-1. 本地候选直接打开 `HexLens-0.8.0-rc.2-Preview.html`，或完整解压同版源码包 `HexLens-0.8.0-rc.2-Source.zip`。[公开 main 分支源码](https://github.com/xuchenxiang123/HexLens/archive/refs/heads/main.zip) 仅对应公开版本。
+1. 本地候选直接打开 `HexLens-0.8.0-rc.3-Preview.html`，或完整解压同版源码包 `HexLens-0.8.0-rc.3-Source.zip`。[公开 main 分支源码](https://github.com/xuchenxiang123/HexLens/archive/refs/heads/main.zip) 仅对应公开版本。
 2. 使用源码时，在解压目录进入 `app`，双击 **`index.html`**。看到亚索示例局就启动成功了。无需安装 Node.js 或 Python，也不用启动游戏。
 3. 在「选卡」页点击「换成单前排」，再换回双前排。随附的 16.24 示例使用全体分段，对面有蒙多医生和蕾欧娜两名前排时，第三张「巨人杀手」从 B 升至 A，历史胜率仍为 59.3%。点击牌面可查价值分和样本量，点「评级说明」可查分档依据。
 4. 想试试识别流程，可以点「识别演练 → 刷新中间一张 → 直接收起面板」，确认没有记录选择。点「重来一次」后直接点一张卡，就能看到「推断已选」。演练不截屏，也不改动当前对局。
@@ -28,7 +28,7 @@
 
 点「选卡 → 选流派」，展开任意一条查看核心强化、搭配、装备示例和使用条件。点「关注」后会跟随本局，切回「自动匹配」可根据已确认的核心重新判断。也可从「出装」或候选详情进入。当前有 11 个通用流派和 9 个英雄专属玩法，按英雄过滤。示例局从「灵巧」识别出普攻特效，第二张「秘术冲拳」会标出搭配关系。换成锤石可查看「叠甲重击」，换成卡莎可查看「技能挂特效」。
 
-本库只对应巨星之路赛季国服 **26.24 常规海克斯大乱斗**，数据版本为 16.24。网页和手动对局按随包模式展示。桌面版在「对局来源 → 本局规则与流派」勾选「本局是国服 26.24 常规海斗，开启流派」，或连接后点选卡页「确认版本」。每局确认一次。对局接口不一定提供补丁和队列，词库更新也不等于客户端版本核验。经典模式版、巅峰赛、活动规则和其他补丁请保持关闭。
+本库只对应巨星之路赛季国服 **26.24 常规海克斯大乱斗**，数据版本为 16.24。网页和手动对局按随包模式展示。桌面版在「对局来源 → 本局规则与流派」勾选「本局是国服 26.24 常规海斗，开启流派」，或连接后点选卡页「确认版本」。也可在自动跟随选人时点当前英雄的「确认预选」，同时确认这局的版本。每局确认一次。对局接口不一定提供补丁和队列，词库更新也不等于客户端版本核验。经典模式版、巅峰赛、活动规则和其他补丁请保持关闭。
 
 流派关注不会为卡片加分、改变卡位或自动购买装备。候选、推断与已确认分开显示，推断选择需核对后才会触发流派自动匹配。论坛思路和本版机制的出处见[流派资料](流派资料.md)。
 
@@ -46,7 +46,9 @@
 
 点海斗镜标题栏的「选人」。按分段看 16.24 常规海斗历史胜率、样本和强度名次，点加号最多比较三位英雄。宽窗可边看榜单边选流派，底部预选名可跳回原英雄。打开英雄即可查看流派的核心、装备和风险。预选只在本次运行有效，进入同英雄、同规则的本机对局并确认版本后才跟随。网页可手动查询和演练。
 
-Windows 可另行授权「自动识别」。切回联盟客户端，在半透明框上圈出一个完整英雄名或称号。仅在该客户端前台做局部中文识别，不读取账号接口或自动锁定英雄。离开选人请点「停止」，同一客户端窗口内换页无法自动判断。识别结果需要自己核对，[范围与限制](docs/PLAYER_FLOW.md#本次自动识别英雄)见说明。
+Windows 选「选人 → 自动跟随 → 允许跟随并读取本机对局」。排队时可点「收起待命」。进入选人后自动显示当前英雄，换英雄时更新。点本人英雄对应流派的「确认预选」，同时确认本局为国服 26.24 常规海斗。进入游戏收起选人，匹配才沿用一次。授权到本次退出为止，跨局有效。也可只跟随选人，不读取局内数据。
+
+客户端跟随只查询阶段和本人英雄，使用本机连接口令，不读队友资料，不截图，不代选。连接失败可另行授权「框选」，切回客户端圈住完整中文名或称号。框选模式换页请主动停止。详见[权限、版本和实机限制](docs/DRAFT_FOLLOW.md)。
 
 ### 想用 Windows 悬浮窗和自动识别
 
@@ -93,7 +95,7 @@ npx.cmd electron@45.8.2 ./app
 
 | 快捷键 | 作用 |
 | --- | --- |
-| `Ctrl + Alt + H` | 选人时停止名称识别，局内停止观察并返回主界面，其他时候切换窗口显隐或解除穿透 |
+| `Ctrl + Alt + H` | 选人时停止客户端跟随或框选，局内停止观察并返回主界面，其他时候切换窗口显隐或解除穿透 |
 | `Ctrl + Alt + J` | 临时收起或恢复局内提示，同时清空固定面板上的卡牌。自动识别与已授权的分析继续运行 |
 | `Ctrl + Alt + P` | 切换鼠标穿透 |
 | `Ctrl + Alt + R` | 仅开启本机读取且助手可见时，单次识别前台游戏的三张候选 |
@@ -145,6 +147,7 @@ npx.cmd electron@45.8.2 ./app
 
 本地分析和识别不设每日调用上限，默认不自动请求云模型。浏览器与桌面版分别保存偏好和复盘。删除便携包不会清除系统用户目录中的应用资料。
 
+- **选人跟随**。默认关闭。授权后从本机联盟客户端安装目录读取临时连接信息。仅用本机 HTTPS，口令不保存、不传到渲染页面、不上传。Riot 未正式支持第三方使用此接口。仅跟随选人不启用局内读取、画面识别或云服务。
 - **本机对局和 OCR**。使用本机游戏接口及系统文字识别。局部截图、OCR 原文和点击坐标仅在内存中处理。复盘中可以保存识别出的卡名、装备和局面。
 - **可选模型**。可选择 DeepSeek、OpenAI、Gemini 或本机 Ollama。云服务密钥默认仅供本次会话使用，可选择系统加密保存。「查看发送内容」预览当前任务和匿名快照，含英雄、对局时间、装备、战绩、强化、历史轮次与本地分析。请求使用发送时的最新局面。自由提问可单独预览和发送，请勿填写账号或密钥。自动模式无需逐次确认，云服务可能计费或限流。
 - **本地 MCP**。使用 Node.js 22 或更高版本，通过标准输入输出提供六个只读工具。客户端显式传入英雄、装备和阵容，服务不会自行读取桌面局面或应用密钥。使用云模型的客户端可能将查询内容发送给服务商。参见 [MCP 配置和示例](MCP说明.md)。
@@ -162,7 +165,7 @@ npx.cmd electron@45.8.2 ./app
 | 运行单元及 MCP 测试 | Node.js 22+ | `node --test` |
 | 启动桌面应用 | Electron 45.8.2 | `electron ./app` |
 | 便携包合成自检 | Windows PowerShell，无需安装 Node | 解压后执行 `powershell.exe -NoProfile -File .\resources\tests\windows-check.ps1` |
-| 选人模拟与切局测试 | Electron 45.8.2，Node 支持 GC | `electron ./tests/draft-smoke.cjs`、`electron ./tests/draft-layout.cjs` 和 `node --expose-gc ./tests/soak.cjs` |
+| 选人模拟与切局测试 | Electron 45.8.2，Node 支持 GC | `electron ./tests/draft-follow-smoke.cjs`、`electron ./tests/draft-smoke.cjs`、`electron ./tests/draft-layout.cjs` 和 `node --expose-gc ./tests/soak.cjs` |
 | 运行模拟桌面联调 | Electron 45.8.2 | `electron ./tests/desktop-smoke.cjs` |
 | 检查 OCR 脚本和模拟坐标 | PowerShell | `pwsh -NoProfile -File ./tests/watch-check.ps1` |
 | 模拟卡面点击与复采撤销 | PowerShell | `pwsh -NoProfile -File ./tests/press-check.ps1` |
@@ -176,7 +179,7 @@ npx.cmd electron@45.8.2 ./app
 ```sh
 python3 tools/pack.py --runtime electron-v45.8.2-win32-x64.zip --output dist
 python3 -B tests/package-check.py --runtime electron-v45.8.2-win32-x64.zip --output dist
-electron tests/preview-smoke.cjs dist/HexLens-0.8.0-rc.2-Preview.html
+electron tests/preview-smoke.cjs dist/HexLens-0.8.0-rc.3-Preview.html
 ```
 
 更新统计前请阅读[数据说明](NOTICE-data.md)。`python3 tools/update_data.py` 会联网获取并替换数据。可先用 `--output` 指定另存路径。新版统计包带有符文编号。更新后请重启 MCP 服务，并重新构建单文件预览。
@@ -192,7 +195,7 @@ electron tests/preview-smoke.cjs dist/HexLens-0.8.0-rc.2-Preview.html
 | `app/lexicon.cjs`、`app/icon-store.cjs` | 词库、图标索引的更新、校验和缓存 |
 | `app/icons.cjs`、`app/icon-index.json` | 局部图标匹配及随包特征 |
 | `app/shows.js` | 按已核实的版本提供演出规则 |
-| `app/draft.js`、`draft-ui.js`、`draft-watch.cjs/ps1`、`draft-probe.cs` | 选人比较、预选交接、单次框选和本地名称识别 |
+| `app/draft.js`、`draft-ui.js`、`draft-client.cjs`、`draft-follow.cjs`、`draft-watch.cjs/ps1`、`draft-probe.cs` | 客户端选人跟随、英雄比较、预选交接、单次框选和本地名称识别 |
 | `app/main.cjs`、`app/assistant.cjs` | 桌面窗口、快捷键和自动识别生命周期 |
 | `mcp/` | 本地只读服务和编号表 |
 | `tests/`、`tools/` | 测试、数据更新和打包 |

@@ -72,14 +72,16 @@ let savedEntry=null,cleanState=matchKey(),switching=false
 let nextShow='',partialSlots=null,offerRow=0
 let nextPathEdition='',paths
 let draftChoice=null,draftBound=false,draftExpiry
+let client={state:'off'},dismissedRound=0,followBusy=false,linkedRead=false,firstLiveRound=0,readTimer
 const draft=HexDraftUI.create({$,btn,esc,rate,icon,bands,notify,choice:()=>draftChoice,plan:setDraft,
+  follow:()=>client,reading:()=>live,
   manual:(hero,band)=>{
     const next=M.blank(band)
     M.choose(next,'blue',0,hero)
     if(draftChoice?.hero===hero)next.pathId=draftChoice.pathId
     return replace(next)
   },connect:connection,fail,request:()=>{
-    openDialog('本次选人识别',
+    openDialog('本次框选识别',
       note('Windows 实验功能。把海斗镜移到一旁，允许后 30 秒内切回联盟选人页。')+
       note('只框一位英雄的完整中文名或称号。单字名请框称号。避开昵称和聊天，Esc 或右键取消。')+
       note('仅在前台 LeagueClientUx 用系统中文 OCR 读取所框区域，不保存、不上传。切出暂停，退出助手选人页、收起主窗或满 10 分钟停止。')+
@@ -95,18 +97,96 @@ function setDraft(choice){
   },15*60*1000)
   chrome()
 }
-function closeDraft(){draft.close();chrome()}
+function closeDraft(){
+  if(client.state==='select')dismissedRound=client.round
+  draft.close();chrome()
+}
+function followDialog(){
+  const connect=!live
+  openDialog('自动跟随客户端',
+    '<div class="followSteps">选人自动展开　›　换人更新　›　开局收起</div>'+
+    note('本次运行内跨局有效。仅在本机用联盟客户端临时口令查询阶段和你自己的英雄。口令不保存、不上传。不截图，不代选。')+
+    note('选人时显示常规海斗历史数据。点「确认预选」确认当局版本，进局后核对英雄、模式和卡池。')+
+    (connect?note('要自动接入，还需开启本机对局读取。每 5 秒同步局内英雄、阵容、装备和战绩，会替换当前局面。'+
+      (mode==='auto'?'已有 AI 自动解读授权，可能产生费用。':'不会开启局内画面识别或 AI。')):note('已开启的本机对局读取和局内设置保持不变。'))+
+    '<div class="usageRisk">Riot 未正式支持此接口供第三方使用。可随时停止跟随，连接失败可另选框选。</div>'+
+    btn('draftFollowAccept',connect?'允许跟随并读取本机对局':'允许本次运行自动跟随','primary wide',connect?'read':'only')+
+    (connect?btn('draftFollowAccept','仅跟随选人，不读取局内数据','minor wide','only'):''))
+}
+async function startFollow(withRead){
+  if(followBusy||client.state!=='off'||!draft.visible())return
+  followBusy=true
+  try{
+    await host.draft('follow')
+    dismiss()
+    if(withRead&&!live){
+      linkedRead=true
+      try{await enable(false,true)}
+      catch(e){linkedRead=false;await host.draft('unfollow');throw e}
+    }
+  }finally{followBusy=false}
+}
+function openFollowing(){
+  if(client.state!=='select'||client.round===dismissedRound||flags.compact||flags.locked||
+    modal.open||draft.visible()||online||scanBusy||switching)return
+  draft.open(s.band,true)
+  chrome()
+}
+function clientChanged(next){
+  const previous=client
+  client=next
+  if(next.state==='select'&&previous.round!==next.round&&draftChoice&&!draftChoice.round&&!draftBound){
+    // 手动预选允许在进入选人之前完成，但不继承“确认预选”的版本声明。
+    draftChoice={...draftChoice,round:next.round}
+  }
+  // 姓名相同也可能是重排后的另一局。单次确认和流派只属于当前选人流水号。
+  if(!HexDraft.belongs(draftChoice,next)){
+    setDraft(null)
+    notify('选人已变化，已清除本次预选。')
+  }
+  const changedSelection=next.state==='select'&&previous.round!==next.round
+  if(changedSelection||next.state==='idle'&&(online||previous.state==='playing'||readBusy)){
+    // 非对局阶段立即让旧读取失效，不让上次对局的接口结果抢先消耗新预选。
+    epoch++
+    online=false
+    if(autoOn){
+      resetWatch()
+      host.pause().catch(fail)
+    }
+  }
+  if(next.state==='select'){
+    firstLiveRound=next.round
+  }else if(next.state!=='playing')firstLiveRound=0
+  const departing=previous.state==='select'&&['idle','playing'].includes(next.state)
+  if(departing&&draft.visible()){
+    closeDraft()
+    if(next.state==='playing'&&!modal.open)host.draft('fold').catch(fail)
+  }else if(draft.visible())draft.clientChanged(previous)
+  else openFollowing()
+  if(next.state==='off'&&linkedRead){
+    linkedRead=false
+    if(live)stop().then(()=>{render();draft.refresh()}).catch(fail)
+  }
+  if(next.state==='playing'&&live&&!online){
+    // 开局立即读取后重新计时，避免与大厅期间的旧定时器在同一秒重叠。
+    restartReadTimer()
+    queueMicrotask(sync)
+  }
+  chrome()
+  if($('sourcePanel')&&next.state==='off')connection()
+}
 function carryDraft(state,fresh=false){
   if(!draftChoice)return ''
   // 预选只能在第一次读到新局时绑定。绑定后可稍晚确认版本，再次切局就丢弃。
   const stale=draftBound?fresh:!fresh
-  const result=stale?{reason:'对局已变更'}:HexDraft.resolve(D,draftChoice,state)
+  const result=stale?{reason:'对局已变更'}:HexDraft.handoff(D,draftChoice,state,client)
   if(result.confirm){
     draftBound=true;clearTimeout(draftExpiry)
     return '预选 '+draftChoice.name+' · 请确认本局版本'
   }
   setDraft(null)
   if(result.reason)return '已取消预选 · '+result.reason
+  if(result.edition)state.pathEdition=result.edition
   state.pathId=result.pathId
   return '已关注预选流派 · '+result.name
 }
@@ -171,10 +251,11 @@ function openDialog(name,html){
 }
 function dismiss(){
   if($('hintPreview'))host.previewHints(null).catch(fail)
-  const resume=modal.open&&autoOn
+  const resume=modal.open&&(autoOn||live&&client.state==='playing'&&!online)
   if(modal.open)modal.close()
   modal.innerHTML='';active=null
   if(resume)queueMicrotask(sync)
+  if(client.state==='select')queueMicrotask(openFollowing)
 }
 modal.addEventListener('cancel',e=>{e.preventDefault();dismiss()})
 modal.addEventListener('click',e=>{if(e.target===modal && !e.target.closest('button')){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}})
@@ -231,8 +312,8 @@ function scanLabel(){
   return pausedByUser?'自动已暂停 · 本机读取中':shortcut('R')+'　单次识别'
 }
 function chrome(){
-  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.8 RC2</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
-    ${flags.compact||flags.locked||online?'':btn('draftToggle',icon(draft.visible()?'undo':'avatar')+(draft.visible()?'返回':'选人'),'draftLink'+(draftChoice?' hasPlan':''),'',draft.visible()?'返回助手':draftChoice?'已预选 · '+draftChoice.name:'海斗选人 · 比胜率与预选流派')}
+  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.8 RC3</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
+    ${flags.compact||flags.locked||online?'':btn('draftToggle',icon(draft.visible()?'undo':'avatar')+(draft.visible()?'返回':client.state==='off'?'选人':client.state==='unavailable'?'待重连':'跟随中'),'draftLink'+(draftChoice||client.state!=='off'?' hasPlan':''),'',draft.visible()?'返回助手':draftChoice?'已预选 · '+draftChoice.name:'海斗选人 · 比胜率与预选流派')}
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}
     ${host?ib('min','min','最小化')+ib('close','close','退出','redhover'):''}`
@@ -909,7 +990,8 @@ function connection(){
     btn('controls',icon('settings')+' 局内设置','minor')+'</div></div>':
       note('预览版仅支持离线演练。')+btn('trial','识别演练 '+icon('right'),'secondary wide')
   const prior=draftChoice?'<div class="row"><small class="flex">预选 · '+esc(draftChoice.hero)+' / '+esc(draftChoice.name)+' · 仅同英雄确认后生效</small>'+btn('draftForget','取消预选','minor','source')+'</div>':''
-  openDialog('对局来源',panel+controlWarning()+prior+
+  const following=client.state==='off'?'':'<div class="spread followSummary"><small>客户端选人跟随中'+(linkedRead?' · 同时停止本机读取':'')+'</small>'+btn('draftUnfollow','停止跟随','smallBtn')+'</div>'
+  openDialog('对局来源',panel+following+controlWarning()+prior+
     displayReport()+
     '<details class="sourceMore" '+(edition||selection||draftChoice?'open':'')+'><summary>本局规则与流派 · 可选</summary>'+picker+confirmPaths+'</details>'+
     (host?.gameAssist?'<div id="assistPanel" aria-live="polite"></div>':'')+
@@ -1198,18 +1280,33 @@ function observed(v){
   paintWatch('推断已选 · '+v.name)
   saveAuto(true)
 }
-async function enable(automatic){
+function restartReadTimer(){
+  clearInterval(readTimer)
+  readTimer=setInterval(sync,5000)
+}
+async function enable(automatic,fromFollow=false){
   if(enabling)return
   enabling=true
-  try{await host.permit(true,automatic)}finally{enabling=false}
+  try{
+    await host.permit(true,automatic)
+    if(fromFollow&&(!linkedRead||client.state==='off')){
+      linkedRead=false
+      await host.permit(false)
+      return
+    }
+  }finally{enabling=false}
   pausedByUser=false
+  if(automatic)linkedRead=false
   epoch++;live=true;assistOn=false;assistError='';resetWatch();dismiss();autoOn=automatic
+  restartReadTimer()
   if(s.source==='示例局'){invalidate();s=M.blank(s.band);savedEntry=null;cleanState=matchKey()}
-  render()
+  render();draft.refresh()
   return sync()
 }
 async function stop(){
   const pending=dirty()
+  clearInterval(readTimer)
+  linkedRead=false
   setDraft(null)
   analysis.clearQueue()
   autoOn=false;assistOn=false;assistError='';resetWatch()
@@ -1234,13 +1331,18 @@ function loadEntry(entry){
 }
 async function sync(){
   if(!live||readBusy||scanBusy||modal.open)return
+  if(['starting','idle','select'].includes(client.state))return
+  if(linkedRead&&!online&&client.state!=='playing')return
   const mark=epoch
   let connected=false
   readBusy=true
   try{
     const frame=await host.read()
     if(!live||epoch!==mark||modal.open||scanBusy)return
-    const updated=M.live(frame,s)
+    // 同一套英雄、同一模式重排，局内时钟也可能恰好变大。新选人仍须新建本局状态。
+    const fresh=firstLiveRound&&client.state==='playing'&&firstLiveRound===client.round
+    const updated=M.live(frame,fresh?M.blank(s.band):s)
+    firstLiveRound=0
     const changed=updated.rounds!==s.rounds
     if(changed){resetWatch();invalidate();recent=false;savedEntry=null}
     online=true;lastError='';lastRead=Date.now()
@@ -1296,7 +1398,7 @@ async function sync(){
         else {res=analyze();updateAnalysis();paintAnalysis()}
       }
     }
-    if(lastError!==message)notify(message)
+    if(lastError!==message&&client.state!=='unavailable')notify(message)
     lastError=message;status()
   }finally{readBusy=false}
 }
@@ -1326,6 +1428,22 @@ async function action(a,v){
     if(!modal.open||!draft.visible()||!host?.draft)return
     dismiss()
     return draft.start()
+  }
+  if(a==='draftFollowAsk'&&draft.visible()&&host?.draft&&client.state==='off')return followDialog()
+  if(a==='draftWait'&&draft.visible()&&client.state==='idle'){
+    if(!await host.draft('wait'))notify(flags.failed.includes('H')?'请在设置中更换被占用的显隐快捷键。':'当前无法收起，请确认客户端阶段。')
+    return
+  }
+  if(a==='draftFollowAccept'&&modal.open&&host?.draft&&draft.visible()){
+    if(v==='read'&&!live)return beforeSwitch(()=>startFollow(true))
+    if(v==='only')return startFollow(false)
+    return
+  }
+  if(a==='draftUnfollow'||a==='draftFallback'){
+    if(client.state==='off')return
+    await host.draft('unfollow')
+    if(a==='draftFallback'&&draft.visible())return draft.action('draftRequest')
+    return
   }
   if(a==='draftForget'){
     setDraft(null);draft.refresh();drawPage()
@@ -1640,8 +1758,9 @@ if(host){
     if(kind==='watch'){
       try{observed(v)}catch(e){fail(e)}
     }
-    if(kind==='window'){flags=v;chrome()}
+    if(kind==='window'){flags=v;chrome();openFollowing()}
     if(kind==='draft')draft.observe(v)
+    if(kind==='draftFollow')clientChanged(v)
     if(kind==='ocr'&&!modal.open&&!draft.visible())scan().catch(fail)
   })
   host.info().then(data=>{
@@ -1650,7 +1769,6 @@ if(host){
     return checkDictionary(false)
   }).catch(fail)
   setInterval(()=>checkDictionary(false).catch(fail),60*60*1000)
-  setInterval(sync,5000)
 }
 render(true)
 })()

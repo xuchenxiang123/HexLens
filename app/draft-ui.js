@@ -1,7 +1,7 @@
 'use strict'
 // 选人页有独立的查询和分段。浏览、对比和预选均不改正在编辑的局面。
 ;((root)=>{
-  function create({$,btn,esc,rate,icon,bands,notify,choice,plan,manual,connect,request,fail}){
+  function create({$,btn,esc,rate,icon,bands,notify,choice,plan,manual,connect,request,fail,follow,reading}){
     const D=root.HEX_DATA, draft=root.HexDraft, panel=$('draft')
     const wide=root.matchMedia('(min-width:730px)')
     let band,board,rows,hero='',pins=[]
@@ -9,9 +9,26 @@
     const lookup=name=>board.rows.find(r=>r.hero.name===name)
     const sample=row=>row.games?row.games.toLocaleString('zh')+(row.eligible?' 局':' · 样本少'):'无样本'
     const label=row=>row.rank?'#'+row.rank:'—'
+    const linked=()=>follow().state==='select'&&!!hero&&hero===follow().hero
     function drawSignal(){
       const el=$('draftSignal')
       if(!el)return
+      const client=follow()
+      if(client.state!=='off'){
+        const issues={
+          discovery:'客户端定位失败',client:'等待单个联盟客户端',connection:'本机连接中断',timeout:'客户端响应超时',
+          auth:'客户端连接已失效',certificate:'本机证书校验失败',invalid:'无法核实客户端状态',endpoint:'选人接口暂不可用'
+        }
+        const headline={starting:'正在连接联盟客户端…',idle:'跟随已开 · 等待进入选人',
+          select:client.hero?'当前英雄 · '+client.hero:client.issue?'英雄暂未收录':'已进入选人 · 等待英雄',
+          playing:'本局已开 · 等待下次选人',unavailable:issues[client.issue]||'等待重连'}[client.state]
+        const back=client.hero&&!linked()?btn('draftHero','回到当前','minor',client.hero):''
+        el.innerHTML='<span class="flex '+(client.hero?'mint':'')+'">'+esc(headline)+'</span>'+back+
+          (client.state==='idle'?btn('draftWait','收起待命','minor','','进入选人后自动显示，不抢焦点'):'')+
+          (client.state==='unavailable'||client.state==='select'&&!client.hero?btn('draftFallback','改用框选','minor'):'')+
+          btn('draftUnfollow','停止跟随','smallBtn')
+        return
+      }
       const {state,message}=signal
       const info={
         boot:'启动系统文字识别…',waiting:'请在 30 秒内切回联盟选人页',selecting:'拖框选英雄名 · Esc 取消',
@@ -22,7 +39,8 @@
         btn('draftHero','查看 '+esc(lastHero),'minor',lastHero):''
       const label=state==='paused'&&hero?'识别暂停 · 手动查阅':info[state]
       el.innerHTML=watching?'<span class="flex">'+esc(label)+'</span>'+review+btn('draftStop','停止','smallBtn'):
-        '<span class="flex">'+esc(message||'在客户端旁查英雄、比胜率')+'</span>'+btn('draftRequest',icon('scan')+' 自动识别','smallBtn accent')
+        '<span class="flex">'+esc(message||'跟随客户端选人和换人')+'</span>'+btn('draftRequest','框选','minor','','单独授权框选英雄名')+
+          btn('draftFollowAsk',icon('scan')+' 自动跟随','smallBtn accent')
     }
     function observe(v){
       if(!watching||panel.hidden)return
@@ -68,26 +86,31 @@
     }
     function detail(row){
       const h=row.hero,view=draft.paths(D,h.name),saved=choice()
+      const current=linked()
       const traits=root.Engine.profile(h).join(' ')
       return '<div class="draftSummary"><div class="spread"><div class="flex"><h2>'+esc(h.name)+'</h2><small>'+esc(h.title)+'</small></div>'+
         '<div><strong>'+label(row)+(row.rank?'<em> / '+board.total+'</em>':'')+'</strong><small>强度排名</small></div>'+
         '<div><strong>'+rate(row.rate)+'</strong><small>历史胜率</small></div>'+compare(h.name)+'</div>'+
         '<div class="spread"><span class="draftTraits">'+esc(traits)+'</span><span>'+sample(row)+'</span></div></div>'+
-        '<div class="spread routeLabel">'+btn('draftList',wide.matches?'收起详情':'‹ 英雄榜','minor')+'<b>可选流派</b><span>国服 26.24 常规</span></div>'+
+        '<div class="spread routeLabel">'+btn('draftList',wide.matches?'收起详情':'‹ 英雄榜','minor')+'<b>可选流派</b><span>'+
+          (current?'确认本局为国服 26.24 常规海斗':'国服 26.24 常规')+'</span></div>'+
         (view.rows.map(path=>{
           const picked=saved?.hero===hero&&saved.pathId===path.id
           return '<div class="draftPath'+(picked?' picked':'')+'"><details name="draftPaths"><summary>'+
             '<b>'+icon(path.icon)+esc(path.name)+icon('down')+'</b><small>核心 · '+esc(path.core.slice(0,3).join('、'))+'</small></summary>'+
             '<p>'+esc(path.tip)+'</p><p>核心 · '+esc(path.core.join('、'))+'</p>'+
             (path.gear.length?'<p>装备 · '+esc(path.gear.join('、'))+'</p>':'')+'<p class="goldText">'+esc(path.risk)+'</p></details>'+
-            btn('draftChoose',picked?icon('check')+'已选':'预选','smallBtn '+(picked?'accent':''),path.id,(picked?'取消预选':'预选')+' · '+path.name)+'</div>'
+            btn('draftChoose',picked?icon('check')+'已选':current?'确认预选':'预选','smallBtn '+(picked?'accent':''),path.id,
+              (picked?'取消预选':current?'确认本局为国服 26.24 常规海斗并预选':'预选')+' · '+path.name)+'</div>'
         }).join('')||'<p class="empty">'+esc(view.reason||'该英雄暂无可用流派。')+'</p>')
     }
     function footer(){
       const saved=choice()
+      const tip=saved?.edition?(reading()?'同英雄同版本，进局自动沿用':'仅跟随选人 · 需开启本机读取'):
+        saved&&root.lens?'下局同英雄，确认版本后生效':'按同分段胜率排名 · '+D.date
       $('draftPlan').innerHTML=(saved?
         '<div class="row">'+btn('draftHero','预选 · '+esc(saved.hero)+' / '+esc(saved.name),'flex planned',saved.hero,'查看预选 · '+saved.hero)+btn('draftClear','取消预选','minor')+'</div>':'')+
-        '<div class="spread"><small class="flex">'+(saved&&root.lens?'下局同英雄，确认版本后生效':'按同分段胜率排名 · '+esc(D.date))+'</small>'+
+        '<div class="spread"><small class="flex">'+esc(tip)+'</small>'+
         (hero?btn('draftManual','手动开局','minor','','用当前查阅的'+hero+'手动开局'):'')+(root.lens?btn('draftConnect','对局来源 '+icon('right'),'smallBtn accent'):'')+'</div>'
     }
     function draw(reset=true,locate=reset){
@@ -115,8 +138,9 @@
       hero=name
       $('draftQuery').value=''
       draw()
+      drawSignal()
     }
-    function open(current){
+    function open(current,fromClient=false){
       band=current
       board=draft.standings(D,band)
       panel.hidden=false
@@ -140,8 +164,8 @@
         if(automatic&&!e.target.closest('#draftSignal')){automatic=false;signal={state:'paused'};drawSignal()}
       }
       $('draftQuery').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(!hero||wide.matches&&e.target.value.trim())&&rows.length)show(rows[0].hero.name)}
-      show(choice()?.hero||'')
-      if(!hero)$('draftQuery').focus()
+      show(follow().state==='select'?follow().hero:choice()?.hero||'')
+      if(!hero&&!fromClient)$('draftQuery').focus()
     }
     function close(){
       if(panel.hidden)return
@@ -172,7 +196,9 @@
           const path=draft.paths(D,hero).rows.find(r=>r.id===v)
           if(!path||!lookup(hero))return
           const same=choice()?.hero===hero&&choice().pathId===v
-          plan(same?null:{hero,pathId:v,name:path.name})
+          const link=follow().state==='select'?{round:follow().round}:{}
+          if(linked())link.edition=root.HexPaths.edition
+          plan(same?null:{hero,pathId:v,name:path.name,...link})
           return draw(false,true)
         }
         case 'draftClear':plan(null);return draw(false)
@@ -185,7 +211,14 @@
       if(!wide.matches&&$('draftQuery').value)hero=''
       draw(false,true)
     })
-    return {open,close,action,start,stop,observe,visible:()=>!panel.hidden,refresh:()=>{if(!panel.hidden)draw(false)}}
+    function clientChanged(previous){
+      if(panel.hidden)return
+      const client=follow()
+      if(client.state==='select')show(client.hero)
+      else if(previous.state==='select')show('')
+      else{drawSignal();footer()}
+    }
+    return {open,close,action,start,stop,observe,clientChanged,visible:()=>!panel.hidden,refresh:()=>{if(!panel.hidden)draw(false)}}
   }
   root.HexDraftUI={create}
 })(globalThis)
