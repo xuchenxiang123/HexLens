@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "mode": "normal",
+  "season": "巨星之路",
+  "patch": "16.24",
+  "gamePatch": "26.24",
+  "version": 2026122901,
+  "updated": "2026-12-29",
+  "baseVersion": "16.24.1-1",
+  "rulesVersion": 1,
+  "lexicon": 29,
+  "license": "czgreat / aramhex-data · CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/ · HexLens 关联英雄、筛选样本和编写条件，限非商业用途。游戏数据权利归原权利人。",
+  "sources": [
+    {"title":"国服 26.21 · 巨星之路","url":"https://lol.qq.com/gicp/news/410/37099805.html","checked":"2026-12-29","note":"常规模式和演出范围。"},
+    {"title":"国服 26.23 · 新演出","url":"https://lol.qq.com/gicp/news/410/37102797.html","checked":"2026-12-29","note":"音乐大师四列、超级粉丝等演出条件。"},
+    {"title":"国服 26.24 公告","url":"https://lol.qq.com/gicp/news/410/37104441.html","date":"2026-12-09","checked":"2026-12-29","note":"12 月 10 日上线，年度最后一个常规补丁。"},
+    {"title":"Riot 26.24 平衡改动","url":"https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/","date":"2026-12-08","checked":"2026-12-29","note":"海斗强化调整和修复。"},
+    {"title":"AramHex data-v29 · 口径与许可","url":"https://github.com/czgreat/aramhex-data/blob/data-v29/DATA-SOURCES-16.24.md","checked":"2026-12-29","note":"常规对局截至 12 月 23 日 11 时，单卡与三件套分开统计。"},
+    {"title":"国服常规 · 三件套","url":"https://raw.githubusercontent.com/czgreat/aramhex-data/data-v29/patches/16.24/normal/core_builds.json","checked":"2026-12-29","note":"各英雄独立的三件套样本，佛耶戈无序。"},
+    {"title":"国服常规 · 英雄强化","url":"https://raw.githubusercontent.com/czgreat/aramhex-data/data-v29/patches/16.24/normal/hero_augments.json","checked":"2026-12-29","note":"仅结算时持有记录，无抽取权重。"},
+    {"title":"Data Dragon · 英雄与技能","url":"https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/championFull.json","checked":"2026-12-29","note":"基础等级与冷却。充能、模式覆盖与临时效果另查。"},
+    {"title":"Data Dragon · 装备","url":"https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json","checked":"2026-12-29","note":"基本属性和被动，未将动态占位值解释成实战数值。"},
+    {"title":"CommunityDragon · 强化目录","url":"https://raw.communitydragon.org/16.24/plugins/rcp-be-lol-game-data/global/zh_cn/v1/cherry-augments.json","checked":"2026-12-29","note":"与常规清单逐项对照编号、名称和品质。"},
+    {"title":"CommunityDragon · 技能与强化文案","url":"https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json","checked":"2026-12-29","note":"卡面触发条件、特殊限制和槽位。"},
+    {"title":"腾讯 · 英雄名和检索词","url":"https://game.gtimg.cn/images/lol/act/img/js/heroList/hero_list.js","checked":"2026-12-29","note":"沿用本地英雄表的英文名、外号和拼音。"}
+  ]
+}

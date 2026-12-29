@@ -1,0 +1,17 @@
+{
+  "h45-one-hit-q":{"showRefs":["pentakill"]},
+  "h77-phoenix":{"showRefs":["pentakill"]},
+  "h234-possession":{"showRefs":["pentakill"]},
+  "h34-ice-wall": {"calculators":[{"kind":"terrain","slot":"W"}]},
+  "h163-terrain": {"calculators":[{"kind":"terrain","slot":"R"}]},
+  "h516-terrain": {"calculators":[{"kind":"terrain","slot":"Q"}]},
+  "h83-mist": {"calculators":[{"kind":"overlord"},{"kind":"terrain","slot":"W"}]},
+  "h875-grit": {"calculators":[{"kind":"overlord"},{"kind":"cooldown","slot":"W"}]},
+  "h223-tahm": {"calculators":[{"kind":"rift"}]},
+  "h236-lucian": {"calculators":[{"kind":"cooldown","slot":"R"}]},
+  "h134-twin-sphere": {"conditions":[{"key":"shards","label":"怒法碎晶","op":"atLeast","target":40,"integer":true}],"need":["已确认 Q 升级后可以存两层"]},
+  "h145-seeker": {"conditions":[{"key":"evolutionAP","label":"计入 W 进化的法强","op":"atLeast","target":100}],"calculators":[{"kind":"cooldown","slot":"W"}]},
+  "h145-kaisa": {"conditions":[{"key":"evolutionAP","label":"计入 W 进化的法强","op":"atLeast","target":100}]},
+  "h901-dragon": {"conditions":[{"key":"dragon","label":"龙之研习层数","op":"atLeast","target":225,"integer":true}],"need":["已在 Q 说明看到灼烧"]},
+  "h904-resolve": {"conditions":[{"key":"resolve","label":"果决层数","op":"atLeast","target":12,"max":12,"integer":true}],"need":["已核对本局复活可用状态"]}
+}
