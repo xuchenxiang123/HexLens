@@ -21,7 +21,7 @@ STYLES = ['style.css', 'experience-paths.css', 'experience-draft.css', 'experien
 SCRIPTS = ['data.js', 'engine.js', 'session.js', 'shows.js', 'paths.js',
            'tracking.js', 'insights.js', 'card-tips.js', 'build-data.js', 'build-calculations.js',
            'build-observation.js', 'build-match.js', 'build-recap.js', 'build-schema.js', 'build-runtime.js', 'build-probability.js', 'build-profile.js',
-           'build-client.js', 'agent-context.js', 'agent-library.js', 'agent-intent.js', 'agent-draft.js',
+           'build-client.js', 'agent-context.js', 'agent-library.js', 'agent-search.js', 'agent-intent.js', 'agent-draft.js',
            'agent-research.js', 'agent-personal.js', 'agent-review.js', 'experience-paths.js', 'experience-draft.js',
            'experience-catalog.js', 'experience-odds.js', 'experience-auto.js', 'experience-journey.js', 'experience-live.js', 'experience-choice.js', 'experience-signal.js', 'experience-recap.js', 'hud.js', 'coach.js', 'analysis.js',
            'draft.js', 'draft-ui.js', 'build-editor.js', 'build-odds-ui.js', 'build-library-ui.js',
