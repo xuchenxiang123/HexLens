@@ -97,14 +97,15 @@
       }
       const scope=root.Match.buildScope(s,next.paths,context.scope)
       if(scope!==context.scope){
-        // 仅清除旧流派的待发与回看引用。保留本局配额，切换与修改目标本身不构成发起事件。
+        // 旧流派、失联和装备缺读都不能复用在途与回看引用。保留本局配额，不因这些变化发起请求。
         lastOfferKey='';error=null;clearQueue()
       }
       context={scope,review:!!next.review,partial:!!next.partial,recent:!s.candidates.length&&capture||null}
       if(next.capture&&capture)lastOfferKey=describe('cards').key
       const {focus,event,change:delta}=coach.observe(s,res,context)
       if(event&&event!=='review')scene=focus
-      if(event==='equipment')change=delta
+      if(scope.signal&&scope.signal!=='fresh')change=''
+      else if(event==='equipment')change=delta
       else if(event&&event!=='review')change=''
       if(!canAuto()||reconfigured||next.skip){
         clearQueue()

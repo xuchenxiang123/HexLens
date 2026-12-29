@@ -397,13 +397,13 @@ function Wait-LensOcr([object]$operation, [type]$resultType) {
 }
 
 function Convert-LensLines($rows, $layout) {
-  # WinRT 可能把多个标题识别为同一行。按字间空白断开，保留实际位置，不预设卡片数。
+  # 卡面按空白断行。开场保留长行以排除投票。
   foreach ($row in $rows) {
     $text=''
     foreach ($word in (@($row.Words) + @($null))) {
       $box=$word.BoundingRect
       if ($text -and ($null -eq $word -or ($box.X - $right) -gt [Math]::Max(12.0, ($bottom - $top) * 1.12))) {
-        if ($text.Length -le 36 -and $text -match '[\p{L}\p{N}]' -and $text -notmatch '[#\p{Cc}]') {
+        if ($layout.Intro -or ($text.Length -le 36 -and $text -match '[\p{L}\p{N}]' -and $text -notmatch '[#\p{Cc}]')) {
           $x=($layout.Left + $left * $layout.ScaleX) / $layout.W
           $y=($layout.Top + $top * $layout.ScaleY) / $layout.H
           @{

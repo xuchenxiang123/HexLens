@@ -100,8 +100,8 @@
     put(ui.path,m.path)
     put(ui.summary,recap?'':m.summary)
     put(ui.warning,m.warning)
-    put(ui.choose,m.path?'改选':'选流派')
-    const label=m.path?'改选流派':'选流派'
+    put(ui.choose,m.path?'改选':input.compare?'玩法详情':'选流派')
+    const label=m.path?'改选流派':input.compare?'比较玩法与风险，选择流派':'选流派'
     if(ui.choose.getAttribute('aria-label')!==label)ui.choose.setAttribute('aria-label',label)
     hide(ui.choose,!m.canChoose)
     hide(ui.inspect,!m.canInspect)

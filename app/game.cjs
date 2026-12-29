@@ -126,7 +126,7 @@ function decodeLive(frame) {
   const active = allPlayers.filter(p => useFull ? full(p) === full(activePlayer) :
     typeof activePlayer?.summonerName === 'string' && activePlayer.summonerName &&
     p.summonerName === activePlayer.summonerName);
-  if (active.length !== 1) throw new Error('暂时无法确定你的英雄，可先手动选择。');
+  if (active.length !== 1) throw new Error('暂时无法确定你的英雄，等待下一次读取。');
   const me = active[0];
   const ally = [me, ...allPlayers.filter(p => p !== me && p.team === me.team)];
   const enemy = allPlayers.filter(p => p.team !== me.team);

@@ -16,29 +16,57 @@ $script:showRules=@(
   @('la-ilusion','彼岸灵花','阵亡时会掉落一支蜡烛')
 )
 function Get-LensOpening($rows) {
-  if (!$rows -or $rows.Count -gt 48) { return '' }
-  $found=@()
-  $titles=@{}
+  # Read-LensBand 最多返回 48 行。达到上限时，不能排除后面还有其它选项。
+  if (!$rows -or $rows.Count -ge 48) { return '' }
+  $parts=@()
   foreach($row in $rows){
-    if($row.w -le 0 -or $row.h -le 0 -or $row.x -lt 0 -or $row.y -lt 0 -or
-       $row.x+$row.w -gt 1.001 -or $row.y+$row.h -gt 1.001){continue}
-    $t=$row.text -replace '[^\p{L}\p{N}]',''
-    if(!$t -or $t.Length -gt 36){continue}
-    if($t -match '投票|候选|选择乐队|尚未|请选择|预览|投给|选择赛季之星'){return ''}
-    $p=@{text=$t; x=($row.x+$row.w/2); y=$row.y; h=$row.h}
-    $found+=$p
-    foreach($rule in $script:showRules){
-      if($t -match ('^(?:赛季之星)?'+$rule[1]+'$')){$titles[$rule[0]]=@($p,$rule[2])}
+    if($row.text -isnot [string] -or $row.text.Length -gt 36 -or $row.text -match '[#\p{Cc}]' -or
+       !($row.w -gt 0 -and $row.h -gt 0 -and $row.x -ge 0 -and $row.y -ge 0 -and
+         $row.x+$row.w -le 1.001 -and $row.y+$row.h -le 1.001)){return ''}
+    $t=$row.text.Normalize([Text.NormalizationForm]::FormKC) -replace '[^\p{L}\p{N}]',''
+    if($t){$parts+=@{text=$t; left=$row.x; right=($row.x+$row.w); y=$row.y; h=$row.h}}
+  }
+  if(!$parts.Count){return ''}
+  # 只合并同一行且挨近的字块。跨栏拼接只用来排除投票或其它效果，不能作为采信证据。
+  $lines=@()
+  foreach($p in ($parts | Sort-Object y,left)){
+    $last=$lines[-1]
+    if($last -and [Math]::Abs($last.y-$p.y) -le 0.35*[Math]::Min($last.h,$p.h) -and
+       $p.left -ge $last.right-0.005 -and $p.left-$last.right -le 0.055){
+      $last.text+=$p.text
+      $last.right=$p.right
+    }else{$lines+=$p}
+  }
+  $all=$lines.text -join ''
+  if($all -match '投票|候选|选择乐队|尚未|请选择|预览|投给|选择赛季之星|票数|表决'){return ''}
+  $title=$rule=$null
+  foreach($line in $lines){
+    $line.x=($line.left+$line.right)/2
+    foreach($r in $script:showRules){
+      if($line.text -match ('^(?:赛季之星)?'+$r[1]+'$')){
+        if($title){return ''}
+        $title=$line
+        $rule=$r
+      }
     }
   }
-  if($titles.Count -ne 1){return ''}
-  $key=@($titles.Keys)[0]
-  $title=$titles[$key][0]
-  if([Math]::Abs($title.x-0.5) -gt 0.24){return ''}
-  $near=@($found | Where-Object {
+  if(!$title -or [Math]::Abs($title.x-0.5) -gt 0.24){return ''}
+  foreach($r in $script:showRules){
+    if($r[0] -ne $rule[0] -and $all -match $r[2]){return ''}
+  }
+  $near=@($lines | Where-Object {
     $_.y -gt $title.y -and $_.y-$title.y -lt 0.42 -and [Math]::Abs($_.x-$title.x) -lt 0.24
-  } | Sort-Object y,x | Select-Object -First 3)
-  if($near.Count -and (($near.text -join '') -match $titles[$key][1])){return $key}
+  } | Select-Object -First 3)
+  $effect=''
+  $prev=$null
+  foreach($line in $near){
+    if($prev -and ($line.y-$prev.y -lt 0.5*[Math]::Min($line.h,$prev.h) -or [Math]::Abs($prev.x-$line.x) -gt 0.18)){
+      $effect=''
+    }
+    $effect+=$line.text
+    if($effect -match $rule[2]){return $rule[0]}
+    $prev=$line
+  }
   return ''
 }
 $script:showLast=-1000
@@ -52,7 +80,7 @@ function Add-LensOpening($msg,$image) {
     $width=[int]($image.Width*.6)
     $rect=[Drawing.Rectangle]::new([int](($image.Width-$width)/2),0,$width,$image.Height)
     $part=$image.Clone($rect,$image.PixelFormat)
-    $layout=@{W=$width; H=$part.Height; Left=0; Top=0; ScaleX=1; ScaleY=1}
+    $layout=@{W=$width; H=$part.Height; Left=0; Top=0; ScaleX=1; ScaleY=1; Intro=$true}
     $rows=@(Read-LensBand $part $layout)
     if($probe.Pulse()){$msg.opening=Get-LensOpening $rows}
   } catch {

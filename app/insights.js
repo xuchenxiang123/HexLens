@@ -264,8 +264,13 @@
     if(!Object.hasOwn(actions,focus))focus=context.review?'review':'auto'
     const group=focus==='auto'||focus==='cards'?offer(s,res,context):null
     if(focus==='auto')focus=group?'cards':s.picked.length||s.items.length||s.hero&&!s.red.some(p=>p.name)?'gear':'team'
+    const signal=root.Match.reading(s)
     const view=!s.hero?empty('先选择这局的英雄','选择英雄或读取对局，查看本局解读。'):
+      signal==='stale'&&focus!=='review'?empty('本机读取中断','当前装备与局面暂时无法核对，保留上次记录供复盘。'):
       focus==='cards'?cardView(group,s):focus==='gear'?gearView(s,res):focus==='review'?reviewView(s):teamView(s)
+    if((signal==='ended'||signal==='interrupted')&&focus!=='review')
+      view.details.unshift(signal==='ended'?'根据已结束的对局快照回看。':'结束前读取中断，仅按最后一次可靠快照回看。')
+    if(s.observation?.fresh&&!s.observation.itemsKnown&&focus!=='review')view.details.unshift('本人装备栏缺读，未列出的物品暂时无法核实。')
     const guesses=s.rounds.filter(r=>r.inferred).map(r=>r.name)
     if(guesses.length)view.details.push('点击推断待核对 · '+guesses.join('、'))
     return {focus,action:actions[focus],question:questions[focus],ready:true,...view}

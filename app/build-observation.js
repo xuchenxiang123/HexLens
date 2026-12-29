@@ -4,7 +4,7 @@
   const readable=/^(rank[QWER]|health|ap)$/
   // Data Dragon 16.24.1。随包的构筑目录不含魄罗佳肴、草间人和远见改造。
   // 这些已识别的非目标物品不计进度，也不会使整栏都成为未知。换版重新核对。
-  const ancillary=new Set([2052,3330,3363])
+  const ancillary=new Map([[2052,'魄罗佳肴'],[3330,'草间人'],[3363,'远见改造']])
   const complete=(v)=>v?.fresh===true&&v.itemsKnown===true
   const plus=(a,b)=>a.filter(n=>!b.includes(n))
   function gearChange(from,to,upgrades){
@@ -23,12 +23,13 @@
     const me=frame.blue[0]
     // 只使用本人装备。缺失槽位、未知编号和编号名称矛盾都不能推导“卖掉”。
     const byId=new Map(base.items.map(i=>[i.id,i.name]))
-    const known=new Set([...byId.values(),...root.Match.items])
+    const extras=state.buildBook?.patch==='16.24'?ancillary:null
+    const known=new Set([...byId.values(),...root.Match.items,...(extras?.values()||[])])
     let itemsKnown=!me.partialItems
     const items=new Set()
     for(let i=0;i<me.items.length;i++){
       const id=me.itemIds[i],name=me.items[i],mapped=byId.get(id)
-      if(!mapped&&state.buildBook?.patch==='16.24'&&ancillary.has(id)&&!known.has(name))continue
+      if(!mapped&&extras?.has(id)&&(!known.has(name)||extras.get(id)===name))continue
       // 同名的其他模式物品不能靠字符串冒充本版装备。
       if(!mapped||known.has(name)&&mapped!==name){itemsKnown=false;continue}
       items.add(mapped)
