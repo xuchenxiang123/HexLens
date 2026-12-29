@@ -330,7 +330,7 @@
     }
     return pack
   }
-  const api=Object.freeze({validate,personal,validateRow,legacyId,references,mapping,sample,link,day,fields,maxBytes,personalBytes})
+  const api=Object.freeze({validate,personal,validateBase,validateRow,legacyId,references,mapping,sample,link,day,fields,maxBytes,personalBytes})
   root.HexBuildSchema=api
   if(node)module.exports=api
 })(globalThis)

@@ -1,0 +1,47 @@
+{
+  "changes": {
+    "h15-ricochet": {
+      "checked": "2026-12-29",
+      "reason": "核对回旋之刃的非英雄衰减。把转消耗时的兵线条件写清，避免把弹射首击与 Q 的路径混为一谈。",
+      "pivot": "对方散开或难以持续普攻时，找兵线侧面的角度打 Q，尽量先穿过英雄。仍能连续攻击但对面护甲高时，可提前补多米尼克。"
+    },
+    "h30-crown-requiem": {
+      "checked": "2026-12-29",
+      "reason": "原帖回读显示装备取舍和治疗抵消均有争议，保留单例。将随时间失效的近一周改为核对日与原帖范围。",
+      "risk": "王冠减速会拖慢走位。即使面板冷却很短，对方的护盾和治疗也能抵消消耗。三卡叠算次序、上限和连续引导仍待实测。",
+      "popularity": "截至 2026 年 12 月 29 日有一篇王冠、物理转魔法和尤里卡的同局自述。准确发帖日和区服未核，跟帖不另计。"
+    }
+  },
+  "additions": [
+    {
+      "hero": "厄加特",
+      "id": "purge-medic",
+      "name": "花晓净除救护车",
+      "aliases": ["奶螃蟹", "救护车厄加特"],
+      "tags": ["娱乐整活", "英雄特色"],
+      "summary": "开着净除沿兵线扫射，试着用花晓之剑给身边受伤的队友续航。",
+      "mechanism": "净除满级可持续开关，会优先扫射被其他技能标记的英雄。花晓之剑能靠攻击特效治疗附近的低血量友军。先观察扫射时的实际治疗，再决定是否继续这条路线。",
+      "core": [],
+      "alt": [],
+      "side": ["坦克引擎"],
+      "conflicts": [],
+      "gear": ["花晓之剑"],
+      "swap": ["无终恨意", "振奋盔甲"],
+      "order": ["心之钢", "花晓之剑", "霸王血铠"],
+      "skill": "先升满 W。E 留给试图越过兵线的对手，Q 可把扫射目标引向靠近的英雄。",
+      "slots": ["W", "E", "Q"],
+      "need": ["净除已升满并能持续开关", "已观察到净除扫射触发花晓之剑治疗附近队友"],
+      "play": "站在受伤队友附近，借兵线维持射击。目标离开射程就关 W 跟队移动，别为维持治疗追进人群。",
+      "risk": "没有可攻击目标或队友离得太远时会断档。净除的特效伤害修正不能直接当作治疗倍率，出花晓还会推迟前排装备。",
+      "pivot": "队伍缺前排或清兵太快就保留心之钢，改接巨型九头蛇和霸王血铠。已经买花晓时优先补抗性，别追没有把握的治疗连锁。",
+      "sources": [
+        {"title":"Reddit · WonnaBeWilson 与 UselessBagofChips 的厄加特回复","url":"https://www.reddit.com/r/ARAM/comments/1ytveye/sword_of_blossoming_dawn_is_the_most_fun_item_in/","checked":"2026-12-29","note":"同帖分别提及满级净除扫兵、心钢后补花晓及血铠。页面只有相对日期，未证国服频率。"},
+        {"title":"Reddit · WhateverJude 与 thegoodvm 的旧版讨论","url":"https://www.reddit.com/r/ARAM/comments/1qpzmig/for_all_mayhem_urgot_pickers/","checked":"2026-12-29","note":"另一帖讨论扫兵治疗，也有玩家反对以治疗量评价团战贡献。未沿用旧倍率或绑定飓风。"},
+        {"title":"16.24 客户端 · 净除","url":"https://raw.communitydragon.org/16.24/game/data/characters/urgot/urgot.bin.json","checked":"2026-12-29","note":"UrgotW 的射击频率与 OnHitDamageReduction 是不同参数。未据此推断花晓单次治疗。"},
+        {"title":"16.24.1 装备 · 花晓之剑","url":"https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json","checked":"2026-12-29","note":"核对 124011 的攻击特效和附近友军条件，动态治疗占位值不作实战数字。"}
+      ],
+      "status": "community",
+      "popularity": "国服本期厄加特持有花晓之剑的单件样本为 8,626 人次。两个讨论串中的玩家提过这条思路，未统计整套出装或每轮治疗次数。"
+    }
+  ]
+}

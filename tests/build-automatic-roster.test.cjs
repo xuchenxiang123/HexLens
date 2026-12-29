@@ -40,10 +40,15 @@ const inspect=s=>{
   return {hand,row:a}
 }
 test('全英雄每一条可预选流派的自动跟局从本人信号贯通复盘，三四列卡位和评级独立',t=>{
+  const proofs=[]
   const heroes=new Set(),excluded=[],totals={rows:0,hands:0,pending:0,gear:0}
   for(const r of P.builds){
     const {hero,id}=r,draft=HexDraft.paths(D,hero),plan=draft.rows.find(x=>x.uid===id)
-    if(['review','invalid'].includes(r.status)){assert.equal(plan,undefined,id);excluded.push(id);continue}
+    const proof={uid:id,hero,status:r.status,revision:r.revision}
+    if(['review','invalid'].includes(r.status)){
+      assert.equal(plan,undefined,id)
+      excluded.push(id);proofs.push({...proof,isolated:true});continue
+    }
     assert.ok(plan?.eligible,id)
     const choice={hero,uid:id,pathId:plan.id,version:draft.version,revision:r.revision,edition:L.edition,round:1}
     let s=from(hero,4)
@@ -101,9 +106,16 @@ test('全英雄每一条可预选流派的自动跟局从本人信号贯通复�
     if(r.gear.length)assert.equal(sold.row.complete,false,id)
     assert.equal(s.pathId,plan.id,id)
     assert.deepEqual(view(snapshot).active.checks,dead.row.checks,id)
+    proofs.push({...proof,slots:[3,4],groups:targets.length,gear:r.gear.length,readback:true})
     heroes.add(hero);totals.rows++
   }
   assert.equal(heroes.size,P.base.heroes.length)
   assert.equal(totals.rows+excluded.length,P.builds.length)
+  // 需要按行对照桌面回归时显式指定新文件。未跑完全部断言不能写入结果。
+  if(process.env.HEXLENS_AUTO_REPORT){
+    const packages=require('../app/build-package.cjs')
+    const report={version:P.version,sha256:packages.digest(packages.encode(P)),rows:proofs}
+    require('node:fs').writeFileSync(process.env.HEXLENS_AUTO_REPORT,JSON.stringify(report,null,2),{flag:'wx'})
+  }
   t.diagnostic(JSON.stringify({heroes:heroes.size,...totals,excluded}))
 })

@@ -1,0 +1,139 @@
+'use strict'
+const test=require('node:test'),assert=require('node:assert/strict')
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path')
+const C=require('../tools/build-catalog.cjs'),P=require('../app/build-package.cjs'),V=require('../tools/build-revisions.cjs')
+const manifest=require('../data/build-revisions.json'),spec=require('../data/build-version.json')
+const initial=C.compile({at:2026122901}),next=C.compile({at:2026122902})
+const D=HEX_DATA,release=manifest.releases[0]
+const temp=t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'hexlens-revisions-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  return dir
+}
+test('按原提交的完整摘要重建旧包。首个增量只修改已复核的行，保留来源和历史前缀',()=>{
+  const before=P.digest(P.encode(initial))
+  assert.equal(before,'7fdd10f02be4ea9903854d6a25017072a547eef4bc5a5e567c08893d5598558f')
+  assert.equal(initial.builds.length,292)
+  assert.equal(next.builds.length,301)
+  assert.equal(P.digest(P.encode(next)),'a2a138b374f3fbe971879deecee21ad1fd5f725b7295dd30dde25f309d0046a2')
+  const diff=P.upgrade(initial,next)
+  assert.deepEqual([diff.added.length,diff.modified.length,diff.removed.length,diff.changed.length],[9,21,0,0])
+  assert.deepEqual(diff.affected,{})
+  const lookup=new Map(next.builds.map(r=>[r.id,r]))
+  for(const old of initial.builds){
+    const current=lookup.get(old.id)
+    assert.deepEqual(current.history.slice(0,old.history.length),old.history)
+    assert.deepEqual(current.sources.slice(0,old.sources.length),old.sources)
+    if(!diff.modified.includes(old.id))assert.deepEqual(current,old)
+    else assert.equal(current.revision,next.version)
+  }
+  assert.match(lookup.get('h526-magnet').mechanism,/轰落能给盾/)
+  assert.doesNotMatch(lookup.get('h526-magnet').mechanism,/落地/)
+  assert.ok(diff.added.every(id=>lookup.get(id).history.length===1))
+  assert.deepEqual(next.builds.filter(r=>r.status==='review').map(r=>r.id),['h8-steel-ap','h85-medic'])
+  assert.equal(C.stats(next).ordinaryHeroes,173)
+  assert.equal(C.stats(next).evidence.verified,0)
+  assert.equal(C.compile({pilot:true,at:initial.version}).version,initial.version)
+  assert.equal(P.digest(P.encode(initial)),before)
+  assert.throws(()=>P.upgrade(next,initial),/回退/)
+  assert.throws(()=>C.compile({at:999999999999}),/历史版本/)
+  assert.equal(C.browser(C.compile()),fs.readFileSync(path.join(__dirname,'../app/build-data.js'),'utf8'))
+})
+test('拒绝目录越界、伪摘要、重复批次、错版、历史变造和没有增量依据的文案覆盖',()=>{
+  const run=m=>V.replay(initial,m,spec,C.prepare,D)
+  const entry=()=>structuredClone(manifest)
+  for(const batch of ['../D2-050','D2-050.json','/D2-050','D0-01']){
+    const x=entry()
+    x.releases[0].files[0].batch=batch
+    assert.throws(()=>run(x),/批次/)
+  }
+  const changed=entry()
+  changed.releases[0].files[0].sha256='0'.repeat(64)
+  assert.throws(()=>run(changed),/交接摘要/)
+  const repeated=entry()
+  repeated.releases[0].files.push(repeated.releases[0].files[0])
+  assert.throws(()=>run(repeated),/重复|覆盖/)
+  const old=entry()
+  old.base.sha256='0'.repeat(64)
+  assert.throws(()=>run(old),/基线/)
+  const order=entry()
+  order.releases.unshift(order.releases[0])
+  assert.throws(()=>run(order),/版本/)
+  const typo=entry()
+  typo.releases[0].clarify['h22-ashe']={mechanism:'新文案',reason:'更正'}
+  assert.throws(()=>run(typo),/不在本批/)
+  const extra=entry()
+  extra.releases[0].clarify['h526-magnet'].gear=[]
+  assert.throws(()=>run(extra),/澄清/)
+  assert.throws(()=>V.replay(initial,manifest,{...spec,version:initial.version},C.prepare,D),/最后一个批次/)
+})
+test('候选文件独立校验，未被列入清单的研究稿不影响构建，换行兼容 Windows',t=>{
+  const dir=temp(t)
+  const filename=path.join(dir,'D9-01.json')
+  fs.writeFileSync(path.join(dir,'D9-02.json'),'bad data')
+  const run=delta=>{
+    const raw=JSON.stringify(delta,null,2)+'\n'
+    fs.writeFileSync(filename,raw.replaceAll('\n','\r\n'))
+    const files=[{batch:'D9-01',sha256:P.digest(raw)}]
+    return V.apply(initial,{version:release.version,updated:release.updated,files},C.prepare,D,dir)
+  }
+  const draft=structuredClone(require('../data/revisions/D2-050.json'))
+  assert.equal(run(draft).builds.length,initial.builds.length+1)
+  assert.throws(()=>run({changes:{},additions:[]}),/为空/)
+  const mutate=fn=>()=>{const item=structuredClone(draft);fn(item);return run(item)}
+  assert.throws(mutate(d=>d.changes['h15-ricochet'].core=['大法师']),/字段/)
+  assert.throws(mutate(d=>delete d.changes['h15-ricochet'].pivot),/只有日期/)
+  assert.throws(mutate(d=>d.changes['h15-ricochet'].checked='2020-01-01'),/日期/)
+  assert.throws(mutate(d=>d.additions[0].status='verified'),/实测/)
+  assert.throws(mutate(d=>d.additions[0].tags.push('当前热门')),/热度|标签/)
+  assert.throws(mutate(d=>d.additions[0].sources.push(d.additions[0].sources[0])),/同一原帖/)
+  assert.throws(mutate(d=>d.additions[0].dependencies=[]),/新增字段/)
+})
+test('实际包重启应用、回退和旧版复盘共存。个人行与收藏不被局外升级替换',async t=>{
+  const dir=temp(t),{create}=require('../app/build-store.cjs')
+  for(const file of ['engine','session','paths','build-runtime','build-profile'])require('../app/'+file+'.js')
+  // 按旧程序的启动顺序加载客户端，输入是本项目的首包与本次新增量，宿主使用真实临时磁盘。
+  globalThis.HEX_LIBRARY=initial
+  const client=require('../app/build-client.js'),legacy=HexPaths
+  let local=null
+  const storage={getItem:()=>local,setItem:(_,value)=>{local=value}}
+  const open=()=>{
+    const store=create(dir,initial,D)
+    return {store,x:client.create(legacy,storage,{builds:store.run})}
+  }
+  const {x,store}=open()
+  await x.init()
+  x.profile.confirm(x.profile.preview({name:'守线笔记',hero:'芮尔',gear:['心之钢']},{id:'u-magnet'}))
+  x.profile.star('u-magnet');x.preferences()
+  const personal=local
+  const round=()=>({...Match.blank(),hero:'芮尔',pathId:'h526-magnet'})
+  const s=round();x.pin(s)
+  const check=await store.run('check',{bytes:P.encode(next)})
+  assert.equal(check.changed.length,30)
+  await x.command('stage',{sha256:check.sha256,trusted:true})
+  await x.command('automatic',{enabled:true})
+  assert.equal(x.pack().version,initial.version)
+  const active=open().x
+  assert.equal(await active.init(),'')
+  assert.equal(active.pack().version,next.version)
+  assert.equal(local,personal)
+  active.pin(s)
+  const fresh=round();active.pin(fresh)
+  assert.equal(s.buildBook.version,initial.version)
+  assert.equal(fresh.buildBook.version,next.version)
+  const newer=structuredClone(fresh)
+  assert.notEqual(active.paths.evaluate(D,s).active.mechanism,active.paths.evaluate(D,fresh).active.mechanism)
+  await active.command('rollback')
+  assert.equal(active.pack().version,initial.version)
+  assert.equal(active.profile.state().favorites.includes('u-magnet'),true)
+  assert.equal(active.profile.record('u-magnet').revision,1)
+  assert.equal(local,personal)
+  for(const archived of [s,newer]){
+    const restored=client.restore(JSON.parse(JSON.stringify(archived)))
+    assert.equal(restored.buildWarning,undefined)
+    assert.deepEqual(restored.buildBook,archived.buildBook)
+  }
+  const reopened=open().x;await reopened.init()
+  assert.equal(reopened.pack().version,initial.version)
+  assert.equal(local,personal)
+})

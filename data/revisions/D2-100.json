@@ -1,0 +1,78 @@
+{
+  "changes": {
+    "h74-turret": {
+      "checked": "2026-12-29",
+      "reason": "Q 放置间隔、单层充能和远离后的失活是三个不同条件。补充移阵风险。",
+      "risk": "炮台扎堆容易被一轮清掉，离开太远也会失活。Q 的放置间隔不等于每层回复时间，仆从大师也补不回已经清掉的炮台。",
+      "addSources": [
+        {"title":"16.24 客户端 · 进化炮台","url":"https://raw.communitydragon.org/16.24/game/data/characters/heimerdinger/heimerdinger.bin.json","checked":"2026-12-29","note":"区分 Q 的层数、回复和连续放置间隔。失活条件对照 16.24.1 技能说明，未计算临时效果。"}
+      ]
+    },
+    "h98-spirit-blade": {
+      "checked": "2026-12-29",
+      "reason": "W 在魂刃位置生效。覆盖区暂时无人时有等待过程，无法把施放当成已保护。",
+      "risk": "W 的结界在魂刃处。开启时圈里没有友方英雄，结界只会短暂等待，圈外队友得不到普攻格挡，范围技能仍有威胁。R 引导被打断时也别预设自己已经到场。"
+    }
+  },
+  "additions": [
+    {
+      "hero": "孙悟空",
+      "id": "nimbus-reset",
+      "name": "超负荷腾云连突",
+      "aliases": ["法强猴", "超负荷 E"],
+      "tags": ["娱乐整活", "英雄特色"],
+      "summary": "超负荷指定腾云突击时，尝试用其他技能接回下一次突进，穿插巫妖普攻。",
+      "mechanism": "腾云突击对主目标和附近其他目标造成魔法伤害。超负荷由另一个技能触发重置，巫妖之祸则要靠施法后的攻击打出咒刃。分身打到人不等于本体又施放了一次技能。",
+      "core": ["超负荷"],
+      "alt": [],
+      "side": ["升级：耀光"],
+      "conflicts": [],
+      "gear": ["巫妖之祸"],
+      "order": ["巫妖之祸", "影焰", "灭世者的死亡之帽"],
+      "swap": ["中娅沙漏", "死亡之舞"],
+      "slots": ["E", "Q", "W"],
+      "skill": "以 E 的等级为先，Q 用于贴身衔接，W 优先留作脱身。",
+      "need": ["超负荷的指定技能是腾云突击", "本局已观察到施放另一技能后 E 恢复可用"],
+      "play": "靠近单个目标后用 Q 接一次攻击，观察 E 是否重新亮起。第二次突进要有可选目标，必要时留 W 改位置。",
+      "risk": "两条公开描述来自同一玩家。指定槽位和重置次序待复核，咒刃也有独立间隔。一次 E 的分身不会保证同一目标吃到多份伤害。",
+      "pivot": "没有指定 E 就别为此囤法强，走死亡之舞和两段旋风。巫妖已成且贴身压力大时，先补中娅保命。",
+      "sources": [
+        {"title":"Concrete_Datum · 腾云突击重置体验","url":"https://www.reddit.com/r/arammayhem/comments/1xd4la3/favorite_unexpected_and_biggest_letdown_champions/","checked":"2026-12-29","note":"作者讲述指定 E 后转法强的尝试。社区原文只有相对日期，装备为本次参考，未见本版独立重复。"},
+        {"title":"Concrete_Datum · 同一作者的更早回复","url":"https://www.reddit.com/r/ARAM/comments/1wwpbyj/what_was_the_most_fun_unconventional_build_you_had/","checked":"2026-12-29","note":"同人描述隐身换位与突进重置，合并为一份案例。不采用两段大招都能重置的说法。"},
+        {"title":"26.24 超负荷 · 指定技能","url":"https://mayhemhelper.com/augment/2123","checked":"2026-12-29","note":"核对另一个技能与指定槽位之间的条件，未列当前英雄每个槽位的可选概率。"},
+        {"title":"16.24 客户端 · 腾云突击","url":"https://raw.communitydragon.org/16.24/game/data/characters/monkeyking/monkeyking.bin.json","checked":"2026-12-29","note":"结合技能说明核对 MonkeyKingNimbus，区分主目标、额外目标和分身伤害。"}
+      ],
+      "status": "single",
+      "popularity": "超负荷在本期该英雄结算持有 110,747 人次，指定 E 的次数与法强装备共现未知。"
+    },
+    {
+      "hero": "盖伦",
+      "id": "waltz-spin",
+      "name": "华尔兹旋转追击",
+      "aliases": ["闪转盖伦"],
+      "tags": ["英雄特色", "娱乐整活"],
+      "summary": "先开启审判，再试着用利刃华尔兹的连续突进贴住目标。",
+      "mechanism": "审判围绕盖伦持续造成伤害，最近的敌人会多承受一部分。利刃华尔兹连续突进，期间不可被选取。社区记录显示旋转可以延续，需要在本局分辨两种伤害。",
+      "core": ["利刃华尔兹"],
+      "alt": [],
+      "side": ["旋转至胜"],
+      "conflicts": [],
+      "gear": [],
+      "order": ["挺进破坏者", "幻影之舞", "无尽之刃"],
+      "swap": ["凡性的提醒", "多米尼克领主的致意"],
+      "slots": ["E", "Q", "W"],
+      "skill": "主 E。Q 帮助靠近，W 留给突进结束后可能承受的控制。",
+      "need": ["已确认本局能在审判期间使用利刃华尔兹", "突进期间观察到审判仍在旋转并命中"],
+      "play": "靠近后先开 E，再接已经就绪的华尔兹。等位置稳定后确认自己离谁最近，保留 Q 追击或退出。",
+      "risk": "附近有多个目标时突进可能分散，不能把每一段都算给同一个人。不可被选取也不保证落点安全，未核实转数和每段伤害。",
+      "pivot": "缺少华尔兹或未观察到旋转延续时，继续用挺进减速接普通审判。对面堆护甲就把第三件换成穿甲装。",
+      "sources": [
+        {"title":"海克斯大乱斗助手 · 利刃华尔兹与审判","url":"https://mayhemhelper.com/augment/1006","checked":"2026-12-29","note":"26.24 专页列出先 E 后华尔兹的尝试。只取顺序，不采纳全额伤害和无敌结论。"},
+        {"title":"Reddit · MrHanfblatt 和 Krisztian987 的回复","url":"https://www.reddit.com/r/ARAM/comments/1yi8g1z/the_funniestunusual_augment_combo_youve_seen_so/","checked":"2026-12-29","note":"同帖两人给出 E 接华尔兹的思路。没有单局分段记录，不能据此判断组合强度。"},
+        {"title":"Reddit · Jek2424 的旧版互动记录","url":"https://www.reddit.com/r/leagueoflegends/comments/1r3lsbh/broken_champ_augment_combos_aram_mayhem/","checked":"2026-12-29","note":"旧帖已有转动中使用华尔兹的记录。快中求稳和转数争议不作为成型条件。"}
+      ],
+      "status": "community",
+      "popularity": "本期盖伦结算持有利刃华尔兹 307,793 人次，另有多名玩家讨论 E 的衔接。未统计施放顺序和同场装备。"
+    }
+  ]
+}

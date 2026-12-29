@@ -1,0 +1,438 @@
+{
+  "changes": {
+    "h5-spellblade": {
+      "checked": "2026-12-29",
+      "reason": "无畏冲锋的攻速收益要区分永久来源与临时增益。",
+      "risk": "E 有法强和攻速两种加成，攻速这部分只看永久来源，别把临时加速反复算进去。咒刃重复攻击特效不能多算一记 Q。大招挡不住圈内目标的伤害。",
+      "addSources": [
+        {
+          "title": "国服 26.21 公告 · 赵信的无畏冲锋",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "英雄调整明确区分永久来源的额外攻速。只核对收益来源，不借用峡谷的出装强度。"
+        },
+        {
+          "title": "16.24 客户端 · 无畏冲锋",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/xinzhao/xinzhao.bin.json",
+          "checked": "2026-12-29",
+          "note": "XinZhaoE 分列 ASMod、PermanentASToASRatio 和 APToASRatio。未据静态参数承诺本局攻击次数。"
+        }
+      ]
+    },
+    "h9-crowstorm": {
+      "checked": "2026-12-29",
+      "reason": "分开草间人的视野、群鸦风暴的恐惧条件与旧版永久草间人异常。",
+      "risk": "草间人会消失，26.23 已修复玻璃大炮让它永久存在的问题。进草也可能被看见。护盾挡不住打断，提前开中娅会牺牲 W 的后续引导。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 海斗草间人修复",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "玻璃大炮下草间人永久存在的异常已列为修复项。不能借旧玩法保证当前跳大位置未被发现。"
+        }
+      ]
+    },
+    "h18-bomb-reset": {
+      "checked": "2026-12-29",
+      "reason": "育恩塔尔自身的暴击成长与命运之武器对首件传说装备的强化要分开。",
+      "risk": "命运之武器会锁住第一件传说装备，别按能卖掉重选来出装。荒野箭的暴击成长要靠攻击，不能凭面板暴击认定 E 已满层。自然引爆未必刷新 W，R 过早也会把人推走。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 海斗荒野箭与命运之武器",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "修复育恩塔尔荒野箭无法通过命运之武器增加暴击几率的问题，不代表爆炸火花自动叠满。"
+        },
+        {
+          "title": "16.24 客户端 · 国服强化说明",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_augment_weaponofdestiny_tooltip 写明锁定首件传说装备、目标阵亡前的伤害窗口和无法售出。"
+        }
+      ]
+    },
+    "h33-reflect": {
+      "checked": "2026-12-29",
+      "reason": "分开坚不可破提供的额外护甲、W 临时双抗和施法后的下次普攻。",
+      "risk": "坚不可破提高额外护甲，别把整张面板都按比例放大。W 有时限，敌方技能消耗不一定触发反伤。想打装甲冲击还得自己普攻。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 海斗坚不可破",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "新增强化先给护甲，再提高额外护甲。未把总护甲、反伤和主动普攻合并计算。"
+        },
+        {
+          "title": "国服 26.21 公告 · 尖刺防御与装甲冲击",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "英雄段调整 W 的双抗收益。海斗段另列施法后下一次攻击的条件，两者结算时点需实测。"
+        }
+      ]
+    },
+    "h84-ring": {
+      "checked": "2026-12-29",
+      "reason": "鼓声暴起 低音轰鸣的下次攻击与潜龙印出圈有不同前提。",
+      "risk": "鼓声的加速攻击可能在出圈前就被用掉。想叠上潜龙印，先穿过圆环再普攻。施法和普攻会短暂显形，烟幕躲不了范围伤害，E 命中也不保证二段落点安全。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 海斗鼓声暴起 低音轰鸣",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "本版之前已调低伤害和加成，不能照搬首发数值。"
+        },
+        {
+          "title": "26.24 鼓声暴起 低音轰鸣 · 强化说明",
+          "url": "https://mayhemhelper.com/augment/3078",
+          "checked": "2026-12-29",
+          "note": "触发看施法后的下一次攻击，加速和短时移速不代替英雄被动的过圈条件。"
+        },
+        {
+          "title": "16.24.1 潜龙印",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Akali.json",
+          "checked": "2026-12-29",
+          "note": "伤害命中敌方英雄后生成圆环，穿过边界才增强下一次普攻。"
+        }
+      ]
+    },
+    "h143-garden": {
+      "checked": "2026-12-29",
+      "reason": "W 的放置和储备回复是两件事，需按剩余种子转防守。",
+      "pivot": "W 最多存两颗种子。刚把两颗都用完时，先留 E 拦人，等下一颗再布阵。补掉小兵或参与击杀英雄能加快回充。花阵留不住人就改用 Q 消耗，回复强时补重伤。",
+      "addSources": [
+        {
+          "title": "国服 26.21 公告 · 婕拉的狂野生长",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "调整的是种子充能时间。不能按技能栏中的零施放冷却推断不限次放置。"
+        },
+        {
+          "title": "16.24 客户端 · 狂野生长",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/zyra/zyra.bin.json",
+          "checked": "2026-12-29",
+          "note": "ZyraW 的 mMaxAmmo 为 2，mAmmoRechargeTime 分级。KillAmmoRefundMinion 和 KillAmmoRefundChamp 分开记录。"
+        }
+      ]
+    },
+    "h203-mark-kite": {
+      "checked": "2026-12-29",
+      "reason": "千珏开大收到的个人护盾与羊灵生息对区域内双方的保护不同。",
+      "risk": "最终形态就绪时，开 R 会给千珏本人护盾，圈内的敌人也能免死。生命降到保护下限时，圈内单位暂时不能受治疗，结束时仍在圈内的双方都能回血。亮出你的剑会牺牲远程空间。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 海斗最终形态",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "修复千珏拿不到最终形态护盾的异常，未改变羊灵生息对双方的保护。"
+        },
+        {
+          "title": "16.24.1 羊灵生息",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Kindred.json",
+          "checked": "2026-12-29",
+          "note": "核对区域、低血量时的伤害和治疗限制，以及结束时的治疗。"
+        },
+        {
+          "title": "26.24 最终形态 · 强化说明",
+          "url": "https://mayhemhelper.com/augment/1344",
+          "checked": "2026-12-29",
+          "note": "使用大招为自己提供护盾等增益，有独立冷却，无法推断每次施放都能取得护盾。"
+        }
+      ]
+    },
+    "h777-rite": {
+      "checked": "2026-12-29",
+      "reason": "26.23 海斗已调整永恩伤害修正。保留双盾的不同触发条件，不沿用旧局容错。",
+      "risk": "26.23 已移除永恩原有的海斗减伤。W 要命中才给盾，扫中更多英雄时盾更厚。毁坏仪式触发有概率，秘术冲拳也不能保证 Q 连发。灵体到时仍会回位。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 海斗永恩伤害修正",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "承受伤害从 97% 调到 100%，造成伤害从 105% 调到 100%。仅作为版本差异，未用旧帖推算当前承伤。"
+        },
+        {
+          "title": "16.24.1 凛神斩",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Yone.json",
+          "checked": "2026-12-29",
+          "note": "命中敌方单位获得护盾，每命中一名敌方英雄再提高盾量，区别于装备触发。"
+        }
+      ]
+    },
+    "h897-warden": {
+      "checked": "2026-12-29",
+      "reason": "超坚定风采按生命门槛增强，全盛姿态本身又会改变最大生命和额外双抗。不能沿用开大前的承伤估计。",
+      "risk": "开大进入全盛姿态会损失部分最大生命和额外双抗，W 也不再击退或晕眩。别预设低血量时的超坚定风采能抵消这些损失。原三件套偏护甲，要防法术消耗。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 海斗超坚定风采",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "该卡在低于 40% 最大生命值时提升加成。与切换姿态时属性的结算顺序未知。"
+        },
+        {
+          "title": "16.24.1 全盛姿态",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/KSante.json",
+          "checked": "2026-12-29",
+          "note": "核对 R 转换时的属性损失和 W 控制变化。区分本体属性变化与强化门槛。"
+        }
+      ]
+    }
+  },
+  "additions": [
+    {
+      "hero": "安妮",
+      "id": "bear-line",
+      "name": "厚血提伯斯守后排",
+      "aliases": [
+        "肉熊安妮",
+        "控熊反打"
+      ],
+      "tags": [
+        "英雄特色",
+        "娱乐整活"
+      ],
+      "summary": "用生命值和法强养熊，提前布在突进路线上，把嗜火留给逼近后排的敌人。",
+      "mechanism": "提伯斯的生命值受安妮的额外生命值和法强影响。时光之杖随时间成长，冰杖兼顾生命值与技能减速。再次按 R 可以指挥熊换位置，留在敌人身边才能持续灼烧。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "仆从大师",
+        "巫妖大脑"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "时光之杖",
+        "瑞莱的冰晶节杖"
+      ],
+      "order": [
+        "时光之杖",
+        "瑞莱的冰晶节杖",
+        "兰德里的折磨"
+      ],
+      "swap": [
+        "残疫",
+        "中娅沙漏"
+      ],
+      "slots": [
+        "P",
+        "Q",
+        "W",
+        "E",
+        "R"
+      ],
+      "skill": "主 Q 副 W，能学 R 时优先。用 E 给受威胁的队友加盾、提速，兼顾嗜火层数。",
+      "need": [],
+      "play": "对方即将进场、自己还没攒满晕时，让熊先占住后排前方，嗜火差一层时用 E 补满。留 Q 或 W 打断突进后的追击，别让熊一路追出队友的保护范围。",
+      "risk": "已有满层嗜火时，先开 R 也会消耗眩晕。时光成型慢，熊会被集火或绕开。仆从大师与生命加成的结算顺序、阵亡后熊的暴怒表现都待核。",
+      "pivot": "来不及等时光成长就转残疫接兰德里，攒晕开团。已经做了时光但总被切入，先补中娅，等队友接应。",
+      "sources": [
+        {
+          "title": "国服 26.23 公告 · 提伯斯生命值",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "英雄段新增额外生命值收益并提高光环伤害。斗魂竞技场另有独立调整，本路线未引用竞技场数值。"
+        },
+        {
+          "title": "16.24 客户端 · 提伯斯之怒",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/annie/annie.bin.json",
+          "checked": "2026-12-29",
+          "note": "AnnieR 的 TibbersTotalHP 分列基础、模式修正、法强和额外生命项。未把熊的增血换算为固定伤害。"
+        },
+        {
+          "title": "16.24.1 嗜火与提伯斯之怒",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Annie.json",
+          "checked": "2026-12-29",
+          "note": "伤害技能消耗准备好的眩晕。R 重新下达指令，E 兼有护盾和移速。"
+        },
+        {
+          "title": "ARAM Pick · 生命法强安妮",
+          "url": "https://arampick.com/en/champions/annie/",
+          "checked": "2026-12-29",
+          "note": "标注 26.24，更新于 12 月 14 日，首发不详。只借鉴用熊挡切入的思路，未照搬缺少国服单卡记录的强化。时光起手为本次推演。"
+        },
+        {
+          "title": "GlacialEmbrace · 熊的暴怒争议",
+          "url": "https://www.reddit.com/r/ARAM/comments/1v46144/is_annie_with_minionmancer_bugged_tibbers_no/",
+          "checked": "2026-12-29",
+          "note": "原路线也引用此帖。同一作者的体验只算一份旧反例，未见本版复现记录。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期安妮持有时光之杖 88,581 人次，仆从大师 257,021 人次。该出装顺序未命中三件套样本，整套流行度未知。"
+    },
+    {
+      "hero": "库奇",
+      "id": "bee-relay",
+      "name": "咒刃弹跳蜜蜂",
+      "aliases": [
+        "蜜蜂飞机",
+        "借兵弹射"
+      ],
+      "tags": [
+        "英雄特色",
+        "娱乐整活"
+      ],
+      "summary": "观察兵线和敌人的距离，把施法后的普攻打在跳板上，让蜜蜂弹向英雄。",
+      "mechanism": "弹跳蜜蜂让施法后的下一次普攻弹射，弹到英雄推进任务。夺萃之镰同样靠施法后的普攻触发咒刃并回蓝。库奇本人普攻命中英雄还会加快火箭充能。",
+      "core": [
+        "弹跳蜜蜂"
+      ],
+      "alt": [],
+      "side": [],
+      "conflicts": [],
+      "gear": [
+        "夺萃之镰"
+      ],
+      "order": [
+        "夺萃之镰",
+        "无尽之刃",
+        "多米尼克领主的致意"
+      ],
+      "swap": [
+        "收集者",
+        "凡性的提醒"
+      ],
+      "slots": [
+        "P",
+        "Q",
+        "W",
+        "E",
+        "R"
+      ],
+      "skill": "主 Q 副 E，交替用 Q 或火箭接普攻，W 留作撤退。没有火箭也可用基础技能触发。",
+      "need": [],
+      "play": "敌人靠近残兵时，先用技能打向侧面，留一只小兵接普攻。看弹射落点和任务进度。能安全直击英雄时，直接普攻更方便补火箭。",
+      "risk": "附近其他小兵可能接走弹射。公告修复过伤害异常，不能据此把弹射都算作独立的咒刃、回蓝或火箭充能，也不能把射出导弹当作完成一次弹射。",
+      "pivot": "没拿到蜜蜂时，用 E 削抗后直接普攻，改走收集者接无尽。已有夺萃之镰就保留回蓝，敌方分散时直接打人，回复强则把多米尼克换成凡性的提醒。",
+      "sources": [
+        {
+          "title": "国服 26.23 公告 · 海斗弹跳蜜蜂调整",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "26.23 调整弹射伤害比例，不沿用首发成长表。"
+        },
+        {
+          "title": "国服 26.24 公告 · 海斗库奇普攻修复",
+          "url": "https://lol.qq.com/gicp/news/410/37104441.html",
+          "date": "2026-12-09",
+          "checked": "2026-12-29",
+          "note": "同一公告两次提及库奇的弹跳蜜蜂伤害偏低，归并为一项修复依据，不推断两次增伤。"
+        },
+        {
+          "title": "16.24 客户端 · 国服强化说明",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "augment_bouncingbees_milestone1 至 3 区分下一次普攻、附近目标与弹到英雄的任务。未推定无视兵线锁定后排。"
+        },
+        {
+          "title": "16.24.1 火箭轰击",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Corki.json",
+          "checked": "2026-12-29",
+          "note": "普攻命中英雄加快充能。弹射是否计入同一条件另待对局核对。"
+        },
+        {
+          "title": "16.24.1 夺萃之镰 · 咒刃",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "咒刃要求施法后的普通攻击，未将其额外伤害和回蓝复制给后续弹射。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期库奇持有弹跳蜜蜂 195,427 人次。该三件套在估分前 5% 有 6,844 人次。没有强化与装备同场或任务完成次数。"
+    },
+    {
+      "hero": "辛德拉",
+      "id": "sniper-scatter",
+      "name": "远距推球返还",
+      "aliases": [
+        "狙神推球",
+        "远程弱者退散"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "在远处用法球接 E 控住敌人，借老练狙神缩短下一次推球的等待时间。",
+      "mechanism": "E 推出的暗黑法球能晕眩敌人。老练狙神要求远距离造成非终极技能伤害，26.23 修复了弱者退散与它的交互。黯炎火炬提供法力和技能急速，单球也能起手。",
+      "core": [
+        "老练狙神"
+      ],
+      "alt": [],
+      "side": [
+        "面包和奶酪"
+      ],
+      "conflicts": [],
+      "gear": [
+        "黯炎火炬"
+      ],
+      "order": [
+        "黯炎火炬",
+        "影焰",
+        "灭世者的死亡之帽"
+      ],
+      "swap": [
+        "中娅沙漏",
+        "虚空之杖"
+      ],
+      "slots": [
+        "Q",
+        "E",
+        "W",
+        "R"
+      ],
+      "skill": "优先 Q，再升 E 以缩短基础冷却。W 用来牵制走位，R 留给收尾。",
+      "need": [],
+      "play": "先和敌方后排拉开到卡面要求的距离，在双方之间放一颗球。等对手走到球后方再用 E 推出，观察剩余冷却后再向前站。",
+      "risk": "近身推开敌人未必满足距离，只有法球命中才有推球眩晕。公告只确认 E 的修复，W 扔球另待核，R 也不享受这张卡的返还。",
+      "pivot": "对面强开或没拿狙神时，把 E 留给贴脸目标，用 Q 消耗。等双充能解锁改走双球推晕，承压高时把中娅提前。",
+      "sources": [
+        {
+          "title": "国服 26.23 公告 · 海斗弱者退散与老练狙神",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "海斗段明确修复弱者退散。英雄段另改 E 基础冷却和耗蓝，不能据此认为 W 也已修复。"
+        },
+        {
+          "title": "16.24.1 暗黑法球与弱者退散",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Syndra.json",
+          "checked": "2026-12-29",
+          "note": "区分击退和推球晕眩。E 的分级基础冷却和耗蓝对应 26.23 后的数据。"
+        },
+        {
+          "title": "26.24 老练狙神 · 强化说明",
+          "url": "https://mayhemhelper.com/augment/1113",
+          "checked": "2026-12-29",
+          "note": "26.24 专页以 600 码外为狙击条件，与旧帖使用的 700 码说法不同。具体距离和实际返还看本局卡面。"
+        },
+        {
+          "title": "im_artemis_luna · 旧版推球未返还",
+          "url": "https://www.reddit.com/r/ARAM/comments/1u4j1di/skilled_sniper_syndra_we_nothing/",
+          "checked": "2026-12-29",
+          "note": "同一作者对 W 和 E 的一次描述。旧帖没有绝对发布日期，不能据此否定 26.23 对 E 的修复。"
+        },
+        {
+          "title": "ARAM Pick · 辛德拉远距消耗",
+          "url": "https://arampick.com/en/champions/syndra/",
+          "checked": "2026-12-29",
+          "note": "页面更新于 12 月 14 日，复述 26.23 修复，作为思路参考，不计作独立实测。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期辛德拉持有老练狙神 202,039 人次。该三件套在估分前 5% 有 32,331 人次。远距推球和实际触发返还的频率未知。"
+    }
+  ]
+}

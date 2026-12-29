@@ -10,6 +10,7 @@ app.setPath('userData',temp);app.setPath('sessionData',temp);app.disableHardware
 fs.mkdirSync(out,{recursive:true})
 const {compile}=require('../tools/build-catalog.cjs')
 const key=pack=>JSON.stringify(pack)
+const packages=require('../app/build-package.cjs')
 const pack=require(path.join(root,'build-data.js'))
 assert.equal(key(pack)===key(compile()),true,'打包用库需要重新生成')
 const first=[...new Set(compile({pilot:true}).builds.map(r=>r.heroId))]
@@ -121,7 +122,7 @@ async function run(){
   }
   assert.equal(seen.length,pack.builds.length)
   assert.deepEqual(errors,[])
-  fs.writeFileSync(path.join(out,'flow-roster.json'),JSON.stringify({version:pack.version,rows:seen},null,2))
+  fs.writeFileSync(path.join(out,'flow-roster.json'),JSON.stringify({version:pack.version,sha256:packages.digest(packages.encode(pack)),rows:seen},null,2))
   console.log('ROSTER PASS',JSON.stringify({version:pack.version,rows:seen.length,reviewed:seen.filter(v=>v.reviewed).length,
     gear:seen.filter(v=>v.gear).length,three:seen.filter(v=>v.slots===3).length,four:seen.filter(v=>v.slots===4).length}))
 }

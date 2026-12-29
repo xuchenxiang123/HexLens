@@ -1,0 +1,301 @@
+{
+  "changes": {
+    "h14-soul-cleave": {
+      "checked": "2026-12-29",
+      "reason": "常规海斗覆盖了 W 被动的三档数值。跟局只看最大生命变化，无法分辨升级、装备和被动。",
+      "risk": "W 被动在你击杀普通单位时加 3 点最大生命。击杀大型小兵、大型野怪或参与击杀英雄时每次加 8 点。盾要撑到 3 秒才能引爆。升级和买装也会加血。叠角龙只看技能新增层数，别把心之钢或最大生命总涨幅按双倍算。",
+      "addSources": [
+        {
+          "title": "国服 26.21 公告 · 赛恩成长生命值",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "英雄段把成长生命值从 87 调至 95。升级会影响最大生命，公告没有给出常规海斗的 W 分档。"
+        },
+        {
+          "title": "16.24 客户端 · 灵魂熔炉",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/sion/sion.bin.json",
+          "checked": "2026-12-29",
+          "note": "SionW 使用 Kiwi 覆盖，HPPerKill、HPPerLargeKill 和 HPPerChampKill 为 3、8、8。通用表为 4、15、15。DetonateRecastCooldown 为 3 秒。"
+        },
+        {
+          "title": "16.24.1 灵魂熔炉",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Sion.json",
+          "checked": "2026-12-29",
+          "note": "普通击杀和大单位击杀分档，英雄按参与击杀计。盾存在 6 秒，再次施放要求仍有盾。"
+        },
+        {
+          "title": "16.24 客户端 · 国服强化说明",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "cherry_stackosaurusrex_summary 限定技能获得的永久层数。另有常规卡号 1204 和赛恩当期持有记录。心之钢与钢化你心的额外收益分别待核。"
+        }
+      ]
+    },
+    "h56-paranoia": {
+      "checked": "2026-12-29",
+      "reason": "分开核对关灯、二段突进、本人伤害和公理圆弧的返还窗口。",
+      "risk": "关灯和突进共用一次 R。仅关灯没有造成伤害，公理圆弧要求你伤到的敌方英雄在 3 秒内阵亡。别从关灯时间开始倒数，也别把同局的奥术公理直接相加。",
+      "pivot": "落点危险就只关灯掩护队友，等敌人贴近再用 Q 和 E 反打。频繁飞入后被集火可提前出死亡之舞。珠光手镯要先看指定技能。",
+      "addSources": [
+        {
+          "title": "国服 26.24 公告 · 魔腾成长属性",
+          "url": "https://lol.qq.com/gicp/news/410/37104441.html",
+          "date": "2026-12-09",
+          "checked": "2026-12-29",
+          "note": "本版调整的是成长属性。这段没有写鬼影重重的冷却调整或公理圆弧返还。"
+        },
+        {
+          "title": "16.24.1 鬼影重重",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Nocturne.json",
+          "checked": "2026-12-29",
+          "note": "第一段缩小视野并切断敌方共享视野，第二段才突进并造成伤害。"
+        },
+        {
+          "title": "16.24.1 公理圆弧",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "6696 的涌动要求本人伤害目标后 3 秒内目标阵亡，按终极技能总冷却返还一部分。未写死返还比例，未推定与强化叠加顺序。"
+        }
+      ]
+    },
+    "h133-harrier": {
+      "checked": "2026-12-29",
+      "reason": "区分 Q 首个命中、周围溅射和 W 被动，排除旧版总攻击力和华洛形态资料。",
+      "risk": "Q 先撞小兵，后排可能只受范围伤害。侵扰和视野限制看首个命中目标，缴械只给非英雄。连续用技能标记同一个人也不会存下多次标记。",
+      "pivot": "兵线挡住 Q 就先普攻附近的标记目标，借 W 的 2 秒移速横移找角度，留 E 躲突进。对方回复高时把多米尼克换成凡性的提醒。",
+      "addSources": [
+        {
+          "title": "Riot Sakaar · 25.21 奎因 Q",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-25-21-notes/",
+          "date": "2025-10-21",
+          "checked": "2026-12-29",
+          "note": "25.15 改用额外攻击力后，25.21 再将五级系数从 120% 下调至 100%。只取技能变更，不沿用当期峡谷出装。"
+        },
+        {
+          "title": "16.24.1 炫目攻势与敏锐感知",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Quinn.json",
+          "checked": "2026-12-29",
+          "note": "Q 标记首个敌人并压缩其视野，周围敌人受伤。W 被动要攻击带侵扰标记的目标，主动另提供视野。"
+        },
+        {
+          "title": "16.24 客户端 · 炫目攻势与敏锐感知",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/quinn/quinn.bin.json",
+          "checked": "2026-12-29",
+          "note": "QuinnQ 的额外攻击力系数为 80% 至 100%，与 25.21 对应。QuinnW.BuffDuration 和 VisionDuration 各 2 秒，分别用于两种效果。"
+        }
+      ]
+    },
+    "h420-tentacle": {
+      "checked": "2026-12-29",
+      "reason": "灵魂存在、躯壳标记与减速各有计时。击打灵魂不证明触发心之钢。",
+      "risk": "E 会被小兵挡。灵魂最多留 7 秒，死亡或与本体拉开过远才触发 4 秒标记，减速基础时长只有 1.5 秒。别把这几段连成控制时间，也别预先计入叠钢。",
+      "pivot": "墙边没触手就换位置。对方拉断连接后先看标记和触手落点，别追出触手范围。守住兵线等下一次 E，近战拉长时可补振奋盔甲或焚天。",
+      "addSources": [
+        {
+          "title": "Riot Riru、Riot Sakaar · 25.18 灵魂试炼",
+          "url": "https://www.leagueoflegends.com/en-au/news/game-updates/patch-25-18-notes/",
+          "date": "2025-09-09",
+          "checked": "2026-12-29",
+          "note": "摘要方向与正文不一致。说明和改动表写躯壳标记由 3 秒延至 4 秒，与 16.24 当前字段一致。"
+        },
+        {
+          "title": "16.24 客户端 · 灵魂试炼",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/illaoi/illaoi.bin.json",
+          "checked": "2026-12-29",
+          "note": "IllaoiE 中 SpiritDuration、VesselDuration 和 SlowDuration 分别为 7、4、1.5 秒。数值分开，无法据此推算必定命中的触手次数。"
+        }
+      ]
+    },
+    "h526-magnet": {
+      "checked": "2026-12-29",
+      "reason": "区分下马失去骑乘移速与已移除的额外自减速，提醒再次上马的防御代价。",
+      "risk": "轰落后失去骑乘移速，旧版额外 10% 自减速已移除。W 落空仍易被拉开。再次上马会失去剩余的 W 盾和披甲双抗加成。R 牵拉不能替代持续眩晕。",
+      "pivot": "队友跟不上就留在后排附近，Q 破盾、W 反打。已披甲且需要扛伤时先保留残盾，等要追击或换位再上马。对手靠暴击输出就先补兰顿。",
+      "addSources": [
+        {
+          "title": "Riot Riru · 14.23 芮尔 W",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-23-notes/",
+          "date": "2024-11-19",
+          "checked": "2026-12-29",
+          "note": "移除下马时的额外 10% 减速，修订骑乘移速及披甲双抗。仅用于追溯旧描述。"
+        },
+        {
+          "title": "16.24.1 驭铁术与极涌",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Rell.json",
+          "checked": "2026-12-29",
+          "note": "骑乘时有移动速度加成。W 的盾最多保留到再次上马，披甲时增加双抗。R 首次拉拽与后续拖曳分段。"
+        },
+        {
+          "title": "16.24 客户端 · 轰落",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/rell/rell.bin.json",
+          "checked": "2026-12-29",
+          "note": "RellW_Dismount 分列骑乘移速与下马收益。披甲双抗增幅 15%，没有用旧攻速值推导受益。"
+        }
+      ]
+    }
+  },
+  "additions": [
+    {
+      "hero": "努努和威朗普",
+      "id": "consume-guard",
+      "name": "吞噬续航守后排",
+      "aliases": [
+        "坦克努努",
+        "吃兵反打"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "把兵线留作回复来源，守在队友身边，用雪球禁锢和大招护盾顶住切入。",
+      "mechanism": "Q 吃小兵比咬英雄回复更多。低于半血时治疗增强。振奋盔甲放大自身治疗和护盾。E 留住被雪球减速且仍在身边的敌人，再开 R 取盾减速，必要时提前收招。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "坦克引擎",
+        "歌利亚巨人"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "振奋盔甲"
+      ],
+      "order": [
+        "振奋盔甲",
+        "无终恨意",
+        "千变者贾修"
+      ],
+      "swap": [
+        "兰顿之兆",
+        "荆棘之甲"
+      ],
+      "slots": [
+        "Q",
+        "W",
+        "E",
+        "R"
+      ],
+      "skill": "先升 Q 缩短等待时间，再升 E。W 短滚拦路，有 R 时用护盾挡下一段伤害。",
+      "need": [],
+      "play": "开打前看最近的敌方小兵，别为留兵放掉防御塔。敌人切入就近身打满一轮 E，跟住等禁锢。损血后就近 Q 吃兵，再用 R 覆盖队友撤退路线。",
+      "risk": "低于半血才有额外治疗，别为此硬吃伤害。Q 对英雄的治疗基数取小兵档的六成。重伤会压低回复，硬控可打断 R，没蓄满就收招会损失伤害。坦克引擎阵亡掉层。",
+      "pivot": "对手主要靠暴击就先做兰顿，持续普攻且回复高可补荆棘。回归基本功封住 R 时，改靠短滚 W 和 E 拆火，Q 直接咬贴身目标，不再等大招盾。",
+      "sources": [
+        {
+          "title": "国服 26.21 公告 · 努努和威朗普的绝对零度",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "本次提高满蓄力伤害。早收取盾和减速时不能按满额伤害估计。"
+        },
+        {
+          "title": "16.24.1 吞噬、雪球飞射与绝对零度",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Nunu.json",
+          "checked": "2026-12-29",
+          "note": "区分 Q 对小兵和英雄的回复、低生命加成、E 的减速及范围条件。R 引导时获得盾，可以提前结束。"
+        },
+        {
+          "title": "16.24 客户端 · 吞噬与绝对零度",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/nunu/nunu.bin.json",
+          "checked": "2026-12-29",
+          "note": "Q 对英雄的治疗以小兵侧治疗乘 0.6，低血阈值 0.5。Kiwi 的 MonsterHealingAPRatio 为 1.1，通用值 0.9。R 的护盾另有额外生命值收益。"
+        },
+        {
+          "title": "16.24.1 振奋盔甲与无终恨意",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "3065 提高自身获得的治疗和护盾。2502 的战斗回复依赖身边有敌方英雄，不能代替空线时的吞噬。"
+        },
+        {
+          "title": "16.24 客户端 · 国服强化说明",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_aram_tankengine_counter_tooltip 区分参与击杀与阵亡掉层。cherry_backtobasics_summary 说明回归基本功禁用终极技能，另核对两张卡的当期常规持有记录。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期努努和威朗普持有振奋盔甲 231,723 人次，持有坦克引擎 143,583 人次。未命中该三件套样本，整套流行度和吃兵续航效果未知。"
+    },
+    {
+      "hero": "奥莉安娜",
+      "id": "butterfly-escort",
+      "name": "香炉护盾放蝴蝶",
+      "aliases": [
+        "香炉发条",
+        "蝴蝶保排"
+      ],
+      "tags": [
+        "英雄特色",
+        "娱乐整活"
+      ],
+      "summary": "把魔偶留给靠普攻输出的队友，给盾攒蝴蝶，等敌人贴近魔偶再用 W 放出。",
+      "mechanism": "E 给队友护盾，魔偶附身时还提供双抗。炽热香炉让施盾双方短时获得攻速和攻击特效。迷人蝴蝶靠给队友治疗或加盾积攒，攒满后对敌方英雄造成伤害才会发射。",
+      "core": [
+        "迷人蝴蝶"
+      ],
+      "alt": [],
+      "side": [
+        "全心为你"
+      ],
+      "conflicts": [],
+      "gear": [
+        "炽热香炉"
+      ],
+      "order": [
+        "炽热香炉",
+        "月石再生器",
+        "黎明核心"
+      ],
+      "swap": [
+        "流水法杖",
+        "中娅沙漏"
+      ],
+      "slots": [
+        "E",
+        "W",
+        "Q"
+      ],
+      "skill": "优先 E，再升 W。魔偶在队友身上时用 W 给他加速，同时减速贴近的敌人。只有确认安全才 Q 移球。",
+      "need": [],
+      "play": "先 E 给能连续普攻的队友，让他边退边打。看见蝴蝶攒满且敌人在魔偶旁时再 W 命中。敌人只在远处消耗时，等队友站稳再用 Q 命中英雄。",
+      "risk": "移球会带走附身双抗。只给队友加速或只打到小兵不能代替伤害英雄。别把自盾、月石连锁或一次穿行多人的 E 算成固定数量的蝴蝶。强力护盾看自身获盾，不能替代全心为你。",
+      "pivot": "没有蝴蝶时继续用香炉保普攻队友。队友以法术输出为主就改用流水法杖，自己频繁被切先做中娅。需要先手时回到送球接冲击波的路线。",
+      "sources": [
+        {
+          "title": "国服 26.21 公告 · 海斗迷人蝴蝶",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "海斗段说明为友军治疗或加盾可以积攒蝴蝶。英雄段另改 Q、W 的法强收益，两处都未给出香炉组合的流行度。"
+        },
+        {
+          "title": "16.24.1 指令防卫与杂音",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Orianna.json",
+          "checked": "2026-12-29",
+          "note": "E 为附身友军提供双抗，施放时有盾，魔偶沿途能造成伤害。W 围绕魔偶造成伤害并留下加减速区域。"
+        },
+        {
+          "title": "16.24 客户端 · 国服强化说明",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "kiwi_augment_enchantingbutterflies_tooltip 要求攒够后伤害敌方英雄。cherry_allforyou_summary 为友军收益，kiwi_mightyshield_summary 要求自己获盾。另核对常规持有记录。"
+        },
+        {
+          "title": "16.24.1 炽热香炉、月石再生器与流水法杖",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "3504 强化自己与受到护盾的队友。6617 可以把部分护盾连锁给另一名友军，未据此推定蝴蝶数量。6616 可为法术型队友提供法强与急速。"
+        },
+        {
+          "title": "Hextech Mayhem Tool · 奥莉安娜的迷人蝴蝶分组",
+          "url": "https://hextechmayhemtool.com/en/heroes/orianna",
+          "checked": "2026-12-29",
+          "note": "与原路线属同一站点。26.24 页展示的常见终局三件套偏输出，顺序不限，未为香炉保排背书。页面统计截止时间不作发布日期。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期奥莉安娜持有迷人蝴蝶 26,628 人次，持有炽热香炉 3,048 人次。未命中该三件套样本，香炉与蝴蝶同场次数、整套流行度未知。"
+    }
+  ]
+}
