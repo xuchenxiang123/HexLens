@@ -16,7 +16,7 @@ APP_VERSION = json.loads((APP/'package.json').read_text('utf-8'))['version']
 BUNDLE = 'HexLens-' + (APP_VERSION if '-' in APP_VERSION else '.'.join(APP_VERSION.split('.')[:2]))
 VERSION = "45.8.2"
 CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
-STYLES = ['style.css', 'experience-paths.css', 'experience-draft.css', 'experience-catalog.css', 'experience-odds.css',
+STYLES = ['style.css', 'experience-pick.css', 'experience-paths.css', 'experience-draft.css', 'experience-catalog.css', 'experience-odds.css',
           'experience-auto.css', 'experience-journey.css', 'experience-choice.css', 'experience-recap.css', 'build-ui.css']
 SCRIPTS = ['data.js', 'engine.js', 'session.js', 'shows.js', 'paths.js',
            'tracking.js', 'insights.js', 'card-tips.js', 'build-data.js', 'build-calculations.js',

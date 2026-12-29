@@ -1,0 +1,99 @@
+/* 只在已授权全程跟局且显示本人英雄时生效。查询、对比和切分段从原英雄榜进入。 */
+#draft.xpPick{
+  --pk-muted:#b6c9d3;--pk-pale:#feeaca;--pk-rule:#334551;
+  --pk-gap:12px;--pk-line:1.45;--pk-key:65px
+}
+.xpPick .draftHeader>.spread,.xpPick .searchHero,.xpPick #draftPins{display:none}
+.xpPick .draftHeader{padding-block:8px}
+.xpPick #draftSignal{margin:0;gap:12px}
+.xpPick #draftSignal .minor{color:#d7e8ee;min-height:28px}
+.xpPick #draftSignal .mint{font-weight:600;letter-spacing:.05em}
+.xpPick .pkAnnounce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.xpPick #draftList{overflow-anchor:none}
+.xpPick .pkHero{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:18px;
+  margin-top:var(--pk-gap);padding:11px 14px 10px;
+  background:linear-gradient(116deg,#173e47,#102333 68%,#14202a)
+}
+.xpPick .pkHero>div+div{text-align:right}
+.xpPick .pkHero h2{font-size:20px;line-height:1.25}
+.xpPick .pkHero strong{line-height:1.2;font-weight:650}
+.xpPick .pkHero div:nth-child(2) strong{color:var(--gold)}
+.xpPick :is(.pkHero small,.pkHero em,#draftPlan small){font-size:12px;color:var(--pk-muted);line-height:1.4}
+.xpPick .pkTitle,.xpPick .pkLegacy>summary{
+  display:flex;align-items:center;gap:8px;color:#d5e7ed;padding:15px 0 9px
+}
+.xpPick .pkTitle span,.xpPick .pkLegacy>summary span{margin-left:auto;font-size:12px;color:var(--pk-muted)}
+.xpPick .pkTitle h3{font-weight:600;letter-spacing:.03em}
+.xpPick .pkTitle b{font-weight:500;font-size:12px;color:#dac4ff}
+.xpPick .pkRoutes{border-bottom:1px solid var(--pk-rule)}
+.xpPick .pkPath{
+  position:relative;padding:var(--pk-gap) 7px;border-top:1px solid var(--pk-rule);display:block;
+  overflow-wrap:anywhere;scroll-margin-block:4px;font-size:13px;line-height:var(--pk-line)
+}
+.xpPick .pkPath.picked{
+  background:linear-gradient(95deg,#133c3c,#122b32);box-shadow:inset 2px 0 var(--mint)
+}
+.xpPick .pkPath button{
+  position:absolute;right:7px;top:var(--pk-gap);margin:0;width:var(--pk-key);min-height:32px;padding:4px 2px;
+  color:var(--mint);font-size:13px;border-color:#386961;background:#152e32
+}
+.xpPick .pkPath button:hover{background:#215152;border-color:var(--mint)}
+.xpPick .pkPath.picked button{color:#06251d;background:var(--mint);font-weight:600}
+.xpPick .pkPath summary{padding-right:0}
+.xpPick .pkHead{
+  display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;min-height:32px;
+  margin-right:calc(var(--pk-key) + 13px)
+}
+.xpPick .pkHead b{font-size:16px;line-height:1.35;min-width:0;color:var(--pk-pale)}
+.xpPick .pkHead svg:last-child{color:var(--pk-muted)}
+.xpPick .pkProof{font-size:12px;color:#bfccde;white-space:nowrap}
+.xpPick .pkPersonal .pkProof{color:#dac4ff}
+.xpPick .pkNeeds{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin-top:4px}
+.xpPick .pkTerm{min-width:0;unicode-bidi:isolate;color:#dceaf3}
+.xpPick .pkTerm>span:not(:empty){color:#adbfcd;font-size:12px;margin-right:6px}
+.xpPick .pkCard{color:#ffe2ae;font-weight:550}
+.xpPick .pkGear{color:#bcf3e7;font-weight:550}
+.xpPick .pkTerm>span{font-weight:400}
+.xpPick .pkFree,.xpPick .pkHow{font-size:12px;color:var(--pk-muted)}
+.xpPick .pkHow{display:block;margin-top:5px;font-size:13px;text-wrap:pretty}
+.xpPick .pkPath p{margin:6px 0 0;color:#dceaf3;line-height:1.55}
+.xpPick .pkPath p>span{color:var(--gold);margin-right:6px}
+.xpPick .pkHead:hover b{color:#fff7de}
+.xpPick summary:focus-visible,.xpPick .pkPath button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.xpPick .pkLegacy{padding-bottom:6px;overflow-wrap:anywhere}
+.xpPick .pkLegacy>summary{list-style:none;cursor:pointer;font-size:13px;min-height:40px;padding:10px 1px}
+.xpPick .pkLegacy>summary::-webkit-details-marker{display:none}
+.xpPick .pkLegacy[open]>summary svg{transform:rotate(180deg)}
+.xpPick .pkLegacy>summary svg{width:13px;color:var(--mint)}
+.xpPick .pkLegacy summary small{font-size:12px}
+.xpPick #draftPlan{padding-block:9px}
+.xpPick #draftPlan .minor{flex:none}
+.xpPick #draftPlan .planned{min-width:0;min-height:26px}
+@media(max-height:700px){
+  #draft.xpPick{--pk-gap:clamp(5px,5vh - 24px,11px);--pk-line:1.36;--pk-key:60px}
+  .xpPick .draftHeader,.xpPick #draftPlan{padding-block:5px}
+  .xpPick .pkHero{padding:6px 9px;gap:12px}
+  .xpPick .pkHero h2,.xpPick .pkHero strong{font-size:18px}
+  .xpPick .pkTitle{padding:6px 0}
+  .xpPick .pkHead,.xpPick .pkPath button{min-height:28px}
+  .xpPick .pkHead b{font-size:15px}
+  .xpPick .pkNeeds{margin-top:2px;column-gap:11px}
+  .xpPick .pkTerm{font-size:12px}
+  .xpPick .pkHow{margin-top:2px;font-size:12px}
+  .xpPick .pkLegacy>summary{min-height:29px;padding-block:5px}
+}
+@media(max-height:570px){
+  .xpPick .pkRoutes:has(.pkPath:nth-child(3)) details:not([open]) .pkHow{display:none}
+}
+/* 个人长名和三条内置玩法同屏时，让证据标签自然接在名字后面。 */
+.xpPick .pkRoutes:has(>.pkPath:nth-child(4)){--pk-gap:clamp(3px,5vh - 24px,7px)}
+.xpPick .pkPersonal .pkHead{display:block;line-height:1.45}
+.xpPick .pkPersonal .pkHead b{display:inline;font-size:14px;word-break:break-all}
+.xpPick .pkPersonal .pkHead svg:first-child{margin-inline-end:5px}
+.xpPick .pkPersonal .pkHead svg:last-child{margin-inline-start:4px}
+.xpPick .pkPersonal .pkProof{display:inline-block;margin-inline-start:7px}
+@media(forced-colors:active){
+  .xpPick summary:focus-visible,.xpPick .pkPath button:focus-visible{outline-color:Highlight}
+  .xpPick .pkPath.picked{border-left:2px solid Highlight}
+}
