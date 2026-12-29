@@ -49,3 +49,23 @@ M2 的同景像素对比见 [设计规范](DESIGN_SYSTEM.md)。M3 的操作步�
 以干净的源码快照和官方 Electron 45.8.2 Windows x64 ZIP 为输入。先按 [开发与测试](../README.md#开发与测试) 运行 pack.py，再以相同的 --runtime 和 --output 运行 `python3 -B tests/package-check.py`。校验运行时摘要、清单、重名、PE 头、应用入口、版本和每个文件的原始字节，重新生成并核对单文件 HTML。检查仅在本地执行，不会下载或运行 Windows 程序。
 
 解压后把 `resources/app` 传给 draft-smoke、draft-layout、hud-preview、hud-matrix、game-assist-smoke、bench-desktop，按脚本开头的顺序提供输出目录。另用同版便携包内的 windows-check.ps1 做隔离检查。实际 EXE 冷启动、脚本执行策略、焦点、输入、OCR、驱动和全屏呈现详见 [Windows 验收说明](WINDOWS_ACCEPTANCE.md)。
+
+## RC2 本地结果
+
+2026-12-29 从 `8cad40fc8794ece6d237184e62ad2ee08c9769ee` 两次独立导出源码，以 UTC 时区运行上面的打包与复核步骤。同名 Windows ZIP 与预览分别逐字节一致。便携包共 142 个文件，含项目 70 个、运行时 72 个。源码包内 118 个文件逐一对照该提交，构建后补充的验收记录不在归档中。RC1 是保留的历史对照，选人小窗请用 RC2。
+
+| 0.8.0-rc.2 制品 | SHA-256 |
+| --- | --- |
+| Windows-x64.zip | `1eb395441cfe036fe46992639fd9a6f337a19fbb459b995dd234b0e3840abc5b` |
+| Preview.html | `7ce20ce930eb66ef9beb6b2d7926bcd6e61570a83b84e214ec3500777749483a` |
+| Source.zip | `9b678b1cdcd9c771dbb02566da5e02be45ec3b108eb4932709b99bd9993bfb7b` |
+
+| 验证范围 | macOS arm64 本地回归 | 还需要的证据 |
+| --- | --- | --- |
+| 源码 | Node 292 项通过，0 失败、0 跳过。watch、press、board、draft、windows-report 和五组 C# 5 编译通过 | Windows PowerShell 5.1 和原生组件运行 |
+| 选人 | 隔离主窗与预览通过。解压资源 4 个窗口 × 4 档 × 173 个英雄，共 2768 个场景无布局问题。识别输入为模拟 | 真实框选、中文 OCR、游戏客户端画面和 Windows 字体 |
+| 显示 | 1200 组模拟信号、1200 组原生几何、200 组离屏布局。中心最大偏差 0.549 物理像素以内，未裁剪。33 张 HUD 和 5 档 Game Assist 页面通过 | DXGI、DirectComposition、分层窗口、游戏栏、穿透、焦点、人眼可见与阅读用时 |
+| 性能 | 1800 组识别对照一致。12 小时虚拟时钟、36 局、168480 帧，逐局资源断言通过。桌面短测 80 排，候选到布局 P50 / P95 为 0.931 / 2.422 ms，200 次相同更新无额外绘制 | 采集到实屏的延迟、GPU、FPS、进程和句柄。两轮 30 分钟实测属于此前优化阶段，见 [性能对照](PERFORMANCE.md) |
+| 便携自检 | 随包入口在 macOS 返回 2，前三项通过，dxgi、native-draw、draft-ocr 标记不可用，三个实机字段均为 null | Windows x64 解压和冷启动，六项合成检查、三种独立测试窗与实际游戏分开记录 |
+
+本地候选目录另附 BUILD-INFO.md、TEST-RESULTS.json、SHA256SUMS.txt 和 Windows-验收记录.csv。表内 150 组基本显示组合和 23 项专项全部待验。联调期间 macOS Chromium 偶发 task_policy_set 日志，未触发页面断言错误。没有借助实际游戏、客户端、系统快捷键或玩家截图进行自动验收。

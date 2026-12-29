@@ -6,6 +6,6 @@
 | M2 局内界面 | 三案同景，三端适配，回读一致 | [设计与实测](DESIGN_SYSTEM.md)，原生像素待验 |
 | M3 操作 | 保留授权、减少切出、支持校准和快捷键 | [操作与验收](PLAYER_FLOW.md)，桌面联调通过，系统按键待验 |
 | 选人阶段 | 在客户端旁比较英雄并预选流派，允许单独授权自动识别 | 手动与交接通过，选人识别信号模拟通过，客户端实机待验 |
-| M4 稳定性 | 同条件基线、完整回归、Windows 本地候选 | [性能对照](PERFORMANCE.md)、两轮 30 分钟观察和 12 小时模拟已记录，[候选实机验收](WINDOWS_ACCEPTANCE.md) 待 Windows |
+| M4 稳定性 | 同条件基线、完整回归、Windows 本地候选 | [RC2 归档与回归](TEST_MATRIX.md#rc2-本地结果) 已完成，含 [性能对照](PERFORMANCE.md) 与切局模拟，[实机验收](WINDOWS_ACCEPTANCE.md) 待 Windows |
 
 问题和验收见 [BACKLOG](BACKLOG.md) 与 [测试矩阵](TEST_MATRIX.md)。提交按 [迭代记录](ITERATIONS.md) 回溯。候选只用于本机和实机验收，保持 main 独立，正式发布另行决定。
