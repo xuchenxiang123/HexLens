@@ -1,6 +1,6 @@
 # 海斗镜 · HexLens
 
-当前源码为 **0.9.0-dev.2 开发版**，尚未发布。参阅[一局上手](docs/v0.9/PLAYER_GUIDE.md)、[版本变化](CHANGELOG.md)和[验证范围](docs/v0.9/TEST_MATRIX.md)。[流派数据版本与范围](docs/v0.9/REVISIONS.md)、[逐条验收](docs/v0.9/ROSTER_VERIFICATION.md)和[维护方法](docs/v0.9/BUILD_CATALOG.md)单独更新。[0.8 入口说明](docs/PLAYER_FLOW.md)、[RC3 选人复测](docs/DRAFT_FOLLOW.md)和 [RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
+当前源码为 **0.9.0-dev.3 开发版**，尚未发布。参阅[一局上手](docs/v0.9/PLAYER_GUIDE.md)、[版本变化](CHANGELOG.md)和[验证范围](docs/v0.9/TEST_MATRIX.md)。[流派数据版本与范围](docs/v0.9/REVISIONS.md)、[逐条验收](docs/v0.9/ROSTER_VERIFICATION.md)和[维护方法](docs/v0.9/BUILD_CATALOG.md)单独更新。[0.8 入口说明](docs/PLAYER_FLOW.md)、[RC3 选人复测](docs/DRAFT_FOLLOW.md)和 [RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
 
 海斗镜是一款面向《英雄联盟》海克斯大乱斗的本地复盘工具。输入英雄、候选强化和双方阵容，就能比较选卡、查看出装依据、回顾每轮选择。浏览器可以直接运行离线版，无需登录或配置 API Key。
 
@@ -20,7 +20,7 @@
 
 ### 在游戏里看流派和装备
 
-Windows 开发版的「选卡 → 全程跟局」提供一次运行内的只读跟随，默认关闭。先保存需要保留的局面。阅读授权范围并同意后，正常使用只需在助手里选流派，想换时再改选。你仍在游戏中自行操作。识别条件、局内快捷键和待验项目见[全程跟局](docs/v0.9/AUTO_FOLLOW.md)。
+Windows 开发版的「选卡 → 全程跟局」提供一次运行内的只读跟随，默认关闭。先保存需要保留的局面。阅读授权范围并同意后，正常使用只需在助手里选流派，想换时再改选。主窗收起后，智能和常驻模式会短暂显示[开场与相关装备变化](docs/v0.9/EXPERIENCE_SIGNAL.md)。你仍在游戏中自行操作。识别条件、局内快捷键和待验项目见[全程跟局](docs/v0.9/AUTO_FOLLOW.md)。
 
 - 本人选人和换人自动同步。开局核对预选后收起，前台尝试识别本局演出和卡面。只有标题与对应效果成对出现、相同会话两次一致才采用演出。消息不明确时保留未知。
 - 买入、升级、出售和技能等级随本人对局面板变化。阵亡时展开缺口与参考顺序，复活后收起。读取中断时撤下实时信息，结算回看最后的本局快照。
@@ -185,7 +185,7 @@ npx.cmd electron@45.8.2 ./app
 ```sh
 python3 tools/pack.py --runtime electron-v45.8.2-win32-x64.zip --output dist
 python3 -B tests/package-check.py --runtime electron-v45.8.2-win32-x64.zip --output dist
-electron tests/preview-smoke.cjs dist/HexLens-0.9.0-dev.2-Preview.html
+electron tests/preview-smoke.cjs dist/HexLens-0.9.0-dev.3-Preview.html
 ```
 
 更新统计前请阅读[数据说明](NOTICE-data.md)。`python3 tools/update_data.py` 会联网获取并替换数据。可先用 `--output` 指定另存路径。新版统计包带有符文编号。更新后请重启 MCP 服务，并重新构建单文件预览。

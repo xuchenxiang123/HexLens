@@ -124,6 +124,24 @@
     return {title:join(view.title,view.status),gear:gear||view.detail||row.summary,
       counter:gear&&view.detail!==gear?view.detail:'',tracking:true,minimal:mode==='minimal'}
   }
+  function feedback(s,paths,{show,showGear,buildMode}){
+    const output=root.HexExperienceSignal
+    const obs=s.observation
+    if(!output||!obs?.fresh||obs.ended||obs.at!==s.time||!Number.isSafeInteger(s.time)||s.time<0)return
+    const change=obs.change
+    const at=Number.isSafeInteger(change?.at)&&change.at>=0&&change.at<=s.time&&s.time-change.at<=15?change.at:null
+    // 不相关、未指定或关闭出装时也传递观察时间，防止改选后把十几秒前的物品当作刚买入。
+    const signal={frame:s.time,at}
+    const row=paths.active
+    if(!paths.manual||paths.reason||paths.confirm||!row?.flow||buildMode==='minimal'||s.isDead)return signal
+    const facts={hero:s.hero,row:{...row,upgrades:paths.book?.upgrades},mode:buildMode}
+    signal.owner=row.uid||row.id
+    if(s.time<120&&(!s.showId||show?.id===s.showId))signal.opening=output.brief({...facts,kind:'opening',
+      showName:s.showId?show.name:'',showManual:s.showManual})
+    if(at!==null&&showGear)signal.gear=output.brief({...facts,kind:'gear',
+      items:s.items,itemsKnown:obs.itemsKnown,change,showGear})
+    return signal
+  }
   function build(s,res,paths,{names=[],partial=false,showGear=true,show,recent,unresolved=0,buildMode='smart'}={}){
     // 断线和结束时的存档只供复盘，不把上一次的候选、已购或改选动作再交给实时通道。
     if(s.observation&&(!s.observation.fresh||s.observation.ended))return {
@@ -155,7 +173,7 @@
     const label=flow&&journey&&cards.length&&buildMode!=='minimal'?join('关注',nameBudget(active.name,7)):''
     const footer=[blocked||header||label||(options.length&&!paths.manual?'自动匹配':''),show&&join(show.name,rule),selected,equipped].filter(Boolean).join('　')
     return {cards,status,attention:!!pending,show:footer,showGear,recent,options,confirm:!!paths.confirm&&!journey,dead:s.isDead===true,
-      ...(journey?{journey:true,nextId,next:next?(paths.confirm?'26.24 常规 · ':'')+nameBudget(next,7):'',
+      ...(journey?{journey:true,signal:feedback(s,paths,{show,showGear,buildMode}),nextId,next:next?(paths.confirm?'26.24 常规 · ':'')+nameBudget(next,7):'',
         chooseEdition:!!(paths.confirm&&next)}:{}),
       ...(showGear?(flow?tracking(active,buildMode,s):equipment(s,res,paths)):{})}
   }
