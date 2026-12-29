@@ -1,0 +1,301 @@
+{
+  "changes": {
+    "h7-distortion": {
+      "checked": "2026-12-29",
+      "reason": "26.23 只下调普通 Q 的两段法强收益，复制魔印另有参数。回程本身不能补伤害。",
+      "risk": "普通 Q 要在 3.5 秒内再用技能伤到该目标才有引爆伤害。初击和引爆各取 35% 法强，复制 Q 另算。W 回程不再踩一次，回得太远会扯断 E，留得太久又可能被控。",
+      "pivot": "踩不到后排就用 E 拦前排，维持连接 1.5 秒才有禁锢。W 的回程窗口为 4 秒，回程点被守时可先补中娅。",
+      "addSources": [
+        {
+          "title": "国服 26.23 公告 · 恶意魔印",
+          "url": "https://lol.qq.com/gicp/news/410/37102797.html",
+          "date": "2026-11-18",
+          "checked": "2026-12-29",
+          "note": "普通 Q 的初击与标记引爆由各 40% 改为各 35% 法强。没有同时改写故技重施。"
+        },
+        {
+          "title": "16.24.1 乐芙兰 · 魔印、折返和锁链",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Leblanc.json",
+          "checked": "2026-12-29",
+          "note": "普通 Q 任一段击杀才返还。W 再次施放回到起点，E 持续连接才有第二段。"
+        },
+        {
+          "title": "16.24 客户端 · 乐芙兰 普通与复制魔印",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/leblanc/leblanc.bin.json",
+          "checked": "2026-12-29",
+          "note": "LeblancQ 的 Damage 和 MarkDamage 同取 APRatio。LeblancR 的 RQ1Damage 与 RQ2Damage 分别取 40%、80% 法强。"
+        }
+      ]
+    },
+    "h901-dragon": {
+      "checked": "2026-12-29",
+      "reason": "把龙之研习、每次 Q 的回蓝和暴击率收益分开，防止把一次范围收兵重复记账。",
+      "risk": "Q 同时收掉多只兵也只回一次 15 点法力。能回蓝不代表已经解锁灼烧。暴击率提高 Q 伤害不代表自然暴击，易损还要有持续伤害。叠角龙不补发旧层。",
+      "pivot": "难靠近就先补火炮，缺回复改饮血剑。没拿叠角龙照常收兵，125 层后利用目标身后的爆炸碰后排，225 层再看灼烧。按实际层数推进，不预设成型分钟数。",
+      "addSources": [
+        {
+          "title": "Riot 14.23 · 超级灼热龙息",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-23-notes/",
+          "date": "2024-11-19",
+          "checked": "2026-12-29",
+          "note": "击杀返还 15 法力，每次施放限一次。只复用该限制与 125、225 层的效果区分。当前 ManaRestore、StackTier 和灼烧字段另由本条已有的 16.24 资料核对。"
+        }
+      ]
+    },
+    "h2-axe-chase": {
+      "checked": "2026-12-29",
+      "reason": "区分大招初始时长、命中后续期和拾斧的最短冷却。",
+      "risk": "R 初始 3 秒。普攻或 E 命中英雄可以续到 2.5 秒，别把每次命中都累加 2.5 秒。Q 命中不能续大，追着捡斧也可能离队。低血时仍要防重伤。",
+      "addSources": [
+        {
+          "title": "Riot 12.9 · 诸神黄昏续期",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-12-9-notes/",
+          "date": "2022-05-10",
+          "checked": "2026-12-29",
+          "note": "命中英雄的普攻或鲁莽挥击将持续时间续到 2.5 秒。与当前参数和触发对象交叉核对。"
+        },
+        {
+          "title": "16.24.1 奥拉夫 · 逆流投掷和诸神黄昏",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Olaf.json",
+          "checked": "2026-12-29",
+          "note": "捡斧影响 Q 冷却。朝敌方英雄移动的加速和免控是不同效果。"
+        },
+        {
+          "title": "16.24 客户端 · 奥拉夫 诸神黄昏",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/olaf/olaf.bin.json",
+          "checked": "2026-12-29",
+          "note": "OlafRagnarok 的 Duration、DurationExtension、HasteDuration 分别是 3、2.5、1 秒。OlafAxeThrowCast 的 MinimumCooldown 是另一项。"
+        }
+      ]
+    },
+    "h15-ricochet": {
+      "checked": "2026-12-29",
+      "reason": "区分回旋之刃的非英雄衰减、弹射上限与攻击特效，保留原先的转型顺序。",
+      "risk": "Q 先穿非英雄会削弱后续伤害。W 每次普攻至多弹 8 次，发起弹射的普攻暴击时，该次弹射也暴击。别把上限当成打中同一人的次数，也别把每跳当成双刀流再射一箭。",
+      "addSources": [
+        {
+          "title": "Riot 12.13 · 弹射重做",
+          "url": "https://www.leagueoflegends.com/en-au/news/game-updates/patch-12-13-notes/",
+          "date": "2022-07-12",
+          "checked": "2026-12-29",
+          "note": "当时已区分重复目标与优先新目标。旧版本描述不作为当前强化触发次数依据。"
+        },
+        {
+          "title": "16.24.1 希维尔 · 回旋之刃与弹射",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Sivir.json",
+          "checked": "2026-12-29",
+          "note": "非英雄影响 Q 后续伤害。W 说明把弹射暴击绑定到发起该次弹射的攻击。"
+        },
+        {
+          "title": "16.24 客户端 · 希维尔 弹射和回旋之刃",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/sivir/sivir.bin.json",
+          "checked": "2026-12-29",
+          "note": "SivirW.BuffDuration 为 4 秒，MaxBounces 为 8。SivirQ.FallOffRatio 为 0.15，FallOffMinimum 为 0.4。"
+        }
+      ]
+    },
+    "h31-feast": {
+      "checked": "2026-12-29",
+      "reason": "盛宴的小兵和非史诗野怪共用层数上限，普通层数和额外互动分别核对。",
+      "risk": "小兵和非史诗野怪共用 6 层上限，吞英雄另计。要由盛宴击杀，只有助攻不算。旧帖的小数层不能用来补发叠角龙旧层或翻倍总生命。",
+      "pivot": "小兵层已满时，优先用 Q 和 W 护住队友，等英雄真正进入盛宴收尾范围。持续挨打就提前做对应抗性，再考虑狂徒。",
+      "addSources": [
+        {
+          "title": "Riot 26.5 · 盛宴历史修复",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-5-notes/",
+          "date": "2026-03-03",
+          "checked": "2026-12-29",
+          "note": "魄罗之王曾使盛宴掉层，公告记录了修复。它不能证明本赛季叠角龙突破小兵上限，或触发一次获得几层。"
+        },
+        {
+          "title": "16.24.1 科加斯 · 盛宴",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Chogath.json",
+          "checked": "2026-12-29",
+          "note": "技能击杀才成长。小兵与非史诗野怪共享上限，英雄不在该限制当中。"
+        },
+        {
+          "title": "16.24 客户端 · 科加斯 盛宴",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/chogath/chogath.bin.json",
+          "checked": "2026-12-29",
+          "note": "Feast.RMinionMaxStacks 为 6。RHealthPerStack 按大招等级为 80、120、160，不根据面板总生命倒推层数。"
+        }
+      ]
+    },
+    "h39-marked-dash": {
+      "checked": "2026-12-29",
+      "reason": "分开 E 的第二次施放窗口、命中后的标记时间与 Q 消耗条件，核对 W 防御范围。",
+      "risk": "E 首刀后 3.5 秒内要落第二刀，命中英雄后的标记另计 5 秒。Q 没收掉无标记小兵就会断。E、R 的标记叠在一起不能存两次刷新。大地苏醒还有延时。",
+      "pivot": "残兵血线不稳就先普攻，或用 W 扛一轮再压血。W 蓄力时无法走位，物理与魔法减伤分开看。拿回归基本功后失去 R 标记，保留 E 再进场。",
+      "addSources": [
+        {
+          "title": "Riot 11.14 · 距破之舞",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-11-14-notes/",
+          "date": "2021-07-07",
+          "checked": "2026-12-29",
+          "note": "改动明确区分物理与魔法减伤。只取两类分别生效的机制，不沿用当年的倍率。"
+        },
+        {
+          "title": "16.24.1 艾瑞莉娅 · 利刃冲击与比翼双刃",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Irelia.json",
+          "checked": "2026-12-29",
+          "note": "E 两次落刀后才判定，英雄与大型野怪获得标记。Q 击杀或命中标记者刷新。"
+        },
+        {
+          "title": "16.24 客户端 · 艾瑞莉娅 比翼双刃",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/irelia/irelia.bin.json",
+          "checked": "2026-12-29",
+          "note": "IreliaE 的 BuffDuration、MarkDuration、StunDuration 为 3.5、5、0.75 秒，三个量不可互换。"
+        }
+      ]
+    },
+    "h60-two-forms": {
+      "checked": "2026-12-29",
+      "reason": "将盘丝的滞空与落地后的被动增益拆开，避免把盘丝当作任意位移。",
+      "risk": "人形 E 会被第一个敌人挡住。蛛形 E 最多滞空 2 秒，要先看能否安全落地。落地后 5 秒增强的是蛛形被动的额外伤害和治疗。别把这个倍率或仆从大师套给每一只自爆蜘蛛。",
+      "addSources": [
+        {
+          "title": "Riot 14.19 · 盘丝落地调整",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-19-notes/",
+          "date": "2024-09-24",
+          "checked": "2026-12-29",
+          "note": "盘丝加成在落地后获得。旧版必须以特定方式起手的限制不再作为条件。"
+        },
+        {
+          "title": "16.24 国服文本 · 伊莉丝盘丝",
+          "url": "https://raw.communitydragon.org/16.24/game/zh_cn/data/menu/en_us/lol.stringtable.json",
+          "checked": "2026-12-29",
+          "note": "非 Jade 的 spell_elisespidere_tooltip 明示不可被选取至多 2 秒，落地后增强蜘蛛女皇的额外伤害和治疗。"
+        },
+        {
+          "title": "16.24 客户端 · 伊莉丝 盘丝",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/elise/elise.bin.json",
+          "checked": "2026-12-29",
+          "note": "EliseSpiderE 和 EliseSpiderEInitial 的 BuffDuration 都为 5 秒，不是空中不可被选取的时长。"
+        }
+      ]
+    },
+    "h69-poison-kite": {
+      "checked": "2026-12-29",
+      "reason": "毒牙的中毒增益、补兵回蓝与治疗折减条件不同，旧公告四级值与当前表存在偏差。",
+      "risk": "E 命中中毒目标才有额外伤害和回复。对中毒小兵的回复按四分之一算，回蓝另看 E 是否击杀。三重射击、虹吸要核对指定技能，不能把额外目标当作对同一人连打三次。",
+      "addSources": [
+        {
+          "title": "Riot 26.6 · 双生毒牙",
+          "url": "https://www.leagueoflegends.com/en-ph/news/game-updates/league-of-legends-patch-26-6-notes/",
+          "date": "2026-03-17",
+          "checked": "2026-12-29",
+          "note": "公告确认中毒目标的额外伤害调整。其四级写 90，16.24 字段为 95，未把旧值用于现版。"
+        },
+        {
+          "title": "16.24 客户端 · 卡西奥佩娅 双生毒牙",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/cassiopeia/cassiopeia.bin.json",
+          "checked": "2026-12-29",
+          "note": "CassiopeiaE.BonusDamage 依次是 20、45、70、95、120。HealCalcMinion 取 HealCalc 乘 0.25，不能把小兵回复等同于英雄。"
+        }
+      ]
+    },
+    "h74-turret": {
+      "checked": "2026-12-29",
+      "reason": "保留已有炮台回充说明，补远离阵地、升级炮台与导弹转型的区别。",
+      "pivot": "远离阵地 8 秒后普通炮台会失活。对面远程拆台就提高 W 优先级，导弹命中英雄还能给附近炮台充能。要短守一波可用升级 Q，持续 8 秒且不占普通炮台上限。突脸压力大时补中娅。",
+      "addSources": [
+        {
+          "title": "Riot 12.12 · 普通炮台",
+          "url": "https://www.leagueoflegends.com/en-gb/news/game-updates/patch-12-12-notes/",
+          "date": "2022-06-22",
+          "checked": "2026-12-29",
+          "note": "普通炮台的基础魔法伤害调整为 7、11、15、19、23，与 16.24 常规字段相符。排除 26.16 经典和竞技场的同名调整。"
+        },
+        {
+          "title": "16.24.1 黑默丁格 · 进化炮台、微型导弹与升级",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Heimerdinger.json",
+          "checked": "2026-12-29",
+          "note": "远离后的失活延时与升级炮台持续时间分别为 8 秒。W 每颗导弹命中英雄给附近炮台 20% 能量。"
+        }
+      ]
+    }
+  },
+  "additions": [
+    {
+      "hero": "凯尔",
+      "id": "current-health",
+      "name": "破败鬼索磨前排",
+      "aliases": [
+        "特效天使",
+        "破败天使"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "先打离自己最近的高血量目标，用破败削当前生命，等血线降低再开 E 收尾。",
+      "mechanism": "破败按目标当前生命附加物理伤害。鬼索靠普攻叠攻速，满层后每第三次攻击附带两次攻击特效。凯尔 E 被动补魔法伤害，主动看目标已损失生命，适合留到后段。",
+      "core": [],
+      "alt": [],
+      "side": [
+        "双刀流"
+      ],
+      "conflicts": [],
+      "gear": [
+        "破败王者之刃",
+        "鬼索的狂暴之刃"
+      ],
+      "order": [
+        "破败王者之刃",
+        "鬼索的狂暴之刃",
+        "界弓"
+      ],
+      "swap": [
+        "智慧末刃",
+        "纳什之牙",
+        "虚空之杖"
+      ],
+      "slots": [
+        "P",
+        "Q",
+        "W",
+        "E",
+        "R"
+      ],
+      "skill": "优先 E，再升 Q 削双抗。早期用主动 E 隔开距离，解锁远程后再延长连续普攻时间。",
+      "need": [],
+      "play": "先 Q 碰到前排，打出破败减速后边退边叠鬼索。敌人残血再开 E。被切时用 W 拉开，有 R 时留给正在承伤的队友或自己。",
+      "risk": "换目标时要重新看对方血量，低血目标的破败收益会下降。鬼索满层不等于每次都双触发，也别把双刀流或额外特效当成又一次 E 主动、焰浪或叠层。",
+      "pivot": "魔法爆发高时第三件改智慧末刃。没法连续普攻就先用 Q 和 W 掩护队友，若已有纳什且技能消耗更稳，回到法强路线，对手堆魔抗再补虚空之杖。",
+      "sources": [
+        {
+          "title": "Riot 13.9 · 圣裁之刻",
+          "url": "https://www.leagueoflegends.com/en-ph/news/game-updates/patch-13-9-notes/",
+          "date": "2023-05-02",
+          "checked": "2026-12-29",
+          "note": "调整施法和免伤时长，三级免伤统一为 2.5 秒。保护自己时也不能把整段时间计成普攻时间。"
+        },
+        {
+          "title": "16.24.1 凯尔 · 登神长阶与星火符刃",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Kayle.json",
+          "checked": "2026-12-29",
+          "note": "主动 E 强化下一次攻击，额外伤害看目标已损失生命。普攻被动、主动爆炸与焰浪分开。"
+        },
+        {
+          "title": "16.24 客户端 · 凯尔 登神长阶和圣裁之刻",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/kayle/kayle.bin.json",
+          "checked": "2026-12-29",
+          "note": "KaylePassive 的阶段依次为 1、6、11、16。KayleR.InvulnDuration 为 2.5 秒，未从等级推定实际输出次数。"
+        },
+        {
+          "title": "16.24.1 装备 · 破败王者之刃与鬼索的狂暴之刃",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "破败的攻击特效取当前生命，连续攻击同一英雄三次触发减速。鬼索攻速最多四层，满层后每第三次攻击附带两次攻击特效。"
+        },
+        {
+          "title": "ARAM Mayhem · 凯尔装备方向",
+          "url": "https://arammayhem.com/build/kayle/",
+          "checked": "2026-12-29",
+          "note": "26.24 页面列有鬼索、破败和界弓。用作出装方向交叉核对，破败起手是本次推演。未见绝对首发日。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期凯尔持有破败王者之刃 1,624,891 人次，持有鬼索的狂暴之刃 1,965,147 人次。未命中所列三件套，整套流行度和额外特效次数未知。"
+    }
+  ]
+}

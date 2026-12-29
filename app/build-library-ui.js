@@ -87,6 +87,30 @@
       profile.star(id);builds.preferences();paint()
       return profile.state().favorites.includes(id)
     }
+    function personalImpact(diff){
+      if(!diff)return ''
+      const {available,held}=profile.state()
+      if(!available.length&&!held.length)return ''
+      // 仅取已校验的当前依赖。历史记录没有保存来源包版本，不能由这两个端点推断整段历史。
+      const changed=new Set(diff.changed)
+      const base=pack().base
+      function label(key){
+        const [kind,id,slot]=key.split(':')
+        const rows={card:base.cards,item:base.items,hero:base.heroes,show:base.shows}[kind]
+        const name=rows?.find(x=>String(x.id)===id)?.name
+        return name?join(name,slot)+' ('+key+')':key
+      }
+      const affected=[]
+      for(const row of available){
+        const hits=row.dependencies.filter(key=>changed.has(key))
+        if(hits.length)affected.push('<p><b>'+esc(join(row.hero,row.name,'修订 '+row.revision))+
+          '</b><br>'+esc(hits.map(label).join('、'))+'</p>')
+      }
+      return '<details class="blSources" id="blPersonalImpact"'+(affected.length&&affected.length<=5?' open':'')+
+        '><summary>个人玩法建议复核 · '+affected.length+'</summary>'+
+        note(esc('仅比较 '+diff.from+' → '+diff.to+' 与当前个人玩法引用的机制。未追溯创建时版本，不会改写个人记录。'))+
+        affected.join('')+(held.length?note('另有 '+held.length+' 条待核记录未参与比较。'):'')+'</details>'
+    }
     function center(){
       preview=null
       const p=pack(),state=builds.info(),profileState=profile.state(),s=get().s
@@ -110,7 +134,7 @@
           (state.pending?tools(small('buildActivate','应用已核准包','',true)+small('buildDiscard','取消待用包')):'')+
           note('只读取你选择的 .hxb 或 .json 包。开启后也只在启动时应用已核准的本地包，不联网。'):
           note('网页预览使用内置库。桌面版可以导入、核准、启用和回退本地包。'))+
-        block('依据与证据等级')+note(esc(stats.map(([name,n])=>name+' '+n).join(' · ')))+
+        personalImpact(state.comparison)+block('依据与证据等级')+note(esc(stats.map(([name,n])=>name+' '+n).join(' · ')))+
         sourceList(p.sources)+note(esc(p.license))+
         tools(small('buildPersonal','个人玩法 · '+profileState.available.length)+small('buildOdds','抽卡试算')))
     }
@@ -126,7 +150,7 @@
       wrap('核对本地更新',
         '<div class="blLine">'+esc(join(diff.from+' → '+diff.to,r.patch,r.updated))+'</div>'+
         group('新增',diff.added)+group('修改',diff.modified)+group('失效或待核',diff.invalidated)+group('重新启用',diff.restored)+
-        group('受机制影响',Object.keys(diff.affected))+group('机制差异',diff.changed)+
+        group('受机制影响的内置玩法',Object.keys(diff.affected))+personalImpact(diff)+group('机制差异',diff.changed)+
         '<details class="blSources"><summary>逐条说明和来源</summary>'+r.changed.map(x=>'<article><b>'+esc(names[x.id])+
         '</b><p>'+esc(join(B.labels[x.status],x.note))+'</p>'+sourceList(x.sources)+'</article>').join('')+'</details>'+
         sourceList(r.sources,'数据包基础来源')+block('SHA-256')+'<code class="blDigest">'+esc(r.sha256)+'</code>'+
@@ -144,7 +168,11 @@
       notify(op==='cancel'?'已取消检查':'流派库 '+pack().version+' · 已更新本机设置')
     }
     function revert(){
-      wrap('恢复上一版',note('当前对局和个人记录不变。将取消待用包，下局使用上一版数据。')+
+      const {version,previousVersion,comparison}=builds.info()
+      const target=Number.isSafeInteger(previousVersion)?'从 '+version+' 恢复到 '+previousVersion+'。':''
+      wrap('恢复上一版',note(esc(target+'当前对局和个人记录不变。将取消待用包，下局使用上一版数据。'))+
+        (comparison?.from===previousVersion&&comparison?.to===version?
+          personalImpact({from:version,to:previousVersion,changed:comparison.changed}):'')+
         '<div id="blRollback">'+btn('buildRollback','确认恢复','primary wide')+btn('buildCenter','保留当前版本','secondary wide')+'</div>')
     }
     const odds=root.HexBuildOddsUI.create(ui)

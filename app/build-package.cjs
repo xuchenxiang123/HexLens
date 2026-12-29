@@ -59,12 +59,24 @@ function upgrade(before,after){
   if(diff.removed.length)throw Error('不得直接删除已有流派，请保留 ID 并标明失效')
   if(diff.changed.length&&after.baseVersion===before.baseVersion)throw Error('机制改变时须更新基础版本')
   const current=index(after.builds),previous=index(before.builds)
-  for(const id of new Set([...diff.modified,...diff.invalidated,...diff.restored,...Object.keys(diff.affected)])){
-    const r=current.get(id),p=previous.get(id)
-    if(r.revision!==after.version||r.checked<before.updated||r.history.length<=p.history.length||
-      fingerprint(r.history.slice(0,p.history.length))!==fingerprint(p.history))throw Error(id+' 条目或依赖已变，缺少本版复核和变更记录')
+  // 跨多个资料版本时，未再改动的行仍保留实际核对版本。旧历史必须原样保留，
+  // 新增的每条记录都须晚于已安装库。机制变动无法仅凭中间版本推断复核，沿用末版要求。
+  const affected=new Set(Object.keys(diff.affected)),changed=new Set(diff.changed)
+  for(const id of new Set([...diff.added,...diff.modified,...diff.invalidated,...diff.restored,...affected])){
+    const r=current.get(id),p=previous.get(id),prior=p?.history||[]
+    const extra=r.history.slice(prior.length)
+    const intact=fingerprint(r.history.slice(0,prior.length))===fingerprint(prior)
+    const last=extra.at(-1)
+    const currentReview=affected.has(id)||!p&&r.dependencies.some(key=>changed.has(key))
+    const sequence=extra.every((entry,i)=>{
+      const start=i?extra[i-1]:{version:before.version,date:before.updated}
+      return entry.version>start.version&&entry.version<=after.version&&entry.date>=start.date&&entry.date<=after.updated
+    })
+    if(!intact||!sequence||!last||r.revision!==last.version||r.checked!==last.date||
+      currentReview&&r.revision!==after.version){
+      throw Error(id+' 条目或依赖已变，缺少对应版本的复核和变更记录')
+    }
   }
-  for(const id of diff.added)if(current.get(id).revision!==after.version)throw Error(id+' 新增条目须记录本版变更')
   return diff
 }
 module.exports={digest,fingerprint,encode,decode,dependencyIndex,compare,upgrade}

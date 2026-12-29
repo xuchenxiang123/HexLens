@@ -1,0 +1,357 @@
+{
+  "changes": {
+    "h83-mist": {
+      "checked": "2026-12-29",
+      "reason": "常规海斗改写了 Q 的攻击力和回复系数。区分 Q 留墓、二次召唤与 E 引导雾行者。",
+      "risk": "Q 命中英雄或击杀单位都能留墓，手动再按 Q 唤起雾行者要附近至少 3 座墓。打小兵时 Q 的回复还会折减。墙能被拆，室女深入难撤，没召唤物时别期待仆从大师补本体伤害。",
+      "pivot": "雾行者刚被清掉时先用 Q 命中英雄留墓，等 E 能标记再让召唤物靠近。没角度就用 W 分隔阵形，法术压力大可先补振奋。",
+      "addSources": [
+        {
+          "title": "Riot 25.07 · 临终仪式和哀伤之雾",
+          "url": "https://www.leagueoflegends.com/en-gb/news/game-updates/patch-25-07-notes/",
+          "date": "2025-04-01",
+          "checked": "2026-12-29",
+          "note": "该次更新增加 Q 命中英雄留墓和 E 削甲。旧表的 Q 攻击力系数与 E 削甲比例不适用于本批。"
+        },
+        {
+          "title": "16.24.1 约里克 · 临终仪式与哀伤之雾",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Yorick.json",
+          "checked": "2026-12-29",
+          "note": "Q 首次使用后，附近至少三座坟墓可再次施放。E 标记唤醒附近坟墓是另一途径。"
+        },
+        {
+          "title": "16.24 客户端 · 约里克 临终仪式",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/yorick/yorick.bin.json",
+          "checked": "2026-12-29",
+          "note": "Kiwi 的 BonusDamageAD 为 0.30，按总攻击力取值。MissingHealthRatio 为 4% 至 8%，通用表分别为 0.50 与 6% 至 10%。非英雄回复另有折减。"
+        }
+      ]
+    },
+    "h90-infection": {
+      "checked": "2026-12-29",
+      "reason": "虚灵加层上限取常规海斗值，幻象续时与宿主死亡转移分别处理。",
+      "risk": "W 靠其他技能最多攒 2 层，每层多召一只，加基础一只最多三只。虚灵怕范围伤害。E 只传给最近的敌人，未必是英雄。R 压制期间自己也要站定引导。",
+      "pivot": "没有合适的残兵就给前排挂 E，用 Q 命中同一目标续时。能安全引导才用 R 压制并刷新 E。对手回复多时可提早补重伤装。",
+      "addSources": [
+        {
+          "title": "Riot 13.16 · 煞星幻象",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-13-16-notes/",
+          "date": "2023-08-15",
+          "checked": "2026-12-29",
+          "note": "E 的伤害间隔改为 0.25 秒，未将每跳都算作一次强化或装备触发。"
+        },
+        {
+          "title": "16.24.1 玛尔扎哈 · 虚空虫群和煞星幻象",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Malzahar.json",
+          "checked": "2026-12-29",
+          "note": "W 基础召一只，每层再加一只。Q 或 R 命中受影响目标会刷新 E，宿主阵亡后幻象传给最近敌人。"
+        },
+        {
+          "title": "16.24 客户端 · 玛尔扎哈 虚空虫群和煞星幻象",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/malzahar/malzahar.bin.json",
+          "checked": "2026-12-29",
+          "note": "MalzaharW 的常规 StackCap 和 MaxStacks 都是 2。cherry 的 6 层不用于常规。E 时长 4 秒，每跳间隔 0.25 秒。"
+        },
+        {
+          "title": "国服 26.21 公告 · 斗魂竞技场的虚灵改动",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "仅作反例。W 储存上限 6 层列在斗魂竞技场，不能把该数值带入常规海斗。"
+        }
+      ]
+    },
+    "h98-spirit-blade": {
+      "checked": "2026-12-29",
+      "reason": "保留 W 等待与范围风险，分开慎本人的被动盾、援护目标的盾和 R 引导。",
+      "pivot": "射手少就把 E 留给反开。自身被动盾还没转好时，别把 R 给队友的盾算在身上。R 护盾最多 5 秒，引导另需 3 秒。赶不到就近护阵，缺伤害可补巨型九头蛇。",
+      "addSources": [
+        {
+          "title": "Riot 14.22 · 忍法！气合盾",
+          "url": "https://www.leagueoflegends.com/en-gb/news/game-updates/patch-14-22-notes/",
+          "date": "2024-11-05",
+          "checked": "2026-12-29",
+          "note": "自身被动盾的基础冷却从 10 秒调整至 11 秒。它不决定 W 能护住谁。"
+        },
+        {
+          "title": "16.24.1 慎 · 魂佑与慈悲度魂落",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Shen.json",
+          "checked": "2026-12-29",
+          "note": "W 在魂刃处等待友军进入，R 先给友军护盾，引导完成才到场。"
+        },
+        {
+          "title": "16.24 客户端 · 慎 气合盾、魂佑与慈悲度魂落",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/shen/shen.bin.json",
+          "checked": "2026-12-29",
+          "note": "被动 ShieldCooldown 为 11。ShenW 的 ZoneDelay 为 2、ZoneDuration 为 1.75。ShenR 的 ShieldDuration 为 5、ChannelDuration 为 3。"
+        }
+      ]
+    },
+    "h103-orb": {
+      "checked": "2026-12-29",
+      "reason": "追加突进需要在当前 R 窗口内取得英雄魂魄，不能把基础三段和小兵回复混为一谈。",
+      "risk": "R 基础共三次突进，第一次后有 15 秒再施放窗口。窗口内靠被动吞噬英雄魂魄才多一次，最多存三次。击杀小兵的回血不补 R。E 被小兵挡住时别预支下一段退路。",
+      "addSources": [
+        {
+          "title": "Riot 12.3 · 摄魂夺魄与灵魄突袭",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-12-3-notes/",
+          "date": "2022-02-01",
+          "checked": "2026-12-29",
+          "note": "区分 9 个小兵或野怪碎片的治疗与英雄魂魄带来的追加突进。初始窗口 15 秒，追加施放有存储上限。"
+        },
+        {
+          "title": "16.24.1 阿狸 · 灵魄突袭",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ahri.json",
+          "checked": "2026-12-29",
+          "note": "基础突进后可再次施放两次。追加要求大招期间吞噬英雄魂魄。"
+        },
+        {
+          "title": "16.24 客户端 · 阿狸 灵魄突袭",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/ahri/ahri.bin.json",
+          "checked": "2026-12-29",
+          "note": "RMaxCasts 为 3，RRecastWindow 为 15，RResetCasts 为 1。PDurationExtension 的 10 秒不解释为每次都再加满 15 秒。"
+        }
+      ]
+    },
+    "h111-depth": {
+      "checked": "2026-12-29",
+      "reason": "被动单目标限制和 W 护盾上限恰好都是六秒，各有自己的起点与结束条件。",
+      "risk": "被动对同一目标有 6 秒间隔。W 盾最多持续 6 秒，提前破盾会失去后续普攻附伤机会。别等盾结束才换目标。Q 钩墙会把自己拉走。",
+      "pivot": "没法钩到后排就站在己方输出旁，先普攻定住第一个切入者，再换另一人打被动。没有第二个目标时留 R 接控制。对方法伤高可补振奋。",
+      "addSources": [
+        {
+          "title": "Riot 13.3 · 泰坦之怒",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-13-3-notes/",
+          "date": "2023-02-07",
+          "checked": "2026-12-29",
+          "note": "W 基础盾量调整到 50 至 90，并有最大生命加成。只说明盾量，不保证护盾能持续满时长。"
+        },
+        {
+          "title": "16.24.1 诺提勒斯 · 泰坦之怒与疏通航道",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Nautilus.json",
+          "checked": "2026-12-29",
+          "note": "W 的攻击附伤要求护盾存在，已施加的持续伤害有自己的时长。Q 拉地形与拉敌人不同。"
+        },
+        {
+          "title": "16.24 客户端 · 诺提勒斯 排山倒海与泰坦之怒",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/nautilus/nautilus.bin.json",
+          "checked": "2026-12-29",
+          "note": "NautilusPassive.PerTargetCD 与 NautilusPiercingGaze.ShieldDuration 各为 6 秒，不能共用一个计时。"
+        }
+      ]
+    },
+    "h112-aftershock": {
+      "checked": "2026-12-29",
+      "reason": "常规海斗英雄和炮车碎片有独立值，技能升级、进化选择和实际命中要分别确认。",
+      "risk": "每 100 碎片可选一次进化。常规海斗英雄和炮车对应的碎片值为 8、5，别套通用的 20、10。升 E 不等于选了 E 进化。二段沿原轨迹延后约 1 秒，W 也不会立刻晕人。",
+      "pivot": "没进化 E 就先靠首段消耗。若进化机会要用来防追击，可以先选 Q，转为护盾加速后撤，别为补普攻硬贴脸。对方魔抗高时提早出虚空之杖。",
+      "addSources": [
+        {
+          "title": "国服 26.21 公告 · 虹吸能量",
+          "url": "https://lol.qq.com/gicp/news/410/37099805.html",
+          "date": "2026-10-21",
+          "checked": "2026-12-29",
+          "note": "公告调整了 Q 的护盾和持续时间。其 2 秒与当前客户端 BuffDuration 的 2.5 秒有差异，不据此承诺具体保护时长。"
+        },
+        {
+          "title": "16.24.1 维克托 · 光荣进化和海克斯射线",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Viktor.json",
+          "checked": "2026-12-29",
+          "note": "每 100 个碎片可强化一个主动技能。E 的余波要单独进化，不能根据本局技能等级自动判定。当前 Kiwi 碎片值见原有 16.24 客户端来源。"
+        }
+      ]
+    },
+    "h113-permafrost": {
+      "checked": "2026-12-29",
+      "reason": "区分霜冻层数窗口、单目标限制和远近大招，保留近战不够时的先手路线。",
+      "risk": "E 需要 4 层霜冻，叠层窗口为 5 秒，单目标另有 8 秒限制。两段 W 要各自命中，远程队友的普攻不能当近战叠层。刚冻过别预设能马上再用 E。",
+      "pivot": "近战队友少时改用 R 开团。套索至少飞过最大距离的四分之一才有强化控制，近身时先用 Q 护住后排。持续混合伤害多时转贾修。",
+      "addSources": [
+        {
+          "title": "Riot 9.1 · 永冻领域",
+          "url": "https://www.leagueoflegends.com/en-au/news/game-updates/patch-9-1-notes/",
+          "date": "2019-01-08",
+          "checked": "2026-12-29",
+          "note": "E 基础晕眩改为全等级 1 秒。仅追溯晕眩时长，旧伤害和施放距离不沿用。"
+        },
+        {
+          "title": "16.24.1 瑟庄妮 · 凛冬之怒与极冰寒狱",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Sejuani.json",
+          "checked": "2026-12-29",
+          "note": "W 两段均可施加永冻。R 按套索飞行距离区别效果，强化阈值为最大距离的 25%。"
+        },
+        {
+          "title": "16.24 客户端 · 瑟庄妮 永冻领域",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/sejuani/sejuani.bin.json",
+          "checked": "2026-12-29",
+          "note": "SejuaniE.MaxStacks 为 4，StackDuration、PerChampionCD、CCDuration 依次为 5、8、1 秒。未据此预测实际解控时点。"
+        }
+      ]
+    }
+  },
+  "additions": [
+    {
+      "hero": "莫德凯撒",
+      "id": "shield-turn",
+      "name": "储盾反打护后排",
+      "aliases": [
+        "强盾铁男",
+        "铁男反打"
+      ],
+      "tags": [
+        "英雄特色"
+      ],
+      "summary": "站在后排身前蓄盾，等敌人投入伤害再开 W，趁强力护盾生效时反打。",
+      "mechanism": "W 储存部分造成和受到的伤害，主动把储量转为护盾。强力护盾在自己获得盾时短暂提供适应之力。振奋盔甲提高自身治疗与护盾。二段 W 只按剩余护盾的一部分回血。",
+      "core": [
+        "强力护盾"
+      ],
+      "alt": [],
+      "side": [],
+      "conflicts": [],
+      "gear": [
+        "振奋盔甲"
+      ],
+      "order": [
+        "振奋盔甲",
+        "无终恨意",
+        "千变者贾修"
+      ],
+      "swap": [
+        "兰顿之兆",
+        "瑞莱的冰晶节杖",
+        "裂隙制造者"
+      ],
+      "slots": [
+        "W",
+        "E",
+        "Q",
+        "R"
+      ],
+      "skill": "先升 Q，再升 W。用 E 隔开切入者，等他与兵线错开再打单目标 Q。R 可用时再考虑隔离目标。",
+      "play": "有储量时先挡在队友身前，W 抗第一轮伤害，趁盾在用 Q 和普攻反击。对手停手且仍有残盾时再考虑二段。敌方主力已扑到后排，可用 R 暂时把他隔开。",
+      "need": [],
+      "risk": "开盾后立刻转治疗会放弃后续吸收。盾被打光就没有残盾可换，强力护盾也有自身冷却。对方已有免控可能挡住 R，队友正在集火的残血目标也不宜随意隔开。",
+      "pivot": "缺少强力护盾仍可留 W 扛伤。对手依靠暴击时先做兰顿，打不出近身回复就改走冰杖减速与裂隙持续作战。没有 R 时留 E 和 W 保护队友。",
+      "sources": [
+        {
+          "title": "Riot 14.8 · 轮回绝境",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-8-notes/",
+          "date": "2024-04-16",
+          "checked": "2026-12-29",
+          "note": "施放前的免控可以阻止放逐。已进入领域后的解除规则另计，未将 R 设为这条护盾路线的条件。"
+        },
+        {
+          "title": "16.24.1 莫德凯撒 · 不坏之身",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Mordekaiser.json",
+          "checked": "2026-12-29",
+          "note": "护盾来自储量，二段治疗只看剩余盾。施加控制与免控时机需看对局。"
+        },
+        {
+          "title": "16.24 客户端 · 莫德凯撒 不坏之身",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/mordekaiser/mordekaiser.bin.json",
+          "checked": "2026-12-29",
+          "note": "MordekaiserW 的 HealingPercent 为 35% 至 45%。不预设盾量、减疗或最终回复。"
+        },
+        {
+          "title": "16.24.1 装备 · 振奋盔甲和无终恨意",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "振奋增强自身治疗与护盾。无终恨意的回复还要在与英雄交战时有近处目标。未把同一张盾计算两次。"
+        },
+        {
+          "title": "强力护盾 1314 · 26.24",
+          "url": "https://mayhemhelper.com/augment/1314",
+          "checked": "2026-12-29",
+          "note": "获盾提高适应之力，有独立持续时间与冷却。与国服 kiwi_mightyshield_summary 核对，未把每次刷新护盾都算作新的触发。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期莫德凯撒持有强力护盾 84,574 人次，持有振奋盔甲 1,176,087 人次。未命中所列三件套，整套流行度和剩余盾量未知。"
+    },
+    {
+      "hero": "泽拉斯",
+      "id": "artillery-axiom",
+      "name": "残疫炮击等返还",
+      "aliases": [
+        "公理炮台",
+        "残疫远炮"
+      ],
+      "tags": [
+        "英雄特色",
+        "娱乐整活"
+      ],
+      "summary": "用大招覆盖敌方撤退路径，借残疫压缩走位，等受过自己伤害的目标阵亡后再看公理返还。",
+      "mechanism": "R 的炮击次数随技能等级提高，命中英雄能提高后续炮击伤害。残疫提供终极技能急速，终极技能伤到英雄可留下灼烧区域。奥术公理另看自己伤到的敌方英雄是否在 3 秒内阵亡。",
+      "core": [
+        "奥术公理"
+      ],
+      "alt": [],
+      "side": [
+        "终极循环往复"
+      ],
+      "conflicts": [
+        "回归基本功"
+      ],
+      "gear": [
+        "残疫"
+      ],
+      "order": [
+        "残疫",
+        "影焰",
+        "虚空之杖"
+      ],
+      "swap": [
+        "中娅沙漏",
+        "卢登的回声",
+        "视界专注"
+      ],
+      "slots": [
+        "R",
+        "W",
+        "Q",
+        "E"
+      ],
+      "skill": "优先升 Q 清线，R 能升级时再提高炮击次数。W 助队友留人，E 留给可能绕后的敌人。",
+      "play": "等队友接战后在安全处开 R。第一炮找被控制的人，再根据实际走位调整下一炮。目标阵亡后看大招剩余时间，不为追一炮在危险位置站满全程。",
+      "need": [],
+      "risk": "残疫与奥术公理要分别拥有。急速不代表已返还。命中、残疫持续伤害和目标阵亡都有时序，不能断言每炮返还、靠灼烧无限续窗或立刻再开一次大招。",
+      "pivot": "没拿公理时，残疫仍可配合大招。被频繁切入先补中娅。回归基本功封住大招就转回卢登、视界专注和 Q、W 的远距消耗。",
+      "sources": [
+        {
+          "title": "Riot 13.14 · 奥术仪式",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/patch-13-14-notes/",
+          "date": "2023-07-18",
+          "checked": "2026-12-29",
+          "note": "炮击次数调整为 4、5、6。每次命中英雄的额外伤害和冷却返还是不同机制。"
+        },
+        {
+          "title": "16.24.1 泽拉斯 · 奥术仪式",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Xerath.json",
+          "checked": "2026-12-29",
+          "note": "确认引导、再次施放和命中英雄的额外伤害。没有假定每发都能命中。"
+        },
+        {
+          "title": "16.24 客户端 · 泽拉斯 奥术仪式",
+          "url": "https://raw.communitydragon.org/16.24/game/data/characters/xerath/xerath.bin.json",
+          "checked": "2026-12-29",
+          "note": "XerathLocusOfPower2.Duration 为 10 秒，NumberOfShots 依次为 4、5、6，CDPerShot 为 0.6。不能按每发间隔作为 R 的总冷却。"
+        },
+        {
+          "title": "16.24.1 装备 · 残疫",
+          "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/item.json",
+          "checked": "2026-12-29",
+          "note": "装备 3118 提供 15 通用急速、20 终极技能急速，伤到英雄才有地面灼烧。不是强化 3118 的持有凭证。"
+        },
+        {
+          "title": "奥术公理 3118 · 26.24",
+          "url": "https://mayhemhelper.com/augment/3118",
+          "checked": "2026-12-29",
+          "note": "本人对敌方英雄造成伤害后，目标在 3 秒内阵亡才考虑部分总冷却返还。未推算连杀叠加顺序，也不把可能的返还当作新一轮可开大。"
+        }
+      ],
+      "status": "theory",
+      "popularity": "本期泽拉斯持有奥术公理 187,886 人次，持有残疫 552,509 人次。所列顺序未命中三件套样本，两者共现和实际返还次数未知。"
+    }
+  ]
+}

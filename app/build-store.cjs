@@ -29,6 +29,9 @@ async function bounded(file,limit,io=fs){
 function create(dir,reference,data,io=fs){
   const file=ref=>path.join(dir,ref+'.hxb')
   const index=path.join(dir,'state.json')
+  let previousVersion=null,comparison=null
+  // 主进程只提供两版公开机制的差异。个人行保留在渲染进程，既不参与包校验也不写入索引。
+  const changes=({from,to,changed})=>({from,to,changed})
   let state=initial(),pack=reference,staged=null,loaded=false,notice='',chain=Promise.resolve()
   function serial(work){
     const next=chain.then(work,work)
@@ -56,21 +59,43 @@ function create(dir,reference,data,io=fs){
     if(P.digest(bytes)!==ref)throw Error('获准的流派包已改变')
     return P.decode(bytes,reference,data)
   }
-  async function commit(next,current=pack){
+  async function commit(next,current=pack,diff){
     const before=state
+    const compared=current===pack?comparison:changes(diff||P.compare(pack,current))
     await atomic(index,Buffer.from(JSON.stringify(next)))
-    state=next;pack=current;staged=null;notice=''
+    previousVersion=!next.previous?null:next.previous===before.active?pack.version:previousVersion
+    state=next;pack=current;comparison=compared;staged=null;notice=''
     // 仅清理本模块刚刚替换的已知缓存，不扫描或删除用户导入的原文件。
     for(const ref of [before.active,before.previous,before.pending]){
       if(!hash(ref)||[state.active,state.previous,state.pending].includes(ref))continue
       try{await io.unlink(file(ref))}catch(e){if(e.code!=='ENOENT')notice='已应用，旧缓存未清理（'+e.code+'）'}
     }
   }
+  async function checkPrevious(){
+    if(!state.previous)return
+    // 内置引用会随程序更新移动。本地索引仍指向 bundled 时，不能把同一版冒充可回退的旧版。
+    if(pack.version<=reference.version){
+      state.previous=null
+      return
+    }
+    try{
+      const candidate=await load(state.previous)
+      if(candidate.version>=pack.version||candidate.version<reference.version)throw Error('超出当前可恢复范围')
+      previousVersion=candidate.version
+      comparison=changes(P.compare(candidate,pack))
+    }catch(e){
+      // 已启用的包仍然有效。只更正本次可选的回退目标，不改写用户文件或自动换包。
+      state.previous=bundled
+      previousVersion=reference.version
+      comparison=changes(P.compare(reference,pack))
+      notice='上版无法恢复，可改用内置库 '+previousVersion+'。'+reason(e)
+    }
+  }
   async function activate(){
     if(!state.pending)throw Error('没有已核准的待用包')
     const next=await load(state.pending)
-    P.upgrade(pack,next)
-    await commit({...state,active:state.pending,previous:state.active,pending:null},next)
+    const diff=P.upgrade(pack,next)
+    await commit({...state,active:state.pending,previous:state.active,pending:null},next,diff)
   }
   async function init(){
     if(loaded)return
@@ -98,6 +123,7 @@ function create(dir,reference,data,io=fs){
         }catch(err){notice+=' 上版也不可读，沿用内置库。'+reason(err)}
       }
     }
+    await checkPrevious()
     if(state.automatic&&state.pending){
       try{await activate()}
       catch(e){notice='已核准包未生效，仍用原版。'+reason(e)}
@@ -105,7 +131,7 @@ function create(dir,reference,data,io=fs){
     loaded=true
   }
   const status=()=>({version:pack.version,origin:state.active===bundled?'内置':'本地核准',
-    previous:!!state.previous,pending:!!state.pending,automatic:state.automatic,notice,
+    previous:!!state.previous,previousVersion,comparison,pending:!!state.pending,automatic:state.automatic,notice,
     pack:state.active===bundled?null:pack})
   async function dispatch(op,arg={}){
     await init()
@@ -126,9 +152,9 @@ function create(dir,reference,data,io=fs){
     if(op==='apply'||op==='stage'){
       if(!staged||arg.sha256!==staged.sha256||arg.trusted!==true)throw Error('请先检查本地包并确认来源与完整摘要')
       const {sha256,bytes,candidate}=staged
-      P.upgrade(pack,candidate)
+      const diff=P.upgrade(pack,candidate)
       await atomic(file(sha256),bytes)
-      if(op==='apply')await commit({...state,active:sha256,previous:state.active,pending:null},candidate)
+      if(op==='apply')await commit({...state,active:sha256,previous:state.active,pending:null},candidate,diff)
       else await commit({...state,pending:sha256})
     }else if(op==='automatic'){
       if(typeof arg.enabled!=='boolean')throw Error('请明确选择是否启动时应用')
@@ -139,6 +165,8 @@ function create(dir,reference,data,io=fs){
     else if(op==='rollback'){
       if(!state.previous)throw Error('没有可恢复的上一版')
       const previous=await load(state.previous)
+      if(previous.version!==previousVersion||previous.version>=pack.version||previous.version<reference.version)
+        throw Error('可恢复版本已变化，请重新核对')
       await commit({...state,previous:null,active:state.previous,pending:null},previous)
     }else throw Error('没有此流派库操作')
     return status()
