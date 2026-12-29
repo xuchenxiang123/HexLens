@@ -160,7 +160,7 @@ function prepare(){
   const owner={isVisible:()=>false,isDestroyed:()=>false,webContents:{setBackgroundThrottling(){},isDestroyed:()=>false}}
   let row=0
   function hints(){
-    return {ticket,row,status:'海斗镜 0.8 RC2 · 内瑟斯 · 全屏验证',show:'内瑟斯　已购 '+state.items.join('、'),cards:latestCards}
+    return {ticket,row,status:'海斗镜 0.8 RC3 · 内瑟斯 · 全屏验证',show:'内瑟斯　已购 '+state.items.join('、'),cards:latestCards}
   }
   function send(channel,event){
     if(stopped||channel!=='watch'||event.ticket!==ticket)return

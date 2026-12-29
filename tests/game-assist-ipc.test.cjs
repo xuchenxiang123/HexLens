@@ -45,7 +45,13 @@ function harness(){
   const draft={
     enabled:false,active(){return this.enabled},start(){this.enabled=true},stop(){this.enabled=false}
   }
+  const follow={
+    status:'off',created:0,state(){return this.status},active(){return this.status!=='off'},
+    start(){this.created++;this.change('idle')},stop(){if(this.active())this.change('off')},
+    change(state){this.status=state;this.send({state,round:state==='select'?1:0,hero:'',issue:''})}
+  }
   const modules={
+    './draft-follow.cjs':{createFollow:(_heroes,send)=>{follow.send=send;return follow}},
     './draft-watch.cjs':{createDraftWatch:()=>draft},
     electron,'node:path':path,'node:url':require('node:url'),'node:fs':{readFileSync(){throw Error()},writeFileSync(){}},
     './data.js':{},'../mcp/catalog.json':{},'./game.cjs':{},'./ai.cjs':{vault(){},UserError:Error},
@@ -60,7 +66,7 @@ function harness(){
     })
     modules['./'+source+'.cjs']=mod.exports
   }
-  return {routes,keys,api,win,relay,writes,launches,electron,draft}
+  return {routes,keys,api,win,relay,writes,launches,electron,draft,follow}
 }
 
 test('自动识别待命即可复制，IPC 只返回布尔值，启动游戏栏只使用固定协议',async()=>{
@@ -142,4 +148,56 @@ test('选人单独授权，只接受前台主框架，收起、切页、崩溃�
     await stop(f)
     assert.equal(draft.active(),false)
   }
+})
+
+test('跟随权限独立于本机读取和框选，仅可信前台主窗可开，停止与异常退出不残留',async()=>{
+  for(const end of [f=>f.api.draft('unfollow'),f=>f.api.permit(false),f=>f.win.emit('close'),
+    f=>f.win.webContents.emit('did-start-navigation'),f=>f.win.webContents.emit('render-process-gone'),
+    f=>f.keys['Control+Alt+H']()]){
+    const f=harness(),{win,follow,draft,api,routes}=f
+    await api.permit(true,false)
+    assert.equal(follow.created,0)
+    const forged={sender:win.webContents,senderFrame:{url:win.webContents.mainFrame.url}}
+    assert.match((await routes.draft(forged,'follow')).error,/来源不受信任/)
+    await assert.rejects(api.draft({command:'follow',port:54321}),/操作无效/)
+    win.isFocused=()=>false
+    await assert.rejects(api.draft('follow'),/前台/)
+    win.isFocused=()=>true
+    await api.draft('start')
+    await assert.rejects(api.draft('follow'),/框选/)
+    await api.draft('stop')
+    assert.equal(await api.draft('follow'),true)
+    assert.equal(follow.created,1)
+    assert.equal(draft.active(),false)
+    await assert.rejects(api.draft('start'),/停止选人跟随/)
+    follow.change('select')
+    await end(f)
+    assert.equal(follow.active(),false)
+    assert.equal(draft.active(),false)
+  }
+})
+
+test('选人授权本身不允许读局内数据，待命与开局只恢复助手收起的窗口',async()=>{
+  const {api,win,follow}=harness()
+  let visible=true,shows=0
+  win.isVisible=()=>visible
+  win.hide=()=>{visible=false;win.emit('hide')}
+  win.showInactive=()=>{visible=true;shows++;win.emit('show')}
+  await api.draft('follow')
+  await assert.rejects(api.read(),/开启本机读取/)
+  assert.equal(await api.draft('fold'),false)
+  assert.equal(await api.draft('wait'),true)
+  assert.equal(visible,false)
+  follow.change('select')
+  assert.equal(shows,1)
+  follow.change('playing')
+  assert.equal(await api.draft('wait'),false)
+  assert.equal(await api.draft('fold'),true)
+  follow.change('idle')
+  assert.equal(shows,2)
+  win.hide()
+  follow.change('select')
+  assert.equal(shows,2)
+  assert.equal(visible,false)
+  await api.draft('unfollow')
 })

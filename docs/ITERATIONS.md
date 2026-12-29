@@ -120,3 +120,28 @@ app/draft-ui.js、style.css 把窄窗移除键移到名次同行，用间距分�
 | 选人查询与交接、单次自动识别、双栏和小窗 | `46be43e`、`352c612`、`dae711f`、`6937e1d` |
 | M4 匹配、绘制、矩阵、切局、自检与耗时 | `d2524bd`、`29cdff4`、`a5bac40`、`5af6e1d`、`6d4613a`、`bc60446` |
 | M4 历史 RC1 与本地 RC2 | `8c114bb`、`8cad40f` |
+
+## 0.8 选人交接
+
+**已交接** · 2026-12-29 08:56:26 UTC。0.8 选人专项 RC3 从此刻起停止写入下列 23 个文件，交由持续主控验收与整合。基线为 `50b21c9`，和 `978814c` 的树均为 `37b6ab3`。保留 RC2 `8cad40f` 及其独立验收结果，原 8 项摘要全部复核通过。RC3 尚无提交号，未暂存、提交、推送或发布。无 0.9 数据、计算或界面改动混入试包。
+
+### 本轮解决与接口
+
+旧框选依赖固定区域，无法判断离开选人或重排。现在玩家在前台选「选人 → 自动跟随」授权本次运行，跨局有效。主窗可「收起待命」，进入选人时尝试无焦点展开，按本人英雄切换历史强度、胜率、样本与流派。开局收起，主动最小化或隐藏不强制恢复。手动查阅保留，改用框选需另行授权。停止、退出或重载撤销授权。
+
+- 沿用原预加载 `draft`，增加 `follow / unfollow / wait / fold`，仅推送 `draftFollow {state, hero, issue, round}`。默认关闭。临时口令只在主进程用于本机回环 HTTPS，仅读阶段和选人时自己的英雄，不写配置或日志，不进渲染器。依赖仍为 Electron 45.8.2、内置 Node 模块、已有 Riot CA 和 Windows PowerShell/CIM。未新增安装包或外部服务。
+- 预选输入 `{hero, pathId, name, round?, edition?}`。跟随时附选人序号，当前英雄「确认预选」声明本局为国服 26.24 常规海斗（`16.24-normal`）。「仅跟随选人」不启动局内读取。选择「允许跟随并读取本机对局」或另行开启读取后，只有同轮切入 playing 的首个有效本机局才可自动接入。英雄相同，模式为 `KIWI` 或 `ARAM_MAYHEM`，版本、规则、卡池和核心均相符时，由 `HexDraft.handoff` 复用 `HexPaths.evaluate` 处理一次，只关注流派，评分及卡位不变。客户端两项查询无法断定版本，局内接口缺补丁时依本局显式声明，已知冲突拒绝。普通预选保留原确认。
+- 换人、无有效英雄、取消、失联、重排、撤销或超时清理未交接预选。同英雄新局重新建局。轮询间的瞬时变化可能漏读。详见 [授权、接口及实机步骤](DRAFT_FOLLOW.md)。
+
+### 文件及验证
+
+已停止写入的 17 个未提交修改文件为 `CHANGELOG.md`、`README.md`、`app/draft-ui.js`、`app/draft.js`、`app/index.html`、`app/main.cjs`、`app/native.cs`、`app/package.json`、`app/style.css`、`app/ui.js`、`docs/ITERATIONS.md`、`docs/PLAYER_FLOW.md`、`tests/fullscreen-e2e.cjs`、`tests/fullscreen-fixture.cs`、`tests/fullscreen-readback.ps1`、`tests/game-assist-ipc.test.cjs`、`tools/pack.py`。原生及全屏夹具只同步候选标识。
+
+已停止写入的 6 个未跟踪新文件为 `app/draft-client.cjs`、`app/draft-follow.cjs`、`docs/DRAFT_FOLLOW.md`、`tests/draft-client.test.cjs`、`tests/draft-follow.test.cjs`、`tests/draft-follow-smoke.cjs`。未改 `app/preload.cjs`、`app/game.cjs`、`app/paths.js`。
+
+- 本地 `../work/v08/follow/candidate-rc3/` 含 Windows x64、离线预览、11 场景实绘、BUILD-INFO、TEST-RESULTS、INPUTS 与 SHA256SUMS。隔离输入为基线加上述未提交文件，交接文字随后补记且不入包。用 `tools/pack.py` 和 `tests/package-check.py` 指定同一 `--runtime` 与 `--output`，73 个项目和 72 个运行时条目通过逐字节检查。保留文件时间、权限和 `TZ=UTC` 后复构建一致。时区会影响 ZIP 时间戳。首包 SHA-256 为 `c35b980b1ba583050ba7c1bcf18c031c48ff711f54fdcc1bff7485097dc8a055`。
+- macOS arm64 隔离输入执行 `node --test` 306/306 通过。运行 `electron tests/draft-follow-smoke.cjs <输出目录>`、`electron tests/draft-smoke.cjs <输出目录>`、`electron tests/draft-layout.cjs app <输出目录>`，真实 IPC 与主窗、模拟客户端和局内信号通过。4 尺寸 × 4 档 × 173 英雄共 2,768 组无布局问题。临时 HTTPS 验证证书拒绝、重定向、超时、取消与重连。单文件预览、Game Assist 页面、桌面、HUD、框选合成样本、5 组编译及虚拟时钟 12 小时局内回归通过。
+- Windows 自检命令为 `powershell.exe -NoProfile -File .\resources\tests\windows-check.ps1`。在 macOS 用 pwsh 执行随包脚本返回 2，watch、press、board 通过，DXGI、原生绘制、中文 OCR 缺 Windows。真实 Windows EXE、国服客户端及 WeGame 路径、证书、选人时延与切换未验。请以收起待命 → 亚索换阿狸 → 取消重排 → 确认预选并开局 → 同英雄下一局 → 撤销及手动回退复测。
+- 全屏沿用历史证据，0.7 在 Windows 11 3840 × 2160 自定义局无边框可见，独占有评分但玩家看不到。RC3 无实屏新证据。保持设备、分辨率、DPI、画质、卡列和助手设置相同，无边框 → 独占 → 无边框，分别记录采集、评级、提交、回读、人眼可见、焦点、穿透及切出恢复。Game Assist 固定面板另列。上述实机项均待验。
+
+下一步由主控独立接收此批并办理 Git。体验专项另在 0.9 分工范围工作。

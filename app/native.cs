@@ -410,7 +410,7 @@ public sealed class LensRibbon : NativeWindow, IDisposable {
     }
     void Open(){
         // 无任务栏图标，无焦点。只置顶本进程的提示，不操作游戏窗口。
-        CreateHandle(new CreateParams {Caption="HexLens 0.8 RC2",Style=unchecked((int)0x80000000),
+        CreateHandle(new CreateParams {Caption="HexLens 0.8 RC3",Style=unchecked((int)0x80000000),
             ExStyle=0x080800a8|(layered?0:0x200000)});
         if(!layered)gpu=new LensComposition(Handle);
     }

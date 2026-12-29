@@ -8,7 +8,7 @@ const ai=require('./ai.cjs')
 const ui=pathToFileURL(path.join(__dirname,'index.html')).href
 let win, vault, locked=false, activeRequest, saving=false, scanning=false, captureAllowed=false
 let compact=false, normalHeight, top=true, alpha=1, assistant
-let controls,draftWatch
+let controls,draftWatch,draftFollow,folded=''
 app.setName('HexLens')
 app.setAppUserModelId?.('HexLens.Overlay')
 const dir=app.getPath('userData')
@@ -81,10 +81,11 @@ function lock(value){
 }
 function toggle() {
   if(scanning)return
-  const selecting=draftWatch?.active()
+  const selecting=draftWatch?.active()||draftFollow?.state()==='select'
   draftWatch?.stop()
+  if(selecting)draftFollow?.stop()
   if(assistant.toggle()){if(locked)lock(false);return}
-  if(selecting)return
+  if(selecting&&win.isVisible()&&!win.isMinimized())return
   if(locked) {lock(false); win.show(); return}
   if(win.isVisible() && !win.isMinimized()) win.hide()
   else {win.restore();win.showInactive()}
@@ -139,7 +140,23 @@ function start() {
   const stateChanged=()=>send('window',flags())
   assistant=require('./assistant.cjs').attach(win,send,lexicon?.matcher,{publish:view=>relay.publish(view),stop:stopLink},
     {key:controls.key,display:controls.display,active:on=>{controls.active(on);stateChanged()},stateChanged})
-  function revoke(){draftWatch?.stop();captureAllowed=false;assistant.disable()}
+  function revoke(){
+    folded=''
+    draftFollow?.stop()
+    draftWatch?.stop()
+    captureAllowed=false
+    assistant.disable()
+  }
+  function onFollow(value){
+    send('draftFollow',value)
+    // 只恢复跟随逻辑自己收起的窗口。让玩家主动最小化、隐藏和关闭的窗口保持原样。
+    if(folded&&!win.isDestroyed()&&(['select','off'].includes(value.state)||
+      folded==='playing'&&value.state==='idle'||folded==='waiting'&&value.state==='unavailable')){
+      folded=''
+      if(!win.isVisible()&&!win.isMinimized())win.showInactive()
+    }
+  }
+  win.on('show',()=>{folded=''})
   win.on('hide',()=>draftWatch?.stop())
   win.on('minimize',()=>draftWatch?.stop())
   win.webContents.on('render-process-gone',revoke)
@@ -173,12 +190,28 @@ function start() {
     return lexicon.check(force===true)
   },true)
   route('window',action)
-  // 校准由本机控件在客户区内完成。渲染器不能传入窗口、坐标、任意脚本或识别词典。
+  // 跟随与手动框选各有独立的前台授权。渲染器不能指定端口、路径、请求、坐标或词典。
   route('draft',command=>{
     if(command==='stop'){draftWatch?.stop();return false}
-    if(command!=='start')throw Error('选人识别操作无效。')
+    if(command==='unfollow'){draftFollow?.stop();return false}
+    if(command==='fold'||command==='wait'){
+      const waiting=command==='wait'
+      if(draftFollow?.state()!==(waiting?'idle':'playing')||locked||compact||!win.isVisible()||
+        win.isMinimized()||controls.failed().includes('H')||waiting&&!win.isFocused())return false
+      folded=waiting?'waiting':'playing'
+      win.hide()
+      return true
+    }
+    if(command!=='start'&&command!=='follow')throw Error('选人识别操作无效。')
     if(compact||locked||scanning||assistant.watching()||!win.isVisible()||win.isMinimized()||!win.isFocused())
       throw Error('请展开海斗镜，在选人页前台开启。')
+    if(command==='follow'){
+      if(draftWatch?.active())throw Error('请先停止框选识别。')
+      draftFollow??=require('./draft-follow.cjs').createFollow(globalThis.HEX_DATA.champions,onFollow)
+      draftFollow.start()
+      return true
+    }
+    if(draftFollow?.active())throw Error('请先停止选人跟随，再单独允许框选。')
     draftWatch??=require('./draft-watch.cjs').createDraftWatch(globalThis.HEX_DATA.champions,value=>send('draft',value))
     draftWatch.start()
     return true
@@ -187,6 +220,7 @@ function start() {
     if(v&&scanning)throw new Error('请等待单次识别结束。')
     draftWatch?.stop()
     captureAllowed=v===true
+    if(!captureAllowed)draftFollow?.stop()
     assistant.permit(captureAllowed&&automatic===true)
     return captureAllowed
   },true)

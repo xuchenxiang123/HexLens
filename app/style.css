@@ -445,6 +445,13 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
 #draftSignal{margin-top:9px;font-size:12px;color:#b5cbd5}
 #draftSignal .minor{color:var(--mint);max-width:40%;overflow-wrap:anywhere}
 #draftSignal .smallBtn{padding:4px 8px;border-radius:2px}
+#draftSignal .flex{min-width:0;overflow-wrap:anywhere}
+#draftSignal button{white-space:nowrap;flex:none}
+.followSteps,.followSummary{color:var(--mint);border-block:1px solid #34525b;padding:9px 0;font-size:13px}
+.followSummary{margin-top:10px}
+#draftSignal:has([data-a="draftUnfollow"]) .mint{display:flex;align-items:center;gap:7px}
+#draftSignal .mint::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:currentColor;flex:none}
+.routeLabel:has(+.draftPath) span{text-align:right}
 @media(max-height:570px){
   #draftSignal,.searchHero{margin-top:5px}
   .searchHero input{padding-block:6px}
