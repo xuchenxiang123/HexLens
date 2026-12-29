@@ -266,11 +266,12 @@ test('控制管道积压导致停机后，本帧与后续帧均不可再发布�
 })
 
 // 授权和本局租约属于 assistant 层。仅替换窗口环境与进程启动函数，调用真实对局判断与管道。
-function assistant(t, { platform = process.platform, failNative = false } = {}) {
+function assistant(t, { platform = process.platform, failNative = false, controls = null, stall = false } = {}) {
   const tick = clock(t)
   const children = [], notices = [], painted = [], windows = []
-  class Window {
+  class Window extends EventEmitter {
     constructor() {
+      super()
       windows.push(this)
       this.raised = 0
       this.webContents = Object.assign(new EventEmitter(), {
@@ -282,8 +283,9 @@ function assistant(t, { platform = process.platform, failNative = false } = {}) 
     setAlwaysOnTop(value) { this.top = value }
     isAlwaysOnTop() { return this.top }
     moveTop() { if (this.isVisible() && this.top) this.raised++ }
-    setBounds() {}
-    async loadFile() { this.webContents.emit('did-finish-load') }
+    setBounds(box) { this.box=box;this.placements=(this.placements||0)+1 }
+    getBounds() { return this.box }
+    async loadFile() { if(!stall)this.webContents.emit('did-finish-load') }
     isVisible() { return !!this.visible }
     isMinimized() { return false }
     isDestroyed() { return !!this.destroyed }
@@ -314,7 +316,8 @@ function assistant(t, { platform = process.platform, failNative = false } = {}) 
     },
     'node:path': path,
     './game.cjs': require('../app/game.cjs'),
-    electron: { BrowserWindow: Window, screen: { screenToDipRect: (_, r) => r }, globalShortcut },
+    electron: { BrowserWindow: Window, screen: { screenToDipRect: (_, r) => r,
+      getDisplayMatching:()=>({bounds:{x:-1920,y:-20,width:1920,height:1080},scaleFactor:1.5}) }, globalShortcut },
     './watcher.cjs': { run: (names, event, fail) => run(names, event, fail, () => {
       const child = processPipe()
       children.push(child)
@@ -323,11 +326,11 @@ function assistant(t, { platform = process.platform, failNative = false } = {}) 
   }
   const file = require.resolve('../app/assistant.cjs')
   const mod = { exports: {} }
-  vm.compileFunction(fs.readFileSync(file, 'utf8'), ['module', 'require', '__dirname', 'process'])(
-    mod, id => { assert.ok(Object.hasOwn(mockModules, id)); return mockModules[id] }, path.dirname(file), { platform })
+  vm.compileFunction(fs.readFileSync(file, 'utf8'), ['module', 'require', '__dirname', 'process', 'performance'])(
+    mod, id => { assert.ok(Object.hasOwn(mockModules, id)); return mockModules[id] }, path.dirname(file), { platform }, {now:Date.now})
   const owner = new Window()
   owner.show()
-  const session = mod.exports.attach(owner, (kind, value) => notices.push({ kind, ...value }))
+  const session = mod.exports.attach(owner, (kind, value) => notices.push({ kind, ...value }),null,null,controls)
   t.after(() => { session.disable(); children.forEach(c => c.close()) })
   const game = { mode: 'KIWI', time: 40, blue: [{ name: '亚索' }], red: [{ name: '艾希' }] }
   const read = data => session.readResult(session.readStart(), data ?? game)
@@ -743,4 +746,311 @@ test('识别器故障时撤销自动识别，恢复原窗口，不主动重启�
   read()
   assert.equal(start(), false)
   assert.equal(children.length, 1)
+})
+
+test('同进程原位重建后，旧窗口的点击与卡名均不可跨会话继承',t=>{
+  const {child,kinds}=fixture(t)
+  const sample=(seq,session)=>({...frame(seq),pid:11,session})
+  child.push(sample(1,1),sample(2,1),click,sample(3,2))
+  assert.deepEqual(kinds(),['focus','offer','blur','focus'])
+  assert.deepEqual(child.commands.at(-1),{arm:false})
+  child.push(sample(4,2))
+  assert.deepEqual(kinds(),['focus','offer','blur','focus','offer'])
+})
+
+test('按实测分别报告客户区覆盖、全屏信号、采集、识别、评级和原生提交，不带原文或进程号',t=>{
+  const {push,native,notices,cards,session}=fullscreen(t)
+  const evidence=()=>notices.findLast(n=>n.kind==='evidence')
+  const flags={full:false,exclusive:true,gpu:false,dxError:'0x887A0026'}
+  push(1,flags)
+  assert.equal(evidence().covers,false)
+  assert.equal(evidence().signal,true)
+  assert.equal(evidence().source,'GDI')
+  assert.equal(evidence().dxError,'0x887A0026')
+  assert.equal(evidence().graded,0)
+  push(2,flags)
+  assert.equal(evidence().recognized,3)
+  assert.equal(evidence().graded,3)
+  assert.equal(evidence().submitted,'')
+  native[0].status('dcomp')
+  assert.equal(evidence().submitted,'dcomp')
+  assert.equal(evidence().visibility,'')
+  native[0].status('readback')
+  assert.equal(evidence().visibility,'readback')
+  session.update({ticket:1,cards:[cards[0],{...cards[1],value:'—'},cards[2]]})
+  assert.equal(evidence().graded,2)
+  assert.equal(evidence().visibility,'')
+  assert.equal(evidence().submitted,'')
+  push(3,{full:true,exclusive:false,known:false,gpu:false,dxError:'private-ocr'})
+  assert.equal(evidence().signal,null)
+  assert.equal(evidence().covers,true)
+  assert.doesNotMatch(JSON.stringify(notices.filter(e=>e.kind==='evidence')),/private|pid|大力|灵巧|玩家可见/)
+})
+
+test('提示层崩溃后仅重建一次，停机后的旧窗口无法重启观察',t=>{
+  const {push,windows,native,ribbon,session,painted,notices}=fullscreen(t)
+  push(1);push(2)
+  ribbon.webContents.emit('render-process-gone')
+  assert.equal(session.active(),true)
+  assert.equal(native[0].stops,1)
+  assert.equal(windows.length,3)
+  assert.deepEqual(painted.at(-1).cards.map(c=>c.name),labels)
+  ribbon.webContents.emit('render-process-gone')
+  assert.equal(session.active(),true)
+  windows[2].webContents.emit('render-process-gone')
+  assert.equal(session.active(),false)
+  assert.match(notices.at(-1).message,/再次退出/)
+  windows[2].webContents.emit('render-process-gone')
+  assert.equal(windows.length,3)
+})
+
+test('窗口就绪不等于采集成功，未收到首帧时既不隐藏主窗也不画提示',t=>{
+  const {children,read,start,session,notices,owner,painted}=assistant(t)
+  session.permit(true);read();start()
+  children[0].push({type:'attached',rect})
+  assert.deepEqual(notices.at(-1),{kind:'attached',width:1920,height:1080,ticket:1})
+  assert.equal(owner.isVisible(),true)
+  assert.equal(painted.length,0)
+  children[0].push({type:'error',code:'capture'})
+  assert.match(notices.at(-1).message,/已检测到游戏窗口.*无法读取/)
+})
+
+test('采样进程先报换牌就立即解除点击，缓存和旧评分都不能回填变化列',t=>{
+  const {session,read,start,children,notices,painted}=assistant(t)
+  session.permit(true);read();start()
+  const child=children[0],cards=labels.map((name,i)=>({name,value:'SBA'[i]}))
+  const sample=seq=>({...frame(seq),panel:'open',columns:3,centers:[.3,.5,.7],changed:[]})
+  const update=(row,values=cards)=>session.update({row,ticket:1,status:'模拟',cards:values})
+  update(0)
+  child.push(sample(1),sample(2))
+  const first=notices.findLast(e=>e.kind==='offer').row
+  update(first)
+  assert.equal(painted.at(-1).cards[1].value,'B')
+  child.push({type:'refresh',all:false,changed:[1]})
+  assert.deepEqual(child.commands.at(-1),{arm:false})
+  assert.deepEqual(painted.at(-1).cards.map(c=>c.value),['S','','A'])
+  child.push(sample(2),sample(3),sample(4))
+  const next=notices.findLast(e=>e.kind==='offer').row
+  assert.ok(next>first)
+  update(first)
+  assert.equal(painted.at(-1).cards[1].value,'')
+  update(next)
+  assert.equal(painted.at(-1).cards[1].value,'B')
+})
+
+test('自定义场景键同步提示，隐藏暂停键位并撤销查看计时，恢复或复活不会回到旧装备',t=>{
+  const controls={key:id=>'Control+Shift+'+id,active(){},stateChanged(){}}
+  const {session,read,start,children,keys,notices,painted,tick}=assistant(t,{controls})
+  session.permit(true);read();start()
+  const state={ticket:1,showGear:true,status:'本局',gear:'出装建议',confirm:true}
+  session.update(state)
+  children[0].push({...frame(1,[]),exclusive:false})
+  assert.match(painted.at(-1).status,/Ctrl\+Shift\+K/)
+  const gear=keys.get('Control+Shift+G'),confirm=keys.get('Control+Shift+K')
+  gear()
+  assert.equal(painted.at(-1).scene,'check')
+  session.toggleHidden()
+  assert.equal(keys.size,0)
+  confirm();gear()
+  assert.equal(notices.some(v=>v.kind==='confirmEdition'),false)
+  session.update({...state,dead:true})
+  tick(500)
+  session.toggleHidden()
+  assert.equal(painted.at(-1).scene,'gear')
+  session.update({...state,confirm:false})
+  assert.equal(painted.at(-1).scene,'idle')
+  assert.match(painted.at(-1).status,/Ctrl\+Shift\+G/)
+  assert.equal(painted.at(-1).gear,'')
+})
+
+test('只隐藏待机时仍可看装备和待核对提示，死亡被选卡打断，复活与未知状态收回装备',t=>{
+  const controls={key:id=>'Control+Alt+'+id,active(){},display:()=>({quiet:true,left:true,scale:125,lift:3})}
+  const {session,read,start,children,keys,painted,windows}=assistant(t,{controls})
+  session.permit(true);read();start()
+  const send=opts=>session.update({ticket:1,showGear:true,gear:'装备建议',status:'本局',...opts})
+  const layer=windows[1],push=(seq,row=[])=>children[0].push({...frame(seq,row),exclusive:false})
+  send();push(1)
+  assert.equal(layer.isVisible(),false)
+  keys.get('Control+Alt+G')()
+  assert.equal(painted.at(-1).scene,'check')
+  assert.equal(painted.at(-1).left,true)
+  keys.get('Control+Alt+G')()
+  assert.equal(layer.isVisible(),false)
+  send({confirm:true})
+  assert.equal(layer.isVisible(),true)
+  send({attention:true,status:'待确认'})
+  assert.match(painted.at(-1).status,/待确认/)
+  send({dead:true})
+  assert.equal(painted.at(-1).scene,'gear')
+  send()
+  assert.equal(layer.isVisible(),false)
+  send({dead:true})
+  push(2,lines);push(3,lines)
+  assert.equal(painted.at(-1).cards.length,3)
+  assert.equal(painted.at(-1).gear,'')
+  send({dead:false})
+  push(4)
+  assert.equal(layer.isVisible(),false)
+})
+
+test('校准预览只在所在屏显示示例，加载途中切换、到时和停用都销毁，无观察或对局消息',async t=>{
+  const {session,windows,children,notices,painted,tick}=assistant(t)
+  const first=session.preview(3,{scale:100,lift:0})
+  const next=session.preview(4,{scale:125,lift:4})
+  assert.equal(await first,false)
+  assert.equal(windows[1].isDestroyed(),true)
+  assert.deepEqual(await next,{w:2880,h:1620})
+  assert.equal(painted.length,1)
+  assert.equal(painted[0].cards.length,4)
+  assert.ok(painted[0].cards.every(c=>c.name.startsWith('示例')))
+  const w=windows[2]
+  assert.equal(w.getBounds().x,-1920)
+  assert.ok(w.getBounds().y>=-20)
+  tick(4999)
+  assert.equal(w.isDestroyed(),false)
+  tick(1)
+  assert.equal(w.isDestroyed(),true)
+  await session.preview(0,{left:true})
+  assert.equal(painted.at(-1).left,true)
+  session.disable()
+  assert.equal(windows[3].isDestroyed(),true)
+  assert.equal(children.length,0)
+  assert.equal(notices.length,0)
+})
+
+test('比对结果只留在当前前台会话，失焦、重建、停止时清空',t=>{
+  clock(t)
+  let clears=0
+  const match=Object.assign(()=>null,{clear(){clears++}})
+  const {child,stop}=fixture(t,match)
+  child.push(frame(1),frame(2))
+  const during=clears
+  child.push({type:'blur'})
+  assert.equal(clears,during+1)
+  child.push(frame(3))
+  const before=clears
+  child.push(frame(4,lines,{...rect,x:12}))
+  assert.equal(clears,before+1)
+  stop()
+  assert.equal(clears,before+2)
+})
+
+test('重复评分不重排不重绘，位置漂移和意外隐藏在续约后恢复，换分只更新内容',t=>{
+  const {session,windows,read,start,children,painted}=assistant(t)
+  session.permit(true);read();start()
+  const layer=windows[1],child=children[0]
+  const info={ticket:1,labels,status:'已接入',cards:labels.map(name=>({name,value:'A'}))}
+  session.update(info)
+  child.push(frame(1),frame(2))
+  const n=painted.length,p=layer.placements,box={...layer.box}
+  for(let i=0;i<200;i++)session.update(info)
+  assert.equal(painted.length,n)
+  assert.equal(layer.placements,p)
+  const changed={...info,cards:info.cards.map(c=>({...c,value:'B'}))}
+  session.update(changed)
+  assert.equal(painted.length,n+1)
+  assert.equal(layer.placements,p)
+  assert.ok(painted.at(-1).cards.every(c=>c.value==='B'))
+  layer.box={...layer.box,x:layer.box.x+12}
+  read();session.start(changed)
+  assert.deepEqual(layer.box,box)
+  assert.equal(painted.length,n+1)
+  layer.hide()
+  read();session.start(changed)
+  assert.equal(layer.isVisible(),true)
+  assert.equal(painted.length,n+2)
+})
+
+test('原生保活与内容去重独立，相同更新不会阻碍新分数提交或出错回退',t=>{
+  const {push,session,cards,native,tick,ribbon,painted}=fullscreen(t)
+  push(1);push(2)
+  const handle=native[0]
+  handle.status('dcomp')
+  const n=handle.frames.length
+  for(let i=0;i<200;i++)session.update({ticket:1,status:'已连接',cards})
+  assert.equal(handle.frames.length,n)
+  tick(800)
+  assert.equal(handle.frames.length,n+1)
+  session.update({ticket:1,status:'已连接',cards:cards.map(c=>({...c,value:'D'}))})
+  assert.equal(handle.frames.length,n+2)
+  assert.equal(ribbon.isVisible(),false)
+  handle.status('electron')
+  assert.equal(ribbon.isVisible(),true)
+  assert.ok(painted.at(-1).cards.every(c=>c.value==='D'))
+})
+
+test('桌面层无响应或初次加载超时只重建一次，停止后定时回调失效',t=>{
+  const {windows,session,read,start,notices,tick}=assistant(t,{stall:true})
+  session.permit(true);read();start()
+  tick(6499)
+  assert.equal(windows.length,2)
+  tick(1)
+  assert.equal(windows.length,3)
+  assert.ok(windows[1].isDestroyed())
+  windows[1].webContents.emit('did-finish-load')
+  windows[1].emit('unresponsive')
+  read();start()
+  assert.equal(session.active(),true)
+  windows[2].webContents.emit('did-finish-load')
+  tick(6800)
+  assert.ok(session.watching())
+  windows[2].emit('unresponsive')
+  assert.equal(session.active(),false)
+  assert.match(notices.at(-1).message,/无响应/)
+  session.permit(true);read();start()
+  session.pause()
+  tick(10000)
+  assert.equal(windows.length,4)
+  assert.equal(session.watching(),false)
+})
+
+test('识别耗时只来自当前确认帧，首个有评级的回执与识别和玩家可见性分别记账',t=>{
+  const {session,notices,cards,native,push,tick}=fullscreen(t)
+  const timing=()=>notices.findLast(n=>n.kind==='evidence').timing
+  session.update({ticket:1,row:0,status:'已连接',cards:[]})
+  const open={panel:'open',columns:3,centers:[.3,.5,.7],changed:[]}
+  push(1,{...open,sampleMs:120,ocrMs:110})
+  assert.equal(timing(),undefined)
+  native[0].status('dcomp')
+  push(2,{...open,sampleMs:70,ocrMs:51})
+  const offer=notices.findLast(n=>n.kind==='offer')
+  assert.deepEqual(timing(),{sampleMs:70,ocrMs:51})
+  tick(7)
+  native[0].status('drawn')
+  session.update({ticket:1,row:offer.row-1,cards})
+  assert.deepEqual(timing(),{sampleMs:70,ocrMs:51})
+  tick(4)
+  session.update({ticket:1,row:offer.row,cards})
+  assert.deepEqual(timing(),{sampleMs:70,ocrMs:51,scoreMs:11})
+  tick(18)
+  native[0].status('drawn')
+  const first={sampleMs:70,ocrMs:51,scoreMs:11,firstMs:29,first:'dcomp'}
+  assert.deepEqual(timing(),first)
+  tick(200)
+  native[0].status('readback')
+  assert.deepEqual(timing(),first)
+  session.toggleHidden()
+  assert.equal(timing(),undefined)
+  session.toggleHidden()
+  assert.equal(timing(),undefined)
+})
+
+test('非法耗时不传播也不阻止卡面识别，局部刷新不能沿用原排耗时',t=>{
+  const {session,notices,push,children}=fullscreen(t)
+  const last=()=>notices.findLast(n=>n.kind==='evidence')
+  const open={panel:'open',columns:3,centers:[.3,.5,.7],changed:[]}
+  push(1,open);push(2,{...open,sampleMs:40,ocrMs:45})
+  assert.equal(last().recognized,3)
+  assert.equal(last().timing,undefined)
+  children[0].push({type:'blur'})
+  push(3,open);push(4,{...open,sampleMs:42,ocrMs:'private-ocr'})
+  assert.equal(last().timing,undefined)
+  children[0].push({type:'blur'})
+  push(5,open);push(6,{...open,sampleMs:0,ocrMs:0})
+  assert.equal(last().timing.ocrMs,0)
+  children[0].push({type:'refresh',changed:[1]})
+  assert.equal(last().timing,undefined)
+  assert.equal(last().recognized,2)
+  assert.equal(session.active(),true)
+  assert.doesNotMatch(JSON.stringify(notices),/private-ocr/)
 })

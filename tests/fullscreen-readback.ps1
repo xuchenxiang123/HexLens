@@ -47,13 +47,16 @@ public sealed class LensReadback {
     public readonly string[] Grades=new string[3];
     public readonly int[] Pixels=new int[3];
     public bool Background,Visible,Clean,Uncovered;
-    public LensReadback(int id,long handle,int left,int up,int width,int height) {
+    public LensReadback(int id,long handle,int left,int up,int width,int height)
+        :this(id,handle,left,up,width,height,100,0) {}
+    public LensReadback(int id,long handle,int left,int up,int width,int height,int percent,int lift) {
         pid=id; hwnd=new IntPtr(handle); x=left; y=up; w=width; h=height;
         rows=(int)Math.Floor(h*.24);
-        scale=Math.Min(2.5f,Math.Max(.72f,Math.Min(h/1000f,w/1330f)));
-        scale=Math.Min(scale,((float)Math.Floor(h*.21)-2)/114f);
-        band=(int)Math.Ceiling(114*scale);
-        top=Math.Max(0,(int)Math.Floor(h*.21)-band-2);
+        int edge=(int)Math.Floor(h*(.158-lift/100.0))-2;
+        scale=Math.Min(2.5f,Math.Max(.72f,Math.Min(h/1000f,w/1330f)))*((percent==0?100:percent)/100f);
+        scale=Math.Min(scale,edge/106f);
+        band=Math.Min(edge,(int)Math.Ceiling(106*scale));
+        top=edge-band;
         rgb=new int[w*rows];
         // Same logical coordinates as LensRibbon.Draw. Allow a small OCR centre shift.
         float widthDip=w/scale;
@@ -62,14 +65,14 @@ public sealed class LensReadback {
         for(int i=0;i<3;i++) {
             float bx=(.3f+.2f*i)*widthDip-card/2;
             // Keep the sample on the letter, clear of the quality frame and gold bevel.
-            bool small=card<220,medium=card<275;
-            float cx=bx+card-(small?23:medium?29:37),cy=small?20:43;
-            float dx=small?10:medium?13:16,dy=small?9:medium?12:15;
+            bool small=card<202,medium=card<252;
+            float cx=bx+(small?17:medium?22:28),cy=33;
+            float dx=small?9:medium?12:15,dy=small?9:medium?12:15;
             grade[i]=Area(cx-dx-drift,cy-dy,2*(dx+drift),2*dy);
             body[i]=Area(bx+card*.2f,8,card*.60f,55);
-            allow[i]=Area(bx-3-drift,-1,card+6+2*drift,88);
+            allow[i]=Area(bx-3-drift,-1,card+6+2*drift,80);
         }
-        footer=Area(0,87,widthDip,27);
+        footer=Area(0,79,widthDip,27);
     }
     Rectangle Area(float left,float up,float width,float height) {
         Rectangle bounds=Rectangle.FromLTRB((int)Math.Floor(left*scale),top+(int)Math.Floor(up*scale),
@@ -89,7 +92,7 @@ public sealed class LensReadback {
     public bool Foreground() {
         Point point=new Point(); Box b;
         return pid>0 && hwnd!=IntPtr.Zero && GetForegroundWindow()==hwnd &&
-            Identity(hwnd,pid,"LensFullscreen","HexLens 0.7 DXGI fullscreen test") &&
+            Identity(hwnd,pid,"LensFullscreen","HexLens 0.8 RC2 DXGI fullscreen test") &&
             GetClientRect(hwnd,out b) && b.l==0 && b.t==0 && b.r==w && b.b==h &&
             ClientToScreen(hwnd,ref point) && point.X==x && point.Y==y && GetForegroundWindow()==hwnd;
     }
@@ -124,7 +127,7 @@ public sealed class LensReadback {
             int cloaked;
             if(DwmGetWindowAttribute(at,14,out cloaked,4)==0 && cloaked!=0)continue;
             if(ribbon!=IntPtr.Zero || b.l!=x || b.t!=y+top || b.r-b.l!=w || b.b-b.t!=band ||
-               !Identity(at,0,"powershell","HexLens 0.7"))return IntPtr.Zero;
+               !Identity(at,0,"powershell","HexLens 0.8 RC2"))return IntPtr.Zero;
             ribbon=at;
         }
         return IntPtr.Zero;

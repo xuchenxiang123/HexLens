@@ -137,3 +137,33 @@ test('随包索引与内置卡池逐项一致，补丁或卡名变化立即停�
   assert.equal(store.read({...base,patch:'123.45'}),null)
   assert.equal(store.read({...base,entries:[{...entries[0],name:'已改名'},...entries.slice(1)]}),null)
 })
+
+test('重复图标只复用确定性结果，外部修改不会污染下一帧，计分板和选卡互相隔离',()=>{
+  const index={groups:[groups[0],{...groups[0],ids:[2]},groups[2]]}
+  const read=createMatcher(index,entries)
+  const card=read(tiles[0]),board=read.board(tiles[0])
+  assert.equal(card.strong,false)
+  assert.deepEqual(board.names,['甲','乙'])
+  board.names.pop();card.strong=true;card.names[0]='串卡'
+  for(let i=0;i<2;i++){
+    assert.equal(read(tiles[0]).strong,false)
+    assert.deepEqual(read(tiles[0]).names,['甲'])
+    assert.deepEqual(read.board(tiles[0]).names,['甲','乙'])
+    assert.deepEqual(read(tiles[2]).names,['丙'])
+    read.clear()
+  }
+})
+test('同一图标与不同 OCR 标题重新核对，点击与独立帧判断不走快捷路径',()=>{
+  const read=createMatcher({groups},entries)
+  const tracker=new Tracker(labels,read)
+  assert.equal(tracker.frame(frame(1),0),null)
+  assert.equal(tracker.frame(frame(1),100),null)
+  assert.equal(tracker.armed,false)
+  assert.equal(tracker.frame(frame(2),200).kind,'offer')
+  tracker.click({x:.50,y:.43},240)
+  const conflict=tracker.frame(frame(3,{lines:[line(1,'丙')]}),300)
+  assert.equal(conflict.kind,'partial')
+  assert.deepEqual(names(conflict.slots),['甲','','丙'])
+  assert.equal(tracker.tap,null)
+  assert.equal(tracker.armed,false)
+})

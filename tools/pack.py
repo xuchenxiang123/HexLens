@@ -11,15 +11,21 @@ from tempfile import TemporaryDirectory
 
 SOURCE = Path(__file__).resolve().parents[1]
 APP = SOURCE / 'app'
-BUNDLE = 'HexLens-' + '.'.join(json.loads((APP/'package.json').read_text('utf-8'))['version'].split('.')[:2])
+APP_VERSION = json.loads((APP/'package.json').read_text('utf-8'))['version']
+# 正式版沿用原有目录名。候选保留完整后缀，避免误盖同主次版本的正式包。
+BUNDLE = 'HexLens-' + (APP_VERSION if '-' in APP_VERSION else '.'.join(APP_VERSION.split('.')[:2]))
 VERSION = "45.8.2"
 CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
 REQUIRED = ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
-            'index.html','style.css','engine.js','session.js','insights.js','hud.js','card-tips.js','coach.js','analysis.js','ui.js','data.js','paths.js',
-            'assistant.cjs','game-assist.cjs','game-assist.html','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','shows.js','tracking.js','watcher.cjs','watch.ps1','board.cs','dxgi.cs',
+            'index.html','style.css','engine.js','session.js','insights.js','hud.js','card-tips.js','coach.js','analysis.js','draft.js','draft-ui.js','draft-watch.cjs','draft-watch.ps1','draft-probe.cs','ui.js','data.js','paths.js',
+            'assistant.cjs','controls.cjs','game-assist.cjs','game-assist.html','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','shows.js','tracking.js','watcher.cjs','watch.ps1','board.cs','dxgi.cs',
             'native.cjs','native.cs','composition.cs','overlay.html','overlay.js','overlay-preload.cjs']
 MCP = ['server.cjs','tools.cjs','catalog.json']
-DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','流派资料.md','NOTICE-data.md','MCP说明.md']
+CHECKS = ['windows-check.ps1','watch-check.ps1','press-check.ps1','board-check.ps1','dxgi-check.ps1',
+          'native-draw-check.ps1','fullscreen-readback.ps1','draft-ocr-check.ps1']
+DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','流派资料.md','NOTICE-data.md','MCP说明.md',
+        'CHANGELOG.md','docs/FULLSCREEN.md','docs/TEST_MATRIX.md','docs/PERFORMANCE.md',
+        'docs/PLAYER_FLOW.md','docs/DESIGN_SYSTEM.md','docs/WINDOWS_ACCEPTANCE.md']
 def digest(file):
     h=hashlib.sha256()
     with file.open('rb') as stream:
@@ -42,6 +48,8 @@ def portable(runtime, target):
             new.write(APP/name,BUNDLE+'/resources/app/'+name)
         for name in MCP:
             new.write(SOURCE/'mcp'/name,BUNDLE+'/resources/mcp/'+name)
+        for name in CHECKS:
+            new.write(SOURCE/'tests'/name,BUNDLE+'/resources/tests/'+name)
         for name in DOCS:
             new.write(SOURCE/name,BUNDLE+'/'+name)
         new.write(SOURCE/'tools/update_data.py',BUNDLE+'/tools/update_data.py')
@@ -50,6 +58,12 @@ def portable(runtime, target):
             raise ValueError('便携包中存在重名文件')
         if archive.testzip() is not None:
             raise ValueError('便携包校验未通过')
+        for name in DOCS+['tools/update_data.py']:
+            if archive.read(BUNDLE+'/'+name)!=(SOURCE/name).read_bytes():
+                raise ValueError(f'{name} 与源码目录不一致')
+        for name in CHECKS:
+            if archive.read(BUNDLE+'/resources/tests/'+name)!=(SOURCE/'tests'/name).read_bytes():
+                raise ValueError(f'{name} 与离线检查脚本不一致')
         for name in MCP:
             if archive.read(BUNDLE+'/resources/mcp/'+name)!=(SOURCE/'mcp'/name).read_bytes():
                 raise ValueError(f'{name} 与 MCP 源码不一致')
@@ -72,7 +86,7 @@ def preview(target):
         return '<script>'+code+'</script>'
     page=re.sub(r'<script src="\./([\w.-]+\.js)"></script>',embed,page)
     page=page.replace("script-src 'self'",'script-src '+' '.join(hashes))
-    if len(hashes)!=12:
+    if len(hashes)!=14:
         raise ValueError('页面资源未完整打包')
     target.write_bytes(page.encode('utf-8'))
 

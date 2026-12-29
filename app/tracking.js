@@ -157,6 +157,22 @@ class Tracker{
       point.y>=Math.max(.305,c.y-.125)&&point.y<=Math.min(.685,c.y+.215))
     if(slot)this.tap={name:slot.name,at:ms}
   }
+  // 只撤销证据，不推进序号和确认次数。待识别列的旧名称即使相同也必须重新确认。
+  refresh(changed,all){
+    if(!this.visual||!this.pending)return null
+    const n=this.pending.length
+    if(!all&&(!Array.isArray(changed)||!changed.length||changed.length>n||
+       changed.some(i=>!Number.isInteger(i)||i<0||i>=n))){
+      this.discard()
+      return {kind:'clear',obscured:true}
+    }
+    const remove=(s,i)=>all||changed.includes(i)?{x:s.x,y:s.y,name:''}:s
+    this.current=this.tap=null;this.streak=this.blanks=0
+    this.pending=this.pending.map(remove)
+    if(!this.visible)return null
+    this.visible=this.visible.map(remove)
+    return {kind:'partial',slots:this.visible}
+  }
   panelFrame(msg,ms,reset){
     const hide=()=>{
       const active=reset||this.visible||this.current

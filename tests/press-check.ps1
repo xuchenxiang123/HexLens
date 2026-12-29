@@ -68,11 +68,12 @@ $p=[LensProbe]::new()
 $p.Setup()
 foreach ($state in @(1,2,3,4,5,6,7)) {
     $p.notification=$state
-    if ($p.Exclusive() -ne ($state -eq 3)) { throw "fullscreen state: $state" }
+    if ($p.Exclusive() -ne ($state -eq 3) -or !$p.SignalKnown) { throw "fullscreen state: $state" }
 }
 $p.notification=3
 $p.queryResult=-1
 if ($p.Exclusive()) { throw 'failed shell query treated as fullscreen' }
+if ($p.SignalKnown) { throw 'failed shell query reported as known' }
 $p.Panel = 'open'
 $p.Changes = [int[]]@()
 $p.Send('{"type":"frame"}')

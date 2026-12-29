@@ -102,7 +102,7 @@
     const status=pending||path||blocked||selected||s.hero
     const options=partial?[]:choices(paths,cards)
     const footer=[blocked||path||(options.length?'自动匹配':''),show&&join(show.name,rule),selected,equipped].filter(Boolean).join('　')
-    return {cards,status,show:footer,showGear,recent,options,confirm:!!paths.confirm,dead:s.isDead===true,
+    return {cards,status,attention:!!pending,show:footer,showGear,recent,options,confirm:!!paths.confirm,dead:s.isDead===true,
       ...(showGear?equipment(s,res,paths):{})}
   }
   const api=Object.freeze({card,receipt,equipment,build})
