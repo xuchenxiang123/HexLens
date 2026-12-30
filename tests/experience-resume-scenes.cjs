@@ -29,6 +29,8 @@ ipcMain.handle=(channel,fn)=>handle(channel,(...args)=>{
   if(['watch','update'].includes(channel))overlays.push(args[1])
   return fn(...args)
 })
+// 不探测本机前台窗口。选人浮层的真实页面和预载在独立三窗用例中验证。
+require(path.join(root,'draft-anchor.cjs')).watch=()=>()=>{}
 const source=require(path.join(root,'draft-follow.cjs')),real=source.createFollow
 source.createFollow=(heroes,send)=>real(heroes,send,{platform:'win32',now:()=>clock,
   open(){active++;return {sample:async()=>{

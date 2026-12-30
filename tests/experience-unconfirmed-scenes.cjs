@@ -31,6 +31,8 @@ globalShortcut.register=key=>{
   return true
 }
 globalShortcut.unregister=()=>{}
+// 不探测本机前台窗口。选人浮层的真实页面和预载在独立三窗用例中验证。
+local('draft-anchor.cjs').watch=()=>()=>{}
 const follow=local('draft-follow.cjs'),create=follow.createFollow
 follow.createFollow=(heroes,send)=>create(heroes,send,{platform:'win32',now:()=>1000,
   open:()=>({sample:async()=>{report.phases.push(pending.phase);return pending},close(){}}),

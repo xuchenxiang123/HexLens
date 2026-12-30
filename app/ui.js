@@ -148,15 +148,15 @@ function closeDraft(){
 function followDialog(){
   const connect=!live
   openDialog('自动跟随客户端',
-    '<div class="followSteps">英雄跟随　›　选流派　›　开局追踪　›　自动复盘</div>'+
-    note('选人时只在前台联盟客户端边缘显示胜率和流派。点流派即可预选，切出收起。只在选人阶段读取窗口位置。')+
-    '<label class="draftConsent"><input id="draftAllowBench" type="checkbox" checked>自动显示备选席胜率和 T 档</label>'+
-    note('勾选后只读本机选人会话。响应可能含其他玩家信息，仅提取备选英雄编号，其余字段随即丢弃，不保存、不上传。取消勾选仍可跟随本人。')+
-    (connect?note('本机用客户端临时口令读取阶段和本人英雄，每 5 秒读取对局、装备与面板。游戏前台识别开场演出、卡面和本人计分板，短时观察卡面点击。口令和画面不保存、不上传。')+
-    note('仅在本机保留最近自动快照。不会代选、买装或触发自动 AI。仅限你确认的常规海斗，其他模式请停用。')+
-    '<div class="usageRisk">实验功能，未经官方批准。请先核对区服政策，随时可停止。</div>'+
-    btn('draftFollowAccept','允许本次运行全程跟局 · 26.24 常规海斗','primary wide','full')+
-    block('也可单独授权'):'')+
+    '<section class="draftScope">'+
+    note('<b>选人</b> 本机用临时口令只读阶段和本人英雄。仅选人时定位前台客户端，显示胜率与流派。切出收起。')+
+    '<label class="draftConsent"><input id="draftAllowBench" type="checkbox" aria-describedby="benchScope" checked>自动显示备选席胜率和 T 档</label>'+
+    '<p id="benchScope">勾选后只读本机选人会话，可能含其他玩家信息。仅取备选英雄编号，其余立即丢弃，不保存、不上传。取消勾选仍跟随本人。</p>'+
+    (connect?note('<b>局内</b> 每 5 秒读取对局、装备和面板。前台识别开场演出、卡面和本人计分板，短时观察选卡点击。')+
+    note('<b>复盘</b> 仅本机保留最近快照。口令和画面不保存、不上传。不代选、不买装、不触发自动 AI。')+
+    '<div class="usageRisk">仅限国服常规海斗。实验功能未获官方批准，请核对区服政策。可随时停止。</div>'+
+    btn('draftFollowAccept','允许本次运行全程跟局 · 26.24 常规海斗','primary wide','full'):'')+
+    '</section>'+(connect?block('也可单独授权'):'')+
     note('本次运行内跨局有效。在本机用联盟客户端临时口令查询阶段和你自己的英雄。口令不保存、不上传。不截图，不代选。')+
     note('在选人浮层点流派，或在主窗点「确认预选」，即确认本局为国服 26.24 常规海斗。开启对局读取后，进局会核对英雄、模式和卡池。')+
     (connect?note('要自动接入，还需开启本机对局读取。每 5 秒同步局内英雄、阵容、装备和战绩，会替换当前局面。'+
@@ -399,7 +399,7 @@ function scanLabel(){
 }
 function chrome(){
   schedulePanel()
-  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.9 RC1</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
+  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.9 RC2</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
     ${flags.compact||flags.locked||online?'':btn('draftToggle',icon(draft.visible()?'undo':'avatar')+(draft.visible()?'返回':client.state==='off'?'选人':client.state==='unavailable'?'待重连':'跟随中'),'draftLink'+(draftChoice||client.state!=='off'?' hasPlan':''),'',draft.visible()?'返回助手':draftChoice?'已预选 · '+draftChoice.name:'海斗选人 · 比胜率与预选流派')}
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}

@@ -1,6 +1,6 @@
 # 海斗镜 · HexLens
 
-当前源码为 **0.9.0-rc.1 无边框候选版**，尚未正式发布。先看[选人浮层与无边框上手](docs/v0.9/BORDERLESS_RC.md)。另见[一局上手](docs/v0.9/PLAYER_GUIDE.md)、[版本变化](CHANGELOG.md)和[验证范围](docs/v0.9/TEST_MATRIX.md)。[流派数据版本与范围](docs/v0.9/REVISIONS.md)、[逐条验收](docs/v0.9/ROSTER_VERIFICATION.md)和[维护方法](docs/v0.9/BUILD_CATALOG.md)单独更新。[0.8 入口说明](docs/PLAYER_FLOW.md)、[RC3 选人复测](docs/DRAFT_FOLLOW.md)和 [RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
+当前源码为 **0.9.0-rc.2 无边框候选版**，尚未正式发布。先看[选人浮层与无边框上手](docs/v0.9/BORDERLESS_RC.md)。另见[一局上手](docs/v0.9/PLAYER_GUIDE.md)、[版本变化](CHANGELOG.md)和[验证范围](docs/v0.9/TEST_MATRIX.md)。[流派数据版本与范围](docs/v0.9/REVISIONS.md)、[逐条验收](docs/v0.9/ROSTER_VERIFICATION.md)和[维护方法](docs/v0.9/BUILD_CATALOG.md)单独更新。[0.8 入口说明](docs/PLAYER_FLOW.md)、[RC3 选人复测](docs/DRAFT_FOLLOW.md)和 [RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
 
 海斗镜是一款面向《英雄联盟》海克斯大乱斗的本地复盘工具。输入英雄、候选强化和双方阵容，就能比较选卡、查看出装依据、回顾每轮选择。浏览器可以直接运行离线版，无需登录或配置 API Key。
 
@@ -186,7 +186,7 @@ npx.cmd electron@45.8.2 ./app
 ```sh
 python3 tools/pack.py --runtime electron-v45.8.2-win32-x64.zip --output dist
 python3 -B tests/package-check.py --runtime electron-v45.8.2-win32-x64.zip --output dist
-electron tests/preview-smoke.cjs dist/HexLens-0.9.0-rc.1-Preview.html
+electron tests/preview-smoke.cjs dist/HexLens-0.9.0-rc.2-Preview.html
 ```
 
 更新统计前请阅读[数据说明](NOTICE-data.md)。`python3 tools/update_data.py` 会联网获取并替换数据。可先用 `--output` 指定另存路径。新版统计包带有符文编号。更新后请重启 MCP 服务，并重新构建单文件预览。

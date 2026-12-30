@@ -83,6 +83,22 @@ async function run(){
   await click(host,'fullAsk')
   assert.equal(timers.size+reads,0)
   assert.equal(await js(host,'document.querySelector("#draftAllowBench").checked'),true)
+  // 不能依赖 click() 助手里的滚动。最小主窗和两侧布局断点都要能直接看到权限与主操作。
+  for(const [width,height] of [[396,480],[396,570],[396,571],[454,480],[760,480],[454,756]]){
+    host.setSize(width,height)
+    await until(()=>js(host,'innerWidth==='+width+'&&innerHeight==='+height))
+    const scope=await js(host,`(()=>{
+      const box=document.getElementById('inside'),area=box.getBoundingClientRect()
+      const parts=['#draftAllowBench','#benchScope','.draftScope .usageRisk','[data-a="draftFollowAccept"][data-v="full"]']
+      return {at:box.scrollTop,overflow:box.scrollWidth-box.clientWidth,items:parts.map(q=>{
+        const e=document.querySelector(q),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+        return r.top>=area.top&&r.bottom<=area.bottom&&r.width>0&&r.height>0&&e.contains(hit)
+      })}
+    })()`)
+    assert.equal(scope.at,0)
+    assert.ok(scope.overflow<=1&&scope.items.every(Boolean),[width,height,JSON.stringify(scope)].join(' '))
+    if(height===480&&width===396)await snap(host,'consent-small')
+  }
   await snap(host,'consent')
   await click(host,'draftFollowAccept','full')
   await until(()=>timers.size===1)
