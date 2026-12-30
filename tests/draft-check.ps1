@@ -10,7 +10,7 @@ if ($PSVersionTable.PSEdition -eq 'Core') {
     Add-Type -TypeDefinition $src -ReferencedAssemblies 'System.dll','System.Drawing.dll'
 }
 $errors=$tokens=$null
-foreach ($file in 'app/draft-watch.ps1','tests/draft-ocr-check.ps1') {
+foreach ($file in 'app/draft-watch.ps1','app/draft-anchor.ps1','tests/draft-ocr-check.ps1') {
     $null=[System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root $file),[ref]$tokens,[ref]$errors)
     if ($errors.Count) { throw ($errors -join [Environment]::NewLine) }
 }

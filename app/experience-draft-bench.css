@@ -1,0 +1,38 @@
+/* 空位保留透明，整条内容不响应输入。窗口级鼠标穿透由宿主处理。 */
+*{box-sizing:border-box;pointer-events:none}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent;user-select:none}
+body{
+  font:12px/1.2 "Microsoft YaHei UI","PingFang SC",sans-serif;
+  color:#f1f6f8;--num:"Bahnschrift","Avenir Next","Segoe UI",sans-serif
+}
+#bench{--columns:5;width:min(100%,max(236px,calc(var(--columns)*128px)));margin:auto}
+#bench[data-columns="1"]{--columns:1}
+#bench[data-columns="2"]{--columns:2}
+#bench[data-columns="3"]{--columns:3}
+#bench[data-columns="4"]{--columns:4}
+header{
+  display:flex;align-items:center;justify-content:space-between;height:19px;padding:0 9px;
+  background:#15313b;color:#c2d7e1;border-top:1px solid #59838a;font-size:11px;white-space:nowrap
+}
+h1{margin:0;font-size:11.5px;font-weight:550;color:#e2f0f3}
+#band{color:#91efd8}
+#rows{
+  margin:0;padding:0;list-style:none;display:grid;
+  grid-template-columns:repeat(var(--columns),minmax(0,1fr));row-gap:1px
+}
+.slot{
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;
+  gap:1px;height:41px;padding:0 4px;background:#0e1a23;box-shadow:inset 0 -1px #405862
+}
+.slot:not(:first-child,:nth-child(6)){border-left:1px solid #354c58}
+#bench[data-lines="2"] .slot{height:44px}
+.hero{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:550;color:#dceaf2}
+.hero.long{font-size:12px}
+.values{display:flex;gap:8px;align-items:baseline;font-family:var(--num);font-variant-numeric:tabular-nums}
+.rate{font-size:16px;line-height:18px;font-weight:650}
+.tier{font-size:14px;font-weight:700}
+[data-tier="T0"]{color:#f6d28b}
+[data-tier="T1"]{color:#70edcb}
+[data-tier="T2"]{color:#98ceff}
+[data-tier="T3"]{color:#c9d5e1}
+.missing{color:#b2c4d0}

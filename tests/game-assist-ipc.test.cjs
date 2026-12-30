@@ -53,6 +53,7 @@ function harness(){
   const modules={
     './draft-follow.cjs':{createFollow:(_heroes,send)=>{follow.send=send;return follow}},
     './draft-watch.cjs':{createDraftWatch:()=>draft},
+    './draft-panel.cjs':{create:()=>({follow:()=>0,refresh(){},bench(){},resume:()=>false,update:()=>false,dispose(){}})},
     electron,'node:path':path,'node:url':require('node:url'),'node:fs':{readFileSync(){throw Error()},writeFileSync(){}},
     './data.js':{},'../mcp/catalog.json':{},'./game.cjs':{},'./ai.cjs':{vault(){},UserError:Error},
     './controls.cjs':require('../app/controls.cjs'),'./watcher.cjs':{},'./game-assist.cjs':{createGameAssist:()=>relay}

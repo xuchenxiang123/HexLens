@@ -1,7 +1,7 @@
 'use strict'
 const test=require('node:test'),assert=require('node:assert/strict')
 const {EventEmitter}=require('node:events')
-const {createClient,location,fetchValue,DraftIssue}=require('../app/draft-client.cjs')
+const {createClient,location,fetchValue,DraftIssue,benchIds}=require('../app/draft-client.cjs')
 // 全部内容为测试生成，使用传入的替身，禁止读取真实进程、文件或网络。
 const local={pid:408,exe:'D:\\测试版本\\LeagueClient.exe'}
 const phase='/lol-gameflow/v1/gameflow-phase'
@@ -127,4 +127,62 @@ test('开局恰逢英雄接口关闭时只复查一次阶段，不误报断线�
     assert.deepEqual(f.paths,[phase,champion,phase])
     f.client.close()
   }
+})
+
+const benchPath='/lol-champ-select/v1/session'
+test('明确允许备选后，也只有刚读到选人阶段和本人英雄时才允许单次额外请求',async()=>{
+  const signal=new AbortController().signal
+  let stage='Lobby'
+  const f=harness({reply:path=>path===phase?stage:path===champion?22:[157,10]})
+  await f.read()
+  await assert.rejects(f.client.bench(signal),DraftIssue)
+  stage='ChampSelect'
+  await f.read()
+  assert.deepEqual(await f.client.bench(signal),[157,10])
+  await assert.rejects(f.client.bench(signal),DraftIssue)
+  await f.read()
+  stage='InProgress';await f.read()
+  await assert.rejects(f.client.bench(signal),DraftIssue)
+  assert.deepEqual(f.paths,[phase,phase,champion,benchPath,phase,champion,phase])
+  assert.ok(f.buffers.every(buf=>buf.every(x=>x===0)))
+  f.client.close()
+})
+
+test('只提取两种结构明确的备选编号，不从玩家、交易或初选卡推测，失配时撤掉旧名单',()=>{
+  const fake={benchEnabled:true,myTeam:[{championId:99}],theirTeam:[{championId:34}],trades:[412],championCards:[157]}
+  const ids=[10,22,122],slots=ids.map(championId=>({championId,other:'ignored'}))
+  assert.deepEqual(benchIds({...fake,benchEnabled:false,benchChampions:slots}),[])
+  assert.deepEqual(benchIds({...fake,benchChampions:slots}),ids)
+  assert.deepEqual(benchIds({...fake,benchChampionIds:ids}),ids)
+  assert.deepEqual(benchIds({...fake,benchChampionIds:ids,benchChampions:slots}),ids)
+  for(const data of [null,fake,{benchChampions:slots},{...fake,benchChampionIds:[0]},
+    {...fake,benchChampions:[{championId:1.1}]},{...fake,benchChampionIds:ids,benchChampions:[]},
+    {...fake,benchChampionIds:[1,1]},{...fake,benchChampionIds:'22'},
+    {...fake,benchChampions:[null]},{...fake,benchChampionIds:Array.from({length:33},(_,i)=>i+1)}])
+    assert.throws(()=>benchIds(data),DraftIssue)
+})
+
+test('选人会话限长、保留证书校验和 GET，只返回编号，收到的原始响应块不会继续留存',async()=>{
+  const signal=new AbortController().signal
+  async function read(payload,expected){
+    const chunks=[Buffer.from(payload.slice(0,23)),Buffer.from(payload.slice(23))]
+    const r=fetchValue({path:benchPath},signal,(opts,accept)=>{
+      assert.equal(opts.method,'GET')
+      assert.equal(opts.rejectUnauthorized,true)
+      assert.equal(opts.hostname,'127.0.0.1')
+      queueMicrotask(()=>{
+        const res=Object.assign(new EventEmitter(),{statusCode:200})
+        accept(res)
+        for(const chunk of chunks)res.emit('data',chunk)
+        res.emit('end')
+      })
+      return Object.assign(new EventEmitter(),{destroy(){}})
+    })
+    if(expected)assert.deepEqual(await r,expected)
+    else await assert.rejects(r,e=>e instanceof DraftIssue&&e.message==='invalid')
+    assert.ok(chunks.every(b=>b.every(x=>x===0)))
+  }
+  await read(JSON.stringify({benchEnabled:true,benchChampions:[{championId:10}],myTeam:['x'.repeat(2200)]}),[10])
+  await read(JSON.stringify({benchEnabled:true,benchChampionIds:[10],myTeam:['x'.repeat(131072)]}))
+  await read(JSON.stringify({benchEnabled:true,myTeam:[{championId:10}]}))
 })

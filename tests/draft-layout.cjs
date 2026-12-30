@@ -51,6 +51,8 @@ function inspect(width,band){
       return g>=window.HEX_DATA.lowSample&&w*games>wins*g
     }).length
     check(row.querySelector('b').textContent==='#'+rank,h.name+' rank')
+    const tier=rank<=18?'T0':rank<=52?'T1':rank<=104?'T2':'T3'
+    check(row.querySelector('.draftTier')?.textContent===tier,h.name+' tier')
     check(row.scrollWidth<=row.clientWidth+1,h.name+' overflow')
     check(row.querySelector('strong').textContent===(100*wins/games).toFixed(1)+'%',h.name+' rate')
     check(row.querySelector(':scope>small').textContent===games.toLocaleString('zh')+' 局',h.name+' sample')
@@ -101,7 +103,9 @@ async function run(win){
   for(const [width,height] of [[396,480],[730,480],[454,756],[760,756]]){
     win.setSize(width,height);await wait(130)
     for(const band of ['all','low','mid','high']){
-      const result=await w.executeJavaScript('('+inspect.toString()+')('+width+','+JSON.stringify(band)+')')
+      const call='('+inspect.toString()+')('+width+','+JSON.stringify(band)+')'
+      const result=await w.executeJavaScript('(()=>{try{return '+call+'}catch(e){return {error:e.message}}})()')
+      assert.ok(!result.error,result.error)
       console.log(width,height,band,result.names,result.chosen,result.paths,result.issues.length,JSON.stringify(result.issues.slice(0,3)))
       results.push(result)
     }

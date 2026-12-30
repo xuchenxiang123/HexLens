@@ -8,7 +8,7 @@ const issues=new Set(['discovery','client','connection','timeout','certificate',
 // 这里的 round 是进程内的选人流水号，不是游戏 ID。无法证明连续性时重新编号，
 // 取消、重排、断开和重新授权都不能通过同名英雄沿用上一次的预选。
 function createFollow(heroes,send,{open=createClient,platform=process.platform,now=Date.now,
-  later=setTimeout,cancel=clearTimeout}={}){
+  later=setTimeout,cancel=clearTimeout,onBench}={}){
   const names=new Map(heroes.map(h=>[h.id,h.name]))
   let session,serial=0
   function emit(s,state,hero='',issue=''){
@@ -16,11 +16,37 @@ function createFollow(heroes,send,{open=createClient,platform=process.platform,n
     if(state==='select'&&s.state!=='select')s.round=++serial
     if(state!=='select'&&state!=='playing')s.round=0
     const next={state,hero,issue,round:s.round}
+    if(state==='select'&&s.includeBench)next.withBench=true
     const key=JSON.stringify(next)
     if(key===s.last)return
     s.last=key
+    s.benchKey=''
+    if(state!=='select')s.retryAt=0
     s.state=state
     send(next)
+  }
+  async function updateBench(s,id){
+    if(session!==s||!s.includeBench)return
+    const start=now()
+    let seats=null
+    if(start>=s.retryAt){
+      try{
+        const ids=await s.client.bench(s.controller.signal)
+        if(session!==s)return
+        if(now()<start||now()-start>650)throw new DraftIssue('timeout')
+        // 选人和备选是两次读取。若刚换人，不能把当前本人也标为可换。
+        seats=ids.filter(other=>other!==id).map(other=>names.get(other)||'')
+        s.retryAt=0
+      }catch{
+        // 备选不可用时只撤下过时名单，保留本人的连续场次和预选。
+        if(session!==s)return
+        s.retryAt=now()+3500
+      }
+    }
+    const key=JSON.stringify(seats)
+    if(key===s.benchKey)return
+    s.benchKey=key
+    onBench({round:s.round,seats})
   }
   async function poll(s){
     if(session!==s)return
@@ -36,7 +62,8 @@ function createFollow(heroes,send,{open=createClient,platform=process.platform,n
       s.at=end
       if(sample.phase==='ChampSelect'){
         emit(s,'select',names.get(sample.id)||'',sample.id&&!names.has(sample.id)?'unknown':'')
-        delay=700
+        await updateBench(s,sample.id)
+        delay=Math.max(100,700-Math.max(0,now()-end))
       }else{
         if(playing.has(sample.phase)){emit(s,'playing');delay=3200}
         else if(standby.has(sample.phase))emit(s,'idle')
@@ -53,10 +80,11 @@ function createFollow(heroes,send,{open=createClient,platform=process.platform,n
     }
     if(session===s)s.timer=later(()=>poll(s),delay)
   }
-  function start(){
+  function start(includeBench=false){
     if(platform!=='win32')throw Error('自动跟随仅支持 Windows。')
     if(session)throw Error('已开启选人跟随。')
-    const s=session={client:open(),controller:new AbortController(),state:'off',errors:0,round:0,at:now()}
+    const s=session={client:open(),controller:new AbortController(),state:'off',errors:0,round:0,at:now(),
+      includeBench:includeBench===true&&typeof onBench==='function',retryAt:0}
     emit(s,'starting')
     s.timer=later(()=>poll(s),0)
   }

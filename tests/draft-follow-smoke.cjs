@@ -17,6 +17,9 @@ net.fetch=blocked
 globalShortcut.register=(key,fn)=>{keys.set(key,fn);return true}
 globalShortcut.unregister=key=>keys.delete(key)
 require(path.join(root,'draft-watch.cjs')).createDraftWatch=blocked
+// 此场景只模拟主窗。即使在 Windows 跑测试，也不得读取真实前台窗口。
+const panel=require(path.join(root,'draft-panel.cjs')),attachPanel=panel.create
+panel.create=options=>attachPanel({...options,platform:'offline'})
 const source=require(path.join(root,'draft-follow.cjs')),real=source.createFollow
 const {DraftIssue}=require(path.join(root,'draft-client.cjs'))
 source.createFollow=(heroes,send)=>real(heroes,send,{platform:'win32',now:()=>clock,

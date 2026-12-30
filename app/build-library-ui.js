@@ -126,7 +126,7 @@
         '<div id="blCenter" class="blVersion">'+datum('流派库 · '+state.origin,p.version)+datum('适用补丁',p.gamePatch+' 常规')+
         datum('英雄 / 记录',p.base.heroes.length+' / '+p.builds.length)+datum('最近更新',p.updated)+
         datum('基础机制',p.baseVersion)+datum('规则 / 词库',p.rulesVersion+' / '+p.lexicon)+'</div>'+
-        note(esc(join('应用 0.9 开发版','客户端 '+p.patch,p.season)))+
+        note(esc(join('应用 0.9 RC1','客户端 '+p.patch,p.season)))+
         (s.buildBook?note('本局固定在 '+esc(s.buildBook.version)+'。更新与回退从新局生效。'):'')+
         (state.notice?alert(state.notice):'')+(profileState.problem?alert(profileState.problem):'')+
         block('局内流派显示')+

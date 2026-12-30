@@ -1,5 +1,11 @@
 # 0.9 验收矩阵
 
+## RC1 选人浮层与无边框
+
+- [选人面板](EXPERIENCE_DRAFT_PANEL.md)由独立窗口绘制。[三窗联调](../../tests/draft-panel-smoke.cjs)加载真实主窗、选人页、[备选条](EXPERIENCE_DRAFT_BENCH.md)、预载与 IPC。备选席按原序展示，并单测额外授权、限长、超时、分档、换人和空席。客户端、前台区域与对局使用替身。验证仅跟随和全程跟局、最小化、换人、切出、改选、进局交接、错误恢复和缩放隔离。
+- [位置协议](../../tests/draft-anchor.test.cjs)覆盖拆包、超时、失效和退出。[面板协议](../../tests/draft-panel.test.cjs)覆盖有效帧、跨屏、发送方、旧令牌和恢复。[无边框回退](../../tests/diagnostics.test.cjs)覆盖桌面窗口移位、意外隐藏和明确停用。
+- 以上为模拟与本地渲染。[Windows 实机核对项](BORDERLESS_RC.md)尚未通过真实联盟客户端或游戏验证。该批次未扩展独占全屏。
+
 本页把离线规则、桌面接入和实机结果分开。0.8 RC2、RC3 证据见[原记录](../ITERATIONS.md)，不抵扣 0.9 待验项。
 
 ## 装备升级与资料更新
