@@ -543,3 +543,94 @@ test('超长历史依据不会截断 JSON，仍保留五轮选择和当时分数
   for (const r of payload.选卡复盘) assert.equal(r.当轮候选.length, 4)
   assert.deepEqual(s, before)
 })
+
+test('全程跟局中共用图标印证当轮点击时直接升级原记录，保持原分数、卡位与撤销',()=>{
+  const data={time:30,mode:'KIWI',blue:[{en:'Akali',items:[],itemIds:[]}],red:[]}
+  const names=['贪欲束缚','升级：风暴狂涌']
+  for(const before of [[],['大法师'],['大法师','装甲冲击','泰坦的坚决','大力']]){
+    const s=Match.live(data,Match.blank())
+    s.observation={fresh:true}
+    for(const n of before)Match.pick(s,n,analyze(s))
+    const slots=[...before.map(n=>[n]),names]
+    s.candidates=['巨人杀手',names[1],'灵巧']
+    if(before.length)s.candidates.push('炼狱导管')
+    Match.pick(s,names[1],analyze(s))
+    const last=s.rounds.at(-1)
+    last.inferred=true
+    const proof={last,round:before.join('|'),time:30,show:s.showId}
+    const old=structuredClone(last)
+    const current=Match.live({...data,time:55},s)
+    assert.equal(Match.sharedGuess(current,slots,proof),names[1])
+    assert.deepEqual(last,old)
+    assert.deepEqual(Match.mergeOwned(current,[names[1]]),[names[1]])
+    assert.equal(current.picked.length,before.length+1)
+    assert.deepEqual(current.rounds.at(-1),{...old,inferred:false,board:true})
+    assert.equal(Match.sharedGuess(current,slots,proof),null)
+    Match.removePick(current,names[1])
+    assert.equal(Match.sharedGuess(current,slots,proof),null)
+    assert.deepEqual(Match.mergeOwned(current,[names[1]]),[])
+    assert.deepEqual(current.picked,before)
+  }
+})
+test('本人计分板缺失、歧义、与点击冲突、超时、已换局时不升级推断',()=>{
+  const data={time:31,mode:'KIWI',blue:[{en:'Akali',items:[],itemIds:[]}],red:[]}
+  const names=['贪欲束缚','升级：风暴狂涌']
+  const s=Match.live(data,Match.blank())
+  s.observation={fresh:true}
+  Match.pick(s,'大法师',analyze(s))
+  s.candidates=['巨人杀手',names[1],'灵巧']
+  Match.pick(s,names[1],analyze(s))
+  const last=s.rounds.at(-1),slots=[['大法师'],names,[],[],[]]
+  last.inferred=true
+  const proof={last,round:'大法师',time:30,show:s.showId}
+  const check=(state=s,board=slots,ref=proof)=>Match.sharedGuess(state,board,ref)
+  assert.equal(check(),names[1])
+  for(const bad of [[],[names],[[names[0]],names],[[],names],[['大法师'],names,['大力']],
+    [['大法师'],[names[1],'灵巧']],[['大法师'],['巨人杀手',names[0]]],
+    [['大法师'],names,null],[['大法师'],[names[1],'unknown']],[['大法师'],[names[1],names[1]]]])
+    assert.equal(check(s,bad),null)
+  for(const patch of [{time:56},{time:29},{band:'_unknown'},{showId:'maestro'},{candidates:['灵巧']},
+    {observation:{fresh:false}},{observation:{fresh:true,ended:true}},{source:'自动快照'}])
+    assert.equal(check({...s,...patch}),null)
+  assert.equal(check(structuredClone(s)),null)
+  assert.equal(check(s,slots,{...proof,round:''}),null)
+  assert.equal(check(s,slots,{...proof,time:NaN}),null)
+  s.rounds[0].inferred=true
+  assert.equal(check(),null)
+  delete s.rounds[0].inferred
+  last.options.pop()
+  assert.equal(check(),null)
+  assert.equal(last.inferred,true)
+  assert.deepEqual(s.picked,['大法师',names[1]])
+})
+
+test('随包共用图标在三卡与四卡中逐项消歧，命中两张时即使有点击也不升级',()=>{
+  const {augments}=require('../mcp/catalog.json')
+  const byIcon=new Map()
+  for(const {feature,ids} of require('../app/icon-index.json').groups){
+    if(!byIcon.has(feature))byIcon.set(feature,new Set())
+    for(const id of ids)byIcon.get(feature).add(augments[id])
+  }
+  const groups=[...byIcon.values()].filter(group=>group.size>1)
+  assert.ok(groups.length>0)
+  for(const group of groups)for(const name of group)for(const count of [3,4]){
+    const filler=Match.cards.filter(n=>!group.has(n)).slice(0,count-1)
+    assert.equal(filler.length,count-1)
+    const other=[...group].find(n=>n!==name)
+    for(const ambiguous of [false,true]){
+      const s=Match.live({time:45,mode:'KIWI',blue:[{en:'Ashe',items:[],itemIds:[]}],red:[]},Match.blank())
+      s.observation={fresh:true}
+      s.candidates=[...filler,name]
+      if(ambiguous)s.candidates[0]=other
+      const board=[[...group],[],[],[],[]],res=analyze(s)
+      const offer={...Match.captureOffer(s,res),round:'',show:s.showId,band:s.band}
+      const expected=ambiguous?null:name
+      assert.equal(Match.sharedChoices(s,board,offer)[0].match,expected,name)
+      Match.pick(s,name,res)
+      const last=s.rounds.at(-1)
+      last.inferred=true
+      assert.equal(Match.sharedGuess(s,board,{last,time:s.time,round:'',show:s.showId}),expected,name)
+      assert.equal(last.inferred,true)
+    }
+  }
+})

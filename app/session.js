@@ -173,15 +173,30 @@
   // 共用图标不能靠装备猜。只有新出现的一格、前面各格均已对应、近期完整牌面
   // 恰好只有一个可能名字时才消歧。缺少任何条件时保留候选，供本人点选。
   function sharedChoices(s,slots,offer=null){
-    if(s.source!=='本机对局'||!Array.isArray(slots)||slots.length>5||s.picked.length>=5)return []
-    const valid=slots.map(a=>Array.isArray(a)&&a.length<=16&&a.every(n=>knownCard(s,n))?[...new Set(a)]:[])
-    const next=s.picked.length
-    const current=offer&&offer.round===s.picked.join('|')&&offer.band===s.band&&offer.show===s.showId&&
-      offer.time<=s.time&&s.time-offer.time<=25&&completeOffer(s,offer.candidates,offer.cards)&&
-      !offer.candidates.some(n=>s.picked.includes(n))&&valid.slice(0,next).every((a,i)=>a.includes(s.picked[i]))&&
+    return boardGroups(s,slots,offer,s.picked)
+  }
+  // 点击后 picked 已含推断。只在同一局最近一轮、前序均已核实且本人计分板唯一印证时
+  // 升级原记录。整排及分数只读当时的冻结副本，按名称另猜一张会造成重复入账。
+  function sharedGuess(s,slots,proof){
+    const last=proof?.last
+    if(!s.observation?.fresh||s.observation.ended||s.candidates.length||!last?.inferred||
+       last!==s.rounds.at(-1)||s.picked.at(-1)!==last.name||s.rounds.some(r=>r!==last&&r.inferred))return null
+    const before=s.picked.slice(0,-1)
+    const offer={round:proof.round,time:proof.time,band:last.band,show:proof.show,candidates:last.candidates,cards:last.options}
+    const hit=boardGroups(s,slots,offer,before).find(g=>g.slot===before.length)
+    return hit?.match===last.name?last.name:null
+  }
+  function boardGroups(s,slots,offer,prior){
+    if(s.source!=='本机对局'||!Array.isArray(slots)||slots.length>5||prior.length>=5)return []
+    const safe=a=>Array.isArray(a)&&a.length<=16&&a.every(n=>knownCard(s,n))
+    const valid=Array.from(slots,a=>safe(a)?[...new Set(a)]:[])
+    const next=prior.length
+    const current=offer&&Array.from(slots).every(safe)&&offer.round===prior.join('|')&&offer.band===s.band&&offer.show===s.showId&&
+      Number.isFinite(offer.time)&&offer.time<=s.time&&s.time-offer.time<=25&&completeOffer(s,offer.candidates,offer.cards)&&
+      !offer.candidates.some(n=>prior.includes(n))&&valid.slice(0,next).every((a,i)=>a.includes(prior[i]))&&
       valid.slice(next+1).every(a=>!a.length)
     return valid.flatMap((names,i)=>{
-      if(names.length<2||names.some(n=>s.picked.includes(n)||ignoredOwned.get(s)?.has(n)))return []
+      if(names.length<2||names.some(n=>prior.includes(n)||ignoredOwned.get(s)?.has(n)))return []
       const possible=current&&i===next?names.filter(n=>offer.candidates.includes(n)):[]
       return [{slot:i,names,match:possible.length===1?possible[0]:null}]
     })
@@ -321,6 +336,6 @@
     const reduced=JSON.stringify(payload)
     return reduced.length<=16000?reduced:JSON.stringify({当前英雄:payload.当前英雄,说明:'快照过长，暂无可用分析数据。'})
   }
-  globalThis.Match={bindPool,getHero,items,cards,blank,demo,live,choose,pick,canUndoPick,undoPick,removePick,mergeOwned,sharedChoices,captureOffer,snapshot,buildScope,projected,reading,norm,recentData,recentScore}
+  globalThis.Match={bindPool,getHero,items,cards,blank,demo,live,choose,pick,canUndoPick,undoPick,removePick,mergeOwned,sharedChoices,sharedGuess,captureOffer,snapshot,buildScope,projected,reading,norm,recentData,recentScore}
 })()
 

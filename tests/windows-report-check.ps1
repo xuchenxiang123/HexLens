@@ -34,7 +34,7 @@ try {
     $ok=if($win){0}else{2}
     $result=Invoke-LensReport $ok 'normal'
     if ($result.checks[0].status -ne 'passed' -or (!$win -and $result.checks[5].status -ne 'unavailable')) { throw 'unexpected status' }
-    foreach ($expectedVersion in '0.9.0-dev.2','0.9.0-dev.3','0.9.0-rc.1','0.9.0-rc.2') {
+    foreach ($expectedVersion in '0.9.0-dev.2','0.9.0-dev.3','0.9.0-rc.1','0.9.0-rc.2','0.9.0-rc.3') {
         [IO.File]::WriteAllText($package,('{"version":"'+$expectedVersion+'"}'))
         $dev=Invoke-LensReport $ok ('development-'+$expectedVersion)
         if ($dev.checks[6].component -ne 'watch-opening' -or $dev.checks[6].status -ne 'passed') { throw 'missing opening checks' }

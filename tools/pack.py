@@ -17,13 +17,13 @@ BUNDLE = 'HexLens-' + (APP_VERSION if '-' in APP_VERSION else '.'.join(APP_VERSI
 VERSION = "45.8.2"
 CHECKSUM = "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
 STYLES = ['style.css', 'experience-pick.css', 'experience-paths.css', 'experience-draft.css', 'experience-catalog.css', 'experience-odds.css',
-          'experience-auto.css', 'experience-journey.css', 'experience-choice.css', 'experience-recap.css', 'build-ui.css']
+          'experience-auto.css', 'experience-launch.css', 'experience-journey.css', 'experience-choice.css', 'experience-recap.css', 'build-ui.css']
 SCRIPTS = ['data.js', 'engine.js', 'session.js', 'shows.js', 'paths.js',
            'tracking.js', 'insights.js', 'card-tips.js', 'build-data.js', 'build-calculations.js',
            'build-observation.js', 'build-match.js', 'build-recap.js', 'build-schema.js', 'build-runtime.js', 'build-probability.js', 'build-profile.js',
            'build-client.js', 'agent-context.js', 'agent-library.js', 'agent-search.js', 'agent-intent.js', 'agent-draft.js',
            'agent-research.js', 'agent-personal.js', 'agent-review.js', 'experience-paths.js', 'experience-draft.js',
-           'experience-catalog.js', 'experience-odds.js', 'experience-auto.js', 'experience-journey.js', 'experience-live.js', 'experience-choice.js', 'experience-signal.js', 'experience-recap.js', 'hud.js', 'coach.js', 'analysis.js',
+           'experience-catalog.js', 'experience-odds.js', 'experience-auto.js', 'experience-launch.js', 'experience-journey.js', 'experience-live.js', 'experience-choice.js', 'experience-signal.js', 'experience-recap.js', 'hud.js', 'coach.js', 'analysis.js',
            'draft.js', 'draft-ui.js', 'build-editor.js', 'build-odds-ui.js', 'build-library-ui.js',
            'build-ui.js', 'ui.js']
 REQUIRED = STYLES + SCRIPTS + ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',

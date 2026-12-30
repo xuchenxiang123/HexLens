@@ -79,6 +79,9 @@ async function run(win,w){
  ])`)
  const demo=[['泰坦的坚决','B','B'],['秘术冲拳','S','S'],['巨人杀手','B','A']]
  await wait(350)
+ assert.ok(await js('document.querySelector("#launch [data-a=launchOffline]")?.checkVisibility()'))
+ await click('launchOffline')
+ assert.equal(await js('document.getElementById("launch").hidden'),true)
  await click('tab','ai')
  await check('.coachReport','巨人杀手升到 A')
  await check('.coachReport','56.7')

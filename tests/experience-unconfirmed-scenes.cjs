@@ -180,7 +180,7 @@ async function exercise(w){
     await js('window.seeGame()')
     assert.equal(report.reads.at(-1),at)
   }
-  await until(async()=>mainVisible&&await txt('[data-a=fullAsk]'),'首次启动')
+  await until(async()=>mainVisible&&await txt('#launch [data-a=draftFollowAccept]:enabled'),'首次启动')
   await js('('+function(){
     const schedule=window.setInterval
     window.setInterval=(fn,ms,...args)=>{
@@ -200,12 +200,13 @@ async function exercise(w){
   const scale=process.argv.find(v=>v.startsWith('--force-device-scale-factor='))
   if(scale)assert.equal(report.dpr,Number(scale.split('=')[1]))
   assert.equal(await js('HEX_LIBRARY.version'),report.version)
-  await click('fullAsk')
+  assert.equal(await js('document.querySelectorAll("#launch [data-a=draftFollowAccept]:enabled").length'),1)
+  assert.equal(await js('document.querySelector("#dialog").open'),false)
   assert.ok(!poll&&!reader&&!report.reads.length)
-  await click('draftFollowAccept','full','#dialog ')
+  await click('draftFollowAccept','full','#launch ')
   await until(()=>!!poll,'跟局授权')
   assert.deepEqual(report.permits,[[true,true,true]])
-  expected.push('fullAsk','dialog','draftFollowAccept/full')
+  expected.push('draftFollowAccept/full')
   async function begin(at){
     await phase('ChampSelect')
     await click('draftChoose',id,'.pkRoutes ')

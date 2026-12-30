@@ -56,7 +56,8 @@ let pausedByUser=false,enabling=false
 let history=[],autoOn=false,ticket=0,watching=false,autoCandidates=false,watchNote='',inferredSave=null
 let fullSignal=false,graphics=null,evidence=null,cardReport=null
 let assistOn=false,assistBusy=false,assistError=''
-let boardSlots=[]
+// 本轮点击与后到的本人计分板可交叉核对。只保留一个临时引用，不写入存档。
+let boardSlots=[],guessProof=null,boardProof=null
 const fullscreenTip='若看不到评级，可在「对局来源」复制全屏链接，切换无边框，或在选卡页查看本轮评级。'
 function videoStatus(){
   const screen=fullSignal?'检测到游戏全屏信号':graphics?.full?'铺满屏幕':'窗口'
@@ -74,6 +75,19 @@ let nextPathEdition='',paths
 let draftChoice=null,draftBound=false,draftExpiry
 let client={state:'off'},dismissedRound=0,followBusy=false,linkedRead=false,firstLiveRound=0,readTimer
 let journey=false,awaitLobby=false,autoSignature='',archiveIssue='',choiceSession=null
+// 只有桌面端具备全程跟局能力。首页展示本次授权，不在打开、预览或恢复设置时读取。
+const hasLaunch=!!(host?.draft&&host?.permit&&globalThis.HexExperienceLaunch)
+let home=hasLaunch,launchBench=true
+function launchPage(){
+  const target=$('launch')
+  if(!target||!hasLaunch)return
+  const visible=home&&!journey&&!draft.visible()&&!flags.compact
+  document.body.classList.toggle('launching',visible)
+  target.hidden=!visible
+  if(visible||target.firstChild)HexExperienceLaunch.render(target,visible?{
+    busy:!loaded||followBusy||enabling,bench:launchBench,following:client.state!=='off',live
+  }:null)
+}
 const draft=HexDraftUI.create({$,btn,esc,rate,icon,bands,notify,choice:()=>draftChoice,plan:setDraft,
   follow:()=>client,reading:()=>live,journey:()=>journey,
   manual:(hero,band)=>{
@@ -145,38 +159,43 @@ function closeDraft(){
   if(client.state==='select')dismissedRound=client.round
   draft.close();chrome()
 }
+// 单项授权沿用旧行为，仅从选人设置进入。全程跟局只接受首页的明确启动。
 function followDialog(){
   const connect=!live
-  openDialog('自动跟随客户端',
+  openDialog('选人跟随设置',
     '<section class="draftScope">'+
-    note('<b>选人</b> 本机用临时口令只读阶段和本人英雄。仅选人时定位前台客户端，显示胜率与流派。切出收起。')+
-    '<label class="draftConsent"><input id="draftAllowBench" type="checkbox" aria-describedby="benchScope" checked>自动显示备选席胜率和 T 档</label>'+
-    '<p id="benchScope">勾选后只读本机选人会话，可能含其他玩家信息。仅取备选英雄编号，其余立即丢弃，不保存、不上传。取消勾选仍跟随本人。</p>'+
-    (connect?note('<b>局内</b> 每 5 秒读取对局、装备和面板。前台识别开场演出、卡面和本人计分板，短时观察选卡点击。')+
-    note('<b>复盘</b> 仅本机保留最近快照。口令和画面不保存、不上传。不代选、不买装、不触发自动 AI。')+
-    '<div class="usageRisk">仅限国服常规海斗。实验功能未获官方批准，请核对区服政策。可随时停止。</div>'+
-    btn('draftFollowAccept','允许本次运行全程跟局 · 26.24 常规海斗','primary wide','full'):'')+
-    '</section>'+(connect?block('也可单独授权'):'')+
     note('本次运行内跨局有效。在本机用联盟客户端临时口令查询阶段和你自己的英雄。口令不保存、不上传。不截图，不代选。')+
+    '<label class="draftConsent"><input id="draftAllowBench" type="checkbox" aria-describedby="benchScope" '+(launchBench?'checked':'')+'>自动显示备选席胜率和 T 档</label>'+
+    '<p id="benchScope">勾选后只读本机选人会话，可能含其他玩家信息。仅取备选英雄编号，其余立即丢弃，不保存、不上传。取消勾选仍跟随本人。</p></section>'+
     note('在选人浮层点流派，或在主窗点「确认预选」，即确认本局为国服 26.24 常规海斗。开启对局读取后，进局会核对英雄、模式和卡池。')+
-    (connect?note('要自动接入，还需开启本机对局读取。每 5 秒同步局内英雄、阵容、装备和战绩，会替换当前局面。'+
+    (connect?note('选人并读取对局时，每 5 秒同步局内英雄、阵容、装备和战绩，会替换当前局面。'+
       (mode==='auto'?'已有 AI 自动解读授权，可能产生费用。':'不会开启局内画面识别或 AI。')):note('已开启的本机对局读取和局内设置保持不变。'))+
     '<div class="usageRisk">Riot 未正式支持此接口供第三方使用。可随时停止跟随，连接失败可另选框选。</div>'+
-    btn('draftFollowAccept',connect?'允许跟随并读取本机对局':'允许本次运行自动跟随',connect?'secondary wide':'primary wide',connect?'read':'only')+
+    btn('draftFollowAccept',connect?'允许跟随并读取本机对局':'允许本次运行自动跟随','secondary wide',connect?'read':'only')+
     (connect?btn('draftFollowAccept','仅跟随选人，不读取局内数据','minor wide','only'):''))
 }
-async function startFollow(withRead,full=false,includeBench=false){
-  if(followBusy||enabling||client.state!=='off'||!full&&!draft.visible())return
+async function startFollow(withRead,full=false,includeBench=false,reuse=false){
+  if(followBusy||enabling||journey||!full&&!draft.visible())return
+  // 已在跟随选人时只复用原来的授权，取消过备选也不重新打开。等待期间模式变化则退回首页。
+  if(reuse!==(client.state!=='off'))return launchPage()
   followBusy=true
+  const wasLinked=linkedRead
+  launchPage()
   try{
-    await host.draft(includeBench?'followBench':'follow')
-    dismiss()
-    if(withRead&&!live){
+    if(!reuse){
+      if(full&&live&&autoOn)await host.pause()
+      await host.draft(includeBench?'followBench':'follow')
+    }
+    if(withRead&&(!live||full)){
       linkedRead=true;journey=full;autoSignature=archiveIssue=''
       try{await enable(full,true)}
-      catch(e){linkedRead=journey=false;await host.draft('unfollow');throw e}
-    }
-  }finally{followBusy=false}
+      catch(e){
+        linkedRead=wasLinked;journey=false
+        if(!reuse)await host.draft('unfollow')
+        throw e
+      }
+    }else{home=false;dismiss();chrome()}
+  }finally{followBusy=false;launchPage()}
 }
 function openFollowing(){
   if(client.state!=='select'||client.round===dismissedRound||flags.compact||flags.locked||
@@ -234,10 +253,11 @@ function clientChanged(next){
   else openFollowing()
   if(previous.seats!==undefined||previous.benchIssue)draft.benchChanged()
   if(next.state==='off'&&linkedRead){
+    if(journey)home=hasLaunch
     linkedRead=false
     if(live)stop().then(()=>{render();draft.refresh()}).catch(fail)
   }
-  if(next.state==='playing'&&live&&!online){
+  if(next.state==='playing'&&live&&(!online||journey&&previous.state==='starting'&&!s.observation)){
     if(journey&&!awaitLobby&&s.observation?.ended&&!editing())beginJourney()
     // 开局立即读取后重新计时，避免与大厅期间的旧定时器在同一秒重叠。
     restartReadTimer()
@@ -318,6 +338,7 @@ function openDialog(name,html){
   analysis.clearQueue()
   if(autoOn&&!editing()){
     // 编辑时不允许后台候选改变正在核对的卡片。关闭后由下一次完整本机对局读取重新启动。
+    guessProof=boardProof=null
     watching=false;watchNote='编辑中，已暂停观察'
     host.pause().catch(fail)
   }
@@ -398,9 +419,10 @@ function scanLabel(){
   return pausedByUser?'自动已暂停 · 本机读取中':shortcut('R')+'　单次识别'
 }
 function chrome(){
+  launchPage()
   schedulePanel()
-  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.9 RC2</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
-    ${flags.compact||flags.locked||online?'':btn('draftToggle',icon(draft.visible()?'undo':'avatar')+(draft.visible()?'返回':client.state==='off'?'选人':client.state==='unavailable'?'待重连':'跟随中'),'draftLink'+(draftChoice||client.state!=='off'?' hasPlan':''),'',draft.visible()?'返回助手':draftChoice?'已预选 · '+draftChoice.name:'海斗选人 · 比胜率与预选流派')}
+  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.9 RC3</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
+    ${flags.compact||flags.locked||online?'':btn('draftToggle',icon(draft.visible()?'undo':'avatar')+(draft.visible()?'返回':client.state==='off'?(home?'英雄榜':'选人'):client.state==='unavailable'?'待重连':'跟随中'),'draftLink'+(draftChoice||client.state!=='off'?' hasPlan':''),'',draft.visible()?'返回助手':draftChoice?'已预选 · '+draftChoice.name:'海斗选人 · 比胜率与预选流派')}
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}
     ${host?ib('min','min','最小化')+ib('close','close','退出','redhover'):''}`
@@ -438,7 +460,9 @@ function heroStrip(){
     <div class="bands" role="group" aria-label="统计分段">${Object.entries(bands).map(([k,n])=>btn('band',n,s.band===k?'chosen':'',k)).join('')}</div></div>`
 }
 function journeyModel(){
-  return HexObservation.model(s,paths,client,{online,automatic:autoOn,watching,error:archiveIssue||lastError,draftChoice})
+  const offer=missedOffer()
+  const checking=!!(offer&&offer.time<=s.time&&s.time-offer.time<=25||M.sharedChoices(s,boardSlots).length)
+  return HexObservation.model(s,paths,client,{online,automatic:autoOn,watching,checking,error:archiveIssue||lastError,draftChoice})
 }
 function compactJourney(){
   // 精简窗和主窗用同一组有效读数。没有可靠的当前局面时不回退到普通模式的英雄与出装推荐。
@@ -668,13 +692,13 @@ function missedOffer(){
   return offer&&offer.round===s.picked.join('|')&&offer.band===s.band&&offer.show===s.showId?offer:null
 }
 function supplement(offer){
-  return note('以下为识别时的评级。点实际选中的卡补记，后续推荐会立即更新。')+
-    '<div class="chips">'+offer.candidates.map((n,i)=>btn('supplement',(i+1)+'　'+esc(n)+' '+badge(offer.cards.find(c=>c.name===n)?.grade),'smallBtn',n,'补记已选 · '+n)).join('')+'</div>'
+  return note(journey?'最近一排 · 保留当时评级。只有选择与记录不符时才需要更正。':'以下为识别时的评级。点实际选中的卡补记，后续推荐会立即更新。')+
+    '<div class="chips">'+offer.candidates.map((n,i)=>btn('supplement',(i+1)+'　'+esc(n)+' '+badge(offer.cards.find(c=>c.name===n)?.grade),'smallBtn',n,(journey?'更正已选 · ':'补记已选 · ')+n)).join('')+'</div>'
 }
 function pendingBoard(){
   const groups=M.sharedChoices(s,boardSlots)
   if(!groups.length)return ''
-  return groups.map(g=>note('计分板第 '+(g.slot+1)+' 格共用图标或图案相近，点实际选中的强化确认。')+
+  return groups.map(g=>note('计分板第 '+(g.slot+1)+' 格共用图标或图案相近，'+(journey?'暂未计入已选。':'点实际选中的强化确认。'))+
     '<div class="chips">'+g.names.map(n=>btn('confirmBoard',icon('plus')+esc(n),'smallBtn accent',n)).join('')+'</div>').join('')
 }
 function journeyCards(){
@@ -705,16 +729,22 @@ function journeyInspect(){
   if(!online||!s.observation?.fresh)return connection()
   const row=paths.active
   const choices=s.candidates.map(n=>btn('pick',esc(n),'smallBtn',n)).join('')
+  const patch=s.cardPatch||D.version
+  const offer=missedOffer()
   openDialog('跟局来源与纠错',
-    note('当前局面随本机读数更新，画面观察在编辑时暂停。关闭后自动恢复。')+
-    btn('connection','演出、版本和读取权限','secondary wide')+
+    note('城邦和强化会随可核实的读数更新，未读到也会继续跟局。编辑时暂停画面观察，关闭后恢复。')+
+    '<details class="sourceMore" id="cityCorrection"><summary>城邦 · '+esc(showNow()?.name||'未读到')+' · 可更正</summary>'+
+      showField(patch,s.showId,true)+'</details>'+
+    btn('connection','版本和读取权限','secondary wide')+
     (row?.flow?btn('buildTrack','查看面板与修正条件','secondary wide',row.id):'')+
-    block('已选强化',btn('rounds','选卡复盘','minor'))+chips('picked',s.picked)+
-    pendingBoard()+undoButton()+
+    block('选卡记录',btn('rounds','选卡复盘','minor'))+
+    '<details class="sourceMore" id="pickCorrections"><summary>更正选卡记录（可选）</summary>'+
+    chips('picked',s.picked)+pendingBoard()+undoButton()+
     (choices?block('修正本轮选择')+'<div class="blTools">'+choices+'</div>':'')+
-    (missedOffer()?supplement(missedOffer()):'')+
-    btn('more','手动核对候选','minor wide','candidates')+
+    (offer?supplement(offer):'')+
+    btn('more','核对候选','minor wide','candidates')+'</details>'+
     btn('autoStop','停止全程跟局','secondary wide'))
+  bindShow(true,patch)
 }
 function cardView(){
   if(journey)return journeyCards()
@@ -723,8 +753,8 @@ function cardView(){
   const scan=host?(live&&pausedByUser?btn('resumeAuto',icon('scan')+'恢复自动识别','smallBtn accent'):
     btn('connection',icon('scan')+(autoOn?'自动已开':'自动识别'),'smallBtn')):''
   const practice=btn('trial','识别演练 '+icon('right'),'minor')
-  const quick=demo&&host?.draft&&!live&&client.state==='off'
-  const actions=`<div class="tools">${quick?btn('fullAsk','全程跟局','smallBtn accent'):live?'':practice}${edit}${scan}</div>`
+  const quick=hasLaunch&&!home&&!journey&&!live
+  const actions=`<div class="tools">${quick?btn('fullAsk','跟局首页','smallBtn accent'):live?'':practice}${edit}${quick?'':scan}</div>`
   const offer=missedOffer()
   // 评分顺序用于同档比较，手动和识别的牌面都保持原位置。参考榜没有实际卡位。
   const cards=custom?s.candidates.map(n=>res.cards.find(r=>r.name===n)).filter(Boolean):res.cards
@@ -875,7 +905,7 @@ function updateAnalysis(skip=false){
   const p=cfg[provider]||fallback[provider]
   analysis.update(s,res,{paths,provider,model:models[provider]||p.model,mode,limit,ready:!!p.ready,
     review:tab==='review'||tab==='ai'&&topic==='review',partial:!!partialSlots||s.candidates.length>0&&s.candidates.length<3,
-    capture:autoCandidates,paused:modal.open||live&&!online,skip:skip||journey})
+    capture:autoCandidates,paused:modal.open||live&&!online,skip:skip||journey||home})
   if(unread){
     const entry=analysis.describe(unread)
     if(!entry.answer&&!entry.error)unread=''
@@ -1087,7 +1117,8 @@ function details(n){
       const x=r.versionMismatch?null:stats?.[k]
       return `<div class="spread route"><b>${label}</b><span>${x?count(x[1])+' 局'+(x[1]<D.lowSample?' · 样本少':''):'无样本'}</span><strong class="mint">${rate(x?.[0]/x?.[1]*100)}</strong></div>`
     }).join('')+note('胜率来自历史样本，不能保证单局收益。')+
-    btn('pick',unavailable?(s.picked.includes(n)?'已记录':'不在本轮候选中'):icon('plus')+(s.candidates.length?' 记为已选':' 补记已选'),'primary wide',r.name,'',unavailable))
+    (journey?note('跟局会在读到本人强化后更新，选择仍在游戏中进行。'):
+      btn('pick',unavailable?(s.picked.includes(n)?'已记录':'不在本轮候选中'):icon('plus')+(s.candidates.length?' 记为已选':' 补记已选'),'primary wide',r.name,'',unavailable)))
 }
 function picker(kind,value='',after=''){
   const labels={hero:'选择英雄',items:'已购装备',candidates:'候选强化',picked:'已选强化',bench:'候补英雄',browse:'全符文数据'}
@@ -1234,10 +1265,39 @@ async function changeAssist(command){
     assistError=e.message
   }finally{assistBusy=false;assistPanel()}
 }
+function showField(patch,selection,current){
+  const shows=HexShows.list(patch)
+  if(!shows.length)return note('本版本暂无核实的演出规则，按画面识别。')
+  const opening=current&&journey&&HexShows.get(patch,s.observation?.openingId)
+  const rule=current&&journey&&!s.showManual?'':selection
+  const label=journey?(opening?'自动 · '+opening.name:'自动识别'):'未指定'
+  const prompt=journey?'开场标题与效果两次一致才采用。不确定时保留未知，不影响跟局。':'可选。未指定时直接识别三列或四列，不根据卡框推测城邦。'
+  const frozen=journey&&current&&(!s.observation?.fresh||s.observation.ended)
+  return '<label>'+(journey?'更正本局城邦':'本局演出 · 城邦规则')+'<select id="showRule"'+(frozen?' disabled':'')+'><option value="">'+esc(label)+'</option>'+
+    shows.map(k=>'<option value="'+esc(k.id)+'" '+(rule===k.id?'selected':'')+'>'+esc(k.name)+'</option>').join('')+
+    '</select></label><p class="note" id="showHint">'+esc(HexShows.get(patch,selection)?.tip||prompt)+'</p>'
+}
+function bindShow(current,patch){
+  const field=$('showRule')
+  if(!field)return
+  field.onchange=()=>{
+    const id=field.value
+    if(current){
+      if(journey){
+        if(!HexObservation.correctShow(s,id,patch))return
+      }else s.showId=id
+      analysis.cancel(true);render()
+      if(journey)rememberJourney()
+    }
+    else nextShow=id
+    const rule=HexShows.get(patch,current?s.showId:id)
+    $('showHint').textContent=rule?.tip||(journey?'自动识别，未读到时继续跟局。':'未指定时按画面识别。')
+    if($('cityCorrection'))$('cityCorrection').querySelector('summary').textContent='城邦 · '+(rule?.name||'未读到')+' · 可更正'
+  }
+}
 function connection(){
   const current=live&&s.source==='本机对局'&&(online||draftBound||(!draft.visible()&&!draftChoice))
   const patch=current?s.cardPatch||D.version:lexicon?.patch||D.version
-  const shows=HexShows.list(patch)
   const selection=current?s.showId:nextShow
   const edition=current?s.pathEdition:nextPathEdition
   const allowPaths=patch===HexPaths.patch&&D.version===HexPaths.patch&&(!current||!paths.reason||paths.confirm)
@@ -1245,21 +1305,17 @@ function connection(){
     (edition===HexPaths.edition?'checked':'')+'>本局是国服 26.24 常规海斗，开启流派</label>'+
     note('巨星之路 · 数据 16.24。活动局、巅峰赛和经典模式版请勿勾选。仅对本局有效。'):
     note('本局版本或模式不支持常规流派库。')
-  const prompt=journey?'开场能核对演出时自动使用结果。手动指定仅修正本局。':'可选。未指定时直接识别三列或四列，不根据卡框推测城邦。'
-  const picker=shows.length?'<label>本局演出 · 城邦规则<select id="showRule"><option value="">未指定</option>'+
-    shows.map(k=>'<option value="'+esc(k.id)+'" '+(selection===k.id?'selected':'')+'>'+esc(k.name)+'</option>').join('')+
-    '</select></label><p class="note" id="showHint">'+esc(HexShows.get(patch,selection)?.tip||prompt)+'</p>':
-    note('本版本暂无核实的演出规则，按画面识别。')
+  const picker=showField(patch,selection,current)
   const panel=host?'<div id="sourcePanel">'+
     '<div class="spread"><strong class="mint">'+(autoOn?'自动识别中':live?'本机读取中':'自动识别 · Windows')+'</strong>'+
-      (!live&&client.state==='off'&&host.draft?btn('fullAsk','全程跟局 '+icon('right'),'smallBtn accent'):'')+
+      (!home&&!journey&&hasLaunch?btn('fullAsk','跟局首页 '+icon('right'),'smallBtn accent'):'')+
       btn('trial','识别演练 '+icon('right'),'minor')+'</div>'+
     (autoOn?note('关闭此面板后恢复自动识别。切出游戏暂停观察。'+(flags.failed.includes('H')?'可在这里关闭自动。':keyName('H')+' 停止。')):
       note('每 5 秒只读本机对局。自动识别会在游戏前台读取卡面和计分板本人强化，短时观察卡面左键，推断选择并在本机保留最近快照。画面不保存、不上传。')+
       note((live?'':'连接会替换当前局面，请先保存。')+(mode==='auto'?'AI 自动解读已授权，关键变化会发送匿名局面，云端可能计费。':'当前不会自动请求 AI。'))+
       '<div class="usageRisk">Riot 开发者政策将展示强化符文胜率列为不予批准的用途。海斗镜未获官方批准，国服实战存在风险。建议离线复盘。</div>')+
     (lastError?note(esc(lastError)):'')+
-    btn('toggleAuto',autoOn?'关闭自动，保留本机读取':live?'开启自动识别':'开启本机读取与自动识别',autoOn?'secondary wide':'primary wide')+
+    btn('toggleAuto',autoOn?'关闭自动，保留本机读取':live?'仅添加自动选卡识别':'仅允许读取对局和选卡识别','secondary wide')+
     (autoOn?'<button id="hideHints" data-a="hideHints" class="wide secondary">'+hintSwitch()+' · '+shortcut('J')+'</button>':'')+
     '<div class="spread sourceLinks">'+btn('toggleLive',live?'停止读取，保留快照':'仅开启本机读取','minor')+
     btn('controls',icon('settings')+' 局内设置','minor')+'</div></div>':
@@ -1268,12 +1324,13 @@ function connection(){
   const following=client.state==='off'?'':'<div class="spread followSummary"><small>客户端选人跟随中'+(linkedRead?' · 同时停止本机读取':'')+'</small>'+btn('draftUnfollow','停止跟随','smallBtn')+'</div>'
   openDialog('对局来源',panel+following+controlWarning()+prior+
     displayReport()+
-    '<details class="sourceMore" '+(edition||selection||draftChoice?'open':'')+'><summary>本局规则与流派 · 可选</summary>'+picker+confirmPaths+'</details>'+
+    '<details class="sourceMore" '+(journey?'id="journeyRules"':edition||selection||draftChoice?'open':'')+'><summary>'+(journey?'城邦与版本 · 可选更正':'本局规则与流派 · 可选')+'</summary>'+picker+confirmPaths+'</details>'+
     (host?.gameAssist?'<div id="assistPanel" aria-live="polite"></div>':'')+
-    (host?'<details class="sourceMore"><summary>识别、补记和显示说明</summary>'+
+    (host?'<details class="sourceMore"><summary>'+(journey?'自动记录与显示说明':'识别、补记和显示说明')+'</summary>'+
     note('单人和非满编自定义海斗局也能识别。卡面稳定后才观察点击，结合面板消失推断选择。换牌只更新变化列，共用图标要等文字确认。识别有误可在选卡复盘撤销。')+
-    note('漏记可按住 Tab 展开计分板，仅读取本人已选强化图标。显示「未确认选择」时，12 秒内按 Ctrl + Alt + 卡位数字补记，也可在选卡页点卡名。')+
-    note('按提示用 '+keyName('K')+' 确认版本，'+keyName('F')+' 切换关注流派。阵亡时自动展开出装，平时按 '+keyName('G')+' 查看。仅开启本机读取时可用 '+shortcut('R')+' 单次识别。')+
+    (journey?note('计分板自然出现时会自动核对本人强化。不必按键，证据不足保留推断。可用 '+keyName('F')+' 改选流派，阵亡时自动显示出装。'):
+      note('漏记可按住 Tab 展开计分板，仅读取本人已选强化图标。显示「未确认选择」时，12 秒内按 Ctrl + Alt + 卡位数字补记，也可在选卡页点卡名。')+
+      note('按提示用 '+keyName('K')+' 确认版本，'+keyName('F')+' 切换关注流派。阵亡时自动展开出装，平时按 '+keyName('G')+' 查看。仅开启本机读取时可用 '+shortcut('R')+' 单次识别。'))+
     note('Windows 全屏标记无法确认是否独占显示器。两种原生提示均未检出时，会尝试桌面窗口。'+fullscreenTip)+'</details>':'')+
     btn('dictionary','海克斯词库与更新','secondary wide')+btn('new','新建手动局','secondary wide'))
   assistPanel()
@@ -1288,17 +1345,7 @@ function connection(){
     }
     else nextPathEdition=value
   }
-  if($('showRule'))$('showRule').onchange=e=>{
-    const id=e.target.value
-    if(current){
-      s.showId=id
-      if(journey){s.showManual=!!id;s.showSource=id?'manual':''}
-      analysis.cancel(true);render()
-      if(journey)rememberJourney()
-    }
-    else nextShow=id
-    $('showHint').textContent=HexShows.get(patch,id)?.tip||prompt
-  }
+  bindShow(current,patch)
 }
 const keyLabels={H:'停止自动 / 显隐主窗',P:'切换主窗穿透',R:'单次识别',J:'隐藏 / 恢复提示',K:'确认本局版本',F:'切换关注流派',G:'查看出装'}
 function controlWarning(){
@@ -1411,7 +1458,7 @@ function dropCandidates(){
   autoCandidates=false
 }
 function resetWatch(){
-  boardSlots=[]
+  boardSlots=[];guessProof=boardProof=null
   dropCandidates();watching=false;watchNote='';fullSignal=false;graphics=evidence=cardReport=null;ticket++
 }
 // 只在关注、已选、装备、相关面板和结局变化时更新独立自动快照，永不挤掉手动记录。
@@ -1540,11 +1587,24 @@ function observed(v){
   }
   if(v.kind==='shared'){
     if(editing())return
-    const groups=M.sharedChoices(s,v.slots,v.manual?null:missedOffer())
+    if(journey&&!v.manual&&guessProof&&performance.now()-guessProof.at<=25000){
+      const confirmed=M.sharedGuess(s,v.slots,guessProof)
+      if(confirmed)return observed({kind:'owned',ticket,names:[confirmed]})
+    }
+    const recent=missedOffer()
+    const proof=journey&&recent&&recent===boardProof?.offer&&performance.now()-boardProof.at<=25000&&
+      s.observation?.fresh&&!s.observation.ended&&!s.rounds.some(r=>r.inferred)?boardProof:null
+    const groups=M.sharedChoices(s,v.slots,journey?proof?.offer:v.manual?null:recent)
     if(!groups.length)return
     const fresh=groups.filter(g=>g.names.join('|')!==boardSlots[g.slot]?.join('|'))
     for(const g of groups)boardSlots[g.slot]=g.names
-    const matched=fresh.find(g=>g.match)
+    // 相似图案只登记。之后两帧都清楚时允许同一格再核对一次，不能把旧格挪到下一排。
+    if(proof&&v.manual){
+      const weak=fresh.find(g=>g.match)
+      if(weak)proof.weak=weak
+    }
+    const matched=!v.manual&&groups.find(g=>g.match&&(fresh.includes(g)||
+      proof?.weak?.slot===g.slot&&proof.weak.match===g.match))
     if(matched)return observed({kind:'owned',ticket,names:[matched.match]})
     if(fresh.length)paintWatch(journey?'共享图标 · 已选待核对':'计分板有共用图标，请在选卡页确认已选')
     return
@@ -1554,6 +1614,7 @@ function observed(v){
     const before=s.candidates.length
     const changed=M.mergeOwned(s,v.names,autoCandidates?M.captureOffer(s,res):missedOffer())
     if(!changed.length)return
+    guessProof=boardProof=null
     if(autoCandidates&&s.candidates.length!==before||partialSlots?.some(n=>changed.includes(n)))dropCandidates()
     paintWatch('计分板识别 · '+changed.join('、'))
     saveAuto(true)
@@ -1591,10 +1652,17 @@ function observed(v){
     return
   }
   if(v.kind==='clear'){
-    if(autoCandidates||partialSlots){dropCandidates();paintWatch()}
+    if(autoCandidates||partialSlots){
+      dropCandidates();paintWatch()
+      const offer=journey&&missedOffer()
+      boardProof=offer?{offer,at:performance.now()}:null
+    }
     return
   }
-  if((v.kind==='offer'||v.kind==='partial')&&Number.isSafeInteger(v.row))offerRow=v.row
+  if(v.kind==='offer'||v.kind==='partial'){
+    guessProof=boardProof=null
+    if(Number.isSafeInteger(v.row))offerRow=v.row
+  }
   if(v.kind==='partial'&&!editing()){
     // 残缺的一排只在原列显示，不写入候选、复盘或 AI 请求。
     dropCandidates()
@@ -1628,9 +1696,11 @@ function observed(v){
   if(!v.names.includes(v.name)||s.picked.length>=5)return
   dropCandidates()
   s.candidates=v.names
+  const before=s.picked.join('|')
   M.pick(s,v.name,analyze())
   const round=s.rounds.at(-1)
   round.inferred=true
+  guessProof=journey?{last:round,time:s.time,at:performance.now(),round:before,show:s.showId}:null
   round.options.sort((a,b)=>v.names.indexOf(a.name)-v.names.indexOf(b.name))
   paintWatch('推断已选 · '+v.name)
   saveAuto(true)
@@ -1651,6 +1721,7 @@ async function enable(automatic,fromFollow=false){
     }
   }finally{enabling=false}
   pausedByUser=false
+  home=false
   if(automatic&&!fromFollow)linkedRead=false
   const starting=journey&&fromFollow&&!live
   epoch++;live=true;assistOn=false;assistError='';resetWatch();dismiss();autoOn=automatic
@@ -1676,7 +1747,7 @@ async function stop(){
 }
 function replace(next,entry=null){
   return beforeSwitch(async()=>{
-    await stop();dismiss();draft.close();invalidate();recent=false;nextShow='';nextPathEdition=''
+    await stop();home=false;dismiss();draft.close();invalidate();recent=false;nextShow='';nextPathEdition=''
     if(next.source==='本机对局')next.source='本机快照'
     if(entry!==inferredSave)delete next.captureId
     s=next;tab='cards';savedEntry=entry
@@ -1691,7 +1762,7 @@ function loadEntry(entry){
   return replace(HexBuildRecap.beginReview(HexBuildClient.restore(entry.state)),entry)
 }
 async function sync(){
-  if(!live||readBusy||scanBusy||editing())return
+  if(!live||readBusy||scanBusy||editing()||followBusy&&home&&!journey)return
   if(['starting','idle','select'].includes(client.state))return
   if(linkedRead&&!online&&client.state!=='playing'||journey&&awaitLobby)return
   if(journey&&client.state==='playing'&&s.observation?.ended){
@@ -1718,7 +1789,15 @@ async function sync(){
     online=true;lastError='';lastRead=Date.now()
     M.bindPool(updated,lexicon)
     HexBuilds.pin(updated)
-    if(journey)HexObservation.observe(updated,s,frame,HexBuilds.pack().base)
+    if(journey){
+      // 已在读取同一局时可直接接续。沿用原有卡位、手选城邦和版本，不能把手选说成开场识别。
+      if(!changed&&!s.observation){
+        if(updated.showId){updated.showManual=true;updated.showSource='manual'}
+        if(!updated.pathEdition&&E.compatiblePool(D,updated)&&['16.24','26.24'].includes(updated.gamePatch))
+          updated.pathEdition=HexPaths.edition
+      }
+      HexObservation.observe(updated,s,frame,HexBuilds.pack().base)
+    }
     if(changed){
       updated.showId=HexShows.get(updated.cardPatch||D.version,nextShow)?.id||''
       if(journey){
@@ -1776,6 +1855,7 @@ async function sync(){
     const wasOnline=online
     online=connected;watching=false;watchNote=''
     if(journey&&!connected){
+      guessProof=boardProof=null
       // 平时连续相同读数不落盘。首次失联时补存最后一次可信读数的时间，避免复盘退回上次换装时刻。
       if(wasOnline&&s.observation?.fresh&&!s.observation.ended)rememberJourney('disconnect')
       HexObservation.stale(s)
@@ -1833,7 +1913,18 @@ async function action(a,v){
     if(!await host.draft('wait'))notify(flags.failed.includes('H')?'请在设置中更换被占用的显隐快捷键。':'当前无法收起，请确认客户端阶段。')
     return
   }
-  if(a==='fullAsk'&&!live&&host?.draft&&client.state==='off')return followDialog()
+  if(a==='launchOffline'&&home&&!followBusy){
+    home=false
+    render(true,true)
+    return
+  }
+  if(a==='fullAsk'&&hasLaunch&&!journey&&!followBusy){
+    dismiss()
+    if(draft.visible())closeDraft()
+    home=true
+    chrome()
+    return
+  }
   if(a==='autoInspect'&&journey)return journeyInspect()
   if(a==='compactPaths'&&journey&&flags.compact){
     const round=client.round,stage=client.state,book=s.buildBook
@@ -1850,11 +1941,25 @@ async function action(a,v){
   }
   if(a==='paths'&&journey&&!modal.open&&s.observation&&!s.observation.ended&&!v)return openJourneyChoice()
   if(a==='journeyChoose'||a==='setPath'&&journey&&!editing()&&!s.observation?.ended)return chooseJourney(a,v)
-  if(a==='autoStop'&&journey){await stop();dismiss();return render()}
+  if(journey&&['autoStop','draftUnfollow','toggleLive'].includes(a)){
+    // 无论从等待页、选人页还是本局设置停读，统一撤销本次授权并回到同一个入口。
+    await stop()
+    home=hasLaunch
+    dismiss();draft.close()
+    return render()
+  }
+  if(a==='draftFollowAccept'&&v==='full'){
+    const button=$('launch')?.querySelector('[data-a=draftFollowAccept][data-v=full]')
+    if(!home||!loaded||modal.open||journey||followBusy||!button||button.disabled||!button.getClientRects().length)return
+    const reuse=client.state!=='off'
+    if(!reuse)launchBench=$('launch').querySelector('#draftAllowBench')?.checked===true
+    const start=()=>startFollow(true,true,launchBench,reuse)
+    return live?start():beforeSwitch(start)
+  }
   if(a==='draftFollowAccept'&&modal.open&&host?.draft){
     const includeBench=$('draftAllowBench')?.checked===true
-    if(v!=='full'&&!draft.visible())draft.open(s.band)
-    if(v==='full'&&!live)return beforeSwitch(()=>startFollow(true,true,includeBench))
+    launchBench=includeBench
+    if(!draft.visible())draft.open(s.band)
     if(v==='read'&&!live)return beforeSwitch(()=>startFollow(true,false,includeBench))
     if(v==='only')return startFollow(false,false,includeBench)
     return
@@ -2196,6 +2301,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.isComposing&&!modal.open&&draft.visible()&&(!$('draftQuery').value||e.target!==$('draftQuery')))closeDraft()
 })
 document.addEventListener('input',e=>{if(e.target.id==='question')prompt=e.target.value})
+document.addEventListener('change',e=>{
+  if(e.target.id==='draftAllowBench'&&e.target.closest('#launch'))launchBench=e.target.checked
+})
 document.addEventListener('toggle',e=>{if(e.target.id==='freeBox')freeOpen=e.target.open},true)
 if(host){
   host.on((kind,v)=>{

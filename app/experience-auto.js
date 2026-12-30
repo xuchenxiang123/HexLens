@@ -3,6 +3,8 @@
 ;((root)=>{
   const phases={idle:'待机',select:'选人',start:'开局',battle:'战斗',dead:'阵亡',ended:'结束',stale:'待恢复'}
   const labels={known:'已知',pending:'待核',unknown:'未知',manual:'玩家标注'}
+  const cityLabels={watching:'城邦识别中',read:'城邦已读',manual:'城邦已修正',unknown:'城邦未读到',paused:'城邦识别暂停'}
+  const pickLabels={watching:'选卡跟随中',checking:'选卡线索待核',paused:'选卡跟随暂停',unknown:'选卡未读到'}
   const panes=new WeakMap()
   const text=v=>typeof v==='string'?v.trim():''
   const value=v=>Number.isFinite(v)?String(v):text(v)
@@ -14,6 +16,14 @@
     // 缺少可靠信号时不回显缓存中的上次读数。推断和玩家纠正分别保留来源。
     return {label,state,value:state==='unknown'?'':raw,source:text(entry.source)||'来源未注明'}
   }
+  // 进度只解释宿主明确给出的字段。选卡线索、城邦候选和卡位数都不构成结果。
+  function progress(phase,raw,show){
+    if(!raw||!['start','battle','dead'].includes(phase))return
+    let city=typeof raw.city==='string'&&Object.hasOwn(cityLabels,raw.city)?raw.city:''
+    const picks=typeof raw.picks==='string'&&Object.hasOwn(pickLabels,raw.picks)?raw.picks:''
+    if(!show&&(city==='read'||city==='manual'))city='unknown'
+    if(city||picks)return {city,picks}
+  }
   function model(input){
     if(!input)return null
     const phase=typeof input.phase==='string'&&Object.hasOwn(phases,input.phase)?input.phase:'stale'
@@ -23,12 +33,13 @@
     const current=!inactive&&!waiting
     const path=current?text(input.path):''
     const show=current?text(input.show):''
+    const automation=progress(phase,input.automation,show)
     const facts=current&&Array.isArray(input.facts)?input.facts.map(fact).filter(Boolean):[]
     const count=facts.filter(f=>f.state==='pending'||f.state==='unknown').length
     const leftover=!current&&(text(input.hero)||text(input.path)||text(input.show)||input.facts?.length)
     const summary=phase==='stale'?'信号中断，等待读取恢复':waiting?'正在识别本人英雄':
       (!leftover&&text(input.summary))||(phase==='idle'?'等待进入选人':phase==='ended'?'本局已结束':'等待本局信息')
-    return {phase,hero,path,show,summary,warning:leftover?'':text(input.warning),facts,count,
+    return {phase,hero,path,show,summary,warning:leftover?'':text(input.warning),facts,count,...(automation?{automation}:{}),
       canChoose:!!hero&&phase!=='ended'&&input.canChoose!==false,canInspect:phase!=='idle'&&phase!=='ended'}
   }
   function create(target){
@@ -65,17 +76,40 @@
     const fold=add(panel,'details')
     const toggle=add(fold,'summary')
     const show=add(toggle,'span','xpAutoShow')
+    const picks=add(toggle,'span','xpAutoPicks')
     const count=add(toggle,'span','xpAutoCount')
     const rows=add(fold,'dl')
     const inspect=button(fold,'autoInspect','来源与纠错（可选）','来源与纠错（可选）')
     target.replaceChildren(panel)
-    return {panel,phase,hero,path,choose,stop,summary,warning,fold,toggle,show,count,rows,inspect,add}
+    return {panel,phase,hero,path,choose,stop,summary,warning,fold,toggle,show,picks,count,rows,inspect,add}
   }
   function put(node,content){
     if(node.textContent!==content)node.textContent=content
   }
   function hide(node,hidden){
     if(node.hidden!==hidden)node.hidden=hidden
+  }
+  function renderProgress(ui,m){
+    const {city='',picks=''}=m.automation||{}
+    ui.toggle.classList.toggle('xpAutoProgress',!!m.automation)
+    const attrs=ui.toggle.dataset
+    if(attrs.city!==city)attrs.city=city
+    if(attrs.picks!==picks)attrs.picks=picks
+    const named=m.show?'城邦 · '+m.show:''
+    if(!m.automation){
+      // 旧模型仍显示原来源入口，不把未知事实的条数当成构筑缺口数。
+      put(ui.show,named||'查看来源')
+      put(ui.picks,'')
+      put(ui.count,m.count?'含未确定项':named?'查看来源':'')
+      return
+    }
+    const paused=city==='paused'&&picks==='paused'
+    const name=city==='read'||city==='manual'?' · '+m.show:''
+    put(ui.show,paused?'城邦与选卡识别暂停':city?cityLabels[city]+name:named)
+    // 漏读也可能进入核对，只有来源栏确有待核推断时才写「推断」。
+    const inferred=picks==='checking'&&m.facts.some(f=>f.label==='推断'&&f.state==='pending'&&f.value)
+    put(ui.picks,paused?'':inferred?'选卡推断待核':pickLabels[picks]||'')
+    put(ui.count,'来源 · 可纠错')
   }
   function render(target,input){
     const m=model(input)
@@ -106,9 +140,7 @@
     hide(ui.choose,!m.canChoose)
     hide(ui.inspect,!m.canInspect)
     hide(fold,!details)
-    put(ui.show,m.show?'城邦 · '+m.show:'查看来源')
-    // 事实数与构筑缺口数口径不同，折叠时不把二者并列计数。
-    put(ui.count,m.count?'含未确定项':m.show?'查看来源':'')
+    renderProgress(ui,m)
     const signature=JSON.stringify(m.facts)
     // 正常轮询不替换按钮、展开控件或未变的事实节点，避免键盘失焦和重复播报。
     if(ui.signature!==signature){

@@ -2,7 +2,7 @@
 # 16.24 国服文本 kiwi_goh_*_title 与 *_short_desc。短标题必须与对应效果相邻。
 $script:showRules=@(
   @('command-line','命令行','被黑入的刷新|刷新.{0,14}稀有度'),
-  @('kda','KDA','集齐.{0,6}4张卡片|投掷明星卡'),
+  @('kda','KDA','集齐.{0,6}[4四]张卡片|投掷明星卡'),
   @('heartsteel','心之钢','强化符文.{0,7}乐队|强化符文贴上贴纸'),
   @('true-damage','真实伤害','锻造器之雨|队伍掉落锻造器'),
   @('pentakill','五杀乐队','强化你的技能|强化你的一个基础技能'),
@@ -10,7 +10,7 @@ $script:showRules=@(
   @('cafe-cuties','咖啡甜心','治疗圣物获得强化|治疗圣物光环'),
   @('bees','小蜜蜂(?:乐队)?','蜂蜜躲开蜜蜂|蜂蜜和蜜蜂'),
   @('superfans','超级粉丝','21级.{0,6}额外强化符文|等级上限提升至21'),
-  @('maestro','音乐大师(?:烬)?','从4个强化符文中选择|传给你一个额外的强化符文'),
+  @('maestro','音乐大师(?:烬)?','从[4四]个强化符文中选择|传给你一个额外的强化符文'),
   @('debonair','执事乐队(?:劫)?','强化符文还会提供额外金币'),
   @('arcade','比特狂飙','击杀.{0,4}获得复活币|消耗4代币复活'),
   @('la-ilusion','彼岸灵花','阵亡时会掉落一支蜡烛')
@@ -38,22 +38,28 @@ function Get-LensOpening($rows) {
     }else{$lines+=$p}
   }
   $all=$lines.text -join ''
-  if($all -match '投票|候选|选择乐队|尚未|请选择|预览|投给|选择赛季之星|票数|表决'){return ''}
+  if($all -match '投票|候选|选择乐队|尚未|请选择|预览|投给|选择赛季之星|票数|表决|得票|票选|已投'){return ''}
   $title=$rule=$null
+  $inline=$false
   foreach($line in $lines){
     $line.x=($line.left+$line.right)/2
     foreach($r in $script:showRules){
-      if($line.text -match ('^(?:赛季之星)?'+$r[1]+'$')){
+      $name='^(?:赛季之星)?'+$r[1]
+      # 紧邻标题与效果可能被 WinRT 合成一行。整行必须完全匹配，不允许拼到其他列或只靠标题。
+      $combined=$line.text -match ($name+'(?:'+$r[2]+')$')
+      if($combined -or $line.text -match ($name+'$')){
         if($title){return ''}
         $title=$line
         $rule=$r
+        $inline=$combined
       }
     }
   }
   if(!$title -or [Math]::Abs($title.x-0.5) -gt 0.24){return ''}
   foreach($r in $script:showRules){
-    if($r[0] -ne $rule[0] -and $all -match $r[2]){return ''}
+    if($r[0] -ne $rule[0] -and ($all -match $r[2] -or ($inline -and $title.text -match $r[1]))){return ''}
   }
+  if($inline){return $rule[0]}
   $near=@($lines | Where-Object {
     $_.y -gt $title.y -and $_.y-$title.y -lt 0.42 -and [Math]::Abs($_.x-$title.x) -lt 0.24
   } | Select-Object -First 3)
@@ -70,11 +76,15 @@ function Get-LensOpening($rows) {
   return ''
 }
 $script:showLast=-1000
+$script:showGap=780
+$script:showTimeouts=0
 $script:showStop=$probe.Now+[Math]::Min(120000,[int]$env:HEXLENS_OPENING_MS)
 function Add-LensOpening($msg,$image) {
-  if ($probe.IntroDone -or $probe.Now -ge $script:showStop -or $probe.Now-$script:showLast -lt 780 -or
+  if ($probe.IntroDone -or $probe.Now -ge $script:showStop -or $probe.Now-$script:showLast -lt $script:showGap -or
       $probe.LowContrast -or $probe.FollowClick -or $probe.Armed -or !$probe.Pulse()) {return}
   $script:showLast=$probe.Now
+  $confirming=$script:showGap -lt 780
+  $script:showGap=780
   $part=$null
   try {
     $width=[int]($image.Width*.6)
@@ -82,8 +92,20 @@ function Add-LensOpening($msg,$image) {
     $part=$image.Clone($rect,$image.PixelFormat)
     $layout=@{W=$width; H=$part.Height; Left=0; Top=0; ScaleX=1; ScaleY=1; Intro=$true}
     $rows=@(Read-LensBand $part $layout)
-    if($probe.Pulse()){$msg.opening=Get-LensOpening $rows}
+    if($probe.Pulse()){
+      $msg.opening=Get-LensOpening $rows
+      # 短暂的演出只在首次得到完整证据后提早复核一次。卡面和点击仍有优先权。
+      if($msg.opening -and !$confirming){$script:showGap=360}
+    }
   } catch {
+    # 一次 WinRT 超时不必放弃整场。断开本次证据，下一次仅在原有开场时限内重试。
+    if($_.Exception.Message -eq 'timeout' -and $script:showTimeouts -eq 0 -and $probe.Now+1500 -lt $script:showStop){
+      $script:showTimeouts++
+      $script:showLast=$probe.Now
+      $script:showGap=1500
+      $msg.opening=''
+      return
+    }
     $script:showStop=0
     $msg.openingIssue='ocr'
   } finally {

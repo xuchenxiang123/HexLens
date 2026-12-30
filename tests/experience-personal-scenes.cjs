@@ -167,7 +167,7 @@ async function testPage(win,w){
     await js('(()=>{const t='+sel(q)+';t.focus({preventScroll:true});t.click()})()')
     await capture()
   }
-  await until(async()=>visible&&await js('!!document.querySelector("[data-a=fullAsk]")'),'首次启动')
+  await until(async()=>visible&&await js('!!document.querySelector("#launch [data-a=draftFollowAccept]:enabled")'),'首次启动')
   assert.equal(await profile(),null)
   await js('localStorage.setItem("lens.builds.v1",'+JSON.stringify(original)+')')
   async function reload(){
@@ -207,15 +207,16 @@ async function testPage(win,w){
     proof.actions.push({label,actual})
     assert.deepEqual(actual,expected,label)
   }
-  await click('fullAsk')
+  assert.equal(await js('document.querySelectorAll("#launch [data-a=draftFollowAccept]:enabled").length'),1)
+  assert.equal(await js('document.querySelector("#dialog").open'),false)
   assert.deepEqual(proof.reads,[])
   assert.deepEqual(proof.permits,[])
   assert.ok(!observer&&!poll)
-  await until(()=>text('#dialog [data-a=draftFollowAccept]'),'显示授权范围')
-  await click('draftFollowAccept','full','#dialog ')
+  await until(()=>text('#launch [data-a=draftFollowAccept]'),'显示授权范围')
+  await click('draftFollowAccept','full','#launch ')
   await until(()=>typeof poll==='function','开始跟随')
   assert.deepEqual(proof.permits,[[true,true,true]])
-  await inputs('授权',['fullAsk','dialog','draftFollowAccept/full'])
+  await inputs('授权',['draftFollowAccept/full'])
 
   const small=[396,480],large=[454,834]
   const custom=[[a,first,2],[b,second,1]],pairs=[[mainId,'残疫'],...custom]
@@ -464,6 +465,7 @@ async function testPage(win,w){
 
   // 存档复查与正常跟局分开计数，不能依赖仍在内存中的当前选择。
   await reload()
+  await click('launchOffline')
   await click('history')
   await click('lastAuto',undefined,'#dialog ')
   await click('tab','review')
