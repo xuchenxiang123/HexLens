@@ -238,7 +238,7 @@ function start() {
     }
     if(!['start','follow','followBench'].includes(command))throw Error('选人识别操作无效。')
     if(compact||locked||scanning||assistant.watching()||!win.isVisible()||win.isMinimized()||!win.isFocused())
-      throw Error('请展开海斗镜，在选人页前台开启。')
+      throw Error(command==='start'?'请展开海斗镜，在选人页前台开启。':'请展开海斗镜主窗并保持在前台，再试一次。')
     if(command==='follow'||command==='followBench'){
       if(draftWatch?.active())throw Error('请先停止框选识别。')
       draftFollow??=require('./draft-follow.cjs').createFollow(globalThis.HEX_DATA.champions,onFollow,{

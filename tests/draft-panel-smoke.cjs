@@ -77,10 +77,11 @@ async function hero(name){
   assert.equal(host.isVisible(),false)
 }
 async function run(){
-  await until(()=>js(host,'!!document.querySelector("[data-a=fullAsk]")'))
+  await until(()=>js(host,'!!document.querySelector("#launch [data-a=draftFollowAccept]:enabled")'))
   await snap(host,'start')
   assert.equal(timers.size+reads,0)
-  await click(host,'fullAsk')
+  assert.equal(await js(host,'document.querySelector("#dialog").open'),false)
+  assert.equal(await js(host,'[...document.querySelectorAll("#shell button")].filter(b=>b.checkVisibility()&&/^(启动|自动识别|全程跟局|自动跟随)$/.test(b.textContent.trim())).length'),1)
   assert.equal(timers.size+reads,0)
   assert.equal(await js(host,'document.querySelector("#draftAllowBench").checked'),true)
   // 不能依赖 click() 助手里的滚动。最小主窗和两侧布局断点都要能直接看到权限与主操作。
@@ -88,8 +89,8 @@ async function run(){
     host.setSize(width,height)
     await until(()=>js(host,'innerWidth==='+width+'&&innerHeight==='+height))
     const scope=await js(host,`(()=>{
-      const box=document.getElementById('inside'),area=box.getBoundingClientRect()
-      const parts=['#draftAllowBench','#benchScope','.draftScope .usageRisk','[data-a="draftFollowAccept"][data-v="full"]']
+      const box=document.getElementById('launch'),area=box.getBoundingClientRect()
+      const parts=['#launchGrant','#draftAllowBench','#benchScope','.draftScope .usageRisk','[data-a="draftFollowAccept"][data-v="full"]']
       return {at:box.scrollTop,overflow:box.scrollWidth-box.clientWidth,items:parts.map(q=>{
         const e=document.querySelector(q),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
         return r.top>=area.top&&r.bottom<=area.bottom&&r.width>0&&r.height>0&&e.contains(hit)
@@ -100,6 +101,7 @@ async function run(){
     if(height===480&&width===396)await snap(host,'consent-small')
   }
   await snap(host,'consent')
+  assert.equal(timers.size+reads,0)
   await click(host,'draftFollowAccept','full')
   await until(()=>timers.size===1)
   await tick('Lobby')
@@ -248,6 +250,10 @@ async function run(){
   assert.equal(front,null)
   assert.equal(stops,4)
   const lastRead=reads,lastBench=benchReads
+  await until(()=>js(host,'!!document.querySelector("#launch:not([hidden]) .xlStart:enabled")'))
+  assert.equal(await js(host,'document.querySelector("#draft").hidden'),true)
+  assert.equal(await txt(host,'.xlStart'),'启动')
+  await click(host,'draftToggle')
   await until(()=>js(host,'!!document.querySelector("[data-a=draftFollowAsk]")'))
   await click(host,'draftFollowAsk')
   await js(host,'document.querySelector("#draftAllowBench").click()')

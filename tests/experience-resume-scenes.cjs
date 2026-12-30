@@ -184,7 +184,7 @@ async function exercise(w){
     fs.writeFileSync(path.join(out,'resume-'+name+'.png'),pic.toPNG())
     shots.push({name,phase:await phase(),visible,reads,size:await js('[innerWidth,innerHeight]')})
   }
-  await until(async()=>windows.length>0&&await js('!!document.querySelector("[data-a=fullAsk]")'),'显示授权入口')
+  await until(async()=>windows.length>0&&await js('!!document.querySelector("#launch [data-a=draftFollowAccept]:enabled")'),'显示授权入口')
   await js('document.fonts.ready.then(()=>true)')
   if(process.argv[4])assert.equal(String(HEX_LIBRARY.version),process.argv[4],'本次资料包版本不符')
   const initialWindows=windows.length
@@ -256,12 +256,13 @@ async function exercise(w){
   }
 
   // 直接接入已打了三分钟的对局，跳过大厅和选人。身份暂不可用时不能让玩家补填。
-  await click('fullAsk')
+  assert.equal(await js('document.querySelectorAll("#launch [data-a=draftFollowAccept]:enabled").length'),1)
+  assert.equal(await js('document.querySelector("#dialog").open'),false)
   await shot('consent')
   assert.equal(active+reads+observers.length,0)
-  await click('draftFollowAccept','full','#dialog ')
+  await click('draftFollowAccept','full','#launch ')
   assert.deepEqual(permits,[[true,true,true]])
-  await inputs('本次运行授权',['fullAsk','dialog','draftFollowAccept/full'])
+  await inputs('本次运行授权',['draftFollowAccept/full'])
   frame=packet(180,[3118],true)
   await tick('InProgress')
   await until(async()=>await phase()==='stale','等待本人')
@@ -447,12 +448,12 @@ async function exercise(w){
   assert.match(await text('#foot'),/本机快照/)
   await inputs('主动停止',['autoStop'])
   await shot('stopped')
-  await click('connection',undefined,'#foot ')
-  await click('fullAsk',undefined,'#dialog ')
+  assert.equal(await js('document.querySelector("#launch").hidden'),false)
+  assert.equal(await js('document.querySelector("#dialog").open'),false)
   assert.equal(active,0)
-  await click('draftFollowAccept','full','#dialog ')
+  await click('draftFollowAccept','full','#launch ')
   assert.deepEqual(permits,[[true,true,true],[false],[true,true,true]])
-  await inputs('主动重新授权',['connection','dialog','fullAsk','draftFollowAccept/full'])
+  await inputs('主动重新授权',['draftFollowAccept/full'])
   const beforeRelease=overlays.length
   watcher.event(focus)
   watcher.event({kind:'owned',names:['灵巧']})

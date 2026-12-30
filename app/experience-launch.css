@@ -1,0 +1,85 @@
+/* 宿主管理 #shell 里的导航。保留原始标题栏和系统拖动区，启动页不覆盖其他窗口。 */
+#launch[hidden]{display:none!important}
+#launch{
+  flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:auto;
+  background:radial-gradient(ellipse 70% 45% at 50% 12%,#15464b69,transparent 82%);
+  color:var(--text);font-size:13px;
+  --xl-pad:clamp(20px,6vw,36px);--xl-gap:clamp(10px,1.8vh,18px)
+}
+#launch .xlLaunch{margin:auto;width:min(100%,556px);padding:20px var(--xl-pad) 14px}
+#launch .xlHeader{text-align:center;padding-bottom:clamp(15px,3vh,28px)}
+#launch .xlPrism{
+  display:block;width:auto;height:clamp(76px,14vh,132px);overflow:visible;margin:0 auto 10px;
+  fill:none;stroke:none;pointer-events:none;filter:drop-shadow(0 0 15px #25dbbd25)
+}
+#launch h1{font-size:26px;font-weight:680;line-height:1.35;letter-spacing:.06em;margin:0;color:#f4faf9}
+#launch #launchGrant{margin:5px 0 0;color:#bed1d8;line-height:1.5}
+#launch .draftScope{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--xl-gap);color:#d0dee5;
+  border-top:1px solid #34515a;padding-top:calc(var(--xl-gap) + 3px)
+}
+#launch .draftScope p,#launch .usageRisk{margin:0;font-size:inherit;line-height:1.6}
+#launch :is(.xlRow>span,#benchScope,#launchGrant){text-wrap:balance}
+#launch .xlTerm{white-space:nowrap}
+#launch .xlRow{display:grid;grid-template-columns:2.25em minmax(0,1fr);gap:12px}
+#launch .xlRow b{margin:0;color:#92edda;font-weight:650}
+#launch .xlBench{padding-top:calc(var(--xl-gap) - 3px);border-top:1px solid #2b414b}
+#launch .draftConsent{
+  min-height:28px;display:flex;align-items:center;gap:9px;color:#eff8f6;cursor:pointer;
+  font-size:14px;font-weight:600;margin:0
+}
+#launch #draftAllowBench{flex:none;margin:0;padding:0;width:16px;height:16px;accent-color:var(--mint);cursor:pointer}
+#launch #benchScope{color:#b6c9d5;margin:0;padding:0;font-size:12.5px}
+#launch .draftConsent+#benchScope{padding-left:25px;margin-top:3px}
+#launch .usageRisk{color:#f0d7a3;background:transparent;border:0;padding:0;font-size:12.5px}
+#launch .usageRisk span{display:inline-block}
+#launch .xlStart{
+  width:100%;min-height:48px;border:1px solid #86f2d6;border-radius:7px;
+  font-size:17px;font-weight:700;letter-spacing:.17em;text-indent:.17em;
+  color:#092823;background:#69e8c6;box-shadow:0 5px 25px #18dbab12
+}
+#launch .xlStart:enabled:hover{background:#93f4db}
+#launch .xlStart:focus-visible{outline:2px solid #d7fff4;outline-offset:3px}
+#launch #draftAllowBench:focus-visible{outline-offset:2px}
+#launch .xlLinks{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:7px}
+#launch .xlLinks button{font-size:12.5px;min-height:32px;padding:0 10px;color:#b6cbd7}
+#launch .xlLinks button:enabled:hover{color:#effff9}
+#launch .xlLinks::before{content:"";width:1px;height:11px;background:#40545e}
+#launch .xlLinks button:first-child{order:-1}
+#launch [aria-busy="true"] :is(.draftConsent,#draftAllowBench){cursor:wait}
+#launch .xlStart:disabled{opacity:1;color:#133b35;background:#78b3a6;border-color:#78b3a6;cursor:wait}
+@media(max-height:736px){
+  #launch{--xl-pad:clamp(17px,5vw,32px);--xl-gap:10px}
+  #launch .xlPrism{height:72px;margin-bottom:5px}
+  #launch .xlHeader{padding-bottom:14px}
+  #launch .xlLaunch{padding-block:12px 8px}
+}
+@media(min-width:510px) and (min-height:641px){
+  #launch{font-size:14px}
+  #launch #benchScope,#launch .usageRisk{font-size:13px}
+}
+@media(max-height:640px){
+  #launch .xlHeader{display:flex;align-items:center;gap:14px;text-align:left}
+  #launch .xlPrism{height:56px;margin:0}
+  #launch .xlOrbit{display:none}
+  #launch h1{font-size:23px}
+  #launch #launchGrant{margin-top:2px}
+  #launch .xlStart{min-height:44px}
+}
+@media(max-height:560px){
+  #launch{--xl-pad:clamp(15px,4.4vw,26px);--xl-gap:8px;font-size:12.5px}
+  #launch .xlHeader{gap:10px;padding-bottom:10px}
+  #launch .xlPrism{height:46px}
+  #launch h1{font-size:21px}
+  #launch .xlRow{gap:8px}
+  #launch .draftScope p,#launch .usageRisk,#launch #launchGrant{font-size:12px;line-height:1.47}
+  #launch .draftConsent{font-size:13px;min-height:26px}
+  #launch .draftConsent+#benchScope{margin:0}
+  #launch .xlStart{min-height:40px;font-size:16px}
+  #launch .xlLinks{margin-top:4px}
+  #launch .xlLinks button{min-height:28px}
+}
+@media(forced-colors:active){
+  #launch :is(button,input):focus-visible{outline-color:Highlight}
+  #launch .xlStart{border-color:ButtonText}
+}

@@ -362,6 +362,8 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
 .sourceMore{margin:9px 0;border-block:1px solid var(--rule);font-size:13px}
 .sourceMore summary{cursor:pointer;color:#e9dac0;padding:11px 0}
 .sourceMore summary:hover,.sourceLinks button:last-child{color:var(--mint)}
+/* 折叠的更正项不占用命中区域，也不应被键盘或触屏误选。 */
+#cityCorrection:not([open])>:not(summary),#pickCorrections:not([open])>:not(summary),#journeyRules:not([open])>:not(summary){display:none}
 .keyRow{display:grid;grid-template-columns:1fr max-content 76px max-content 56px;gap:6px;align-items:center;border-bottom:1px solid var(--rule);font-size:12px;color:var(--muted)}
 .keyRow select{padding:6px 5px;margin:5px 0;border-radius:4px;font-size:13px;color:var(--text)}
 .keyRow label{font-size:12px}
@@ -383,6 +385,7 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
 }
 @media(max-width:379px){#bar .brand em{display:none}}
 .drafting #shell>:not(#bar,#draft){display:none}
+.launching #shell>:not(#bar,#launch){display:none!important}
 #draft:not([hidden]){flex:1;display:flex;flex-direction:column;min-height:0;--inset:clamp(10px,3.5vw,24px)}
 .draftHeader,#draftPlan{padding:12px var(--inset);background:linear-gradient(115deg,#123039aa,#0d1824)}
 .draftHeader{border-bottom:1px solid #455054}

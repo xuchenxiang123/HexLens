@@ -37,6 +37,8 @@
     state.items=[...items]
     state.blue[0].items=[...items]
     const observation={fresh:true,itemsKnown,at:state.time,...(previous?.issue?{issue:true}:{})}
+    // 只沿用这局已经双帧核实的编号。玩家撤销更正时可能已错过开场，不再要求重选。
+    if(previous?.openingId)observation.openingId=previous.openingId
     // 恢复读取时只知道当前本人事实，供复盘标出缺口。没有连续两次完整数据时不合成装备事件。
     if(previous?.fresh===false&&!previous.ended&&Number.isSafeInteger(previous.at))observation.resumedFrom=previous.at
     if(complete(previous)&&itemsKnown){
@@ -118,16 +120,30 @@
         ...(m.goal?{goal:{...m.goal,detail}}:{})}
     })
   }
+  function compatibleShow(s,patch){
+    return patch==='16.24'&&!s.nonStandard&&['KIWI','ARAM_MAYHEM'].includes(s.mode)&&
+      (!s.gamePatch||['16.24','26.24'].includes(s.gamePatch))
+  }
   function applyShow(state,id,patch){
     if(!state.observation?.fresh||state.observation.ended||state.showId||state.showManual||
-       state.time>120||state.nonStandard||!['KIWI','ARAM_MAYHEM'].includes(state.mode)||
-       patch!=='16.24'||state.gamePatch&&!['16.24','26.24'].includes(state.gamePatch)||
+       !Number.isFinite(state.time)||state.time<0||state.time>120||!compatibleShow(state,patch)||
        !root.HexShows.get(patch,id))return false
     state.showId=id
     state.showSource='opening'
+    state.observation.openingId=id
+    delete state.observation.issue
     return true
   }
-  function model(s,paths,client,{online,automatic,watching,error='',draftChoice}){
+  function correctShow(s,id,patch){
+    if(!s.observation?.fresh||s.observation.ended||typeof id!=='string'||id&&!root.HexShows.get(patch,id))return false
+    const original=compatibleShow(s,patch)&&root.HexShows.get(patch,s.observation.openingId)
+    s.showId=id||original?.id||''
+    s.showManual=!!id
+    s.showSource=id?'manual':original?'opening':''
+    invalidateCorrections(s)
+    return true
+  }
+  function model(s,paths,client,{online,automatic,watching,error='',draftChoice,checking=false}){
     const obs=s.observation
     const phase=client.state==='select'?'select':obs?.ended?'ended':
       (client.state==='idle'||client.state==='starting')?'idle':
@@ -139,14 +155,21 @@
     if(phase==='stale')return {phase,warning:error||'仅显示已核对的快照'}
     if(phase==='ended'&&!obs.fresh)return {phase,hero:s.hero,summary:'结束前读取中断',warning:error||'没有可用的本局快照'}
     const facts=[],add=(label,value,state,source)=>facts.push({label,value,state,source})
-    const show=root.HexShows.get(s.cardPatch||s.buildBook?.patch,s.showId)?.name
+    const patch=s.cardPatch||s.buildBook?.patch
+    const show=root.HexShows.get(patch,s.showId)?.name
     const path=paths.manual?paths.active:null
     const from=obs.interrupted?'最后一次可靠快照':'本人对局面板'
     const held=(s.picked||[]).filter(n=>!s.rounds.some(r=>r.name===n&&r.inferred))
     const inferred=(s.picked||[]).filter(n=>!held.includes(n))
+    const supported=compatibleShow(s,patch)&&(!paths.reason||paths.confirm===true)
+    const ready=automatic&&watching
+    const city=show?(s.showManual?'manual':'read'):obs.issue||s.time>=120||!supported||phase==='ended'?'unknown':
+      !automatic?'paused':ready?'watching':'unknown'
+    const picks=!automatic?'paused':!ready||!supported?'unknown':inferred.length||checking?'checking':'watching'
     add('英雄',s.hero,'known','本机对局')
     add('城邦',show||'',s.showManual?'manual':show?'known':'unknown',
-      s.showManual?'本局修正':show?'开场标题与效果，两次一致':obs.issue?'开场识别不可用':s.time<=120?'等待开场结果':'未读到可靠结果')
+      s.showManual?'本局修正':show?'开场标题与效果，两次一致':obs.issue?'开场识别不可用':
+      city==='watching'?'等待开场结果':city==='paused'?'画面观察已暂停':'未读到可靠结果')
     if(held.length)add('已确认',held.join('、'),'known','选卡记录')
     if(inferred.length)add('推断',inferred.join('、'),'pending','仅观察到点击与收起')
     if(s.candidates?.length&&phase!=='ended')add('候选',s.candidates.join('、'),'known','当前卡面，未计入已选')
@@ -173,9 +196,10 @@
       [basis,path.status,gear&&!path.status.includes(gear.name)?'缺 '+gear.name:''].filter(Boolean).join(' · '))
     const warning=error||(obs.interrupted?'结束前读取中断，只保留最后一次可靠记录':phase==='ended'?'':(!automatic?'画面观察已暂停，本机读取继续':!watching?'等待可用的前台画面':''))
     return {phase,hero:s.hero,show,path:path?.displayName||path?.name,summary,warning,facts,
+      ...(phase==='ended'?{}:{automation:{city,picks}}),
       canChoose:!paths.reason||paths.confirm===true}
   }
-  const api=Object.freeze({observe,gearChange,stale,project,explain,applyShow,basis,corrections,invalidateCorrections,model})
+  const api=Object.freeze({observe,gearChange,stale,project,explain,applyShow,correctShow,basis,corrections,invalidateCorrections,model})
   if(typeof module!=='undefined')module.exports=api
   root.HexObservation=api
 })(globalThis)

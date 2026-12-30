@@ -93,3 +93,56 @@ $msg=@{}
 Add-LensOpening $msg $null
 if($msg.Count){throw 'retry after failed OCR'}
 'OK: 13 synthetic show title/effect pairs, 468 cross-checks, timing, collisions, votes, delayed OCR and degradation.'
+
+# 开场证据可在同一行，但必须排除投票、孤立标题、混杂其他演出和跨列的效果。
+foreach($case in $cases){
+  $line=New-LensOpeningLine ('赛季之星 · '+$case[0]+'  '+$case[1]) .27
+  if((Get-LensOpening @($line)) -ne $case[2]){throw ('inline '+$case[2])}
+  foreach($marker in @('投票','候选','票选','得票','已投','预览')){
+    if(Get-LensOpening @($line,(New-LensOpeningLine $marker .16))){throw ('ambiguous '+$marker)}
+  }
+  if(Get-LensOpening @($line,(New-LensOpeningLine $case[0] .07))){throw 'duplicate inline title'}
+}
+if((Get-LensOpening @((New-LensOpeningLine '音乐大师 烬 从四个强化符文中选择' .3))) -ne 'maestro'){throw 'four'}
+if(Get-LensOpening @((New-LensOpeningLine '音乐大师 从四个强化符文中选择 预选项' .3))){throw 'inline suffix'}
+if(Get-LensOpening @((New-LensOpeningLine 'KDA 集齐心之钢 4 张卡片' .3))){throw 'inline conflict'}
+if(Get-LensOpening @((New-LensOpeningLine '音乐大师' .3 .1),(New-LensOpeningLine '从4个强化符文中选择' .3 .6))){throw 'separate columns'}
+
+# 只用测试图像对象驱动调度，不读取屏幕。验证首次命中后提早复核、跳过选卡和单次超时恢复。
+$probe.Now=0
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'app/watch-opening.ps1')
+$script:partsDisposed=0
+$image=[PSCustomObject]@{Width=1000;Height=430;PixelFormat=0}
+$image | Add-Member -MemberType ScriptMethod -Name Clone -Value {
+  $tile=[PSCustomObject]@{Height=430}
+  $tile | Add-Member -MemberType ScriptMethod -Name Dispose -Value {$script:partsDisposed++}
+  return $tile
+}
+function Read-LensBand($image,$layout){
+  if($script:synthTimeout){throw 'timeout'}
+  New-LensOpeningLine '音乐大师' .19
+  New-LensOpeningLine '从4个强化符文中选择' .38
+}
+function Read-LensOpeningFixture($at){
+  $probe.Now=$at
+  $msg=@{}
+  Add-LensOpening $msg $image
+  return $msg
+}
+if((Read-LensOpeningFixture 0).opening -ne 'maestro'){throw 'first hit'}
+if((Read-LensOpeningFixture 250).Count){throw 'too soon'}
+$probe.FollowClick=$true
+if((Read-LensOpeningFixture 365).Count){throw 'while clicking'}
+$probe.FollowClick=$false
+if((Read-LensOpeningFixture 390).opening -ne 'maestro'){throw 'quick corroboration'}
+if((Read-LensOpeningFixture 800).Count){throw 'continuous fast lane'}
+$script:synthTimeout=$true
+$bad=Read-LensOpeningFixture 1500
+if(!$bad.ContainsKey('opening') -or $bad.opening -ne '' -or $bad.openingIssue){throw 'first timeout must break evidence'}
+if((Read-LensOpeningFixture 2600).Count){throw 'retry too soon'}
+$script:synthTimeout=$false
+if((Read-LensOpeningFixture 3000).opening -ne 'maestro'){throw 'retry lost'}
+$script:synthTimeout=$true
+if((Read-LensOpeningFixture 3500).openingIssue -ne 'ocr'){throw 'second timeout must stop'}
+if((Read-LensOpeningFixture 8500).Count -or $script:partsDisposed -ne 5){throw 'unbounded retry or part leak'}
+'OK: 13 combined titles, voting exclusions, short confirmation window and bounded timeout recovery.'

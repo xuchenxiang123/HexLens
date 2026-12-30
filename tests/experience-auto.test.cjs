@@ -1,6 +1,6 @@
 'use strict'
 const test=require('node:test'),assert=require('node:assert/strict')
-const {scenarios,exceptions,draftStub,sample,selected}=require('./experience-auto-fixtures.cjs')
+const {scenarios,exceptions,draftStub,sample,selected,followCases}=require('./experience-auto-fixtures.cjs')
 const X=require('../app/experience-auto.js')
 let timeline,steps
 test.before(async()=>{
@@ -9,6 +9,55 @@ test.before(async()=>{
   assert.equal(Object.keys(steps).length,timeline.length)
 })
 const field=(id,label)=>steps[id].facts.find(f=>f.label===label)
+
+test('仅在开局、战斗和阵亡消费两项跟随状态，全部组合与原有结论相互独立',()=>{
+  for(const phase of ['start','battle','dead']){
+    for(const city of ['watching','read','manual','unknown','paused']){
+      for(const picks of ['watching','checking','paused','unknown']){
+        const input={...exceptions().conflict,phase,show:['read','manual'].includes(city)?'音乐大师':''}
+        const automation={city,picks},snapshot=structuredClone(input)
+        const result=X.model({...input,automation:Object.freeze(automation)})
+        assert.deepEqual(result,{...X.model(snapshot),automation})
+        assert.deepEqual(input,snapshot)
+      }
+    }
+  }
+  for(const phase of ['select','idle','stale','ended','other']){
+    const input={...exceptions().conflict,phase}
+    assert.deepEqual(X.model({...input,automation:{city:'read',picks:'checking'}}),X.model(input))
+  }
+})
+test('无跟随字段时沿用旧模型，缺项不假装在读，空城邦不能报已读或已修正',()=>{
+  const input=exceptions().conflict
+  const old=X.model(input)
+  assert.ok(!Object.hasOwn(old,'automation'))
+  for(const automation of [undefined,null,true,{},'watching',[],{city:'toString',picks:['checking']},
+    {city:'<img src=x>',picks:'read'},{city:'checking',picks:'manual'}])
+    assert.deepEqual(X.model({...input,automation}),old)
+  const view=automation=>X.model({...input,automation}).automation
+  assert.deepEqual(view({city:'watching'}),{city:'watching',picks:''})
+  assert.deepEqual(view({picks:'paused'}),{city:'',picks:'paused'})
+  for(const city of ['read','manual'])assert.equal(view({city}).city,'unknown')
+})
+test('三四列、漏记、推断、迟到证据、切出与换局按宿主更新，不据候选补全事实',()=>{
+  const cases=followCases(timeline)
+  const read=id=>X.model(cases[id])
+  assert.deepEqual(read('opening'),read('back'))
+  assert.equal(read('four').show,'')
+  assert.equal(read('noCity').show,'')
+  assert.equal(read('result').show,'音乐大师')
+  assert.equal(read('missed').automation.picks,'checking')
+  assert.equal(read('inferred').automation.picks,'checking')
+  assert.equal(read('inferred').facts.at(-1).state,'pending')
+  assert.equal(read('inferred').summary,steps.guess.summary)
+  assert.equal(read('late').facts.at(-1).state,'known')
+  assert.equal(read('late').summary,steps.owned.summary)
+  assert.equal(read('corrected').show,'K/DA')
+  assert.equal(read('undo').show,'')
+  assert.equal(read('away').warning,'等待可用的前台画面')
+  assert.ok(!read('disconnected').automation&&!read('review').automation)
+  assert.doesNotMatch(JSON.stringify(read('again')),/音乐大师|K\/DA|大法师|推断|已确认/)
+})
 
 test('授权、选定与自主改选是独立的意图，模拟两局不插入确认、框选或保存',()=>{
   assert.equal(globalThis.HexExperienceAuto,X)

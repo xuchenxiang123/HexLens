@@ -6,7 +6,7 @@
   background:linear-gradient(102deg,#132e35,#12232e 80%);border-left:2px solid #54c8b3;
   padding:5px 10px 3px;margin:0
 }
-.xpAuto [hidden],.xpAuto :is(p,dl,strong,.xpAutoName>span,.xpAutoCount):empty{display:none!important}
+.xpAuto [hidden],.xpAuto :is(p,dl,strong,.xpAutoName>span,.xpAutoCount,.xpAutoShow,.xpAutoPicks):empty{display:none!important}
 .xpAuto[data-phase="idle"],.xpAuto[data-phase="ended"]{background:#15232e;border-color:#7093af}
 .xpAuto[data-phase="stale"],.xpAuto:has(.xpAutoWarning:not(:empty)){border-color:var(--xa-warm)}
 .xpAuto .xpAutoHead{display:flex;align-items:center;gap:5px;min-width:0}
@@ -46,6 +46,15 @@
 .xpAuto details[open] summary::after{transform:translateY(1px) rotate(225deg)}
 .xpAuto .xpAutoShow{flex:1}
 .xpAuto .xpAutoCount{flex:none}
+/* 沿用来源折叠行。两项状态靠左，右侧只保留一个展开入口。 */
+.xpAuto .xpAutoProgress .xpAutoShow{flex:0 1 auto}
+.xpAuto .xpAutoPicks{flex:none}
+.xpAuto .xpAutoShow:not(:empty)+.xpAutoPicks{border-left:1px solid #45626e;padding-left:8px}
+.xpAuto .xpAutoProgress .xpAutoCount,.xpAuto details[open] .xpAutoProgress::after{margin-left:auto}
+.xpAuto details[open] .xpAutoProgress .xpAutoCount{display:none}
+.xpAuto [data-city="read"] .xpAutoShow{color:var(--xa-accent)}
+.xpAuto [data-city="manual"] .xpAutoShow{color:#d1c7fa}
+.xpAuto [data-picks="checking"] .xpAutoPicks{color:var(--xa-warm)}
 .xpAuto dl{
   max-height:min(50vh,246px);overflow:auto;scrollbar-gutter:stable;
   /* 系统浮动滚动条不计入可用宽度，另留空白以免盖住「已知 / 待核」。 */

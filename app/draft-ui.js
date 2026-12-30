@@ -82,7 +82,7 @@
       const label=state==='paused'&&hero?'识别暂停 · 手动查阅':info[state]
       el.innerHTML=watching?'<span class="flex">'+esc(label)+'</span>'+review+btn('draftStop','停止','smallBtn'):
         '<span class="flex">'+esc(message||'自动识别英雄并跟随换人')+'</span>'+btn('draftRequest','框选','minor','','单独授权框选英雄名')+
-          btn('draftFollowAsk',icon('scan')+' 自动跟随','smallBtn accent')
+          btn('draftFollowAsk',icon('settings')+' 跟随设置','smallBtn')
     }
     function observe(v){
       if(!watching||panel.hidden)return

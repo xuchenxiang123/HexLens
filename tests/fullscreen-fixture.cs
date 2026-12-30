@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 sealed class LensFullscreen : Form {
     const int Bgra8=87, NotAvailable=unchecked((int)0x80004001);
-    const string Caption="HexLens 0.9 RC2 DXGI fullscreen test";
+    const string Caption="HexLens 0.9 RC3 DXGI fullscreen test";
     [StructLayout(LayoutKind.Sequential)] struct SwapDesc {
         public uint Width,Height,RefreshN,RefreshD,Format,Scan,Scale,Samples,Quality,Usage,Count;
         public IntPtr Output;
@@ -162,7 +162,7 @@ sealed class LensFullscreen : Form {
                 g.DrawString(titles[i],caption,Brushes.White,new PointF(x,h*.390f),center);
                 g.DrawString("0"+(i+1),foot,border,new PointF(x,h*.537f),center);
             }
-            g.DrawString("HexLens 0.9 RC2    /    D3D11    /    "+(useFlip?"FLIP":"BLT"),caption,Brushes.White,new PointF(w*.5f,h*.728f),center);
+            g.DrawString("HexLens 0.9 RC3    /    D3D11    /    "+(useFlip?"FLIP":"BLT"),caption,Brushes.White,new PointF(w*.5f,h*.728f),center);
             g.DrawString("\u5168\u5c4f\u6d4b\u8bd5    \u00b7    Esc \u9000\u51fa",foot,border,new PointF(w*.5f,h*.803f),center);
         }
         return bmp;

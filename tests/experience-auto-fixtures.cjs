@@ -204,4 +204,36 @@ function exceptions(){
     dense:{...battle,warning:'',facts:Array.from({length:16},(_,i)=>fact('读数 '+(i+1),'0','模拟长列表'))},stale:{...battle,phase:'stale'},missing:{...battle,phase:'select',hero:''},
     long:{...battle,hero:long,path:long+'流派',show:long+'城邦',summary:long+' · R 差 42 秒、E 差 42 秒'}}
 }
-module.exports={scenarios,exceptions,draftStub,sample,selected}
+
+// 复用原时间线的标题、装备、流派和结论。城邦与选卡的进度单独由模拟宿主给出。
+// 同为 checking，漏读的一排没有明确推断，点击线索则另有主控标为「推断」的事实。
+function followCases(timeline){
+  const byId=Object.fromEntries(timeline.map(e=>[e.id,e.model]))
+  function live(id,city,picks,extra={}){
+    return {...byId[id],automation:{city,picks},...extra}
+  }
+  const pending=fact('推断','大法师','仅观察到点击与收起','pending')
+  const manual=fact('城邦','K/DA','本局修正','manual')
+  const confirmed=fact('已确认','大法师','选卡记录')
+  const missing=fact('城邦','','未读到可靠结果','unknown')
+  return {
+    opening:live('shows','watching','watching'),
+    four:live('offer','watching','watching'),
+    result:live('show-result','read','watching'),
+    inferred:live('guess','read','checking',{facts:[...byId['show-result'].facts,pending]}),
+    late:live('owned','read','watching',{facts:[...byId['show-result'].facts,confirmed]}),
+    away:live('offer','paused','paused',{warning:'等待可用的前台画面'}),
+    back:live('shows','watching','watching'),
+    noCity:live('three','unknown','watching'),
+    missed:live('three','unknown','checking',{facts:[missing]}),
+    unread:live('three','unknown','unknown',{facts:[missing]}),
+    corrected:live('change','manual','paused',{show:'K/DA',facts:[manual]}),
+    undo:live('change','unknown','watching',{facts:[missing]}),
+    defeated:live('dead','read','watching'),
+    alive:live('revived','read','watching'),
+    disconnected:live('interrupted','read','checking'),
+    review:live('review-ashe','read','checking',{recap:true,show:'',hero:'',path:'',summary:''}),
+    again:live('new-game','watching','watching')
+  }
+}
+module.exports={scenarios,exceptions,draftStub,sample,selected,followCases}
