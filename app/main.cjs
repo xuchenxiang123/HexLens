@@ -8,7 +8,7 @@ const ai=require('./ai.cjs')
 const ui=pathToFileURL(path.join(__dirname,'index.html')).href
 let win, vault, locked=false, activeRequest, saving=false, scanning=false, captureAllowed=false
 let compact=false, normalHeight, top=true, alpha=1, assistant
-let controls,draftWatch,draftFollow,folded=''
+let controls,draftWatch,draftFollow,draftPanel,folded=''
 app.setName('HexLens')
 app.setAppUserModelId?.('HexLens.Overlay')
 const dir=app.getPath('userData')
@@ -76,6 +76,7 @@ function send(kind,value) {
 function lock(value){
   locked=!!value
   if(locked)draftWatch?.stop()
+  draftPanel?.refresh()
   win.setIgnoreMouseEvents(locked,{forward:true})
   send('window',flags())
 }
@@ -137,7 +138,7 @@ function start() {
     H:toggle,P:()=>lock(!locked),R:()=>{if(!scanning&&!draftWatch?.active()&&win.isVisible())send('ocr')},
     J:()=>assistant.toggleHidden()
   })
-  const stateChanged=()=>send('window',flags())
+  const stateChanged=()=>{send('window',flags());draftPanel?.refresh()}
   assistant=require('./assistant.cjs').attach(win,send,lexicon?.matcher,{publish:view=>relay.publish(view),stop:stopLink},
     {key:controls.key,display:controls.display,active:on=>{controls.active(on);stateChanged()},stateChanged})
   function revoke(){
@@ -151,17 +152,38 @@ function start() {
     folded=''
     if(!win.isVisible()&&!win.isMinimized())win.showInactive()
   }
+  // 只有助手自己收起的主窗可以自动恢复。切出客户端、停止跟随和定位故障都应能回到原窗口。
+  draftPanel=require('./draft-panel.cjs').create({BrowserWindow,screen,ipcMain,send,
+    allowed:()=>!scanning&&!locked&&!win.isDestroyed()&&!assistant.hidden()&&
+      (win.isVisible()||win.isMinimized()||folded==='panel')&&draftFollow?.state()==='select',
+    cover:on=>{
+      if(win.isDestroyed())return
+      if(on){
+        if(!folded&&win.isVisible()&&!win.isMinimized()&&!controls.failed().includes('H')){
+          folded='panel';win.hide()
+        }
+      }else if(folded==='panel')unfold()
+    },
+    expand:()=>{
+      if(compact){action('compact');stateChanged()}
+      if(win.isMinimized())win.restore()
+      win.show()
+      send('draftExpand')
+    }})
+  route('draftPanel',(seq,view)=>draftPanel.update(seq,view))
   function onFollow(value){
-    send('draftFollow',value)
+    if(folded==='panel'&&value.state==='playing')folded='playing'
+    const panelSeq=draftPanel.follow(value)
+    send('draftFollow',panelSeq?{...value,panelSeq}:value)
     // 只恢复跟随逻辑自己收起的窗口。让玩家主动最小化、隐藏和关闭的窗口保持原样。
-    if(folded&&!win.isDestroyed()&&(['select','off'].includes(value.state)||
+    if(folded&&folded!=='panel'&&!win.isDestroyed()&&(['select','off'].includes(value.state)||
       folded==='playing'&&value.state==='idle'||folded==='waiting'&&value.state==='unavailable')){
       unfold()
     }
   }
   win.on('show',()=>{folded=''})
   win.on('hide',()=>draftWatch?.stop())
-  win.on('minimize',()=>draftWatch?.stop())
+  win.on('minimize',()=>{draftWatch?.stop();draftPanel.refresh()})
   win.webContents.on('render-process-gone',revoke)
   win.webContents.on('did-start-navigation',revoke)
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
@@ -174,7 +196,7 @@ function start() {
     if(compact)b.height=normalHeight
     try {fs.writeFileSync(boundsFile,JSON.stringify(b))} catch {console.warn('无法保存窗口位置')}
   })
-  win.on('closed',()=>app.quit())
+  win.on('closed',()=>{draftPanel.dispose();app.quit()})
   win.on('restore',()=>{if(locked)lock(false)})
   route('previewHints',(count,prefs)=>{
     if(count===null)return assistant.closePreview()
@@ -202,6 +224,10 @@ function start() {
   route('draft',command=>{
     if(command==='stop'){draftWatch?.stop();return false}
     if(command==='unfollow'){draftFollow?.stop();return false}
+    if(command==='resumePanel'){
+      if(draftFollow?.state()!=='select'||!win.isVisible()||!win.isFocused()||win.isMinimized()||locked||scanning)return false
+      return draftPanel.resume()
+    }
     if(command==='fold'||command==='wait'){
       const waiting=command==='wait'
       if(draftFollow?.state()!==(waiting?'idle':'playing')||locked||compact||!win.isVisible()||
@@ -210,13 +236,15 @@ function start() {
       win.hide()
       return true
     }
-    if(command!=='start'&&command!=='follow')throw Error('选人识别操作无效。')
+    if(!['start','follow','followBench'].includes(command))throw Error('选人识别操作无效。')
     if(compact||locked||scanning||assistant.watching()||!win.isVisible()||win.isMinimized()||!win.isFocused())
       throw Error('请展开海斗镜，在选人页前台开启。')
-    if(command==='follow'){
+    if(command==='follow'||command==='followBench'){
       if(draftWatch?.active())throw Error('请先停止框选识别。')
-      draftFollow??=require('./draft-follow.cjs').createFollow(globalThis.HEX_DATA.champions,onFollow)
-      draftFollow.start()
+      draftFollow??=require('./draft-follow.cjs').createFollow(globalThis.HEX_DATA.champions,onFollow,{
+        onBench:value=>{draftPanel.bench(value);send('draftBench',value)}
+      })
+      draftFollow.start(command==='followBench')
       return true
     }
     if(draftFollow?.active())throw Error('请先停止选人跟随，再单独允许框选。')

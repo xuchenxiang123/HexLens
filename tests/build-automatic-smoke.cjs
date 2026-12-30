@@ -23,6 +23,9 @@ ipcMain.handle=(channel,fn)=>handle(channel,(...args)=>{
   if(['watch','update'].includes(channel))overlays.push(args[1])
   return fn(...args)
 })
+// 此场景只模拟主窗。即使在 Windows 跑测试，也不得读取真实前台窗口。
+const panel=require(path.join(root,'draft-panel.cjs')),attachPanel=panel.create
+panel.create=options=>attachPanel({...options,platform:'offline'})
 const source=require(path.join(root,'draft-follow.cjs')),real=source.createFollow
 source.createFollow=(heroes,send)=>real(heroes,send,{platform:'win32',now:()=>clock,
   open(){active++;return {sample:async()=>sample,close(){active--}}},

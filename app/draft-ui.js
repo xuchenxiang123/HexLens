@@ -27,14 +27,26 @@
   function create({$,btn,esc,rate,icon,bands,notify,choice,plan,manual,connect,request,fail,follow,reading,journey=()=>false}){
     const D=root.HEX_DATA, draft=root.HexDraft, panel=$('draft')
     const wide=root.matchMedia('(min-width:730px)')
-    let band,board,rows,hero='',pins=[]
+    let band,board,rows,hero='',pins=[],group='all'
     let watching=false,automatic=false,signal={},lastHero=''
     const lookup=name=>board.rows.find(r=>r.hero.name===name)
     const sample=row=>row.games?row.games.toLocaleString('zh')+(row.eligible?' 局':' · 样本少'):'无样本'
     const label=row=>row.rank?'#'+row.rank:'—'
+    const tiers={all:'全部',T0:'T0',T1:'T1',T2:'T2',T3:'T3',bench:'备选'}
+    const tierTips={all:'全部英雄',T0:'同分段前 10%',T1:'同分段前 10% 至 30%',T2:'同分段前 30% 至 60%',T3:'同分段后 40%',bench:'当前备选席 · 按同分段胜率排序'}
+    const tierMark=row=>row.tier?'<i class="draftTier '+row.tier+'" title="'+tierTips[row.tier]+'">'+row.tier+'</i>':''
     const linked=()=>follow().state==='select'&&!!hero&&hero===follow().hero
     const picking=()=>journey()&&reading()&&linked()
+    function panelStatus(){
+      const line=$('draftPanelStatus')
+      if(!line)return
+      const client=follow(),issue=client.state==='select'&&client.panelIssue
+      line.hidden=!issue
+      line.innerHTML=!issue?'':'<span class="flex">'+(issue==='muted'?'本轮已收起浮层':'浮层暂不可用，可在这里预选')+'</span>'+
+        btn('draftResumePanel',issue==='muted'?'恢复浮层':'重试浮层','minor')
+    }
     function drawSignal(){
+      panelStatus()
       const el=$('draftSignal')
       if(!el)return
       const client=follow()
@@ -106,13 +118,21 @@
       return btn('draftPin',icon(pinned?'check':'plus'),'pinHero'+(pinned?' pinned':''),name,(pinned?'移除对比 · ':'加入对比 · ')+name)
     }
     function ranking(){
-      rows=draft.search(board.rows,$('draftQuery').value)
-      return '<div class="draftColumns"><span>强度</span><span>英雄</span><span>出场样本</span><span>历史胜率</span><span>对比</span></div>'+
+      const seats=follow().seats
+      if(group==='bench'&&seats===undefined)group='all'
+      const options=Object.entries(tiers).filter(([id])=>id!=='bench'||seats!==undefined)
+      const buttons=options.map(([id,name])=>'<button data-a="draftTier" data-v="'+id+'" aria-pressed="'+(group===id)+
+        '" title="'+tierTips[id]+'">'+name+(id==='bench'&&seats?.length?' '+seats.length:'')+'</button>').join('')
+      const list=group==='all'?board.rows:board.rows.filter(r=>group==='bench'?seats?.includes(r.hero.name):r.tier===group)
+      rows=draft.search(list,$('draftQuery').value)
+      const empty=group==='bench'&&!seats?.length?(seats===null?'备选席暂未读到，正在重试。':'当前备选席为空。'):
+        group==='bench'&&!list.length?'当前备选英雄尚未收录。':'没有匹配的英雄，试试其他分档、称号或拼音。'
+      return '<div class="draftTiers" role="group" aria-label="分段强度榜">'+buttons+'</div><div class="draftColumns"><span>强度</span><span>英雄</span><span>出场样本</span><span>历史胜率</span><span>对比</span></div>'+
         (rows.map(row=>{
           const h=row.hero
-          return '<div class="draftRow'+(hero===h.name?' current':'')+'">'+btn('draftHero','<b>'+label(row)+'</b><span>'+esc(h.name)+'<small>'+esc(h.title)+'</small></span>'+
+          return '<div class="draftRow'+(hero===h.name?' current':'')+'">'+btn('draftHero','<span>'+tierMark(row)+'<b>'+label(row)+'</b></span><span>'+esc(h.name)+'<small>'+esc(h.title)+'</small></span>'+
             '<small>'+sample(row)+'</small><strong>'+rate(row.rate)+'</strong>','draftColumns',h.name)+compare(h.name)+'</div>'
-        }).join('')||'<p class="empty">没有匹配的英雄，试试称号或拼音。</p>')
+        }).join('')||'<p class="empty">'+empty+'</p>')
     }
     function option(path,picked,saved,legacy=false){
       return btn('draftChoose',picked?icon('check')+'已选':saved?'改选':'选用','smallBtn '+(picked?'accent':''),path.id,
@@ -138,7 +158,7 @@
       const old=saved?.hero===name&&legacy.find(p=>p.id===saved.pathId)
       const head='<div class="draftSummary pkHero"><div><h2>'+esc(name)+'</h2>'+
         '<small title="历史数据 '+esc(D.version)+' · '+esc(D.date)+'">'+esc(bands[band])+' · '+sample(row)+'</small></div><div><strong>'+label(row)+
-        (row.rank?'<em> / '+board.total+'</em>':'')+'</strong><small>强度排名</small></div>'+
+        (row.rank?'<em> / '+board.total+'</em>':'')+'</strong><small>'+tierMark(row)+'强度排名</small></div>'+
         '<div><strong>'+rate(row.rate)+'</strong><small>历史胜率</small></div></div>'
       const mine=routes.filter(p=>p.evidence==='custom').length
       const title='<div class="pkTitle"><h3>本版流派 · '+(routes.length-mine)+'</h3>'+
@@ -170,7 +190,7 @@
       const current=linked()
       const traits=root.Engine.profile(h).join(' ')
       return '<div class="draftSummary"><div class="spread"><div class="flex"><h2>'+esc(h.name)+'</h2><small>'+esc(h.title)+'</small></div>'+
-        '<div><strong>'+label(row)+(row.rank?'<em> / '+board.total+'</em>':'')+'</strong><small>强度排名</small></div>'+
+        '<div><strong>'+label(row)+(row.rank?'<em> / '+board.total+'</em>':'')+'</strong><small>'+tierMark(row)+'强度排名</small></div>'+
         '<div><strong>'+rate(row.rate)+'</strong><small>历史胜率</small></div>'+compare(h.name)+'</div>'+
         '<div class="spread"><span class="draftTraits">'+esc(traits)+'</span><span>'+sample(row)+'</span></div></div>'+
         '<div class="spread routeLabel">'+btn('draftList',wide.matches?'收起详情':'‹ 英雄榜','minor')+'<b>可选流派</b><span>'+
@@ -226,13 +246,13 @@
       drawSignal()
     }
     function open(current,fromClient=false){
-      band=current
+      band=current;group='all'
       board=draft.standings(D,band)
       panel.hidden=false
       automatic=false;lastHero='';signal={}
       document.body.classList.add('drafting')
       panel.innerHTML='<div class="draftHeader"><div class="spread"><h2>海斗选人 <em>数据 '+esc(D.version)+'</em></h2><div class="bands" role="group" aria-label="选人统计分段" id="draftBands"></div></div>'+
-        (root.lens?.draft?'<div id="draftSignal" class="row" role="status"></div>':'')+
+        (root.lens?.draft?'<div id="draftSignal" class="row" role="status"></div><div id="draftPanelStatus" role="status" hidden></div><div id="draftBenchState" role="status" hidden></div>':'')+
         '<div class="searchHero">'+icon('lens')+'<input id="draftQuery" type="search" maxlength="40" placeholder="英雄、称号、外号或拼音" aria-label="查询英雄" autocomplete="off"></div>'+
         '<div id="draftPins"></div></div><div id="draftBody"><div id="draftSide"></div><div id="draftList"></div></div><div id="draftPlan"></div>'
       drawSignal()
@@ -270,6 +290,45 @@
       const anchor=[row,row?.querySelector('summary')].find(el=>el&&el.offsetHeight+8<=height)||button
       anchor.scrollIntoView({block:'nearest'})
     }
+    // 主窗和覆盖面板共用预选与版本戳。查阅其他英雄、框选和手动预选仍按原授权交接。
+    function choose(name,path,view,current){
+      const same=choice()?.hero===name&&choice().pathId===path.id
+      const link=follow().state==='select'?{round:follow().round}:{}
+      if(current)link.edition=root.HexPaths.edition
+      const stamp=path.flow?{uid:path.uid,revision:path.revision,version:view.version}:{}
+      plan(same?null:{hero:name,pathId:path.id,name:path.displayName||path.name,...stamp,...link})
+    }
+    function overlay(defaultBand){
+      const client=follow(),name=client.hero
+      const bandKey=panel.hidden?defaultBand:band
+      const stats=panel.hidden?draft.standings(D,bandKey):board
+      const row=stats.rows.find(r=>r.hero.name===name)
+      const base={hero:name,band:bands[bandKey],bandKey,tier:row?.tier||'',date:D.date,version:D.version,
+        rate:null,games:null,rank:null,total:stats.total,paths:[],selected:'',message:''}
+      if(!row)return {data:{...base,state:client.issue?'unknown':'waiting'},stamp:''}
+      const view=draft.paths(D,name),saved=choice()
+      const paths=view.rows.filter(r=>r.flow)
+      // 覆盖面板只收需要展示的文字。本机个人笔记、资料链接和整局状态均留在主窗。
+      const options=paths.map(r=>{
+        const {evidence,terms}=pickInfo(r)
+        return {id:r.id,name:r.displayName||r.name,evidence,terms,tip:r.tip}
+      })
+      const selected=saved?.hero===name&&paths.some(r=>r.id===saved.pathId)?saved.pathId:''
+      const message=!options.length?view.reason||'暂无本版流派，可回主窗查阅其他玩法。':
+        saved?.hero===name&&!selected?'已选其他路线 · '+saved.name:!reading()?'仅跟随选人，未开启局内读取':''
+      return {data:{...base,state:'ready',rate:row.rate,games:row.games,rank:row.rank,paths:options,selected,message},
+        stamp:[view.version,paths.map(r=>[r.uid,r.revision])]}
+    }
+    function chooseOverlay(id){
+      const client=follow()
+      if(client.state!=='select'||!client.hero)return
+      const view=draft.paths(D,client.hero)
+      const path=view.rows.find(r=>r.flow&&r.id===id)
+      if(!path)return
+      choose(client.hero,path,view,true)
+      // 不抢联盟客户端的焦点，不移动玩家在主窗手动查看的其他英雄。
+      if(!panel.hidden)draw(false)
+    }
     function action(a,v){
       if(panel.hidden)return
       switch(a){
@@ -279,6 +338,14 @@
           const query=picking()
           automatic=false;show('')
           if(query)$('draftQuery').focus()
+          return
+        }
+        case 'draftTier':{
+          if(!Object.hasOwn(tiers,v)||v==='bench'&&follow().seats===undefined)return
+          group=v
+          const view=wide.matches&&hero?$('draftSide'):$('draftList')
+          view.innerHTML=ranking();view.scrollTop=0
+          view.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
           return
         }
         case 'draftBand':
@@ -303,11 +370,7 @@
         case 'draftChoose':{
           const view=draft.paths(D,hero),path=view.rows.find(r=>r.id===v)
           if(!path||!lookup(hero))return
-          const same=choice()?.hero===hero&&choice().pathId===v
-          const link=follow().state==='select'?{round:follow().round}:{}
-          if(linked())link.edition=root.HexPaths.edition
-          const stamp=path.flow?{uid:path.uid,revision:path.revision,version:view.version}:{}
-          plan(same?null:{hero,pathId:v,name:path.displayName||path.name,...stamp,...link})
+          choose(hero,path,view,linked())
           draw(false,true)
           const target=[...$('draftList').querySelectorAll('[data-a="draftChoose"]')].find(el=>el.dataset.v===v)
           locateChoice(target)
@@ -332,6 +395,29 @@
       if(!wide.matches&&$('draftQuery').value)hero=''
       draw(false,true)
     })
+    function benchChanged(){
+      // 他人换备选只刷新榜单，不重置本人详情、搜索词、焦点或已经预选的流派。
+      if(panel.hidden)return
+      const client=follow()
+      const note=$('draftBenchState')
+      if(note){
+        note.hidden=client.seats!==null&&!client.benchIssue&&!(client.seats?.length>10)
+        note.textContent=note.hidden?'':client.seats===null?'备选席暂未读到，正在重试。本人跟随不受影响。':
+          client.benchIssue?'备选条未能显示，可到英雄榜查看备选。':'备选条显示前 10 名，完整名单见英雄榜的「备选」。'
+      }
+      const view=$('draftSide').querySelector('.draftTiers')?$('draftSide'):$('draftList')
+      const bar=view.querySelector('.draftTiers')
+      if(!bar)return
+      const b=bar.querySelector('[data-v=bench]')
+      if(group!=='bench'&&b&&client.seats!==undefined){
+        b.textContent='备选'+(client.seats?.length?' '+client.seats.length:'')
+        return
+      }
+      const pos=view.scrollTop
+      const active=bar.contains(document.activeElement)&&document.activeElement.dataset.v
+      view.innerHTML=ranking();view.scrollTop=pos
+      if(active&&Object.hasOwn(tiers,active))view.querySelector('[data-a=draftTier][data-v="'+active+'"]')?.focus({preventScroll:true})
+    }
     function clientChanged(previous){
       if(panel.hidden)return
       const client=follow()
@@ -347,7 +433,7 @@
       draw(changed)
       if(changed)drawSignal()
     }
-    return {open,close,action,start,stop,observe,clientChanged,visible:()=>!panel.hidden,refresh}
+    return {open,close,action,start,stop,observe,clientChanged,visible:()=>!panel.hidden,refresh,overlay,chooseOverlay,panelStatus,benchChanged}
   }
   root.HexDraftUI={create}
   if(typeof module!=='undefined')module.exports={create,pickInfo}

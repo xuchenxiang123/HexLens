@@ -130,3 +130,55 @@ test('新旧回合绑定和显式确认独立于评分，模式、版本、英�
   assert.equal(live.pathEdition,undefined)
   assert.equal(live.pathId,undefined)
 })
+
+test('备选在本人之后单独更新，不重发本人、不重排，缺数退避，取消授权丢弃迟到备选',async()=>{
+  let time=0,phase='ChampSelect',id=22,answer=[157,10,22,999999],pending,requests=0
+  const events=[],seats=[]
+  const watcher=createFollow(D.champions,value=>events.push(value),{
+    platform:'win32',now:()=>time,onBench:value=>seats.push(value),
+    later(fn,ms){pending={fn,ms};return pending},cancel(){pending=null},
+    open:()=>({sample:async()=>({phase,id}),bench:async()=>{
+      requests++
+      assert.equal(events.at(-1).state,'select')
+      if(answer instanceof Error)throw answer
+      return answer
+    },close(){}})
+  })
+  async function tick(){time+=pending.ms;await pending.fn()}
+  watcher.start()
+  await tick()
+  assert.equal(requests,0)
+  watcher.stop();watcher.start(true)
+  await tick()
+  const original=events.at(-1)
+  assert.deepEqual(seats.at(-1),{round:original.round,seats:['亚索','凯尔','']})
+  await tick()
+  assert.equal(seats.length,1)
+  answer=[10,157];await tick()
+  assert.deepEqual(seats.at(-1).seats,['凯尔','亚索'])
+  assert.equal(events.at(-1),original)
+  answer=Error('unavailable');await tick()
+  assert.equal(seats.at(-1).seats,null)
+  const before=requests
+  id=412
+  await tick()
+  assert.equal(events.at(-1).hero,'锤石')
+  assert.equal(events.at(-1).round,original.round)
+  assert.equal(requests,before)
+  answer=[]
+  for(let i=0;i<5;i++)await tick()
+  assert.deepEqual(seats.at(-1).seats,[])
+  phase='Lobby';await tick()
+  const last=seats.length
+  let finish
+  answer=new Promise(resolve=>{finish=resolve})
+  phase='ChampSelect'
+  const job=tick()
+  await Promise.resolve()
+  watcher.stop()
+  finish([10,22])
+  await job
+  assert.equal(events.at(-1).state,'off')
+  assert.equal(seats.length,last)
+  assert.equal(pending,null)
+})

@@ -27,6 +27,9 @@ SCRIPTS = ['data.js', 'engine.js', 'session.js', 'shows.js', 'paths.js',
            'draft.js', 'draft-ui.js', 'build-editor.js', 'build-odds-ui.js', 'build-library-ui.js',
            'build-ui.js', 'ui.js']
 REQUIRED = STYLES + SCRIPTS + ['package.json','main.cjs','preload.cjs','ai.cjs','game.cjs','ocr.ps1','riotgames.pem',
+            'experience-draft-panel.html','experience-draft-panel.css','experience-draft-panel.js',
+            'draft-panel-preload.cjs','draft-panel.cjs','draft-anchor.cjs','draft-anchor.ps1','draft-surface.cjs',
+            'draft-bench-preload.cjs','experience-draft-bench.html','experience-draft-bench.css','experience-draft-bench.js',
             'index.html','draft-client.cjs','draft-follow.cjs','draft-watch.cjs','draft-watch.ps1','draft-probe.cs',
             'build-host.cjs','build-store.cjs','build-package.cjs',
             'assistant.cjs','controls.cjs','game-assist.cjs','game-assist.html','lexicon.cjs','icons.cjs','icon-store.cjs','icon-index.json','watcher.cjs','watch.ps1','watch-opening.ps1','board.cs','dxgi.cs',
@@ -36,7 +39,7 @@ CHECKS = ['windows-check.ps1','watch-check.ps1','press-check.ps1','board-check.p
           'native-draw-check.ps1','fullscreen-readback.ps1','draft-ocr-check.ps1','watch-opening-check.ps1']
 DOCS = ['LICENSE','README.md','算法说明.md','识别说明.md','流派资料.md','NOTICE-data.md','MCP说明.md',
         'CHANGELOG.md','docs/FULLSCREEN.md','docs/TEST_MATRIX.md','docs/PERFORMANCE.md',
-        'docs/v0.9/PLAYER_GUIDE.md','docs/v0.9/AUTO_FOLLOW.md','docs/v0.9/EXPERIENCE_LIVE.md','docs/v0.9/EXPERIENCE_CHOICE.md',
+        'docs/v0.9/BORDERLESS_RC.md','docs/v0.9/PLAYER_GUIDE.md','docs/v0.9/AUTO_FOLLOW.md','docs/v0.9/EXPERIENCE_LIVE.md','docs/v0.9/EXPERIENCE_CHOICE.md',
         'docs/v0.9/TEST_MATRIX.md','docs/v0.9/ROSTER_VERIFICATION.md','docs/v0.9/REVISIONS.md',
         'docs/v0.9/BUILD_CATALOG.md','docs/PLAYER_FLOW.md','docs/DRAFT_FOLLOW.md','docs/DESIGN_SYSTEM.md','docs/WINDOWS_ACCEPTANCE.md']
 def digest(file):

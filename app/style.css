@@ -451,11 +451,35 @@ background:linear-gradient(150deg,#253e40,#111b25);border:1px solid #396366;bord
   #draftPins .unpin{position:absolute;right:0;bottom:0;width:24px;height:24px}
 }
 #draftSignal{margin-top:9px;font-size:12px;color:#b5cbd5}
+#draftPanelStatus:not([hidden]){display:flex;align-items:center;gap:6px;font-size:12px;color:#f1d897;margin-top:4px}
+#draftPanelStatus button{font-size:12px;color:var(--mint);padding:5px 8px;flex:none}
+#draftBenchState{margin-top:5px;color:#f1d897;font-size:12px;line-height:1.5}
+.draftConsent{display:flex;gap:8px;align-items:center;color:var(--mint);cursor:pointer;font-size:13px;margin:8px 0 4px}
+.draftTiers{display:flex;gap:4px;padding:8px 0 3px}
+.draftTiers button{flex:auto;min-width:0;padding:5px 3px;border-color:#334752;border-radius:3px;font:600 12px/1.32 var(--num);color:#c3d4de}
+.draftTiers button[aria-pressed=true]{color:#8affda;border-color:#448e84;background:#153b39}
+.draftTier{display:inline-block;color:#b9cbd5;font:700 12px/1.2 var(--num);letter-spacing:.02em}
+.draftRow .draftTier{display:block;margin-bottom:2px}
+.draftSummary .draftTier{margin-right:4px}
+.draftTier.T0{color:#ffdc81}
+.draftTier.T1{color:#78efd0}
+.draftTier.T2{color:#9fcaff}
 #draftSignal .minor{color:var(--mint);max-width:40%;overflow-wrap:anywhere}
 #draftSignal .smallBtn{padding:4px 8px;border-radius:2px}
 #draftSignal .flex{min-width:0;overflow-wrap:anywhere}
 #draftSignal button{white-space:nowrap;flex:none}
-.followSteps,.followSummary{color:var(--mint);border-block:1px solid #34525b;padding:9px 0;font-size:13px}
+.followSummary{color:var(--mint);border-block:1px solid #34525b;padding:9px 0;font-size:13px}
+.draftScope{display:grid;gap:9px;color:#c3d1db}
+.draftScope p{margin:0;color:inherit;font-size:12px;line-height:1.5}
+.draftScope b{font-weight:650;color:var(--mint);margin-right:4px}
+.draftScope .draftConsent,.draftScope .wide{margin:0}
+.draftScope #benchScope{margin-top:-5px;padding-left:21px}
+@media(max-height:570px){
+  #dialog:has(.draftScope) #inside{padding:9px 13px 14px}
+  .draftScope{gap:6px}
+  .draftScope p,.draftScope .usageRisk{line-height:1.42}
+  .draftScope .usageRisk{padding:5px 8px}
+}
 .followSummary{margin-top:10px}
 #draftSignal:has([data-a="draftUnfollow"]) .mint{display:flex;align-items:center;gap:7px}
 #draftSignal .mint::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:currentColor;flex:none}

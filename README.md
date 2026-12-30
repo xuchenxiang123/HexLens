@@ -1,6 +1,6 @@
 # 海斗镜 · HexLens
 
-当前源码为 **0.9.0-dev.3 开发版**，尚未发布。参阅[一局上手](docs/v0.9/PLAYER_GUIDE.md)、[版本变化](CHANGELOG.md)和[验证范围](docs/v0.9/TEST_MATRIX.md)。[流派数据版本与范围](docs/v0.9/REVISIONS.md)、[逐条验收](docs/v0.9/ROSTER_VERIFICATION.md)和[维护方法](docs/v0.9/BUILD_CATALOG.md)单独更新。[0.8 入口说明](docs/PLAYER_FLOW.md)、[RC3 选人复测](docs/DRAFT_FOLLOW.md)和 [RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
+当前源码为 **0.9.0-rc.2 无边框候选版**，尚未正式发布。先看[选人浮层与无边框上手](docs/v0.9/BORDERLESS_RC.md)。另见[一局上手](docs/v0.9/PLAYER_GUIDE.md)、[版本变化](CHANGELOG.md)和[验证范围](docs/v0.9/TEST_MATRIX.md)。[流派数据版本与范围](docs/v0.9/REVISIONS.md)、[逐条验收](docs/v0.9/ROSTER_VERIFICATION.md)和[维护方法](docs/v0.9/BUILD_CATALOG.md)单独更新。[0.8 入口说明](docs/PLAYER_FLOW.md)、[RC3 选人复测](docs/DRAFT_FOLLOW.md)和 [RC2 验收说明](docs/WINDOWS_ACCEPTANCE.md) 单独保留。
 
 海斗镜是一款面向《英雄联盟》海克斯大乱斗的本地复盘工具。输入英雄、候选强化和双方阵容，就能比较选卡、查看出装依据、回顾每轮选择。浏览器可以直接运行离线版，无需登录或配置 API Key。
 
@@ -20,7 +20,7 @@
 
 ### 在游戏里看流派和装备
 
-Windows 开发版的「选卡 → 全程跟局」提供一次运行内的只读跟随，默认关闭。先保存需要保留的局面。阅读授权范围并同意后，正常使用只需在助手里选流派，想换时再改选。主窗收起后，智能和常驻模式会短暂显示[开场与相关装备变化](docs/v0.9/EXPERIENCE_SIGNAL.md)。你仍在游戏中自行操作。识别条件、局内快捷键和待验项目见[全程跟局](docs/v0.9/AUTO_FOLLOW.md)。
+Windows 候选版的「选卡 → 全程跟局」提供一次运行内的只读跟随，默认关闭。先保存需要保留的局面。阅读授权范围并同意后，正常使用只需在助手里选流派，想换时再改选。主窗收起后，智能和常驻模式会短暂显示[开场与相关装备变化](docs/v0.9/EXPERIENCE_SIGNAL.md)。你仍在游戏中自行操作。识别条件、局内快捷键和待验项目见[全程跟局](docs/v0.9/AUTO_FOLLOW.md)。
 
 - 本人选人和换人自动同步。开局核对预选后收起，前台尝试识别本局演出和卡面。只有标题与对应效果成对出现、相同会话两次一致才采用演出。消息不明确时保留未知。
 - 买入、升级、出售和技能等级随本人对局面板变化。阵亡时展开缺口与参考顺序，复活后收起。读取中断时撤下实时信息，结算回看最后的本局快照。
@@ -52,9 +52,9 @@ Windows 开发版的「选卡 → 全程跟局」提供一次运行内的只读�
 
 点海斗镜标题栏的「选人」。按分段看 16.24 常规海斗历史胜率、样本和强度名次，点加号最多比较三位英雄。宽窗可边看榜单边选流派，底部预选名可跳回原英雄。打开英雄即可查看流派的核心、装备和风险。预选只在本次运行有效，进入同英雄、同规则的本机对局并确认版本后才跟随。网页可手动查询和演练。
 
-Windows 选「选人 → 自动跟随 → 允许跟随并读取本机对局」。排队时可点「收起待命」。进入选人后自动显示当前英雄，换英雄时更新。点本人英雄对应流派的「确认预选」，同时确认本局为国服 26.24 常规海斗。进入游戏收起选人，匹配才沿用一次。授权到本次退出为止，跨局有效。也可只跟随选人，不读取局内数据。
+Windows 选「选人 → 自动跟随 → 允许跟随并读取本机对局」。排队时可点「收起待命」。前台选人界面边缘自动显示本人英雄、分段历史胜率和流派，换英雄时更新。在浮层点击流派或在主窗点「确认预选」，同时确认本局为国服 26.24 常规海斗。进入游戏收起选人，匹配才沿用一次。授权到本次退出为止，跨局有效。也可只跟随选人，不读取局内数据。
 
-客户端跟随只查询阶段和本人英雄，使用本机连接口令，不读队友资料，不截图，不代选。连接失败可另行授权「框选」，切回客户端圈住完整中文名或称号。框选模式换页请主动停止。详见[权限、版本和实机限制](docs/DRAFT_FOLLOW.md)。
+选人跟随使用本机连接口令查询阶段和本人英雄。选人时读取前台联盟客户端的位置，切出后收起浮层。授权页默认勾选「自动显示备选席胜率和 T 档」。勾选后额外只读本机选人会话，仅提取备选英雄编号，舍弃其他字段。取消勾选不查会话。选人跟随不截图、不代选。连接失败可另行授权「框选」，切回客户端圈住完整中文名或称号。框选模式换页请主动停止。详见[权限、版本和实机限制](docs/DRAFT_FOLLOW.md)。
 
 ### 想用 Windows 悬浮窗和自动识别
 
@@ -171,7 +171,8 @@ npx.cmd electron@45.8.2 ./app
 | 运行单元及 MCP 测试 | Node.js 22+ | `node --test` |
 | 启动桌面应用 | Electron 45.8.2 | `electron ./app` |
 | 便携包合成自检 | Windows PowerShell，无需安装 Node | 解压后执行 `powershell.exe -NoProfile -File .\resources\tests\windows-check.ps1` |
-| 选人模拟与切局测试 | Electron 45.8.2，Node 支持 GC | `electron ./tests/draft-follow-smoke.cjs`、`electron ./tests/draft-smoke.cjs`、`electron ./tests/draft-layout.cjs` 和 `node --expose-gc ./tests/soak.cjs` |
+| 备选条与分段视图 | Electron 45.8.2 | `electron tests/experience-draft-bench-scenes.cjs 临时输出目录`、`electron tests/experience-draft-panel-scenes.cjs 临时输出目录` |
+| 选人模拟与切局测试 | Electron 45.8.2，Node 支持 GC | `electron ./tests/draft-panel-smoke.cjs`、`electron ./tests/draft-follow-smoke.cjs`、`electron ./tests/draft-smoke.cjs`、`electron ./tests/draft-layout.cjs` 和 `node --expose-gc ./tests/soak.cjs` |
 | 运行模拟桌面联调 | Electron 45.8.2 | `electron ./tests/desktop-smoke.cjs` |
 | 检查 OCR 脚本和模拟坐标 | PowerShell | `pwsh -NoProfile -File ./tests/watch-check.ps1` |
 | 模拟卡面点击与复采撤销 | PowerShell | `pwsh -NoProfile -File ./tests/press-check.ps1` |
@@ -185,7 +186,7 @@ npx.cmd electron@45.8.2 ./app
 ```sh
 python3 tools/pack.py --runtime electron-v45.8.2-win32-x64.zip --output dist
 python3 -B tests/package-check.py --runtime electron-v45.8.2-win32-x64.zip --output dist
-electron tests/preview-smoke.cjs dist/HexLens-0.9.0-dev.3-Preview.html
+electron tests/preview-smoke.cjs dist/HexLens-0.9.0-rc.2-Preview.html
 ```
 
 更新统计前请阅读[数据说明](NOTICE-data.md)。`python3 tools/update_data.py` 会联网获取并替换数据。可先用 `--output` 指定另存路径。新版统计包带有符文编号。更新后请重启 MCP 服务，并重新构建单文件预览。
@@ -201,7 +202,7 @@ electron tests/preview-smoke.cjs dist/HexLens-0.9.0-dev.3-Preview.html
 | `app/lexicon.cjs`、`app/icon-store.cjs` | 词库、图标索引的更新、校验和缓存 |
 | `app/icons.cjs`、`app/icon-index.json` | 局部图标匹配及随包特征 |
 | `app/shows.js` | 按已核实的版本提供演出规则 |
-| `app/draft.js`、`draft-ui.js`、`draft-client.cjs`、`draft-follow.cjs`、`draft-watch.cjs/ps1`、`draft-probe.cs` | 客户端选人跟随、英雄比较、预选交接、单次框选和本地名称识别 |
+| `app/draft.js`、`draft-ui.js`、`draft-client.cjs`、`draft-follow.cjs`、`draft-panel.cjs`、`draft-anchor.cjs/ps1`、`draft-watch.cjs/ps1`、`draft-probe.cs` | 客户端选人跟随、英雄比较、预选交接、单次框选和本地名称识别 |
 | `app/main.cjs`、`app/assistant.cjs` | 桌面窗口、快捷键和自动识别生命周期 |
 | `mcp/` | 本地只读服务和编号表 |
 | `tests/`、`tools/` | 测试、数据更新和打包 |

@@ -1,6 +1,13 @@
 'use strict'
 // 选人只比较同一份历史样本。这里不使用本局评分、阵容预测或点击推断。
 ;((root)=>{
+  const bands=Object.freeze({all:'全体',low:'娱乐',mid:'中分',high:'前 5%'})
+  // 先按当前分段的完整有效榜单分档，后做搜索和备选过滤。以未舍入名次划分，跨界并列不拆开。
+  function tier(rank,total){
+    if(!Number.isSafeInteger(rank)||!Number.isSafeInteger(total)||rank<1||rank>total)return ''
+    const before=(rank-1)*10
+    return before<total?'T0':before<3*total?'T1':before<6*total?'T2':'T3'
+  }
   function standings(data,band){
     const rows=data.champions.map(hero=>{
       const stats=hero.stats?.[band]
@@ -18,7 +25,16 @@
       // 不按显示的一位小数排序。同胜率并列，下一名跳过并列席位。
       row.rank=prev?.rate===row.rate?prev.rank:total
     }
+    for(const row of rows)row.tier=tier(row.rank,total)
     return {rows,total}
+  }
+
+  function benchRows(board,seats){
+    const byName=new Map(board.rows.map(row=>[row.hero.name,row]))
+    return seats.map(name=>{
+      const row=byName.get(name)
+      return {hero:row?.hero.name||'未收录',rate:row?.rate??null,tier:row?.tier||''}
+    })
   }
 
   function search(rows,text){
@@ -64,7 +80,7 @@
     if(follow.round!==choice.round)return false
     return follow.state==='playing'||follow.state==='select'&&follow.hero===choice.hero
   }
-  const api=Object.freeze({standings,search,paths,resolve,handoff,belongs})
+  const api=Object.freeze({bands,standings,tier,benchRows,search,paths,resolve,handoff,belongs})
   root.HexDraft=api
   if(typeof module!=='undefined')module.exports=api
 })(globalThis)

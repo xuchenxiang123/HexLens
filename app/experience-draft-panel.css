@@ -1,0 +1,103 @@
+/* 独立浮窗只使用本地字体，统计区与版本固定，流派列表单独滚动。 */
+:root{
+  color-scheme:dark;
+  --ink:#f1f6f8;--dim:#b0c3cf;--line:#2c404c;--mint:#70edcb;--gold:#f6d28b;
+  --num:"Bahnschrift","Avenir Next","Segoe UI",sans-serif;--pad:12px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  display:flex;flex-direction:column;background:#0c141b;border:1px solid #44606a;color:var(--ink);
+  font:12px/1.42 "Microsoft YaHei UI","PingFang SC",sans-serif;
+  font-variant-numeric:tabular-nums;user-select:none
+}
+h1,h2,p{margin:0}
+svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+button{background:none;color:inherit;font:inherit;padding:0;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+button:disabled{cursor:default;opacity:.55}
+header,footer,#scope{display:flex;align-items:center;flex:none;gap:4px}
+header{padding:3px 5px 3px var(--pad);border-bottom:1px solid var(--line)}
+h1,header button{display:flex;align-items:center;gap:3px}
+h1{font-size:13px;letter-spacing:1px;margin-right:auto;gap:6px}
+h1 svg{color:var(--mint);width:18px;height:18px}
+header button{min-height:27px;border-radius:4px;color:#c8d8e2;padding:0 6px}
+header button:hover{background:#223743;color:white}
+main{display:flex;flex-direction:column;flex:1;min-height:0}
+#stats{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;
+  background:linear-gradient(112deg,#173f46,#112632 68%,#11212d);padding:9px var(--pad)
+}
+#stats>div{display:grid;gap:2px;min-width:0;text-align:right}
+#stats>div:first-child{text-align:left}
+#hero{font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+#hero.long{font-size:14px}
+#stats>div:has(#tier:not([hidden])){grid-template-columns:auto 1fr;align-items:center;column-gap:6px}
+#tier:not([hidden])+#sample{grid-column:1/-1}
+#tier{font:700 15px/1.2 var(--num)}
+#tier[data-tier="T0"]{color:#f6d28b}
+#tier[data-tier="T1"]{color:#70edcb}
+#tier[data-tier="T2"]{color:#98ceff}
+#tier[data-tier="T3"]{color:#c9d5e1}
+@media(max-width:316px){
+  #hero.long:has(+#tier:not([hidden])){font-size:12px}
+}
+#stats strong{font:650 21px/1.14 var(--num)}
+#stats span,#stats small{color:#c0d2dd;font-weight:400;font-size:11.5px}
+#rank{color:var(--gold)}
+#rank small{padding-left:2px}
+#rate{color:var(--mint)}
+#scope,footer{justify-content:space-between;padding:6px var(--pad);color:var(--dim);font-size:11.5px}
+#scope{border-bottom:1px solid var(--line)}
+#choice{font-size:12px;color:#e6eef5}
+#choice.picked{color:var(--mint)}
+#message{color:var(--gold);padding:4px var(--pad);overflow:auto;overflow-wrap:anywhere;max-height:3.6em;flex:none}
+#paths,#empty{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#46606c transparent;min-height:0;flex:1}
+.path{
+  display:block;width:100%;text-align:left;padding:6px var(--pad);border-bottom:1px solid var(--line);overflow-wrap:anywhere
+}
+.path:hover{background:#172b36}
+.path[aria-pressed=true]{background:linear-gradient(100deg,#143d3f,#122830);box-shadow:inset 3px 0 var(--mint)}
+.pathHead{display:flex;align-items:baseline;gap:7px}
+.pathName{font-size:14px;line-height:1.35;font-weight:650;min-width:0;flex:1}
+.proof{color:var(--dim);font-size:11px}
+.action{font-size:12px;font-weight:600;color:var(--mint);flex:none;padding:2px 8px;border-radius:4px;background:#193a3c;border:1px solid #32615e}
+.path:is(:hover,:focus-visible) .action{background:#245555}
+.path[aria-pressed=true] .action{background:transparent;border-color:transparent;padding-right:0}
+.terms,.tip{display:block;margin-top:2px}
+.term{display:inline-block;vertical-align:top;max-width:100%;margin-right:9px}
+.term:last-child{margin-right:0}
+.term small{color:var(--dim);margin-right:4px;font-size:11.5px}
+.pkCard{color:var(--gold)}
+.pkGear{color:#dcecfb}
+.pkFree,.tip{color:var(--dim)}
+#empty{text-align:center;align-content:center;overflow-wrap:anywhere;padding:10px 18px}
+#empty svg{width:34px;height:34px;color:var(--mint);margin:0 auto 10px}
+#state{font-size:16px}
+#explain{margin-top:6px;color:var(--dim);line-height:1.6}
+footer{font-size:11px;border-top:1px solid var(--line);background:#111e26;padding-block:5px;min-height:24px}
+#hint{margin-left:auto}
+@media(max-width:316px),(max-height:350px){
+  :root{--pad:9px}
+  header{padding-block:1px}
+  #stats{gap:10px;padding-block:5px}
+  #stats strong{font-size:18px}
+  #hero{font-size:17px}
+  #scope{padding-block:4px;font-size:11px}
+  .path{padding-block:4px}
+  .action{padding-block:1px}
+  .tip{display:none}
+  footer{padding-block:3px;min-height:21px}
+}
+/* 三条及以上时给选择留足空间，简短提示仍可通过整行标题查看。 */
+@media(min-width:317px) and (min-height:351px){
+  #paths:has(.path:nth-child(3)) .path{padding-block:5px}
+}
+@media(max-height:350px){
+  #sample{font-size:11px}
+}
+@media(forced-colors:active){
+  .path[aria-pressed=true]{border-left:3px solid Highlight}
+  button:focus-visible{outline-color:Highlight}
+}

@@ -6,6 +6,7 @@ const https=require('node:https')
 const {execFile}=require('node:child_process')
 const phasePath='/lol-gameflow/v1/gameflow-phase'
 const heroPath='/lol-champ-select/v1/current-champion'
+const benchPath='/lol-champ-select/v1/session'
 class DraftIssue extends Error{}
 
 // 按当前 Windows 会话和客户端文件名定位安装目录。只在首次连接或断开后查找，
@@ -60,17 +61,38 @@ function credentials(bytes,pid){
     return {port:+fields[2],auth:'riot:'+fields[3]}
   }finally{bytes.fill(0)}
 }
+// 只取公开备选席的两种已知格式。不以队伍、交换请求或英雄库存推测备选。
+function benchIds(session){
+  if(session?.benchEnabled===false)return []
+  if(session?.benchEnabled!==true)throw new DraftIssue('invalid')
+  function ids(list,objects){
+    if(!Array.isArray(list)||list.length>32)throw new DraftIssue('invalid')
+    const result=[]
+    for(const item of list){
+      const id=objects?item?.championId:item
+      if(!Number.isSafeInteger(id)||id<=0||id>2147483647||result.includes(id))throw new DraftIssue('invalid')
+      result.push(id)
+    }
+    return result
+  }
+  const list=session.benchChampions===undefined?null:ids(session.benchChampions,true)
+  const values=session.benchChampionIds===undefined?null:ids(session.benchChampionIds,false)
+  if(!list&&!values||list&&values&&JSON.stringify(list)!==JSON.stringify(values))throw new DraftIssue('invalid')
+  return list||values
+}
 function fetchValue(options,signal,get=https.get){
   return new Promise((resolve,reject)=>{
+    const bench=options.path===benchPath,chunks=[]
     let req,done=false
     const finish=(error,data)=>{
       if(done)return
       done=true
+      if(bench)for(const chunk of chunks)chunk.fill(0)
       clearTimeout(timer)
       if(error){req?.destroy();reject(new DraftIssue(error))}
       else resolve(data)
     }
-    const timer=setTimeout(()=>finish('timeout'),1350)
+    const timer=setTimeout(()=>finish('timeout'),bench?400:1350)
     // 不使用全局代理或重定向。严格校验证书，错误仅传出预定义分类。
     try{
       req=get({...options,signal,hostname:'127.0.0.1',family:4,method:'GET',
@@ -79,18 +101,25 @@ function fetchValue(options,signal,get=https.get){
         res.on('aborted',()=>finish('connection'))
         if(res.statusCode===404&&options.path===heroPath)return finish('missing')
         if(res.statusCode!==200)return finish(res.statusCode===401||res.statusCode===403?'auth':'endpoint')
-        const chunks=[]
         let size=0
         res.on('data',chunk=>{
           if(done)return
           size+=chunk.length
-          if(size>1024)return finish('invalid')
+          if(size>(bench?131072:1024)){
+            if(bench)chunk.fill(0)
+            return finish('invalid')
+          }
           chunks.push(chunk)
         })
         res.on('end',()=>{
           if(done)return
-          try{finish('',JSON.parse(Buffer.concat(chunks).toString('utf8')))}
-          catch{finish('invalid')}
+          const payload=Buffer.concat(chunks)
+          try{
+            const value=JSON.parse(payload.toString('utf8'))
+            // 会话原文和其他字段止于本机请求边界，只交出校验后的编号。
+            finish('',bench?benchIds(value):value)
+          }catch{finish('invalid')}
+          finally{if(bench)payload.fill(0)}
         })
       })
       req.on('error',e=>finish(/CERT|TLS|SSL|SELF_SIGNED|ISSUER|UNABLE_TO_VERIFY/.test(e.code||'')?'certificate':'connection'))
@@ -99,13 +128,14 @@ function fetchValue(options,signal,get=https.get){
 }
 function createClient({locate=discover,read=readLocal,request=fetchValue,
   loadCa=()=>fs.readFile(path.join(__dirname,'riotgames.pem'))}={}){
-  let target,agent,ca
+  let target,agent,ca,benchReady=false
   function close(){
-    target=null
+    target=null;benchReady=false
     agent?.destroy()
     agent=null
   }
   async function sample(signal){
+    benchReady=false
     try{
       signal.throwIfAborted()
       const current=target||await locate(signal)
@@ -138,12 +168,24 @@ function createClient({locate=discover,read=readLocal,request=fetchValue,
       }
       signal.throwIfAborted()
       if(!Number.isSafeInteger(id)||id<0)throw new DraftIssue('invalid')
+      benchReady=true
       return {phase,id}
     }catch(e){
       close()
       throw e instanceof DraftIssue?e:new DraftIssue('connection')
     }
   }
-  return {sample,close}
+  async function bench(signal){
+    // 先得到本轮本人英雄，再在原有轮询间隔内读取备选。不缓存临时凭据，不因此重连。
+    if(!benchReady||!target||!agent||!ca)throw new DraftIssue('connection')
+    benchReady=false
+    const current=target
+    signal.throwIfAborted()
+    const connection=credentials(await read(current.file),current.pid)
+    signal.throwIfAborted()
+    if(target!==current||!agent)throw new DraftIssue('connection')
+    return request({...connection,agent,ca,path:benchPath},signal)
+  }
+  return {sample,bench,close}
 }
-module.exports={createClient,DraftIssue,location,fetchValue}
+module.exports={createClient,DraftIssue,location,fetchValue,benchIds}

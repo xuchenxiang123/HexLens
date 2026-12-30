@@ -53,3 +53,21 @@ test('预选复用现有英雄流派库，仅相同常规对局且明确确认�
   assert.ok(draft.resolve(D,{...choice,pathId:'tahm'},valid).reason)
   assert.equal(valid.pathId,undefined)
 })
+
+test('分档基于同分段全部有效席位，取整边界和并列一致，搜索、备选与小样本不会改变原排名',()=>{
+  const stats=Array.from({length:10},(_,i)=>[10-i,10])
+  stats[1]=[10,10]
+  const book=draft.standings({lowSample:4,champions:[...stats,[1,1],undefined].map((high,i)=>({name:'英雄'+i,stats:{high}}))},'high')
+  assert.deepEqual(book.rows.map(row=>row.tier),['T0','T0','T1','T2','T2','T2','T3','T3','T3','T3','',''])
+  assert.deepEqual(draft.benchRows(book,['英雄9','英雄10','','英雄0','英雄11']),[
+    {hero:'英雄9',rate:10,tier:'T3'},{hero:'英雄10',rate:100,tier:''},{hero:'未收录',rate:null,tier:''},
+    {hero:'英雄0',rate:100,tier:'T0'},{hero:'英雄11',rate:null,tier:''}
+  ])
+  for(const [rank,total] of [[0,3],[-1,2],[4,3],[null,1],[2,NaN]])assert.equal(draft.tier(rank,total),'')
+  for(const [name,tier] of [['all','T0'],['high','T1']]){
+    const board=draft.standings(D,name)
+    assert.equal(draft.benchRows(board,['凯尔'])[0].tier,tier)
+    assert.equal(draft.search(board.rows,'凯尔')[0].tier,tier)
+    assert.deepEqual(['T0','T1','T2','T3'].map(mark=>board.rows.filter(r=>r.tier===mark).length),[18,34,52,69])
+  }
+})

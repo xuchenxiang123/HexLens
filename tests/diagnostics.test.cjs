@@ -26,6 +26,7 @@ function scene(t,relay=null,controls=null){
     isAlwaysOnTop(){return this.top}
     moveTop(){this.raised++}
     setBounds(box){this.box=box}
+    getBounds(){return {...this.box}}
     async loadFile(){this.webContents.emit('did-finish-load')}
     isVisible(){return this.open}
     isDestroyed(){return !!this.closed}
@@ -306,4 +307,37 @@ test('五档分辨率和 DPI 横跨主副屏，模拟三种窗口信号时校验
     }
   }
   assert.equal(runs,1200)
+})
+
+test('无边框桌面回退在内容不变时修复系统移位和意外隐藏，人工隐藏、失焦和到期不重显',t=>{
+  const {send,fail,tick,layers,draws,session,ribbon}=scene(t)
+  send('blur')
+  send('focus',{pid:73,rect:{x:-1920,y:90,w:1920,h:1080},exclusive:false,full:true})
+  send('display',{full:true,gpu:true,exclusive:false})
+  send('offer')
+  fail()
+  const desired=ribbon.getBounds(),count=draws.length,attempts=layers.length
+  assert.equal(desired.x,-1920)
+  ribbon.box={...desired,x:0,width:700};ribbon.top=false
+  tick(801)
+  assert.deepEqual(ribbon.getBounds(),desired)
+  assert.equal(ribbon.top,true)
+  assert.equal(draws.length,count)
+  ribbon.hide()
+  tick(801)
+  assert.equal(ribbon.open,true)
+  assert.equal(layers.length,attempts)
+  assert.deepEqual(draws.at(-1),draws[count-1])
+  session.toggleHidden()
+  tick(801)
+  assert.equal(ribbon.open,false)
+  session.toggleHidden()
+  send('blur')
+  tick(801)
+  assert.equal(ribbon.open,false)
+  send('focus',{pid:73,rect:{x:0,y:0,w:1920,h:1080},exclusive:false,full:false})
+  send('offer')
+  assert.equal(ribbon.open,true)
+  tick(30000)
+  assert.equal(ribbon.open,false)
 })

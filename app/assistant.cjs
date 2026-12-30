@@ -285,7 +285,13 @@ function attach(owner,send,matcher,relay=null,controls=null){
     // 相同 JSON 只续期，不要求重绘。blur、停机或本局租约到期仍由原有流程立即回收。
     if(visible&&relayView)relay?.publish(relayView)
     if(native&&nativeView&&visible)native.show(pid,bounds,nativeView)
-    else restoreTop(renderer==='electron'&&visibility==='missing')
+    else if(visible&&!hidden&&ready&&lastBox&&sentRevision===revision&&ribbon&&!ribbon.isDestroyed()){
+      // 无边框切屏后，系统可能只挪动或收起窗口，识别内容和物理客户区却没有任何变化。
+      // 忽略缩放舍入产生的 1 DIP 误差。只修复当前租约内已提交的桌面提示，不重启读取。
+      const box=ribbon.getBounds?.()
+      if(!ribbon.isVisible()||box&&Object.keys(lastBox).some(k=>Math.abs(box[k]-lastBox[k])>1))paint(true)
+      else restoreTop(renderer==='electron'&&visibility==='missing')
+    }
   }
   function clearOverlay(){
     share(null)

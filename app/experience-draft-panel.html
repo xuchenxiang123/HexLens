@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>海斗镜 · 选人</title>
+  <link rel="stylesheet" href="./experience-draft-panel.css">
+  <script defer src="./experience-draft-panel.js"></script>
+</head>
+<body>
+  <header>
+    <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 22 7V17L12 23 2 17V7ZM5 14 12 5l7 9M8 11l4 7 4-7M12 18v4"/></svg>海斗镜</h1>
+    <button type="button" data-a="side" title="移到选人界面另一侧"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M5 5 2 8l3 3m6-6 3 3-3 3"/></svg>换边</button>
+    <button type="button" data-a="expand" title="回到主窗查看详细资料">主窗</button>
+    <button type="button" data-a="hide" title="本轮收起选人面板"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>收起</button>
+  </header>
+  <main>
+    <section id="stats" aria-label="本人英雄历史数据" aria-live="polite" hidden>
+      <div><h2 id="hero"></h2><b id="tier" hidden></b><span id="sample"></span></div>
+      <div><strong id="rank"></strong><span>强度排名</span></div>
+      <div><strong id="rate"></strong><span>历史胜率</span></div>
+    </section>
+    <div id="scope" hidden><b id="choice">预选流派</b><span>选用即确认国服 26.24 常规海斗</span></div>
+    <p id="message" role="status" hidden></p>
+    <div id="paths" role="group" aria-label="本版流派"></div>
+    <section id="empty" role="status">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9Z"/><circle cx="16" cy="13" r="4"/><path d="M9 23a7.4 7.4 0 0 1 14 0"/></svg>
+      <h2 id="state">等待本人英雄</h2>
+      <p id="explain">识别到英雄后自动显示胜率和流派。</p>
+    </section>
+  </main>
+  <footer><span id="source"></span><span id="hint">仅辅助选人</span></footer>
+</body>
+</html>

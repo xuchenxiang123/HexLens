@@ -8,7 +8,7 @@ const score=x=>Number.isFinite(x)?x.toFixed(1):'—'
 const delta=x=>Number.isFinite(x)?(x>0?'+':'')+score(x):'—'
 const count=x=>x>=10000?(x/10000).toFixed(1)+' 万':Number(x).toLocaleString('zh')
 const clock=x=>Number.isFinite(x)?Math.floor(x/60)+':'+String(x%60).padStart(2,'0'):''
-const bands={all:'全体',low:'娱乐',mid:'中分',high:'前 5%'}
+const bands=HexDraft.bands
 const rarity={silver:'白银',gold:'黄金',prismatic:'棱彩'}
 const pages={cards:'选卡',gear:'出装',team:'阵容',review:'复盘',ai:'AI 分析'}
 const grades={S:'极强',A:'强势',B:'良好',C:'偏弱',D:'较弱'}
@@ -103,6 +103,35 @@ const flowUI=HexBuildUI.create({$,btn,esc,note,block,openDialog,dismiss,notify,f
     next.pathId=pathId
     return replace(next)
   }})
+// 独立面板只在本次授权的选人阶段工作。流水号保护换人，令牌同时保护分段、资料版本和改选。
+let panelVersion=0,panelKey='',panelQueued=false
+function panelSnapshot(){
+  if(!host?.draftPanel||!client.panelSeq||client.state!=='select'||client.round===dismissedRound||
+    modal.open||flags.locked||flags.hidden||online||scanBusy||switching||!loaded)return null
+  return draft.overlay(s.band)
+}
+function schedulePanel(){
+  if(!host?.draftPanel||panelQueued)return
+  panelQueued=true
+  queueMicrotask(()=>{
+    panelQueued=false
+    const next=panelSnapshot()
+    const key=next?JSON.stringify([client.panelSeq,next]):''
+    if(key===panelKey)return
+    panelKey=key
+    const token=++panelVersion
+    if(!client.panelSeq)return
+    host.draftPanel(client.panelSeq,next?{...next.data,token}:null).then(ok=>{
+      if(!ok&&next&&token===panelVersion)notify('选人浮层不可用，请在主窗查看。')
+    }).catch(fail)
+  })
+}
+function choosePanel(v){
+  if(!v||v.seq!==client.panelSeq||v.token!==panelVersion)return
+  const current=panelSnapshot()
+  if(!current||JSON.stringify([client.panelSeq,current])!==panelKey){schedulePanel();return}
+  draft.chooseOverlay(v.id)
+}
 function setDraft(choice){
   clearTimeout(draftExpiry)
   draftChoice=choice;draftBound=false
@@ -119,25 +148,28 @@ function closeDraft(){
 function followDialog(){
   const connect=!live
   openDialog('自动跟随客户端',
-    '<div class="followSteps">英雄跟随　›　选流派　›　开局追踪　›　自动复盘</div>'+
-    (connect?note('本机用客户端临时口令只读阶段与本人英雄，每 5 秒读取对局、装备与面板。游戏前台识别开场演出、卡面和本人计分板，短时观察卡面点击。口令和画面不保存、不上传。')+
-    note('仅在本机保留最近自动快照。不会代选、买装或触发自动 AI。仅限你确认的常规海斗，其他模式请停用。')+
-    '<div class="usageRisk">实验功能，未经官方批准。请先核对区服政策，随时可停止。</div>'+
-    btn('draftFollowAccept','允许本次运行全程跟局 · 26.24 常规海斗','primary wide','full')+
-    block('也可单独授权'):'')+
-    note('本次运行内跨局有效。仅在本机用联盟客户端临时口令查询阶段和你自己的英雄。口令不保存、不上传。不截图，不代选。')+
-    note('选人时显示常规海斗历史数据。点「确认预选」确认当局版本，进局后核对英雄、模式和卡池。')+
+    '<section class="draftScope">'+
+    note('<b>选人</b> 本机用临时口令只读阶段和本人英雄。仅选人时定位前台客户端，显示胜率与流派。切出收起。')+
+    '<label class="draftConsent"><input id="draftAllowBench" type="checkbox" aria-describedby="benchScope" checked>自动显示备选席胜率和 T 档</label>'+
+    '<p id="benchScope">勾选后只读本机选人会话，可能含其他玩家信息。仅取备选英雄编号，其余立即丢弃，不保存、不上传。取消勾选仍跟随本人。</p>'+
+    (connect?note('<b>局内</b> 每 5 秒读取对局、装备和面板。前台识别开场演出、卡面和本人计分板，短时观察选卡点击。')+
+    note('<b>复盘</b> 仅本机保留最近快照。口令和画面不保存、不上传。不代选、不买装、不触发自动 AI。')+
+    '<div class="usageRisk">仅限国服常规海斗。实验功能未获官方批准，请核对区服政策。可随时停止。</div>'+
+    btn('draftFollowAccept','允许本次运行全程跟局 · 26.24 常规海斗','primary wide','full'):'')+
+    '</section>'+(connect?block('也可单独授权'):'')+
+    note('本次运行内跨局有效。在本机用联盟客户端临时口令查询阶段和你自己的英雄。口令不保存、不上传。不截图，不代选。')+
+    note('在选人浮层点流派，或在主窗点「确认预选」，即确认本局为国服 26.24 常规海斗。开启对局读取后，进局会核对英雄、模式和卡池。')+
     (connect?note('要自动接入，还需开启本机对局读取。每 5 秒同步局内英雄、阵容、装备和战绩，会替换当前局面。'+
       (mode==='auto'?'已有 AI 自动解读授权，可能产生费用。':'不会开启局内画面识别或 AI。')):note('已开启的本机对局读取和局内设置保持不变。'))+
     '<div class="usageRisk">Riot 未正式支持此接口供第三方使用。可随时停止跟随，连接失败可另选框选。</div>'+
     btn('draftFollowAccept',connect?'允许跟随并读取本机对局':'允许本次运行自动跟随',connect?'secondary wide':'primary wide',connect?'read':'only')+
     (connect?btn('draftFollowAccept','仅跟随选人，不读取局内数据','minor wide','only'):''))
 }
-async function startFollow(withRead,full=false){
+async function startFollow(withRead,full=false,includeBench=false){
   if(followBusy||enabling||client.state!=='off'||!full&&!draft.visible())return
   followBusy=true
   try{
-    await host.draft('follow')
+    await host.draft(includeBench?'followBench':'follow')
     dismiss()
     if(withRead&&!live){
       linkedRead=true;journey=full;autoSignature=archiveIssue=''
@@ -164,6 +196,11 @@ function beginJourney(){
 }
 function clientChanged(next){
   const previous=client
+  if(next.state==='select'&&next.round===previous.round){
+    if(previous.panelIssue)next={...next,panelIssue:previous.panelIssue}
+    if(previous.benchIssue)next={...next,benchIssue:true}
+    if(previous.seats!==undefined)next={...next,seats:[]}
+  }
   client=next
   if(['idle','select','off'].includes(next.state))awaitLobby=false
   if(next.state==='select'&&previous.round!==next.round&&draftChoice&&!draftChoice.round&&!draftBound){
@@ -195,6 +232,7 @@ function clientChanged(next){
     if(next.state==='playing'&&!modal.open)host.draft('fold').catch(fail)
   }else if(draft.visible())draft.clientChanged(previous)
   else openFollowing()
+  if(previous.seats!==undefined||previous.benchIssue)draft.benchChanged()
   if(next.state==='off'&&linkedRead){
     linkedRead=false
     if(live)stop().then(()=>{render();draft.refresh()}).catch(fail)
@@ -289,6 +327,7 @@ function openDialog(name,html){
 function mountDialog(name,html){
   modal.innerHTML=`<div class="modalTitle"><h2>${name}</h2>${ib('dismiss','close','关闭')}</div><div id="inside">${html}<div id="err" role="alert"></div></div>`
   if(!modal.open)modal.showModal()
+  schedulePanel()
   // 弹窗内切页会替换旧焦点。先落在固定标题栏，搜索页再交给输入框。
   const start=$('blSearch')||modal.querySelector('[data-a="dismiss"]')
   start?.focus({preventScroll:true})
@@ -302,7 +341,7 @@ function dismiss(){
   if(modal.open)modal.close()
   modal.innerHTML='';active=null
   if(resume)queueMicrotask(sync)
-  if(client.state==='select')queueMicrotask(openFollowing)
+  if(client.state==='select'){queueMicrotask(openFollowing);schedulePanel()}
 }
 modal.addEventListener('cancel',e=>{e.preventDefault();dismiss()})
 modal.addEventListener('click',e=>{if(e.target===modal && !e.target.closest('button')){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}})
@@ -359,7 +398,8 @@ function scanLabel(){
   return pausedByUser?'自动已暂停 · 本机读取中':shortcut('R')+'　单次识别'
 }
 function chrome(){
-  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.9 DEV3</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
+  schedulePanel()
+  $('bar').innerHTML=`<div class="brand">${icon('logo')}海斗镜 <em><span>HEXLENS </span>0.9 RC2</em></div><div class="flex"></div>${host?'':btn('about','离线复盘 · 数据 '+esc(D.version),'minor webVersion')}${flags.locked?'<span class="warn">穿透 · '+keyName('P')+'</span>':''}
     ${flags.compact||flags.locked||online?'':btn('draftToggle',icon(draft.visible()?'undo':'avatar')+(draft.visible()?'返回':client.state==='off'?'选人':client.state==='unavailable'?'待重连':'跟随中'),'draftLink'+(draftChoice||client.state!=='off'?' hasPlan':''),'',draft.visible()?'返回助手':draftChoice?'已预选 · '+draftChoice.name:'海斗选人 · 比胜率与预选流派')}
     ${host?ib('top','pin','窗口置顶',flags.top?'mint':'')+ib('compact','compact',flags.compact?'展开':'精简悬浮窗'):''}
     ${flags.compact?'':ib('settings','settings','设置与按键')}
@@ -1776,7 +1816,11 @@ async function action(a,v){
   if(flowUI.handles(a))return flowUI.action(a,v)
   if(a==='draftToggle'){
     if(draft.visible())return closeDraft()
-    if(!online&&!flags.compact){draft.open(s.band);chrome()}
+    if(!online&&!flags.compact){dismissedRound=0;draft.open(s.band);chrome()}
+    return
+  }
+  if(a==='draftResumePanel'&&client.state==='select'&&client.panelIssue){
+    if(!await host.draft('resumePanel'))notify('暂时无法显示浮层，可以在主窗预选。')
     return
   }
   if(a==='draftAccept'){
@@ -1801,17 +1845,18 @@ async function action(a,v){
     return action('paths')
   }
   if(a==='paths'&&journey&&client.state==='select'){
-    if(!draft.visible()){draft.open(s.band,true);chrome()}
+    if(!draft.visible()){dismissedRound=0;draft.open(s.band,true);chrome()}
     return
   }
   if(a==='paths'&&journey&&!modal.open&&s.observation&&!s.observation.ended&&!v)return openJourneyChoice()
   if(a==='journeyChoose'||a==='setPath'&&journey&&!editing()&&!s.observation?.ended)return chooseJourney(a,v)
   if(a==='autoStop'&&journey){await stop();dismiss();return render()}
   if(a==='draftFollowAccept'&&modal.open&&host?.draft){
+    const includeBench=$('draftAllowBench')?.checked===true
     if(v!=='full'&&!draft.visible())draft.open(s.band)
-    if(v==='full'&&!live)return beforeSwitch(()=>startFollow(true,true))
-    if(v==='read'&&!live)return beforeSwitch(()=>startFollow(true))
-    if(v==='only')return startFollow(false)
+    if(v==='full'&&!live)return beforeSwitch(()=>startFollow(true,true,includeBench))
+    if(v==='read'&&!live)return beforeSwitch(()=>startFollow(true,false,includeBench))
+    if(v==='only')return startFollow(false,false,includeBench)
     return
   }
   if(a==='draftUnfollow'||a==='draftFallback'){
@@ -1824,7 +1869,11 @@ async function action(a,v){
     setDraft(null);draft.refresh();drawPage()
     return v==='source'?connection():pathDialog()
   }
-  if(a.startsWith('draft'))return draft.action(a,v)
+  if(a.startsWith('draft')){
+    const result=draft.action(a,v)
+    if(a==='draftBand')schedulePanel()
+    return result
+  }
   switch(a){
     case 'paths':return pathDialog(v)
     case 'verifyPaths':{
@@ -2156,6 +2205,24 @@ if(host){
     if(kind==='window'){flags=v;chrome();openFollowing()}
     if(kind==='draft')draft.observe(v)
     if(kind==='draftFollow')clientChanged(v)
+    if(kind==='draftBenchIssue'&&client.state==='select'&&v.round===client.round){
+      client={...client,benchIssue:true}
+      draft.benchChanged()
+    }
+    if(kind==='draftBench'&&client.state==='select'&&v.round===client.round){
+      client={...client,seats:v.seats}
+      draft.benchChanged()
+    }
+    if(kind==='draftPanelIssue'&&client.state==='select'&&v.round===client.round){
+      client={...client,panelIssue:v.issue}
+      draft.panelStatus()
+      if(v.issue==='failed')notify('选人浮层暂不可用，可在主窗预选或重试浮层。')
+    }
+    if(kind==='draftPanelChoose')choosePanel(v)
+    if(kind==='draftExpand'&&client.state==='select'&&!modal.open){
+      openFollowing()
+      if(client.hero&&draft.visible())draft.action('draftHero',client.hero)
+    }
     if(kind==='ocr'&&!modal.open&&!draft.visible())scan().catch(fail)
   })
   Promise.all([host.info(),HexBuilds.init()]).then(([data,warning])=>{

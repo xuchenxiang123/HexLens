@@ -56,6 +56,8 @@ globalShortcut.unregister=key=>keys.delete(key)
 local('draft-watch.cjs').createDraftWatch=reject
 local('native.cjs').start=reject
 // 只替代外部信号，保留客户端轮次、授权和 IPC。手动推进一轮原有跟随定时器。
+// 不探测本机前台窗口。选人浮层的真实页面和预载在独立三窗用例中验证。
+local('draft-anchor.cjs').watch=()=>()=>{}
 const follow=local('draft-follow.cjs'),create=follow.createFollow
 follow.createFollow=(heroes,send)=>create(heroes,send,{platform:'win32',now:()=>1200,
   open:()=>({sample:async()=>{proof.client.push(pending.phase);return pending},close(){}}),
